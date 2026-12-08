@@ -490,6 +490,20 @@
   </div>
 
   <!-- =========================================================================
+       MAINTENANCE LOCKOUT SCREEN (Non-Admins when Maintenance Mode is ON)
+  ========================================================================= -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-1 border b-hair rad-lg p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--accent-subtle); color: var(--warning);">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2 class="text-lg font-bold t-1">Scheduled Maintenance</h2>
+      <p class="text-sm t-2">OmniHub is currently in maintenance mode. Please check back shortly.</p>
+      <button id="maint-logout-btn" class="btn-ghost border b-hair px-4 py-2 text-xs font-medium" data-i18n="sign_out">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MAIN APPLICATION SHELL (Desktop 3-Pane + Toggleable Right Sidebar)
   ========================================================================= -->
   <div id="app-shell" class="hidden h-full w-full flex flex-col min-h-0">
@@ -550,11 +564,11 @@
               </div>
             </button>
             <div class="flex items-center gap-0.5 shrink-0">
-              <button id="open-admin-btn" class="hidden btn-ghost p-1.5" title="Developer Admin Panel" style="color: var(--warning);">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <button id="open-admin-btn" type="button" class="hidden btn-ghost p-1.5" title="Developer Admin Panel" style="color: var(--warning);">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </button>
-              <button id="open-settings-btn" class="btn-ghost p-1.5" title="Settings">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <button id="open-settings-btn" type="button" class="btn-ghost p-1.5" title="Settings">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </button>
             </div>
           </div>
@@ -575,6 +589,10 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div id="main-header-actions" class="flex items-center gap-1.5"></div>
+            <button id="header-admin-btn" type="button" class="hidden btn-ghost px-2 py-1 text-xs font-semibold items-center gap-1 border b-hair" style="color: var(--warning);" title="Developer Admin Panel">
+              <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="hidden sm:inline">Admin</span>
+            </button>
             <button id="toggle-right-panel-btn" class="hidden lg:inline-flex btn-ghost p-1.5" title="Toggle Right Sidebar">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
             </button>
@@ -866,6 +884,15 @@
       videos: [],
       mediaSettings: { cloudName: "", uploadPreset: "" },
       announcement: "",
+      platformSettings: {
+        maintenanceMode: false,
+        allowRegistrations: true,
+        allowPublicServers: true,
+        allowVideoUploads: true,
+        slowmodeSeconds: 0
+      },
+      adminTab: "overview",
+      lastSentAt: 0,
       // Navigation
       scope: "home",        // "home" | "feed" | "watch" | "server"
       homeSub: "friends",   // "friends" | "dm"
@@ -1106,6 +1133,11 @@
       authErr.classList.add("hidden");
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
+      if (authMode === "register" && !state.platformSettings.allowRegistrations && !ADMIN_EMAILS.includes(email.toLowerCase())) {
+        authErr.textContent = "New registrations are currently disabled by an administrator.";
+        authErr.classList.remove("hidden");
+        return;
+      }
       authSubmit.disabled = true;
       try {
         if (authMode === "login") await signInWithEmailAndPassword(auth, email, password);
@@ -1119,6 +1151,45 @@
     };
 
     document.getElementById("banned-logout-btn").onclick = () => signOut(auth);
+    document.getElementById("maint-logout-btn").onclick = () => signOut(auth);
+
+    function checkAdminStatus(user = state.user, profile = state.profile) {
+      const authEmail = (user?.email || "").trim().toLowerCase();
+      const profEmail = (profile?.email || "").trim().toLowerCase();
+      return ADMIN_EMAILS.includes(authEmail) || ADMIN_EMAILS.includes(profEmail) || profile?.isAdmin === true;
+    }
+
+    function syncAdminButtons() {
+      const show = Boolean(state.isAdmin);
+      const b1 = document.getElementById("open-admin-btn");
+      const b2 = document.getElementById("header-admin-btn");
+      if (b1) b1.classList.toggle("hidden", !show);
+      if (b2) {
+        b2.classList.toggle("hidden", !show);
+        b2.classList.toggle("inline-flex", show);
+      }
+    }
+
+    function applyLockoutState() {
+      if (!state.profile) return;
+      if (state.profile.banned && !state.isAdmin) {
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("onboarding-screen").classList.add("hidden");
+        document.getElementById("maintenance-screen").classList.add("hidden");
+        document.getElementById("banned-screen").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("banned-screen").classList.add("hidden");
+
+      if (state.platformSettings.maintenanceMode && !state.isAdmin) {
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("onboarding-screen").classList.add("hidden");
+        document.getElementById("maintenance-screen").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("maintenance-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+    }
 
     function startOnboarding(profile) {
       let step = 1;
@@ -1236,16 +1307,20 @@
       if (!user) {
         state.user = null;
         state.profile = null;
+        state.isAdmin = false;
+        syncAdminButtons();
         document.getElementById("app-shell").classList.add("hidden");
         document.getElementById("onboarding-screen").classList.add("hidden");
         document.getElementById("banned-screen").classList.add("hidden");
+        document.getElementById("maintenance-screen").classList.add("hidden");
         document.getElementById("auth-screen").classList.remove("hidden");
         applyTranslations();
         return;
       }
 
       state.user = user;
-      state.isAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+      state.isAdmin = checkAdminStatus(user, null);
+      syncAdminButtons();
 
       const uRef = doc(db, "users", user.uid);
       const snap = await getDoc(uRef);
@@ -1263,6 +1338,7 @@
           status: "online",
           customStatus: "",
           interests: [],
+          isAdmin: ADMIN_EMAILS.includes((user.email || "").toLowerCase()),
           isVip: false,
           banned: false,
           muted: false,
@@ -1276,7 +1352,7 @@
       }
 
       document.getElementById("auth-screen").classList.add("hidden");
-      document.getElementById("open-admin-btn").classList.toggle("hidden", !state.isAdmin);
+      syncAdminButtons();
       startCoreListeners();
     });
 
@@ -1289,20 +1365,31 @@
       state.unsubs.profile = onSnapshot(doc(db, "users", state.user.uid), (snap) => {
         if (!snap.exists()) return;
         state.profile = { uid: snap.id, ...snap.data() };
-        if (state.profile.banned && !state.isAdmin) {
-          document.getElementById("app-shell").classList.add("hidden");
-          document.getElementById("onboarding-screen").classList.add("hidden");
-          document.getElementById("banned-screen").classList.remove("hidden");
-          return;
-        }
-        document.getElementById("banned-screen").classList.add("hidden");
-        document.getElementById("app-shell").classList.remove("hidden");
+        state.isAdmin = checkAdminStatus(state.user, state.profile);
+        syncAdminButtons();
+        applyLockoutState();
+        if ((state.profile.banned || state.platformSettings.maintenanceMode) && !state.isAdmin) return;
+
         renderUserBar();
         if (!state.profile.onboarded && !onboardingShown) {
           onboardingShown = true;
           startOnboarding(state.profile);
         }
         if (state.scope === "home" && state.homeSub === "friends") renderFriendsView();
+      });
+
+      state.unsubs.platform = onSnapshot(doc(db, "settings", "platform"), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.platformSettings = {
+            maintenanceMode: Boolean(d.maintenanceMode),
+            allowRegistrations: d.allowRegistrations !== false,
+            allowPublicServers: d.allowPublicServers !== false,
+            allowVideoUploads: d.allowVideoUploads !== false,
+            slowmodeSeconds: Number(d.slowmodeSeconds) || 0
+          };
+          applyLockoutState();
+        }
       });
 
       state.unsubs.users = onSnapshot(collection(db, "users"), (snap) => {
@@ -1816,9 +1903,18 @@
           showToast(t("muted_notice"), "error");
           return;
         }
+        const slowSec = Number(state.platformSettings.slowmodeSeconds) || 0;
+        if (slowSec > 0 && !state.isAdmin) {
+          const elapsed = (Date.now() - state.lastSentAt) / 1000;
+          if (elapsed < slowSec) {
+            showToast(`Slowmode active: wait ${Math.ceil(slowSec - elapsed)}s`, "error");
+            return;
+          }
+        }
         const text = chatInput.value.trim();
         const media = state.pendingAttachment;
         if (!text && !media) return;
+        state.lastSentAt = Date.now();
         chatInput.value = "";
         state.pendingAttachment = null;
         document.getElementById("chat-attach-preview").classList.add("hidden");
@@ -2562,6 +2658,10 @@
     }
 
     function openUploadVideoModal() {
+      if (!state.platformSettings.allowVideoUploads && !state.isAdmin) {
+        showToast("Video uploads are currently disabled by an administrator.", "error");
+        return;
+      }
       let upVid = null, upThumb = "";
       openModal(t("upload_video"), `
         <div class="space-y-3">
@@ -2642,6 +2742,7 @@
     ------------------------------------------------------------------------- */
     function openServerModal() {
       let iconUrl = "";
+      const allowPub = state.platformSettings.allowPublicServers || state.isAdmin;
       openModal(`${t("create_server")} / ${t("join_server")}`, `
         <div class="flex border-b b-hair mb-4">
           <button id="sm-tc" class="flex-1 pb-2 text-xs font-semibold border-b-2" style="border-color:var(--accent);color:var(--text-1);">${escapeHtml(t("create_server"))}</button>
@@ -2653,7 +2754,7 @@
             <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">Upload Icon<input id="sm-icon" type="file" accept="image/*" class="hidden" /></label>
             <span id="sm-icon-st" class="text-xs t-3"></span>
           </div>
-          <label class="flex items-center gap-2 text-xs t-2 cursor-pointer"><input id="sm-pub" type="checkbox" checked /><span>Public Server (listed in directory)</span></label>
+          <label class="flex items-center gap-2 text-xs t-2 ${allowPub ? "cursor-pointer" : "opacity-50"}"><input id="sm-pub" type="checkbox" ${allowPub ? "checked" : "disabled"} /><span>${allowPub ? "Public Server (listed in directory)" : "Public Server listing disabled by admin"}</span></label>
           <button id="sm-create" class="w-full btn-accent py-2 text-sm font-semibold">${escapeHtml(t("create_server"))}</button>
         </div>
         <div id="sm-pj" class="hidden space-y-4">
@@ -2775,6 +2876,7 @@
               ["media", "Media & Storage"]
             ].map(([id, lbl]) => `<button data-stab="${id}" class="nav-item px-2.5 py-2 text-xs text-left whitespace-nowrap ${activeTab === id ? "active" : ""}">${escapeHtml(lbl)}</button>`).join("")}
             <div class="hidden sm:block flex-1"></div>
+            ${state.isAdmin ? `<button id="set-open-admin" class="nav-item px-2.5 py-2 text-xs text-left whitespace-nowrap font-semibold" style="color:var(--warning);">${escapeHtml(t("admin_panel"))}</button>` : ""}
             <button id="set-logout" class="nav-item px-2.5 py-2 text-xs text-left whitespace-nowrap" style="color:var(--danger);">${escapeHtml(t("sign_out"))}</button>
           </aside>
           <div class="flex-1 flex flex-col min-w-0 min-h-0">
@@ -2789,6 +2891,8 @@
       root.classList.remove("hidden");
       document.getElementById("modal-close-btn").onclick = closeModal;
       root.onclick = (e) => { if (e.target === root) closeModal(); };
+      const setAdmBtn = document.getElementById("set-open-admin");
+      if (setAdmBtn) setAdmBtn.onclick = () => { closeModal(); openAdminModal(); };
       document.getElementById("set-logout").onclick = () => { closeModal(); signOut(auth); };
       root.querySelectorAll("[data-stab]").forEach((b) => { b.onclick = () => openSettingsModal(b.dataset.stab); });
 
@@ -2972,113 +3076,413 @@
     }
 
     /* -------------------------------------------------------------------------
-       16. DEVELOPER ADMIN PANEL
+       16. DEVELOPER ADMIN PANEL (Full Governance, Users, Content & Media)
     ------------------------------------------------------------------------- */
-    async function openAdminModal() {
-      if (!state.isAdmin) return;
-      const [postsSnap, videosSnap, serversSnap] = await Promise.all([
-        getDocs(collection(db, "posts")),
-        getDocs(collection(db, "videos")),
-        getDocs(collection(db, "servers"))
-      ]);
+    async function openAdminModal(tab = state.adminTab || "overview") {
+      state.isAdmin = checkAdminStatus(state.user, state.profile);
+      if (!state.isAdmin) {
+        showToast("Admin access denied", "error");
+        return;
+      }
+      state.adminTab = tab;
+
       const users = Object.values(state.usersMap);
       const onlineCount = users.filter((u) => u.status && u.status !== "offline" && u.status !== "invisible").length;
       const bannedCount = users.filter((u) => u.banned).length;
+      const mutedCount = users.filter((u) => u.muted).length;
 
+      // Render modal immediately so it NEVER hangs or fails silently on network/rules
       openModal(t("admin_panel"), `
-        <div class="space-y-5 max-h-[78vh] overflow-y-auto pr-1">
-          <!-- KPIs -->
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-            <div class="p-2 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${users.length}</div><div class="text-[10px] t-3">Users</div></div>
-            <div class="p-2 bg-2 border b-hair rad-sm"><div class="text-sm font-bold" style="color:var(--success);">${onlineCount}</div><div class="text-[10px] t-3">Online</div></div>
-            <div class="p-2 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${serversSnap.size}</div><div class="text-[10px] t-3">Servers</div></div>
-            <div class="p-2 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${postsSnap.size}</div><div class="text-[10px] t-3">Posts</div></div>
-            <div class="p-2 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${videosSnap.size}</div><div class="text-[10px] t-3">Videos</div></div>
-            <div class="p-2 bg-2 border b-hair rad-sm"><div class="text-sm font-bold" style="color:var(--danger);">${bannedCount}</div><div class="text-[10px] t-3">Banned</div></div>
+        <div class="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
+          <!-- Admin Navigation Tabs -->
+          <div class="flex items-center gap-1.5 border-b b-hair pb-2.5 overflow-x-auto">
+            ${[
+              ["overview", "Overview & Controls"],
+              ["users", `Users (${users.length})`],
+              ["content", "Servers & Content"],
+              ["media", "Media & Storage"]
+            ].map(([id, lbl]) => `
+              <button data-admtab="${id}" class="px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${tab === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
           </div>
 
-          <!-- Media Host Settings -->
-          <div class="p-3.5 bg-2 border b-hair rad-md space-y-2.5">
+          <div id="adm-body" class="space-y-4"></div>
+        </div>
+      `, "max-w-3xl");
+
+      document.querySelectorAll("[data-admtab]").forEach((b) => {
+        b.onclick = () => openAdminModal(b.dataset.admtab);
+      });
+
+      const body = document.getElementById("adm-body");
+
+      // Safely fetch global collections with graceful fallbacks
+      let allServers = [...state.servers];
+      let allPosts = [...state.posts];
+      let allVideos = [...state.videos];
+      try {
+        const [pSnap, vSnap, sSnap] = await Promise.all([
+          getDocs(collection(db, "posts")).catch(() => null),
+          getDocs(collection(db, "videos")).catch(() => null),
+          getDocs(collection(db, "servers")).catch(() => null)
+        ]);
+        if (pSnap) allPosts = pSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (vSnap) allVideos = vSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (sSnap) allServers = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.warn("Admin stats partial fetch:", err);
+      }
+
+      if (tab === "overview") {
+        const ps = state.platformSettings;
+        body.innerHTML = `
+          <!-- Live KPIs -->
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+            <div class="p-2.5 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${users.length}</div><div class="text-[10px] t-3">Users</div></div>
+            <div class="p-2.5 bg-2 border b-hair rad-sm"><div class="text-sm font-bold" style="color:var(--success);">${onlineCount}</div><div class="text-[10px] t-3">Online</div></div>
+            <div class="p-2.5 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${allServers.length}</div><div class="text-[10px] t-3">Servers</div></div>
+            <div class="p-2.5 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${allPosts.length}</div><div class="text-[10px] t-3">Posts</div></div>
+            <div class="p-2.5 bg-2 border b-hair rad-sm"><div class="text-sm font-bold t-1">${allVideos.length}</div><div class="text-[10px] t-3">Videos</div></div>
+            <div class="p-2.5 bg-2 border b-hair rad-sm"><div class="text-sm font-bold" style="color:var(--danger);">${bannedCount} / ${mutedCount}</div><div class="text-[10px] t-3">Ban / Mute</div></div>
+          </div>
+
+          <!-- Global Announcement Banner -->
+          <div class="p-3.5 bg-2 border b-hair rad-md space-y-2">
+            <div class="text-xs font-semibold t-1">Global Announcement Banner</div>
+            <p class="text-[11px] t-3">Displays a live site-wide banner at the top of every user's screen.</p>
+            <div class="flex gap-2">
+              <input id="adm-ann" type="text" value="${escapeHtml(state.announcement)}" placeholder="Enter announcement message..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+              <button id="adm-save-ann" class="btn-accent px-3 py-1.5 text-xs font-semibold">Publish</button>
+              <button id="adm-clear-ann" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">Clear</button>
+            </div>
+          </div>
+
+          <!-- Platform Governance & Feature Flags -->
+          <div class="p-3.5 bg-2 border b-hair rad-md space-y-3">
+            <div class="text-xs font-semibold t-1">Platform Governance & Feature Controls</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-center justify-between p-2.5 bg-1 border b-hair rad-sm cursor-pointer">
+                <div>
+                  <div class="font-medium t-1">Maintenance Mode</div>
+                  <div class="text-[11px] t-3">Lock non-admin users out temporarily</div>
+                </div>
+                <input id="adm-pg-maint" type="checkbox" ${ps.maintenanceMode ? "checked" : ""} />
+              </label>
+              <label class="flex items-center justify-between p-2.5 bg-1 border b-hair rad-sm cursor-pointer">
+                <div>
+                  <div class="font-medium t-1">Allow New Registrations</div>
+                  <div class="text-[11px] t-3">Permit new email account signups</div>
+                </div>
+                <input id="adm-pg-reg" type="checkbox" ${ps.allowRegistrations ? "checked" : ""} />
+              </label>
+              <label class="flex items-center justify-between p-2.5 bg-1 border b-hair rad-sm cursor-pointer">
+                <div>
+                  <div class="font-medium t-1">Public Server Directory</div>
+                  <div class="text-[11px] t-3">Allow users to list servers publicly</div>
+                </div>
+                <input id="adm-pg-srv" type="checkbox" ${ps.allowPublicServers ? "checked" : ""} />
+              </label>
+              <label class="flex items-center justify-between p-2.5 bg-1 border b-hair rad-sm cursor-pointer">
+                <div>
+                  <div class="font-medium t-1">Watch Hub Video Uploads</div>
+                  <div class="text-[11px] t-3">Allow users to publish new videos</div>
+                </div>
+                <input id="adm-pg-vid" type="checkbox" ${ps.allowVideoUploads ? "checked" : ""} />
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <div class="text-xs">
+                <div class="font-medium t-1">Global Chat Slowmode</div>
+                <div class="text-[11px] t-3">Cooldown between messages for non-admin users</div>
+              </div>
+              <select id="adm-pg-slow" class="input-field px-3 py-1.5 text-xs">
+                ${[0, 3, 5, 10, 30].map((s) => `<option value="${s}" ${ps.slowmodeSeconds === s ? "selected" : ""}>${s === 0 ? "Off (0s)" : `${s} seconds`}</option>`).join("")}
+              </select>
+            </div>
+            <button id="adm-save-platform" class="btn-accent px-4 py-2 text-xs font-semibold">Save Platform Settings</button>
+          </div>
+        `;
+
+        document.getElementById("adm-save-ann").onclick = async () => {
+          try {
+            await setDoc(doc(db, "settings", "announcement"), { text: document.getElementById("adm-ann").value.trim(), updatedAt: serverTimestamp() });
+            showToast("Announcement published!", "success");
+          } catch (err) { showToast("Failed: " + err.message, "error"); }
+        };
+        document.getElementById("adm-clear-ann").onclick = async () => {
+          try {
+            document.getElementById("adm-ann").value = "";
+            await setDoc(doc(db, "settings", "announcement"), { text: "", updatedAt: serverTimestamp() });
+            showToast("Announcement cleared", "success");
+          } catch (err) { showToast("Failed: " + err.message, "error"); }
+        };
+        document.getElementById("adm-save-platform").onclick = async () => {
+          const next = {
+            maintenanceMode: document.getElementById("adm-pg-maint").checked,
+            allowRegistrations: document.getElementById("adm-pg-reg").checked,
+            allowPublicServers: document.getElementById("adm-pg-srv").checked,
+            allowVideoUploads: document.getElementById("adm-pg-vid").checked,
+            slowmodeSeconds: Number(document.getElementById("adm-pg-slow").value) || 0,
+            updatedAt: serverTimestamp()
+          };
+          try {
+            await setDoc(doc(db, "settings", "platform"), next);
+            state.platformSettings = next;
+            showToast("Platform settings saved!", "success");
+          } catch (err) { showToast("Failed: " + err.message, "error"); }
+        };
+      } else if (tab === "users") {
+        let userFilter = "all";
+        body.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 flex-wrap">
+              ${[["all", "All"], ["admins", "Admins"], ["vip", "VIP"], ["muted", "Muted"], ["banned", "Banned"]].map(([id, lbl]) => `
+                <button data-ufilt="${id}" class="px-2.5 py-1 text-[11px] font-medium ${id === "all" ? "btn-accent" : "btn-ghost border b-hair"}">${lbl}</button>
+              `).join("")}
+            </div>
+            <input id="adm-user-search" type="text" placeholder="Search name, @user, email..." class="w-48 input-field px-2.5 py-1 text-xs" />
+          </div>
+          <div id="adm-user-list" class="space-y-1.5 max-h-[55vh] overflow-y-auto"></div>
+        `;
+
+        const drawUsers = () => {
+          const ql = (document.getElementById("adm-user-search")?.value || "").trim().toLowerCase();
+          const list = users.filter((u) => {
+            const isUAdm = ADMIN_EMAILS.includes((u.email || "").toLowerCase()) || u.isAdmin === true;
+            if (userFilter === "admins" && !isUAdm) return false;
+            if (userFilter === "vip" && !u.isVip) return false;
+            if (userFilter === "muted" && !u.muted) return false;
+            if (userFilter === "banned" && !u.banned) return false;
+            if (!ql) return true;
+            return (u.displayName || "").toLowerCase().includes(ql) || (u.username || "").toLowerCase().includes(ql) || (u.email || "").toLowerCase().includes(ql);
+          });
+
+          const el = document.getElementById("adm-user-list");
+          if (list.length === 0) {
+            el.innerHTML = `<div class="text-center text-xs t-3 py-8">No matching users.</div>`;
+            return;
+          }
+          el.innerHTML = list.map((u) => {
+            const isRootAdm = ADMIN_EMAILS.includes((u.email || "").toLowerCase());
+            const isUAdm = isRootAdm || u.isAdmin === true;
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rad-sm bg-2 border b-hair text-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img src="${getAvatar(u)}" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                  <div class="min-w-0">
+                    <div class="font-medium t-1 truncate flex items-center gap-1.5">
+                      <span>${escapeHtml(u.displayName || u.username)}</span>
+                      ${isUAdm ? `<span class="text-[9px] px-1 rounded font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">ADMIN</span>` : ""}
+                      ${u.isVip ? `<span class="text-[9px] px-1 rounded font-semibold" style="background:var(--accent-subtle);color:var(--accent);">VIP</span>` : ""}
+                    </div>
+                    <div class="text-[11px] t-3 truncate">@${escapeHtml(u.username || "")} • ${escapeHtml(u.email || "")}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${!isRootAdm ? `<button data-aadm="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.isAdmin ? "btn-accent border-transparent" : "btn-ghost"}">${u.isAdmin ? "Revoke Admin" : "Make Admin"}</button>` : `<span class="text-[10px] t-3 px-1.5">Root</span>`}
+                  <button data-avip="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.isVip ? "btn-accent border-transparent" : "btn-ghost"}">VIP</button>
+                  <button data-amute="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.muted ? "bg-amber-600 text-white border-transparent" : "btn-ghost"}">${u.muted ? "Unmute" : "Mute"}</button>
+                  <button data-aban="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.banned ? "btn-danger border-transparent" : "btn-ghost"}" style="${!u.banned ? "color:var(--danger);" : ""}">${u.banned ? "Unban" : "Ban"}</button>
+                  <button data-areset="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] btn-ghost" title="Clear Bio & Custom Status">Reset Bio</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          el.querySelectorAll("[data-aadm]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.aadm];
+              try {
+                await updateDoc(doc(db, "users", u.uid), { isAdmin: !u.isAdmin });
+                showToast(u.isAdmin ? "Admin revoked" : "Admin granted", "success");
+                openAdminModal("users");
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+          el.querySelectorAll("[data-avip]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.avip];
+              try {
+                await updateDoc(doc(db, "users", u.uid), { isVip: !u.isVip });
+                showToast("VIP updated", "success");
+                openAdminModal("users");
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+          el.querySelectorAll("[data-amute]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.amute];
+              try {
+                await updateDoc(doc(db, "users", u.uid), { muted: !u.muted });
+                showToast(u.muted ? "User unmuted" : "User muted", "success");
+                openAdminModal("users");
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+          el.querySelectorAll("[data-aban]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.aban];
+              try {
+                await updateDoc(doc(db, "users", u.uid), { banned: !u.banned });
+                showToast(u.banned ? "User unbanned" : "User banned", "success");
+                openAdminModal("users");
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+          el.querySelectorAll("[data-areset]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.areset];
+              try {
+                await updateDoc(doc(db, "users", u.uid), { bio: "", customStatus: "" });
+                showToast("Cleared bio & custom status", "success");
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+        };
+
+        body.querySelectorAll("[data-ufilt]").forEach((b) => {
+          b.onclick = () => {
+            userFilter = b.dataset.ufilt;
+            body.querySelectorAll("[data-ufilt]").forEach((x) => {
+              x.className = `px-2.5 py-1 text-[11px] font-medium ${x.dataset.ufilt === userFilter ? "btn-accent" : "btn-ghost border b-hair"}`;
+            });
+            drawUsers();
+          };
+        });
+        document.getElementById("adm-user-search").oninput = drawUsers;
+        drawUsers();
+      } else if (tab === "content") {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <div class="text-xs font-semibold t-1">Servers (${allServers.length})</div>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto">
+                ${allServers.length === 0 ? `<div class="text-xs t-3">No servers found.</div>` : allServers.map((s) => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rad-sm bg-2 border b-hair text-xs">
+                    <div class="min-w-0">
+                      <div class="font-medium t-1 truncate">${escapeHtml(s.name)} <code class="text-[10px] t-3">(${escapeHtml(s.inviteCode || "")})</code></div>
+                      <div class="text-[11px] t-3">${(s.members || []).length} members • ${s.isPublic ? "Public" : "Private"}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-spub="${s.id}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">${s.isPublic ? "Make Private" : "Make Public"}</button>
+                      <button data-sdel="${s.id}" class="btn-danger px-2 py-1 text-[11px]">Delete</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold t-1">Recent Feed Posts (${allPosts.length})</div>
+              <div class="space-y-1.5 max-h-40 overflow-y-auto">
+                ${allPosts.length === 0 ? `<div class="text-xs t-3">No posts found.</div>` : allPosts.slice(0, 20).map((p) => {
+                  const a = state.usersMap[p.authorId] || { displayName: "User" };
+                  return `
+                    <div class="flex items-center justify-between gap-2 p-2 rad-sm bg-2 border b-hair text-xs">
+                      <div class="min-w-0">
+                        <span class="font-semibold t-1">${escapeHtml(a.displayName)}:</span>
+                        <span class="t-2 truncate">${escapeHtml((p.text || "[media]").slice(0, 70))}</span>
+                      </div>
+                      <button data-pdel="${p.id}" class="btn-danger px-2 py-1 text-[11px] shrink-0">Delete</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold t-1">Watch Hub Videos (${allVideos.length})</div>
+              <div class="space-y-1.5 max-h-40 overflow-y-auto">
+                ${allVideos.length === 0 ? `<div class="text-xs t-3">No videos found.</div>` : allVideos.slice(0, 20).map((v) => {
+                  const a = state.usersMap[v.authorId] || { displayName: "Creator" };
+                  return `
+                    <div class="flex items-center justify-between gap-2 p-2 rad-sm bg-2 border b-hair text-xs">
+                      <div class="min-w-0">
+                        <div class="font-medium t-1 truncate">${escapeHtml(v.title)}</div>
+                        <div class="text-[11px] t-3">by ${escapeHtml(a.displayName)} • ${v.views || 0} views</div>
+                      </div>
+                      <button data-vdel="${v.id}" class="btn-danger px-2 py-1 text-[11px] shrink-0">Delete</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll("[data-spub]").forEach((b) => {
+          b.onclick = async () => {
+            const s = allServers.find((x) => x.id === b.dataset.spub);
+            try { await updateDoc(doc(db, "servers", s.id), { isPublic: !s.isPublic }); openAdminModal("content"); }
+            catch (err) { showToast(err.message, "error"); }
+          };
+        });
+        body.querySelectorAll("[data-sdel]").forEach((b) => {
+          b.onclick = async () => {
+            try { await deleteDoc(doc(db, "servers", b.dataset.sdel)); showToast("Server deleted"); openAdminModal("content"); }
+            catch (err) { showToast(err.message, "error"); }
+          };
+        });
+        body.querySelectorAll("[data-pdel]").forEach((b) => {
+          b.onclick = async () => {
+            try { await deleteDoc(doc(db, "posts", b.dataset.pdel)); showToast("Post deleted"); openAdminModal("content"); }
+            catch (err) { showToast(err.message, "error"); }
+          };
+        });
+        body.querySelectorAll("[data-vdel]").forEach((b) => {
+          b.onclick = async () => {
+            try { await deleteDoc(doc(db, "videos", b.dataset.vdel)); showToast("Video deleted"); openAdminModal("content"); }
+            catch (err) { showToast(err.message, "error"); }
+          };
+        });
+      } else if (tab === "media") {
+        body.innerHTML = `
+          <div class="p-3.5 bg-2 border b-hair rad-md space-y-3">
             <div class="text-xs font-semibold t-1">Cloudinary 2-in-1 Video & Image Host (Global)</div>
             <p class="text-[11px] t-3">60s Setup: Sign up free at cloudinary.com → Copy Cloud Name → Settings → Upload → Add Upload Preset → Set Signing Mode to <strong>Unsigned</strong> → Save.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="adm-cn" type="text" value="${escapeHtml(state.mediaSettings.cloudName)}" placeholder="Cloud Name" class="input-field px-3 py-1.5 text-xs" />
               <input id="adm-pr" type="text" value="${escapeHtml(state.mediaSettings.uploadPreset)}" placeholder="Unsigned Upload Preset" class="input-field px-3 py-1.5 text-xs" />
             </div>
-            <div class="flex gap-2">
-              <button id="adm-save-media" class="btn-accent px-3 py-1.5 text-xs font-semibold">Save Config</button>
+            <div class="flex flex-wrap gap-2">
+              <button id="adm-save-media" class="btn-accent px-3 py-1.5 text-xs font-semibold">Save Global Config</button>
               <button id="adm-test-media" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Test Connection</button>
+              <button id="adm-clear-media" class="btn-ghost border b-hair px-3 py-1.5 text-xs" style="color:var(--danger);">Clear Config</button>
             </div>
           </div>
-
-          <!-- Global Announcement -->
-          <div class="p-3.5 bg-2 border b-hair rad-md space-y-2">
-            <div class="text-xs font-semibold t-1">Global Announcement Banner</div>
-            <div class="flex gap-2">
-              <input id="adm-ann" type="text" value="${escapeHtml(state.announcement)}" placeholder="Empty to clear banner..." class="flex-1 input-field px-3 py-1.5 text-xs" />
-              <button id="adm-save-ann" class="btn-accent px-3 py-1.5 text-xs font-semibold">Publish</button>
-            </div>
-          </div>
-
-          <!-- User Management -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-semibold t-1">User Management</div>
-              <input id="adm-user-search" type="text" placeholder="Filter users..." class="w-40 input-field px-2.5 py-1 text-xs" />
-            </div>
-            <div id="adm-user-list" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
-          </div>
-        </div>
-      `, "max-w-2xl");
-
-      const drawUsers = (q = "") => {
-        const ql = q.trim().toLowerCase();
-        const list = users.filter((u) => !ql || (u.displayName || "").toLowerCase().includes(ql) || (u.email || "").toLowerCase().includes(ql));
-        const el = document.getElementById("adm-user-list");
-        el.innerHTML = list.map((u) => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rad-sm bg-2 border b-hair text-xs">
-            <div class="min-w-0">
-              <div class="font-medium t-1 truncate">${escapeHtml(u.displayName || u.username)} <span class="t-3 font-normal">(${escapeHtml(u.email || "")})</span></div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button data-avip="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.isVip ? "btn-accent border-transparent" : "btn-ghost"}">VIP</button>
-              <button data-amute="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.muted ? "bg-amber-600 text-white border-transparent" : "btn-ghost"}">${u.muted ? "Unmute" : "Mute"}</button>
-              <button data-aban="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.banned ? "btn-danger border-transparent" : "btn-ghost"}" style="${!u.banned ? "color:var(--danger);" : ""}">${u.banned ? "Unban" : "Ban"}</button>
-            </div>
-          </div>
-        `).join("");
-        el.querySelectorAll("[data-avip]").forEach((b) => { b.onclick = async () => { const u = state.usersMap[b.dataset.avip]; await updateDoc(doc(db, "users", u.uid), { isVip: !u.isVip }); openAdminModal(); }; });
-        el.querySelectorAll("[data-amute]").forEach((b) => { b.onclick = async () => { const u = state.usersMap[b.dataset.amute]; await updateDoc(doc(db, "users", u.uid), { muted: !u.muted }); openAdminModal(); }; });
-        el.querySelectorAll("[data-aban]").forEach((b) => { b.onclick = async () => { const u = state.usersMap[b.dataset.aban]; await updateDoc(doc(db, "users", u.uid), { banned: !u.banned }); openAdminModal(); }; });
-      };
-      document.getElementById("adm-user-search").oninput = (e) => drawUsers(e.target.value);
-      drawUsers("");
-
-      document.getElementById("adm-save-media").onclick = async () => {
-        await setDoc(doc(db, "settings", "media"), {
-          cloudName: document.getElementById("adm-cn").value.trim(),
-          uploadPreset: document.getElementById("adm-pr").value.trim(),
-          updatedAt: serverTimestamp()
-        });
-        showToast("Cloudinary settings saved globally!", "success");
-      };
-      document.getElementById("adm-test-media").onclick = async () => {
-        const cn = document.getElementById("adm-cn").value.trim();
-        const pr = document.getElementById("adm-pr").value.trim();
-        if (!cn || !pr) return showToast("Enter Cloud Name and Upload Preset first", "error");
-        try {
-          const fd = new FormData();
-          fd.append("file", "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
-          fd.append("upload_preset", pr);
-          const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cn)}/image/upload`, { method: "POST", body: fd });
-          if (res.ok) showToast("Cloudinary connection verified!", "success");
-          else showToast("Connection failed: check Cloud Name & Unsigned Preset", "error");
-        } catch { showToast("Network error testing Cloudinary", "error"); }
-      };
-      document.getElementById("adm-save-ann").onclick = async () => {
-        await setDoc(doc(db, "settings", "announcement"), { text: document.getElementById("adm-ann").value.trim(), updatedAt: serverTimestamp() });
-        showToast("Announcement updated", "success");
-      };
+        `;
+        document.getElementById("adm-save-media").onclick = async () => {
+          try {
+            await setDoc(doc(db, "settings", "media"), {
+              cloudName: document.getElementById("adm-cn").value.trim(),
+              uploadPreset: document.getElementById("adm-pr").value.trim(),
+              updatedAt: serverTimestamp()
+            });
+            showToast("Cloudinary settings saved globally!", "success");
+          } catch (err) { showToast("Failed: " + err.message, "error"); }
+        };
+        document.getElementById("adm-clear-media").onclick = async () => {
+          try {
+            document.getElementById("adm-cn").value = "";
+            document.getElementById("adm-pr").value = "";
+            await setDoc(doc(db, "settings", "media"), { cloudName: "", uploadPreset: "", updatedAt: serverTimestamp() });
+            showToast("Global Cloudinary config cleared");
+          } catch (err) { showToast("Failed: " + err.message, "error"); }
+        };
+        document.getElementById("adm-test-media").onclick = async () => {
+          const cn = document.getElementById("adm-cn").value.trim();
+          const pr = document.getElementById("adm-pr").value.trim();
+          if (!cn || !pr) return showToast("Enter Cloud Name and Upload Preset first", "error");
+          try {
+            const fd = new FormData();
+            fd.append("file", "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+            fd.append("upload_preset", pr);
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cn)}/image/upload`, { method: "POST", body: fd });
+            if (res.ok) showToast("Cloudinary connection verified!", "success");
+            else showToast("Connection failed: check Cloud Name & Unsigned Preset", "error");
+          } catch { showToast("Network error testing Cloudinary", "error"); }
+        };
+      }
     }
 
     /* -------------------------------------------------------------------------
@@ -3119,7 +3523,8 @@
     document.getElementById("rail-add-server-btn").onclick = openServerModal;
     document.getElementById("open-settings-btn").onclick = () => openSettingsModal("profile");
     document.getElementById("user-bar-profile").onclick = () => openSettingsModal("profile");
-    document.getElementById("open-admin-btn").onclick = openAdminModal;
+    document.getElementById("open-admin-btn").onclick = () => openAdminModal("overview");
+    document.getElementById("header-admin-btn").onclick = () => openAdminModal("overview");
     document.getElementById("mobile-menu-btn").onclick = openMobileDrawer;
     document.getElementById("mob-servers-btn").onclick = openMobileDrawer;
     document.getElementById("mob-profile-btn").onclick = () => openSettingsModal("profile");
