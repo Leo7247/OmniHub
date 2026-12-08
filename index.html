@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OmniHub 娛樂</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            rail: '#111214',
+            sidebar: '#1e1f22',
+            card: '#2b2d31',
+            workspace: '#313338',
+            theater: '#0f0f0f',
+            hover: '#35373c',
+            ink: '#f2f3f5',
+            sub: '#b5bac1',
+            muted: '#949ba4'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --border: rgba(255, 255, 255, 0.07);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #111214;
+      color: #f2f3f5;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hairline { border-color: var(--border); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-bg:hover { background-color: var(--accent-hover); }
+    .accent-text { color: var(--accent); }
+    .accent-border { border-color: var(--accent); }
+
+    /* Native Dark Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4e5058; }
+
+    /* Status Dots */
+    .st-online { background-color: #23a55a; }
+    .st-idle { background-color: #f0b232; }
+    .st-dnd { background-color: #f23f43; }
+    .st-invisible, .st-offline { background-color: #80848e; }
+
+    /* WhatsApp Chat Wallpaper Pattern (subtle) */
+    .wa-bg {
+      background-color: #1c1e21;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- GLOBAL ANNOUNCEMENT BAR                                               -->
+  <!-- ===================================================================== -->
+  <div id="global-announcement-bar" class="hidden shrink-0 h-9 bg-[#2b2d31] border-b hairline px-4 flex items-center justify-between text-xs text-ink z-40">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold text-[10px] uppercase tracking-wide">Notice</span>
+      <span id="global-announcement-text" class="truncate text-sub"></span>
+    </div>
+    <button onclick="dismissAnnouncement()" class="ml-3 p-1 text-muted hover:text-ink rounded" aria-label="Dismiss">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTHENTICATION SCREEN (Google + Email/Password)                       -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-rail flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-sidebar border hairline rounded-lg p-6 sm:p-7">
+      <div class="flex items-center gap-2.5 mb-5">
+        <div class="w-9 h-9 rounded-lg accent-bg flex items-center justify-center text-white font-bold text-sm">OH</div>
+        <div>
+          <h1 class="text-base font-bold text-ink leading-tight">OmniHub 娛樂</h1>
+          <p class="text-xs text-muted">Chat, Watch &amp; Community</p>
+        </div>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 bg-rail p-1 rounded-md border hairline mb-5 text-xs font-medium">
+        <button id="auth-tab-login" onclick="setAuthTab('login')" class="py-1.5 rounded bg-card text-ink">Sign In</button>
+        <button id="auth-tab-register" onclick="setAuthTab('register')" class="py-1.5 rounded text-muted hover:text-ink">Create Account</button>
+      </div>
+
+      <!-- Google Sign-In -->
+      <button onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 bg-[#f2f3f5] hover:bg-white text-[#111214] font-semibold text-sm rounded-md flex items-center justify-center gap-2.5 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="flex items-center gap-3 my-4">
+        <div class="flex-1 h-px bg-white/10"></div>
+        <span class="text-[11px] text-muted uppercase">or email</span>
+        <div class="flex-1 h-px bg-white/10"></div>
+      </div>
+
+      <!-- Email/Password Form -->
+      <form onsubmit="handleEmailAuth(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-sub uppercase mb-1">Email</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none focus:border-[#5865f2]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-sub uppercase mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none focus:border-[#5865f2]" />
+        </div>
+        <div id="auth-error-box" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-md p-2.5"></div>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 accent-bg text-white font-semibold text-sm rounded-md transition">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ACCOUNT SUSPENDED (BANNED) SCREEN                                     -->
+  <!-- ===================================================================== -->
+  <div id="banned-screen" class="hidden fixed inset-0 z-50 bg-rail flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-sidebar border border-red-500/30 rounded-lg p-6 text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+      </div>
+      <h2 class="text-lg font-bold text-ink">Account Suspended</h2>
+      <p class="text-sm text-sub mt-2">Your access to OmniHub 娛樂 has been suspended by an administrator.</p>
+      <div id="banned-reason-box" class="hidden mt-3 p-3 rounded-md bg-rail border hairline text-xs text-muted text-left"></div>
+      <button onclick="handleSignOut()" class="mt-5 px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-md">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3-STEP DISCORD-STYLE ONBOARDING MODAL                                 -->
+  <!-- ===================================================================== -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-sidebar border hairline rounded-lg overflow-hidden">
+      <div class="h-1 bg-rail w-full">
+        <div id="ob-progress" class="h-full accent-bg transition-all duration-200" style="width:33.33%"></div>
+      </div>
+      <div class="p-6">
+        <!-- Step 1 -->
+        <div id="ob-step-1" class="space-y-4">
+          <div>
+            <div class="text-[11px] font-semibold uppercase text-muted">Step 1 of 3</div>
+            <h2 class="text-lg font-bold text-ink mt-0.5">Set up your profile</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <img id="ob-avatar-preview" src="" class="w-16 h-16 rounded-full object-cover bg-rail border hairline" />
+            <div>
+              <label class="inline-block cursor-pointer px-3 py-1.5 bg-card hover:bg-hover text-ink text-xs font-medium rounded-md border hairline">
+                Upload Avatar
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'ob-avatar')" />
+              </label>
+              <p class="text-[11px] text-muted mt-1">Auto-compressed for fast loading</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Display Name</label>
+            <input id="ob-displayname" type="text" maxlength="32" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none focus:border-[#5865f2]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Handle</label>
+            <div class="flex items-center bg-rail border hairline rounded-md px-3">
+              <span class="text-muted text-sm">@</span>
+              <input id="ob-handle" type="text" maxlength="24" class="w-full bg-transparent text-ink text-sm py-2 pl-1 focus:outline-none" />
+            </div>
+          </div>
+          <button onclick="setOnboardingStep(2)" class="w-full py-2.5 accent-bg text-white text-sm font-semibold rounded-md">Continue</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="ob-step-2" class="hidden space-y-4">
+          <div>
+            <div class="text-[11px] font-semibold uppercase text-muted">Step 2 of 3</div>
+            <h2 class="text-lg font-bold text-ink mt-0.5">Banner, Status &amp; Bio</h2>
+          </div>
+          <div class="rounded-md overflow-hidden border hairline bg-rail">
+            <div id="ob-banner-preview" class="h-20 w-full bg-cover bg-center" style="background-color:#5865f2"></div>
+            <div class="p-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input id="ob-banner-color" type="color" value="#5865f2" onchange="setObBannerColor(this.value)" class="w-7 h-7 bg-transparent border-0 cursor-pointer" />
+                <span class="text-xs text-muted">Banner Color</span>
+              </div>
+              <label class="cursor-pointer px-2.5 py-1 bg-card hover:bg-hover text-xs text-ink rounded border hairline">
+                Upload Image
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'ob-banner')" />
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Presence Status</label>
+            <select id="ob-status" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none">
+              <option value="online">Online</option>
+              <option value="idle">Idle</option>
+              <option value="dnd">Do Not Disturb</option>
+              <option value="invisible">Invisible</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">About Me</label>
+            <textarea id="ob-bio" rows="2" maxlength="180" placeholder="Write a short bio..." class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none resize-none"></textarea>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setOnboardingStep(1)" class="px-4 py-2 bg-card hover:bg-hover text-ink text-sm font-medium rounded-md border hairline">Back</button>
+            <button onclick="setOnboardingStep(3)" class="flex-1 py-2 accent-bg text-white text-sm font-semibold rounded-md">Continue</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="ob-step-3" class="hidden space-y-4">
+          <div>
+            <div class="text-[11px] font-semibold uppercase text-muted">Step 3 of 3</div>
+            <h2 class="text-lg font-bold text-ink mt-0.5">Interests &amp; Accent</h2>
+          </div>
+          <div id="ob-interests" class="flex flex-wrap gap-2"></div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-2">UI Accent Color</label>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="selectObAccent('#5865f2')" class="w-7 h-7 rounded-full bg-[#5865f2] border-2 border-white/20"></button>
+              <button type="button" onclick="selectObAccent('#23a55a')" class="w-7 h-7 rounded-full bg-[#23a55a] border-2 border-white/20"></button>
+              <button type="button" onclick="selectObAccent('#0ea5e9')" class="w-7 h-7 rounded-full bg-[#0ea5e9] border-2 border-white/20"></button>
+              <button type="button" onclick="selectObAccent('#e11d48')" class="w-7 h-7 rounded-full bg-[#e11d48] border-2 border-white/20"></button>
+              <button type="button" onclick="selectObAccent('#d97706')" class="w-7 h-7 rounded-full bg-[#d97706] border-2 border-white/20"></button>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="setOnboardingStep(2)" class="px-4 py-2 bg-card hover:bg-hover text-ink text-sm font-medium rounded-md border hairline">Back</button>
+            <button onclick="finishOnboarding()" class="flex-1 py-2 accent-bg text-white text-sm font-semibold rounded-md">Complete Setup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL (3-Pane Desktop + Responsive Mobile)           -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden flex-1 flex min-h-0 overflow-hidden relative">
+
+    <!-- 1. LEFT 68px ICON RAIL (Desktop) -->
+    <nav class="hidden md:flex w-[68px] bg-rail border-r hairline flex-col items-center py-3 gap-2 shrink-0 z-30">
+      <button onclick="switchMode('channels')" title="Channels (Discord)" id="rail-channels" class="rail-btn w-11 h-11 rounded-xl bg-sidebar hover:bg-card text-sub hover:text-ink flex items-center justify-center transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+      </button>
+      <button onclick="switchMode('dms')" title="Direct Messages (WhatsApp)" id="rail-dms" class="rail-btn w-11 h-11 rounded-xl bg-sidebar hover:bg-card text-sub hover:text-ink flex items-center justify-center transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button onclick="switchMode('feed')" title="Social Feed (Facebook)" id="rail-feed" class="rail-btn w-11 h-11 rounded-xl bg-sidebar hover:bg-card text-sub hover:text-ink flex items-center justify-center transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+      </button>
+      <button onclick="switchMode('watch')" title="Watch Hub (YouTube)" id="rail-watch" class="rail-btn w-11 h-11 rounded-xl bg-sidebar hover:bg-card text-sub hover:text-ink flex items-center justify-center transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      </button>
+
+      <!-- Admin Shield (Strictly for leolam6367@gmail.com & ianyfeature@gmail.com) -->
+      <button onclick="switchMode('admin')" title="Developer Admin Panel" id="rail-admin" class="hidden rail-btn w-11 h-11 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center transition mt-1">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </button>
+
+      <div class="mt-auto">
+        <button onclick="openProfileModal()" title="Profile Settings" class="relative block">
+          <img id="rail-avatar" src="" class="w-10 h-10 rounded-full object-cover bg-sidebar border hairline" />
+          <span id="rail-status-dot" class="w-3 h-3 rounded-full st-online border-2 border-rail absolute bottom-0 right-0"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 2. CONTEXTUAL SECONDARY SIDEBAR (Desktop + Mobile Slide Drawer) -->
+    <div id="mobile-backdrop" onclick="closeMobileDrawer()" class="hidden fixed inset-0 bg-black/60 z-30 md:hidden"></div>
+    <aside id="secondary-sidebar" class="hidden md:flex w-60 bg-sidebar border-r hairline flex-col shrink-0 z-40">
+      <div class="h-12 px-4 border-b hairline flex items-center justify-between shrink-0">
+        <span id="sidebar-heading" class="text-sm font-semibold text-ink truncate">OmniHub 娛樂</span>
+        <button onclick="closeMobileDrawer()" class="md:hidden text-muted hover:text-ink p-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="sidebar-body" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      <!-- Bottom User Strip -->
+      <div class="h-[52px] bg-[#18191c] border-t hairline px-2.5 flex items-center justify-between shrink-0">
+        <button onclick="openProfileModal()" class="flex items-center gap-2 min-w-0 flex-1 text-left p-1 rounded hover:bg-white/5">
+          <div class="relative shrink-0">
+            <img id="strip-avatar" src="" class="w-8 h-8 rounded-full object-cover bg-rail" />
+            <span id="strip-status-dot" class="w-2.5 h-2.5 rounded-full st-online border-2 border-[#18191c] absolute bottom-0 right-0"></span>
+          </div>
+          <div class="min-w-0">
+            <div id="strip-name" class="text-xs font-semibold text-ink truncate">User</div>
+            <div id="strip-handle" class="text-[11px] text-muted truncate">@user</div>
+          </div>
+        </button>
+        <button onclick="openProfileModal()" title="Settings" class="p-1.5 text-muted hover:text-ink rounded hover:bg-white/5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 3. MAIN WORKSPACE -->
+    <main class="flex-1 bg-workspace flex flex-col min-w-0 min-h-0">
+      <!-- Top Header -->
+      <header class="h-12 px-3 sm:px-4 border-b hairline bg-workspace flex items-center justify-between shrink-0 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="openMobileDrawer()" class="md:hidden p-1.5 text-sub hover:text-ink rounded">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span id="workspace-icon" class="text-muted shrink-0"></span>
+          <h1 id="workspace-title" class="text-sm font-semibold text-ink truncate">Channels</h1>
+          <span id="workspace-topic" class="hidden sm:inline text-xs text-muted truncate border-l hairline pl-2 ml-1"></span>
+          <span id="muted-pill" class="hidden shrink-0 px-2 py-0.5 rounded bg-red-500/15 text-red-400 text-[10px] font-semibold uppercase">Muted</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleMembersPane()" title="Toggle Members" class="p-1.5 text-sub hover:text-ink rounded hover:bg-white/5">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <div id="workspace-body" class="flex-1 flex flex-col min-h-0 overflow-hidden relative"></div>
+    </main>
+
+    <!-- 4. RIGHT MEMBERS SIDEBAR -->
+    <aside id="members-pane" class="hidden lg:flex w-60 bg-sidebar border-l hairline flex-col shrink-0">
+      <div class="h-12 px-4 border-b hairline flex items-center justify-between shrink-0">
+        <span class="text-xs font-semibold uppercase tracking-wide text-muted">Members</span>
+        <span id="members-total" class="text-xs text-sub font-medium">0</span>
+      </div>
+      <div id="members-list" class="flex-1 overflow-y-auto p-3 space-y-4"></div>
+    </aside>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav id="mobile-bottom-nav" class="hidden md:hidden h-14 bg-rail border-t hairline grid grid-cols-5 shrink-0 z-30">
+    <button onclick="switchMode('channels')" id="mob-channels" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-muted text-[10px]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+      <span>Chat</span>
+    </button>
+    <button onclick="switchMode('dms')" id="mob-dms" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-muted text-[10px]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>DMs</span>
+    </button>
+    <button onclick="switchMode('feed')" id="mob-feed" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-muted text-[10px]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Z"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+      <span>Feed</span>
+    </button>
+    <button onclick="switchMode('watch')" id="mob-watch" class="mob-btn flex flex-col items-center justify-center gap-0.5 text-muted text-[10px]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      <span>Watch</span>
+    </button>
+    <button onclick="openProfileModal()" class="flex flex-col items-center justify-center gap-0.5 text-muted text-[10px]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- PROFILE CUSTOMIZATION MODAL (With Live Side-by-Side Preview)          -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('profile-modal')">
+    <div class="w-full max-w-2xl bg-sidebar border hairline rounded-lg overflow-hidden">
+      <div class="px-5 py-3.5 border-b hairline flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-ink">Profile Settings</h3>
+        <button onclick="closeModal('profile-modal')" class="text-muted hover:text-ink"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5 max-h-[75vh] overflow-y-auto">
+        <!-- Form -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Display Name</label>
+            <input id="prof-name" type="text" oninput="renderProfileLivePreview()" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Handle</label>
+            <input id="prof-handle" type="text" oninput="renderProfileLivePreview()" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Status</label>
+            <select id="prof-status" onchange="renderProfileLivePreview()" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none">
+              <option value="online">Online</option>
+              <option value="idle">Idle</option>
+              <option value="dnd">Do Not Disturb</option>
+              <option value="invisible">Invisible</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Bio</label>
+            <textarea id="prof-bio" rows="2" oninput="renderProfileLivePreview()" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none resize-none"></textarea>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <label class="cursor-pointer px-3 py-1.5 bg-card hover:bg-hover text-xs text-ink rounded-md border hairline">
+              Upload Avatar
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'prof-avatar')" />
+            </label>
+            <label class="cursor-pointer px-3 py-1.5 bg-card hover:bg-hover text-xs text-ink rounded-md border hairline">
+              Upload Banner
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'prof-banner')" />
+            </label>
+            <input id="prof-banner-color" type="color" onchange="tempProfBannerImg=''; renderProfileLivePreview()" title="Banner Color" class="w-8 h-8 bg-transparent border-0 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1.5">Accent Color</label>
+            <div class="flex gap-2">
+              <button type="button" onclick="setProfAccent('#5865f2')" class="w-6 h-6 rounded-full bg-[#5865f2] border border-white/20"></button>
+              <button type="button" onclick="setProfAccent('#23a55a')" class="w-6 h-6 rounded-full bg-[#23a55a] border border-white/20"></button>
+              <button type="button" onclick="setProfAccent('#0ea5e9')" class="w-6 h-6 rounded-full bg-[#0ea5e9] border border-white/20"></button>
+              <button type="button" onclick="setProfAccent('#e11d48')" class="w-6 h-6 rounded-full bg-[#e11d48] border border-white/20"></button>
+              <button type="button" onclick="setProfAccent('#d97706')" class="w-6 h-6 rounded-full bg-[#d97706] border border-white/20"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview Card -->
+        <div>
+          <div class="text-[11px] font-semibold uppercase text-muted mb-2">Live Preview</div>
+          <div id="prof-live-preview" class="rounded-lg overflow-hidden bg-rail border hairline"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-rail border-t hairline flex items-center justify-between">
+        <button onclick="handleSignOut()" class="text-xs font-medium text-red-400 hover:text-red-300">Sign Out</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('profile-modal')" class="px-3.5 py-1.5 bg-card hover:bg-hover text-xs font-medium text-ink rounded-md border hairline">Cancel</button>
+          <button onclick="saveProfileSettings()" class="px-4 py-1.5 accent-bg text-xs font-semibold text-white rounded-md">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DISCORD-STYLE USER PROFILE POPOUT CARD                                -->
+  <!-- ===================================================================== -->
+  <div id="user-popout-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('user-popout-modal')">
+    <div id="user-popout-body" class="w-full max-w-xs bg-rail border hairline rounded-lg overflow-hidden"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NEW DM MODAL                                                          -->
+  <!-- ===================================================================== -->
+  <div id="new-dm-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('new-dm-modal')">
+    <div class="w-full max-w-sm bg-sidebar border hairline rounded-lg overflow-hidden">
+      <div class="px-4 py-3 border-b hairline flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-ink">New Direct Message</h3>
+        <button onclick="closeModal('new-dm-modal')" class="text-muted hover:text-ink"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="p-3 border-b hairline">
+        <input id="new-dm-search" type="text" oninput="renderNewDmUsers()" placeholder="Search users..." class="w-full bg-rail text-ink text-xs rounded-md px-3 py-2 border hairline focus:outline-none" />
+      </div>
+      <div id="new-dm-list" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- UPLOAD VIDEO MODAL                                                    -->
+  <!-- ===================================================================== -->
+  <div id="upload-video-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal('upload-video-modal')">
+    <div class="w-full max-w-md bg-sidebar border hairline rounded-lg overflow-hidden">
+      <div class="px-5 py-3.5 border-b hairline flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-ink">Upload Video</h3>
+        <button onclick="closeModal('upload-video-modal')" class="text-muted hover:text-ink"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Title</label>
+          <input id="vid-title" type="text" placeholder="Video title" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-sub mb-1">YouTube URL or Direct MP4/WebM URL</label>
+          <input id="vid-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Category</label>
+            <select id="vid-cat" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none">
+              <option>Entertainment</option>
+              <option>Gaming</option>
+              <option>Music</option>
+              <option>Anime</option>
+              <option>Memes</option>
+              <option>Tech</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Custom Thumbnail</label>
+            <label class="cursor-pointer flex items-center justify-center w-full py-2 bg-rail hover:bg-card text-xs text-sub rounded-md border hairline">
+              <span id="vid-thumb-status">Optional Image</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'vid-thumb')" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-sub mb-1">Description</label>
+          <textarea id="vid-desc" rows="2" placeholder="Optional description..." class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none resize-none"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-rail border-t hairline flex justify-end gap-2">
+        <button onclick="closeModal('upload-video-modal')" class="px-3.5 py-1.5 bg-card text-xs font-medium text-ink rounded-md border hairline">Cancel</button>
+        <button onclick="publishVideo()" class="px-4 py-1.5 accent-bg text-xs font-semibold text-white rounded-md">Publish Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- IMAGE LIGHTBOX MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="closeModal('lightbox-modal')">
+    <img id="lightbox-img" src="" class="max-w-full max-h-[90vh] object-contain rounded" />
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BAN REASON MODAL (Admin)                                              -->
+  <!-- ===================================================================== -->
+  <div id="ban-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('ban-modal')">
+    <div class="w-full max-w-sm bg-sidebar border hairline rounded-lg overflow-hidden">
+      <div class="px-4 py-3 border-b hairline flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-ink">Suspend User</h3>
+        <button onclick="closeModal('ban-modal')" class="text-muted hover:text-ink"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p id="ban-target-label" class="text-xs text-sub"></p>
+        <input id="ban-reason-input" type="text" placeholder="Reason (optional)" class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none" />
+      </div>
+      <div class="px-4 py-3 bg-rail border-t hairline flex justify-end gap-2">
+        <button onclick="closeModal('ban-modal')" class="px-3 py-1.5 bg-card text-xs text-ink rounded-md border hairline">Cancel</button>
+        <button onclick="confirmBanUser()" class="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-xs font-semibold text-white rounded-md">Confirm Ban</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST CONTAINER                                                       -->
+  <!-- ===================================================================== -->
+  <div id="toast-root" class="fixed bottom-16 md:bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE v10.12.2 MODULAR SDK & APPLICATION LOGIC                     -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      addDoc,
+      collection,
+      onSnapshot,
+      arrayUnion,
+      arrayRemove,
+      increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE CONFIG (Spark Plan Only)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxgmQiCZumFQp74Lg0jdOm-sWyfhTHG1k",
+      authDomain: "omnihubentertament.firebaseapp.com",
+      projectId: "omnihubentertament",
+      storageBucket: "omnihubentertament.firebasestorage.app",
+      messagingSenderId: "921287277718",
+      appId: "1:921287277718:web:9db9f557aefe99951796b7",
+      measurementId: "G-1MCH7TNHQF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // =========================================================================
+    // 2. STATE & CONSTANTS
+    // =========================================================================
+    const ADMIN_EMAILS = ['leolam6367@gmail.com', 'ianyfeature@gmail.com'];
+    const INTEREST_TAGS = ['Gaming', 'Anime', 'Music', 'Memes', 'Tech', 'Movies', '娛樂', 'Sports'];
+    const REACTIONS = ['👍', '❤️', '😂', '🔥'];
+
+    let authTab = 'login';
+    let currentUser = null;
+    let currentProfile = null;
+    let currentMode = 'channels'; // channels | dms | feed | watch | admin
+    let activeChannelId = null;
+    let activeDmUserId = null;
+    let activeWatchVideoId = null;
+    let watchSearch = '';
+    let watchCategory = 'All';
+    let adminTab = 'users'; // users | channels | announcement | content
+    let adminUserSearch = '';
+    let pendingBanUid = null;
+    let dismissedAnnouncementTs = 0;
+
+    // Live Firestore Caches
+    let usersMap = {};
+    let channelsList = [];
+    let channelMessages = [];
+    let dmThreads = [];
+    let dmMessages = [];
+    let postsList = [];
+    let videosList = [];
+    let globalAnnouncement = null;
+
+    // Unsubscribers
+    let globalUnsubs = [];
+    let channelMsgUnsub = null;
+    let dmMsgUnsub = null;
+
+    // Temp Form / Media State
+    let tempObAvatar = '';
+    let tempObBannerColor = '#5865f2';
+    let tempObBannerImg = '';
+    let tempObInterests = [];
+    let tempObAccent = '#5865f2';
+
+    let tempProfAvatar = '';
+    let tempProfBannerImg = '';
+    let tempProfAccent = '#5865f2';
+
+    let tempChatImg = '';
+    let tempDmImg = '';
+    let tempPostImg = '';
+    let tempVidThumb = '';
+    let chatReplyTarget = null;
+
+    function isAdminUser() {
+      return !!(currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase()));
+    }
+
+    // =========================================================================
+    // 3. CLIENT-SIDE IMAGE COMPRESSOR (< 200KB Base64 for Firestore Spark Plan)
+    // =========================================================================
+    async function compressImage(file, maxWidth = 900, initialQuality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image format'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            let q = initialQuality;
+            let dataUrl = canvas.toDataURL('image/jpeg', q);
+            // 200KB binary ≈ 266,000 base64 chars
+            while (dataUrl.length > 265000 && q > 0.2) {
+              q -= 0.08;
+              dataUrl = canvas.toDataURL('image/jpeg', q);
+            }
+            resolve(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleImageFile = async (e, target) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const maxW = target.includes('avatar') ? 256 : 900;
+        const b64 = await compressImage(file, maxW, 0.72);
+        if (target === 'ob-avatar') {
+          tempObAvatar = b64;
+          document.getElementById('ob-avatar-preview').src = b64;
+        } else if (target === 'ob-banner') {
+          tempObBannerImg = b64;
+          document.getElementById('ob-banner-preview').style.backgroundImage = `url(${b64})`;
+        } else if (target === 'prof-avatar') {
+          tempProfAvatar = b64;
+          renderProfileLivePreview();
+        } else if (target === 'prof-banner') {
+          tempProfBannerImg = b64;
+          renderProfileLivePreview();
+        } else if (target === 'vid-thumb') {
+          tempVidThumb = b64;
+          document.getElementById('vid-thumb-status').textContent = 'Image Ready';
+        } else if (target === 'chat-img') {
+          tempChatImg = b64;
+          const el = document.getElementById('chat-img-bar');
+          if (el) {
+            el.classList.remove('hidden');
+            el.innerHTML = `<span class="text-xs text-sub">Image attached</span><button type="button" onclick="clearChatImg()" class="text-xs text-red-400 hover:underline">Remove</button>`;
+          }
+        } else if (target === 'dm-img') {
+          tempDmImg = b64;
+          const el = document.getElementById('dm-img-bar');
+          if (el) {
+            el.classList.remove('hidden');
+            el.innerHTML = `<span class="text-xs text-sub">Image attached</span><button type="button" onclick="clearDmImg()" class="text-xs text-red-400 hover:underline">Remove</button>`;
+          }
+        } else if (target === 'post-img') {
+          tempPostImg = b64;
+          const el = document.getElementById('post-img-preview');
+          if (el) {
+            el.classList.remove('hidden');
+            el.innerHTML = `<img src="${b64}" class="max-h-56 rounded border hairline" /><button type="button" onclick="clearPostImg()" class="mt-1.5 text-xs text-red-400 hover:underline">Remove image</button>`;
+          }
+        }
+        toast('Image compressed and attached');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+      e.target.value = '';
+    };
+
+    // =========================================================================
+    // 4. AUTHENTICATION
+    // =========================================================================
+    window.setAuthTab = (tab) => {
+      authTab = tab;
+      document.getElementById('auth-tab-login').className = tab === 'login' ? 'py-1.5 rounded bg-card text-ink' : 'py-1.5 rounded text-muted hover:text-ink';
+      document.getElementById('auth-tab-register').className = tab === 'register' ? 'py-1.5 rounded bg-card text-ink' : 'py-1.5 rounded text-muted hover:text-ink';
+      document.getElementById('auth-submit-btn').textContent = tab === 'login' ? 'Sign In' : 'Create Account';
+      document.getElementById('auth-error-box').classList.add('hidden');
+    };
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    window.handleGoogleSignIn = async () => {
+      document.getElementById('auth-error-box').classList.add('hidden');
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        if (err.code === 'auth/unauthorized-domain') {
+          showAuthError('Domain not authorized. Add this domain in Firebase Console -> Authentication -> Settings -> Authorized domains.');
+        } else {
+          showAuthError(err.message.replace('Firebase: ', ''));
+        }
+      }
+    };
+
+    window.handleEmailAuth = async (e) => {
+      e.preventDefault();
+      document.getElementById('auth-error-box').classList.add('hidden');
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-password').value;
+      try {
+        if (authTab === 'login') {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        showAuthError(err.message.replace('Firebase: ', ''));
+      }
+    };
+
+    window.handleSignOut = async () => {
+      cleanupListeners();
+      await signOut(auth);
+      currentUser = null;
+      currentProfile = null;
+      closeModal('profile-modal');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      document.getElementById('banned-screen').classList.add('hidden');
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    };
+
+    function cleanupListeners() {
+      globalUnsubs.forEach(u => u());
+      globalUnsubs = [];
+      if (channelMsgUnsub) { channelMsgUnsub(); channelMsgUnsub = null; }
+      if (dmMsgUnsub) { dmMsgUnsub(); dmMsgUnsub = null; }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('mobile-bottom-nav').classList.add('hidden');
+        return;
+      }
+      currentUser = user;
+      document.getElementById('auth-screen').classList.add('hidden');
+
+      try {
+        const ref = doc(db, 'users', user.uid);
+        const snap = await getDoc(ref);
+        if (!snap.exists() || !snap.data().onboarded) {
+          initOnboarding(user);
+        } else {
+          currentProfile = { uid: user.uid, ...snap.data() };
+          if (isAdminUser() && !currentProfile.isAdmin) {
+            await updateDoc(ref, { isAdmin: true });
+            currentProfile.isAdmin = true;
+          }
+          bootApp();
+        }
+      } catch (err) {
+        toast('Firestore access error: ' + err.code, 'error');
+      }
+    });
+
+    // =========================================================================
+    // 5. 3-STEP ONBOARDING
+    // =========================================================================
+    function initOnboarding(user) {
+      const baseName = user.displayName || (user.email || 'user').split('@')[0];
+      tempObAvatar = user.photoURL || makeFallbackAvatar(baseName);
+      document.getElementById('ob-avatar-preview').src = tempObAvatar;
+      document.getElementById('ob-displayname').value = baseName;
+      document.getElementById('ob-handle').value = baseName.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      document.getElementById('ob-interests').innerHTML = INTEREST_TAGS.map(t => `
+        <button type="button" onclick="toggleObInterest('${t}', this)" class="px-3 py-1.5 rounded-md text-xs font-medium bg-rail text-sub border hairline hover:text-ink">${t}</button>
+      `).join('');
+      setOnboardingStep(1);
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+
+    window.setOnboardingStep = (step) => {
+      [1, 2, 3].forEach(s => document.getElementById(`ob-step-${s}`).classList.toggle('hidden', s !== step));
+      document.getElementById('ob-progress').style.width = `${step * 33.33}%`;
+    };
+
+    window.setObBannerColor = (hex) => {
+      tempObBannerColor = hex;
+      tempObBannerImg = '';
+      const el = document.getElementById('ob-banner-preview');
+      el.style.backgroundImage = 'none';
+      el.style.backgroundColor = hex;
+    };
+
+    window.toggleObInterest = (tag, btn) => {
+      if (tempObInterests.includes(tag)) {
+        tempObInterests = tempObInterests.filter(x => x !== tag);
+        btn.className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-rail text-sub border hairline hover:text-ink';
+      } else {
+        tempObInterests.push(tag);
+        btn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold accent-bg text-white border border-transparent';
+      }
+    };
+
+    window.selectObAccent = (hex) => {
+      tempObAccent = hex;
+      applyAccent(hex);
+    };
+
+    window.finishOnboarding = async () => {
+      if (!currentUser) return;
+      const adminFlag = isAdminUser();
+      const profile = {
+        uid: currentUser.uid,
+        email: currentUser.email || '',
+        displayName: document.getElementById('ob-displayname').value.trim() || 'User',
+        handle: (document.getElementById('ob-handle').value.trim() || 'user').toLowerCase().replace(/[^a-z0-9_]/g, ''),
+        avatar: tempObAvatar,
+        bannerColor: tempObBannerColor,
+        bannerImg: tempObBannerImg,
+        bio: document.getElementById('ob-bio').value.trim(),
+        status: document.getElementById('ob-status').value,
+        interests: tempObInterests,
+        accentColor: tempObAccent,
+        isAdmin: adminFlag,
+        isVip: adminFlag,
+        banned: false,
+        banReason: '',
+        muted: false,
+        onboarded: true,
+        createdAt: Date.now()
+      };
+      try {
+        await setDoc(doc(db, 'users', currentUser.uid), profile, { merge: true });
+        currentProfile = profile;
+        document.getElementById('onboarding-modal').classList.add('hidden');
+        bootApp();
+      } catch (err) {
+        toast('Failed to save profile: ' + err.message, 'error');
+      }
+    };
+
+    // =========================================================================
+    // 6. BOOT & REAL-TIME LISTENERS
+    // =========================================================================
+    function bootApp() {
+      if (currentProfile.banned) {
+        showBannedScreen(currentProfile.banReason);
+        return;
+      }
+      if (currentProfile.accentColor) applyAccent(currentProfile.accentColor);
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+      syncUserChrome();
+      startListeners();
+      switchMode('channels');
+    }
+
+    function showBannedScreen(reason) {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('mobile-bottom-nav').classList.add('hidden');
+      const rBox = document.getElementById('banned-reason-box');
+      if (reason) {
+        rBox.textContent = 'Reason: ' + reason;
+        rBox.classList.remove('hidden');
+      } else {
+        rBox.classList.add('hidden');
+      }
+      document.getElementById('banned-screen').classList.remove('hidden');
+    }
+
+    function syncUserChrome() {
+      if (!currentProfile) return;
+      const av = currentProfile.avatar || makeFallbackAvatar(currentProfile.displayName);
+      document.getElementById('rail-avatar').src = av;
+      document.getElementById('strip-avatar').src = av;
+      document.getElementById('strip-name').textContent = currentProfile.displayName || 'User';
+      document.getElementById('strip-handle').textContent = '@' + (currentProfile.handle || 'user');
+      const stClass = `st-${currentProfile.status || 'online'}`;
+      document.getElementById('rail-status-dot').className = `w-3 h-3 rounded-full ${stClass} border-2 border-rail absolute bottom-0 right-0`;
+      document.getElementById('strip-status-dot').className = `w-2.5 h-2.5 rounded-full ${stClass} border-2 border-[#18191c] absolute bottom-0 right-0`;
+      document.getElementById('rail-admin').classList.toggle('hidden', !isAdminUser());
+      document.getElementById('muted-pill').classList.toggle('hidden', !currentProfile.muted);
+    }
+
+    function startListeners() {
+      cleanupListeners();
+
+      // Users
+      globalUnsubs.push(onSnapshot(collection(db, 'users'), (snap) => {
+        usersMap = {};
+        snap.forEach(d => { usersMap[d.id] = { uid: d.id, ...d.data() }; });
+        if (currentUser && usersMap[currentUser.uid]) {
+          currentProfile = usersMap[currentUser.uid];
+          syncUserChrome();
+          if (currentProfile.banned) showBannedScreen(currentProfile.banReason);
+        }
+        renderMembersPane();
+        if (currentMode === 'dms') renderSidebar();
+        if (currentMode === 'admin') renderAdminWorkspace();
+      }, err => console.error('users:', err)));
+
+      // Channels
+      globalUnsubs.push(onSnapshot(collection(db, 'channels'), (snap) => {
+        channelsList = [];
+        snap.forEach(d => channelsList.push({ id: d.id, ...d.data() }));
+        channelsList.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        if (channelsList.length && (!activeChannelId || !channelsList.find(c => c.id === activeChannelId))) {
+          activeChannelId = channelsList[0].id;
+          if (currentMode === 'channels') renderChannelsWorkspace();
+        }
+        if (currentMode === 'channels') renderSidebar();
+        if (currentMode === 'admin') renderAdminWorkspace();
+      }, err => console.error('channels:', err)));
+
+      // DMs metadata
+      globalUnsubs.push(onSnapshot(collection(db, 'dms'), (snap) => {
+        dmThreads = [];
+        snap.forEach(d => {
+          const data = d.data();
+          if (Array.isArray(data.participants) && data.participants.includes(currentUser.uid)) {
+            dmThreads.push({ id: d.id, ...data });
+          }
+        });
+        dmThreads.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (currentMode === 'dms') renderSidebar();
+      }, err => console.error('dms:', err)));
+
+      // Posts
+      globalUnsubs.push(onSnapshot(collection(db, 'posts'), (snap) => {
+        postsList = [];
+        snap.forEach(d => postsList.push({ id: d.id, ...d.data() }));
+        postsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (currentMode === 'feed') renderPostsList();
+        if (currentMode === 'admin') renderAdminWorkspace();
+      }, err => console.error('posts:', err)));
+
+      // Videos
+      globalUnsubs.push(onSnapshot(collection(db, 'videos'), (snap) => {
+        videosList = [];
+        snap.forEach(d => videosList.push({ id: d.id, ...d.data() }));
+        videosList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (currentMode === 'watch') {
+          if (activeWatchVideoId) renderWatchTheater(activeWatchVideoId);
+          else renderWatchGrid();
+        }
+        if (currentMode === 'admin') renderAdminWorkspace();
+      }, err => console.error('videos:', err)));
+
+      // Global Announcement
+      globalUnsubs.push(onSnapshot(doc(db, 'announcements', 'global'), (snap) => {
+        globalAnnouncement = snap.exists() ? snap.data() : null;
+        const bar = document.getElementById('global-announcement-bar');
+        if (globalAnnouncement && globalAnnouncement.active && globalAnnouncement.text && globalAnnouncement.updatedAt !== dismissedAnnouncementTs) {
+          document.getElementById('global-announcement-text').textContent = globalAnnouncement.text;
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      }, err => console.error('announcement:', err)));
+    }
+
+    window.dismissAnnouncement = () => {
+      if (globalAnnouncement) dismissedAnnouncementTs = globalAnnouncement.updatedAt || Date.now();
+      document.getElementById('global-announcement-bar').classList.add('hidden');
+    };
+
+    // =========================================================================
+    // 7. NAVIGATION & SIDEBARS
+    // =========================================================================
+    window.switchMode = (mode) => {
+      if (mode === 'admin' && !isAdminUser()) {
+        toast('Admin access required', 'error');
+        return;
+      }
+      currentMode = mode;
+      activeWatchVideoId = null;
+      closeMobileDrawer();
+
+      document.querySelectorAll('.rail-btn').forEach(b => {
+        b.classList.remove('accent-bg', 'text-white');
+        if (b.id !== 'rail-admin') b.classList.add('bg-sidebar', 'text-sub');
+      });
+      const activeRail = document.getElementById(`rail-${mode}`);
+      if (activeRail && mode !== 'admin') {
+        activeRail.classList.remove('bg-sidebar', 'text-sub');
+        activeRail.classList.add('accent-bg', 'text-white');
+      }
+
+      document.querySelectorAll('.mob-btn').forEach(b => b.classList.remove('text-ink'));
+      const activeMob = document.getElementById(`mob-${mode}`);
+      if (activeMob) activeMob.classList.add('text-ink');
+
+      renderSidebar();
+      if (mode === 'channels') renderChannelsWorkspace();
+      else if (mode === 'dms') renderDmsWorkspace();
+      else if (mode === 'feed') renderFeedWorkspace();
+      else if (mode === 'watch') renderWatchWorkspace();
+      else if (mode === 'admin') renderAdminWorkspace();
+    };
+
+    function renderSidebar() {
+      const heading = document.getElementById('sidebar-heading');
+      const body = document.getElementById('sidebar-body');
+
+      if (currentMode === 'channels') {
+        heading.textContent = 'OmniHub Channels';
+        if (!channelsList.length) {
+          body.innerHTML = `
+            <div class="p-3 text-xs text-muted space-y-2.5">
+              <p>No channels created yet.</p>
+              ${isAdminUser() ? `<button onclick="initDefaultChannels()" class="w-full py-2 accent-bg text-white font-semibold rounded-md">Initialize Default Channels</button>` : ''}
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="px-2 py-1 text-[11px] font-semibold uppercase text-muted">Text Channels</div>
+            ${channelsList.map(ch => `
+              <button onclick="selectChannel('${ch.id}')" class="w-full text-left px-2.5 py-1.5 rounded-md text-sm flex items-center gap-2 transition ${activeChannelId===ch.id?'bg-hover text-ink font-medium':'text-muted hover:bg-card hover:text-sub'}">
+                <span class="text-muted font-mono">#</span>
+                <span class="truncate">${escapeHtml(ch.name)}</span>
+              </button>
+            `).join('')}
+          `;
+        }
+      } else if (currentMode === 'dms') {
+        heading.textContent = 'Direct Messages';
+        body.innerHTML = `
+          <button onclick="openNewDmModal()" class="w-full mb-2 py-1.5 px-3 bg-card hover:bg-hover text-ink text-xs font-medium rounded-md border hairline flex items-center justify-center gap-1.5">
+            <span>+ New Chat</span>
+          </button>
+          <div class="px-2 py-1 text-[11px] font-semibold uppercase text-muted">Conversations</div>
+          ${!dmThreads.length ? '<p class="px-2 py-2 text-xs text-muted">No conversations yet.</p>' : dmThreads.map(t => {
+            const otherUid = t.participants.find(id => id !== currentUser.uid);
+            const u = usersMap[otherUid] || { displayName: 'User', avatar: makeFallbackAvatar('U'), status: 'offline' };
+            return `
+              <button onclick="openDmWith('${otherUid}')" class="w-full text-left px-2 py-1.5 rounded-md flex items-center gap-2.5 transition ${activeDmUserId===otherUid?'bg-hover text-ink':'text-sub hover:bg-card'}">
+                <div class="relative shrink-0">
+                  <img src="${u.avatar || makeFallbackAvatar(u.displayName)}" class="w-8 h-8 rounded-full object-cover bg-rail" />
+                  <span class="w-2.5 h-2.5 rounded-full st-${u.status||'offline'} border-2 border-sidebar absolute bottom-0 right-0"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-medium truncate">${escapeHtml(u.displayName)}</div>
+                  <div class="text-[11px] text-muted truncate">${escapeHtml(t.lastMessage || 'Start chatting')}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        `;
+      } else if (currentMode === 'feed') {
+        heading.textContent = 'Social Feed';
+        body.innerHTML = `
+          <div class="p-2.5 text-xs text-muted space-y-2">
+            <p class="text-sub font-medium">Community Feed</p>
+            <p>Post updates, share compressed photos, or embed YouTube/MP4 links.</p>
+          </div>
+        `;
+      } else if (currentMode === 'watch') {
+        heading.textContent = 'Watch Hub 娛樂';
+        const cats = ['All', 'Entertainment', 'Gaming', 'Music', 'Anime', 'Memes', 'Tech'];
+        body.innerHTML = `
+          <button onclick="openModal('upload-video-modal')" class="w-full mb-2 py-1.5 px-3 accent-bg text-white text-xs font-semibold rounded-md">+ Upload Video</button>
+          <div class="px-2 py-1 text-[11px] font-semibold uppercase text-muted">Categories</div>
+          ${cats.map(c => `
+            <button onclick="watchCategory='${c}'; activeWatchVideoId=null; renderSidebar(); renderWatchWorkspace();" class="w-full text-left px-2.5 py-1.5 rounded-md text-xs transition ${watchCategory===c?'bg-hover text-ink font-semibold':'text-muted hover:bg-card hover:text-sub'}">${c}</button>
+          `).join('')}
+        `;
+      } else if (currentMode === 'admin') {
+        heading.textContent = 'Developer Admin';
+        const tabs = [
+          ['users', 'User Management'],
+          ['channels', 'Channel Manager'],
+          ['announcement', 'Global Announcement'],
+          ['content', 'Content Moderation']
+        ];
+        body.innerHTML = tabs.map(([id, label]) => `
+          <button onclick="adminTab='${id}'; renderSidebar(); renderAdminWorkspace();" class="w-full text-left px-2.5 py-2 rounded-md text-xs font-medium transition ${adminTab===id?'bg-hover text-ink':'text-muted hover:bg-card hover:text-sub'}">${label}</button>
+        `).join('');
+      }
+    }
+
+    function renderMembersPane() {
+      const all = Object.values(usersMap).filter(u => !u.banned);
+      document.getElementById('members-total').textContent = all.length;
+      const online = all.filter(u => u.status !== 'offline' && u.status !== 'invisible');
+      const offline = all.filter(u => u.status === 'offline' || u.status === 'invisible');
+
+      const section = (title, list) => !list.length ? '' : `
+        <div>
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-muted mb-1.5">${title} — ${list.length}</div>
+          <div class="space-y-0.5">
+            ${list.map(u => `
+              <button onclick="openUserPopout('${u.uid}')" class="w-full flex items-center gap-2.5 p-1.5 rounded-md hover:bg-card text-left transition">
+                <div class="relative shrink-0">
+                  <img src="${u.avatar || makeFallbackAvatar(u.displayName)}" class="w-8 h-8 rounded-full object-cover bg-rail" />
+                  <span class="w-2.5 h-2.5 rounded-full st-${u.status||'online'} border-2 border-sidebar absolute bottom-0 right-0"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-medium truncate flex items-center gap-1 ${u.isAdmin?'text-amber-400':u.isVip?'text-sky-400':'text-ink'}">
+                    <span class="truncate">${escapeHtml(u.displayName)}</span>
+                    ${u.isAdmin ? '<span class="text-[9px] px-1 py-0.2 rounded bg-amber-500/15 text-amber-400 font-semibold">ADMIN</span>' : u.isVip ? '<span class="text-[9px] px-1 py-0.2 rounded bg-sky-500/15 text-sky-400 font-semibold">VIP</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-muted truncate">@${escapeHtml(u.handle || 'user')}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('members-list').innerHTML =
+        section('Online', online) + section('Offline', offline);
+    }
+
+    // =========================================================================
+    // 8. DISCORD-STYLE CHANNELS
+    // =========================================================================
+    window.initDefaultChannels = async () => {
+      if (!isAdminUser()) return;
+      const defaults = [
+        { id: 'general', name: 'general', topic: 'General community discussion' },
+        { id: 'entertainment', name: 'entertainment', topic: 'Movies, music, anime & 娛樂' },
+        { id: 'memes', name: 'memes', topic: 'Share memes and jokes' },
+        { id: 'media', name: 'media', topic: 'Images, clips and creative drops' }
+      ];
+      for (const ch of defaults) {
+        await setDoc(doc(db, 'channels', ch.id), { name: ch.name, topic: ch.topic, createdAt: Date.now() }, { merge: true });
+      }
+      toast('Default channels initialized');
+    };
+
+    window.selectChannel = (id) => {
+      activeChannelId = id;
+      chatReplyTarget = null;
+      closeMobileDrawer();
+      renderSidebar();
+      renderChannelsWorkspace();
+    };
+
+    function renderChannelsWorkspace() {
+      const ch = channelsList.find(c => c.id === activeChannelId);
+      document.getElementById('workspace-icon').innerHTML = '<span class="font-mono text-base">#</span>';
+      document.getElementById('workspace-title').textContent = ch ? ch.name : 'Channels';
+      document.getElementById('workspace-topic').textContent = ch?.topic || '';
+
+      const body = document.getElementById('workspace-body');
+      if (!ch) {
+        body.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-6 text-center text-muted text-sm">
+          <p>No channel selected.</p>
+          ${isAdminUser() ? `<button onclick="initDefaultChannels()" class="mt-3 px-4 py-2 accent-bg text-white text-xs font-semibold rounded-md">Initialize Default Channels</button>` : ''}
+        </div>`;
+        return;
+      }
+
+      const muted = !!currentProfile.muted;
+      body.innerHTML = `
+        <div id="channel-msgs" class="flex-1 overflow-y-auto px-4 py-4 space-y-3"></div>
+        <div id="chat-reply-bar" class="hidden mx-4 px-3 py-1.5 bg-card border-x border-t hairline rounded-t-md flex items-center justify-between text-xs text-sub">
+          <span id="chat-reply-text" class="truncate"></span>
+          <button onclick="cancelChatReply()" class="text-muted hover:text-ink ml-2">Cancel</button>
+        </div>
+        <div id="chat-img-bar" class="hidden mx-4 px-3 py-1.5 bg-card border-x border-t hairline rounded-t-md flex items-center justify-between"></div>
+        <div class="px-4 pb-4 pt-1 shrink-0">
+          <form onsubmit="sendChannelMessage(event)" class="bg-[#383a40] rounded-lg px-3 py-2 flex items-center gap-2 border hairline">
+            <label class="cursor-pointer text-sub hover:text-ink p-1 ${muted?'pointer-events-none opacity-40':''}" title="Attach image">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'chat-img')" />
+            </label>
+            <input id="chat-input" type="text" ${muted?'disabled':''} placeholder="${muted?'You are muted and cannot send messages.':'Message #' + escapeHtml(ch.name)}" class="flex-1 bg-transparent text-sm text-ink placeholder-muted focus:outline-none" />
+            <button type="submit" ${muted?'disabled':''} class="px-3 py-1 accent-bg text-white text-xs font-semibold rounded-md disabled:opacity-40">Send</button>
+          </form>
+        </div>
+      `;
+
+      if (channelMsgUnsub) channelMsgUnsub();
+      channelMsgUnsub = onSnapshot(collection(db, 'channels', activeChannelId, 'messages'), (snap) => {
+        channelMessages = [];
+        snap.forEach(d => channelMessages.push({ id: d.id, ...d.data() }));
+        channelMessages.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        renderChannelMessages();
+      }, err => console.error('channel msgs:', err));
+    }
+
+    function renderChannelMessages() {
+      const box = document.getElementById('channel-msgs');
+      if (!box) return;
+      if (!channelMessages.length) {
+        box.innerHTML = `<div class="py-12 text-center text-xs text-muted">Beginning of #${escapeHtml(activeChannelId)}. Send the first message.</div>`;
+        return;
+      }
+
+      const admin = isAdminUser();
+      box.innerHTML = channelMessages.map(m => {
+        const canDel = m.authorId === currentUser.uid || admin;
+        const reactions = m.reactions || {};
+        return `
+          <div class="group flex items-start gap-3 hover:bg-[#2e3035] px-2 py-1.5 -mx-2 rounded-md relative">
+            <img onclick="openUserPopout('${m.authorId}')" src="${m.authorAvatar || makeFallbackAvatar(m.authorName)}" class="w-9 h-9 rounded-full object-cover cursor-pointer shrink-0 mt-0.5 bg-rail" />
+            <div class="flex-1 min-w-0">
+              ${m.replyTo ? `<div class="text-[11px] text-muted mb-0.5 border-l-2 border-white/20 pl-2 truncate"><span class="text-sub font-medium">${escapeHtml(m.replyTo.authorName)}</span>: ${escapeHtml(m.replyTo.text)}</div>` : ''}
+              <div class="flex items-center gap-2">
+                <button onclick="openUserPopout('${m.authorId}')" class="text-sm font-semibold hover:underline ${m.authorAdmin?'text-amber-400':m.authorVip?'text-sky-400':'text-ink'}">${escapeHtml(m.authorName)}</button>
+                ${m.authorAdmin ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold">ADMIN</span>' : m.authorVip ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-semibold">VIP</span>' : ''}
+                <span class="text-[11px] text-muted">${formatTime(m.createdAt)}</span>
+              </div>
+              ${m.text ? `<p class="text-sm text-[#dbdee1] whitespace-pre-wrap break-words mt-0.5 leading-relaxed">${escapeHtml(m.text)}</p>` : ''}
+              ${m.image ? `<img onclick="openLightbox('${m.image}')" src="${m.image}" class="mt-2 max-h-72 rounded-md border hairline cursor-zoom-in bg-rail" />` : ''}
+              <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                ${REACTIONS.map(em => {
+                  const arr = reactions[em] || [];
+                  if (!arr.length) return '';
+                  const mine = arr.includes(currentUser.uid);
+                  return `<button onclick="toggleMessageReaction('${m.id}','${em}')" class="px-1.5 py-0.5 rounded text-xs border ${mine?'border-[#5865f2] bg-[#5865f2]/20 text-ink':'hairline bg-card text-sub hover:bg-hover'}">${em} ${arr.length}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            <!-- Hover Action Bar -->
+            <div class="hidden group-hover:flex items-center gap-0.5 absolute right-2 -top-2.5 bg-sidebar border hairline rounded-md p-0.5 shadow-sm">
+              ${REACTIONS.map(em => `<button onclick="toggleMessageReaction('${m.id}','${em}')" class="px-1.5 py-0.5 text-xs hover:bg-hover rounded">${em}</button>`).join('')}
+              <button onclick="setChatReply('${escapeAttr(m.authorName)}','${escapeAttr((m.text||'Image').slice(0,60))}')" class="p-1 text-sub hover:text-ink hover:bg-hover rounded" title="Reply">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+              </button>
+              ${canDel ? `<button onclick="deleteChannelMessage('${m.id}')" class="p-1 text-sub hover:text-red-400 hover:bg-hover rounded" title="Delete"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.setChatReply = (authorName, text) => {
+      chatReplyTarget = { authorName, text };
+      document.getElementById('chat-reply-text').textContent = `Replying to ${authorName}: "${text}"`;
+      document.getElementById('chat-reply-bar').classList.remove('hidden');
+      document.getElementById('chat-input').focus();
+    };
+    window.cancelChatReply = () => {
+      chatReplyTarget = null;
+      document.getElementById('chat-reply-bar')?.classList.add('hidden');
+    };
+    window.clearChatImg = () => {
+      tempChatImg = '';
+      document.getElementById('chat-img-bar')?.classList.add('hidden');
+    };
+
+    window.sendChannelMessage = async (e) => {
+      e.preventDefault();
+      if (currentProfile.muted) return toast('You are muted', 'error');
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text && !tempChatImg) return;
+      try {
+        await addDoc(collection(db, 'channels', activeChannelId, 'messages'), {
+          authorId: currentUser.uid,
+          authorName: currentProfile.displayName,
+          authorAvatar: currentProfile.avatar,
+          authorAdmin: !!currentProfile.isAdmin,
+          authorVip: !!currentProfile.isVip,
+          text,
+          image: tempChatImg || '',
+          replyTo: chatReplyTarget,
+          reactions: {},
+          createdAt: Date.now()
+        });
+        input.value = '';
+        clearChatImg();
+        cancelChatReply();
+      } catch (err) {
+        toast('Failed to send: ' + err.message, 'error');
+      }
+    };
+
+    window.toggleMessageReaction = async (msgId, emoji) => {
+      const m = channelMessages.find(x => x.id === msgId);
+      if (!m) return;
+      const arr = (m.reactions && m.reactions[emoji]) || [];
+      const has = arr.includes(currentUser.uid);
+      await updateDoc(doc(db, 'channels', activeChannelId, 'messages', msgId), {
+        [`reactions.${emoji}`]: has ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+    };
+
+    window.deleteChannelMessage = async (msgId) => {
+      await deleteDoc(doc(db, 'channels', activeChannelId, 'messages', msgId));
+      toast('Message deleted');
+    };
+
+    // =========================================================================
+    // 9. WHATSAPP-STYLE DIRECT MESSAGES
+    // =========================================================================
+    window.openNewDmModal = () => {
+      document.getElementById('new-dm-search').value = '';
+      renderNewDmUsers();
+      openModal('new-dm-modal');
+    };
+
+    window.renderNewDmUsers = () => {
+      const q = (document.getElementById('new-dm-search').value || '').toLowerCase();
+      const others = Object.values(usersMap).filter(u =>
+        u.uid !== currentUser.uid && !u.banned &&
+        (u.displayName + u.handle + u.email).toLowerCase().includes(q)
+      );
+      document.getElementById('new-dm-list').innerHTML = !others.length
+        ? '<p class="text-xs text-muted p-3 text-center">No users found.</p>'
+        : others.map(u => `
+            <button onclick="closeModal('new-dm-modal'); openDmWith('${u.uid}')" class="w-full flex items-center gap-2.5 p-2 rounded-md hover:bg-card text-left">
+              <img src="${u.avatar || makeFallbackAvatar(u.displayName)}" class="w-8 h-8 rounded-full object-cover bg-rail" />
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-ink truncate">${escapeHtml(u.displayName)}</div>
+                <div class="text-[11px] text-muted truncate">@${escapeHtml(u.handle || 'user')}</div>
+              </div>
+            </button>
+          `).join('');
+    };
+
+    window.openDmWith = (otherUid) => {
+      activeDmUserId = otherUid;
+      if (currentMode !== 'dms') switchMode('dms');
+      else { closeMobileDrawer(); renderSidebar(); renderDmsWorkspace(); }
+    };
+
+    function renderDmsWorkspace() {
+      const other = usersMap[activeDmUserId];
+      document.getElementById('workspace-icon').innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+      document.getElementById('workspace-title').textContent = other ? other.displayName : 'Direct Messages';
+      document.getElementById('workspace-topic').textContent = other ? `@${other.handle || 'user'}` : '';
+
+      const body = document.getElementById('workspace-body');
+      if (!other) {
+        body.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-6 text-center text-muted text-sm">
+          <p>Select a conversation or start a new chat.</p>
+          <button onclick="openNewDmModal()" class="mt-3 px-4 py-2 accent-bg text-white text-xs font-semibold rounded-md">+ New Chat</button>
+        </div>`;
+        return;
+      }
+
+      const dmId = [currentUser.uid, activeDmUserId].sort().join('_');
+      const muted = !!currentProfile.muted;
+
+      body.innerHTML = `
+        <div id="dm-msgs" class="flex-1 overflow-y-auto p-4 space-y-2 wa-bg"></div>
+        <div id="dm-img-bar" class="hidden mx-4 px-3 py-1.5 bg-card border-x border-t hairline rounded-t-md flex items-center justify-between"></div>
+        <div class="p-3 bg-sidebar border-t hairline shrink-0">
+          <form onsubmit="sendDmMessage(event, '${dmId}')" class="bg-card rounded-lg px-3 py-2 flex items-center gap-2 border hairline">
+            <label class="cursor-pointer text-sub hover:text-ink p-1 ${muted?'pointer-events-none opacity-40':''}" title="Attach image">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'dm-img')" />
+            </label>
+            <input id="dm-input" type="text" ${muted?'disabled':''} placeholder="${muted?'You are muted.':'Type a message'}" class="flex-1 bg-transparent text-sm text-ink placeholder-muted focus:outline-none" />
+            <button type="submit" ${muted?'disabled':''} class="px-3.5 py-1.5 bg-[#00a884] hover:bg-[#029070] text-white text-xs font-semibold rounded-md disabled:opacity-40">Send</button>
+          </form>
+        </div>
+      `;
+
+      if (dmMsgUnsub) dmMsgUnsub();
+      dmMsgUnsub = onSnapshot(collection(db, 'dms', dmId, 'messages'), (snap) => {
+        dmMessages = [];
+        snap.forEach(d => dmMessages.push({ id: d.id, ...d.data() }));
+        dmMessages.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        renderDmMessages();
+      }, err => console.error('dm msgs:', err));
+    }
+
+    function renderDmMessages() {
+      const box = document.getElementById('dm-msgs');
+      if (!box) return;
+      if (!dmMessages.length) {
+        box.innerHTML = `<div class="py-12 text-center text-xs text-muted">No messages yet. Say hello.</div>`;
+        return;
+      }
+      box.innerHTML = dmMessages.map(m => {
+        const mine = m.senderId === currentUser.uid;
+        return `
+          <div class="flex ${mine?'justify-end':'justify-start'}">
+            <div class="max-w-[75%] px-3 py-2 rounded-lg text-sm ${mine?'bg-[#005c4b] text-[#e9edef] rounded-tr-none':'bg-card text-ink rounded-tl-none border hairline'}">
+              ${m.text ? `<p class="whitespace-pre-wrap break-words">${escapeHtml(m.text)}</p>` : ''}
+              ${m.image ? `<img onclick="openLightbox('${m.image}')" src="${m.image}" class="mt-1.5 max-h-64 rounded cursor-zoom-in" />` : ''}
+              <div class="text-[10px] text-white/60 text-right mt-1">${formatTime(m.createdAt)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.clearDmImg = () => {
+      tempDmImg = '';
+      document.getElementById('dm-img-bar')?.classList.add('hidden');
+    };
+
+    window.sendDmMessage = async (e, dmId) => {
+      e.preventDefault();
+      if (currentProfile.muted) return toast('You are muted', 'error');
+      const inp = document.getElementById('dm-input');
+      const text = inp.value.trim();
+      if (!text && !tempDmImg) return;
+      try {
+        await setDoc(doc(db, 'dms', dmId), {
+          participants: [currentUser.uid, activeDmUserId].sort(),
+          lastMessage: text || '[Image]',
+          updatedAt: Date.now()
+        }, { merge: true });
+        await addDoc(collection(db, 'dms', dmId, 'messages'), {
+          senderId: currentUser.uid,
+          text,
+          image: tempDmImg || '',
+          createdAt: Date.now()
+        });
+        inp.value = '';
+        clearDmImg();
+      } catch (err) {
+        toast('Failed to send DM: ' + err.message, 'error');
+      }
+    };
+
+    // =========================================================================
+    // 10. FACEBOOK-STYLE SOCIAL FEED
+    // =========================================================================
+    function renderFeedWorkspace() {
+      document.getElementById('workspace-icon').innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Z"/></svg>';
+      document.getElementById('workspace-title').textContent = 'Social Feed';
+      document.getElementById('workspace-topic').textContent = 'Community updates & media';
+
+      const muted = !!currentProfile.muted;
+      document.getElementById('workspace-body').innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-2xl mx-auto space-y-4 pb-10">
+            <!-- Composer -->
+            <div class="bg-card border hairline rounded-lg p-4 space-y-3">
+              <div class="flex gap-3">
+                <img src="${currentProfile.avatar || makeFallbackAvatar(currentProfile.displayName)}" class="w-9 h-9 rounded-full object-cover bg-rail shrink-0" />
+                <div class="flex-1 space-y-2.5">
+                  <textarea id="post-text" rows="2" ${muted?'disabled':''} placeholder="${muted?'You are muted and cannot post.':'Write a post...'}" class="w-full bg-rail text-ink text-sm rounded-md p-2.5 border hairline focus:outline-none resize-none disabled:opacity-40"></textarea>
+                  <input id="post-media-url" type="url" ${muted?'disabled':''} placeholder="Optional YouTube or direct MP4 link..." class="w-full bg-rail text-ink text-xs rounded-md px-3 py-2 border hairline focus:outline-none disabled:opacity-40" />
+                  <div id="post-img-preview" class="hidden"></div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-2">
+                      <select id="post-cat" class="bg-rail text-sub text-xs rounded-md px-2.5 py-1.5 border hairline focus:outline-none">
+                        <option>General</option>
+                        <option>Gaming</option>
+                        <option>Music</option>
+                        <option>Memes</option>
+                        <option>News</option>
+                      </select>
+                      <label class="cursor-pointer px-2.5 py-1.5 bg-rail hover:bg-hover text-xs text-sub hover:text-ink rounded-md border hairline ${muted?'pointer-events-none opacity-40':''}">
+                        Attach Photo
+                        <input type="file" accept="image/*" class="hidden" onchange="handleImageFile(event, 'post-img')" />
+                      </label>
+                    </div>
+                    <button onclick="createPost()" ${muted?'disabled':''} class="px-4 py-1.5 accent-bg text-white text-xs font-semibold rounded-md disabled:opacity-40">Post</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="feed-posts-root" class="space-y-4"></div>
+          </div>
+        </div>
+      `;
+      renderPostsList();
+    }
+
+    window.clearPostImg = () => {
+      tempPostImg = '';
+      const el = document.getElementById('post-img-preview');
+      if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+    };
+
+    window.createPost = async () => {
+      if (currentProfile.muted) return toast('You are muted', 'error');
+      const text = document.getElementById('post-text').value.trim();
+      const mediaUrl = document.getElementById('post-media-url').value.trim();
+      const category = document.getElementById('post-cat').value;
+      if (!text && !tempPostImg && !mediaUrl) return toast('Enter text, photo, or link', 'error');
+
+      await addDoc(collection(db, 'posts'), {
+        authorId: currentUser.uid,
+        authorName: currentProfile.displayName,
+        authorAvatar: currentProfile.avatar,
+        authorAdmin: !!currentProfile.isAdmin,
+        authorVip: !!currentProfile.isVip,
+        category,
+        text,
+        image: tempPostImg || '',
+        mediaUrl,
+        likedBy: [],
+        comments: [],
+        createdAt: Date.now()
+      });
+      document.getElementById('post-text').value = '';
+      document.getElementById('post-media-url').value = '';
+      clearPostImg();
+      toast('Post published');
+    };
+
+    function renderPostsList() {
+      const root = document.getElementById('feed-posts-root');
+      if (!root) return;
+      if (!postsList.length) {
+        root.innerHTML = `<div class="bg-card border hairline rounded-lg p-10 text-center text-xs text-muted">No posts yet. Create the first post above.</div>`;
+        return;
+      }
+
+      const admin = isAdminUser();
+      root.innerHTML = postsList.map(p => {
+        const likedBy = p.likedBy || [];
+        const liked = likedBy.includes(currentUser.uid);
+        const canDel = p.authorId === currentUser.uid || admin;
+        const ytId = parseYoutubeId(p.mediaUrl);
+        return `
+          <article class="bg-card border hairline rounded-lg p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <button onclick="openUserPopout('${p.authorId}')" class="flex items-center gap-2.5 text-left">
+                <img src="${p.authorAvatar || makeFallbackAvatar(p.authorName)}" class="w-9 h-9 rounded-full object-cover bg-rail" />
+                <div>
+                  <div class="text-sm font-semibold text-ink flex items-center gap-1.5">
+                    ${escapeHtml(p.authorName)}
+                    ${p.authorAdmin ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">ADMIN</span>' : p.authorVip ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">VIP</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-muted">${escapeHtml(p.category || 'General')} · ${timeAgo(p.createdAt)}</div>
+                </div>
+              </button>
+              ${canDel ? `<button onclick="deleteDocByPath('posts','${p.id}')" class="p-1.5 text-muted hover:text-red-400 rounded" title="Delete Post"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>` : ''}
+            </div>
+            ${p.text ? `<p class="text-sm text-[#dbdee1] whitespace-pre-wrap leading-relaxed">${escapeHtml(p.text)}</p>` : ''}
+            ${p.image ? `<img onclick="openLightbox('${p.image}')" src="${p.image}" class="max-h-96 rounded-md border hairline cursor-zoom-in bg-rail" />` : ''}
+            ${ytId ? `<div class="aspect-video w-full rounded-md overflow-hidden bg-black"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen></iframe></div>` : (p.mediaUrl ? `<video src="${escapeAttr(p.mediaUrl)}" controls class="w-full max-h-96 rounded-md bg-black"></video>` : '')}
+
+            <div class="flex items-center gap-2 pt-2 border-t hairline text-xs">
+              <button onclick="togglePostLike('${p.id}')" class="px-3 py-1.5 rounded-md border ${liked?'accent-bg text-white border-transparent':'hairline bg-rail text-sub hover:text-ink'}">Like (${likedBy.length})</button>
+              <button onclick="document.getElementById('p-comm-${p.id}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-md border hairline bg-rail text-sub hover:text-ink">Comments (${(p.comments||[]).length})</button>
+              <button onclick="copyText('${escapeAttr(p.text || p.mediaUrl || 'OmniHub Post')}')" class="px-3 py-1.5 rounded-md border hairline bg-rail text-sub hover:text-ink">Copy</button>
+            </div>
+
+            <div id="p-comm-${p.id}" class="hidden pt-2 border-t hairline space-y-2">
+              <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                ${(p.comments || []).map(c => `
+                  <div class="bg-rail px-3 py-2 rounded-md text-xs">
+                    <span class="font-semibold text-ink mr-1.5">${escapeHtml(c.authorName)}</span>
+                    <span class="text-sub">${escapeHtml(c.text)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <form onsubmit="addPostComment(event, '${p.id}')" class="flex gap-2">
+                <input id="p-comm-in-${p.id}" type="text" required ${currentProfile.muted?'disabled':''} placeholder="${currentProfile.muted?'Muted...':'Add a comment...'}" class="flex-1 bg-rail text-ink text-xs rounded-md px-3 py-1.5 border hairline focus:outline-none" />
+                <button type="submit" ${currentProfile.muted?'disabled':''} class="px-3 py-1.5 accent-bg text-white text-xs font-semibold rounded-md">Send</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.togglePostLike = async (postId) => {
+      const p = postsList.find(x => x.id === postId);
+      if (!p) return;
+      const liked = (p.likedBy || []).includes(currentUser.uid);
+      await updateDoc(doc(db, 'posts', postId), {
+        likedBy: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+    };
+
+    window.addPostComment = async (e, postId) => {
+      e.preventDefault();
+      if (currentProfile.muted) return toast('You are muted', 'error');
+      const inp = document.getElementById(`p-comm-in-${postId}`);
+      const text = inp.value.trim();
+      if (!text) return;
+      await updateDoc(doc(db, 'posts', postId), {
+        comments: arrayUnion({ id: crypto.randomUUID(), authorId: currentUser.uid, authorName: currentProfile.displayName, text, createdAt: Date.now() })
+      });
+      inp.value = '';
+    };
+
+    // =========================================================================
+    // 11. YOUTUBE-STYLE WATCH HUB & THEATER
+    // =========================================================================
+    function renderWatchWorkspace() {
+      document.getElementById('workspace-icon').innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+      document.getElementById('workspace-title').textContent = 'Watch Hub 娛樂';
+      document.getElementById('workspace-topic').textContent = watchCategory;
+
+      if (activeWatchVideoId) {
+        renderWatchTheater(activeWatchVideoId);
+        return;
+      }
+
+      const cats = ['All', 'Entertainment', 'Gaming', 'Music', 'Anime', 'Memes', 'Tech'];
+      document.getElementById('workspace-body').innerHTML = `
+        <div class="flex-1 overflow-y-auto bg-theater p-4 sm:p-6">
+          <div class="max-w-6xl mx-auto space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <input id="watch-search-in" type="text" value="${escapeAttr(watchSearch)}" oninput="watchSearch=this.value; renderWatchGrid();" placeholder="Search videos..." class="w-full sm:w-72 bg-sidebar text-ink text-sm rounded-md px-3.5 py-2 border hairline focus:outline-none" />
+              <button onclick="openModal('upload-video-modal')" class="px-4 py-2 accent-bg text-white text-xs font-semibold rounded-md">+ Upload Video</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map(c => `<button onclick="watchCategory='${c}'; renderSidebar(); renderWatchWorkspace();" class="px-3 py-1 rounded-md text-xs font-medium ${watchCategory===c?'bg-ink text-rail':'bg-sidebar text-sub hover:bg-card'}">${c}</button>`).join('')}
+            </div>
+            <div id="watch-grid-root"></div>
+          </div>
+        </div>
+      `;
+      renderWatchGrid();
+    }
+
+    function renderWatchGrid() {
+      const root = document.getElementById('watch-grid-root');
+      if (!root) return;
+      let list = [...videosList];
+      if (watchCategory !== 'All') list = list.filter(v => v.category === watchCategory);
+      if (watchSearch.trim()) {
+        const q = watchSearch.toLowerCase();
+        list = list.filter(v => (v.title + v.authorName + v.description).toLowerCase().includes(q));
+      }
+      if (!list.length) {
+        root.innerHTML = `<div class="bg-sidebar border hairline rounded-lg p-12 text-center text-xs text-muted">No videos found. Click "+ Upload Video" to add one.</div>`;
+        return;
+      }
+      root.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-10">
+          ${list.map(v => {
+            const thumb = v.thumbnail || (v.youtubeId ? `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` : '');
+            return `
+              <div onclick="openWatchVideo('${v.id}')" class="cursor-pointer group space-y-2.5">
+                <div class="aspect-video w-full bg-sidebar rounded-lg overflow-hidden border hairline relative">
+                  ${thumb ? `<img src="${thumb}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-200" />` : `<div class="w-full h-full flex items-center justify-center text-xs text-muted">Video</div>`}
+                  <span class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] px-1.5 py-0.5 rounded">${escapeHtml(v.category || 'Video')}</span>
+                </div>
+                <div class="flex gap-2.5">
+                  <img src="${v.authorAvatar || makeFallbackAvatar(v.authorName)}" class="w-8 h-8 rounded-full object-cover bg-rail shrink-0 mt-0.5" />
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-semibold text-ink line-clamp-2 leading-snug">${escapeHtml(v.title)}</h3>
+                    <div class="text-xs text-muted mt-0.5">${escapeHtml(v.authorName)}</div>
+                    <div class="text-[11px] text-muted">${v.views || 0} views · ${timeAgo(v.createdAt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    window.publishVideo = async () => {
+      if (currentProfile.muted) return toast('You are muted', 'error');
+      const title = document.getElementById('vid-title').value.trim();
+      const url = document.getElementById('vid-url').value.trim();
+      const category = document.getElementById('vid-cat').value;
+      const description = document.getElementById('vid-desc').value.trim();
+      if (!title || !url) return toast('Title and URL are required', 'error');
+
+      const ytId = parseYoutubeId(url);
+      await addDoc(collection(db, 'videos'), {
+        authorId: currentUser.uid,
+        authorName: currentProfile.displayName,
+        authorAvatar: currentProfile.avatar,
+        title,
+        videoUrl: url,
+        youtubeId: ytId || '',
+        thumbnail: tempVidThumb || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : ''),
+        category,
+        description,
+        views: 0,
+        likedBy: [],
+        comments: [],
+        createdAt: Date.now()
+      });
+      tempVidThumb = '';
+      document.getElementById('vid-title').value = '';
+      document.getElementById('vid-url').value = '';
+      document.getElementById('vid-desc').value = '';
+      document.getElementById('vid-thumb-status').textContent = 'Optional Image';
+      closeModal('upload-video-modal');
+      toast('Video published');
+    };
+
+    window.openWatchVideo = async (vidId) => {
+      activeWatchVideoId = vidId;
+      renderWatchTheater(vidId);
+      await updateDoc(doc(db, 'videos', vidId), { views: increment(1) });
+    };
+
+    function renderWatchTheater(vidId) {
+      const v = videosList.find(x => x.id === vidId);
+      if (!v) { activeWatchVideoId = null; renderWatchWorkspace(); return; }
+      const liked = (v.likedBy || []).includes(currentUser.uid);
+      const canDel = v.authorId === currentUser.uid || isAdminUser();
+      const related = videosList.filter(x => x.id !== vidId).slice(0, 8);
+
+      const player = v.youtubeId
+        ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`
+        : `<video src="${escapeAttr(v.videoUrl)}" controls autoplay class="w-full h-full bg-black"></video>`;
+
+      document.getElementById('workspace-body').innerHTML = `
+        <div class="flex-1 overflow-y-auto bg-theater p-4 sm:p-6">
+          <div class="max-w-6xl mx-auto">
+            <button onclick="activeWatchVideoId=null; renderWatchWorkspace();" class="mb-3 text-xs text-sub hover:text-ink inline-flex items-center gap-1">← Back to Watch Hub</button>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10">
+              <!-- Player & Details -->
+              <div class="lg:col-span-2 space-y-4">
+                <div class="aspect-video w-full bg-black rounded-lg overflow-hidden border hairline">${player}</div>
+                <h2 class="text-lg font-bold text-ink">${escapeHtml(v.title)}</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b hairline">
+                  <button onclick="openUserPopout('${v.authorId}')" class="flex items-center gap-2.5 text-left">
+                    <img src="${v.authorAvatar || makeFallbackAvatar(v.authorName)}" class="w-9 h-9 rounded-full object-cover bg-rail" />
+                    <div>
+                      <div class="text-sm font-semibold text-ink">${escapeHtml(v.authorName)}</div>
+                      <div class="text-xs text-muted">${v.views || 0} views · ${timeAgo(v.createdAt)}</div>
+                    </div>
+                  </button>
+                  <div class="flex items-center gap-2">
+                    <button onclick="toggleVideoLike('${v.id}')" class="px-3.5 py-1.5 rounded-md text-xs font-semibold border ${liked?'accent-bg text-white border-transparent':'hairline bg-sidebar text-ink hover:bg-card'}">Like (${(v.likedBy||[]).length})</button>
+                    ${canDel ? `<button onclick="deleteDocByPath('videos','${v.id}'); activeWatchVideoId=null; renderWatchWorkspace();" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white">Delete</button>` : ''}
+                  </div>
+                </div>
+                ${v.description ? `<div class="bg-sidebar border hairline rounded-lg p-3.5 text-xs text-sub whitespace-pre-wrap">${escapeHtml(v.description)}</div>` : ''}
+                <!-- Comments -->
+                <div class="space-y-3 pt-2">
+                  <h3 class="text-sm font-semibold text-ink">Comments (${(v.comments||[]).length})</h3>
+                  <form onsubmit="addVideoComment(event, '${v.id}')" class="flex gap-2">
+                    <input id="vid-comm-in" type="text" required ${currentProfile.muted?'disabled':''} placeholder="${currentProfile.muted?'Muted...':'Add a comment...'}" class="flex-1 bg-sidebar text-ink text-xs rounded-md px-3 py-2 border hairline focus:outline-none" />
+                    <button type="submit" ${currentProfile.muted?'disabled':''} class="px-4 py-2 accent-bg text-white text-xs font-semibold rounded-md">Comment</button>
+                  </form>
+                  <div class="space-y-2">
+                    ${(v.comments || []).map(c => `
+                      <div class="bg-sidebar border hairline rounded-md p-3 text-xs">
+                        <span class="font-semibold text-ink mr-1.5">${escapeHtml(c.authorName)}</span>
+                        <span class="text-sub">${escapeHtml(c.text)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Related Videos Sidebar -->
+              <div class="space-y-3">
+                <div class="text-xs font-semibold uppercase text-muted">Up Next</div>
+                ${!related.length ? '<p class="text-xs text-muted">No other videos yet.</p>' : related.map(r => `
+                  <div onclick="openWatchVideo('${r.id}')" class="flex gap-2.5 cursor-pointer group">
+                    <div class="w-36 aspect-video bg-sidebar rounded overflow-hidden border hairline shrink-0">
+                      ${r.thumbnail ? `<img src="${r.thumbnail}" class="w-full h-full object-cover" />` : ''}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-ink line-clamp-2 group-hover:underline">${escapeHtml(r.title)}</div>
+                      <div class="text-[11px] text-muted mt-0.5">${escapeHtml(r.authorName)}</div>
+                      <div class="text-[11px] text-muted">${r.views || 0} views</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleVideoLike = async (vidId) => {
+      const v = videosList.find(x => x.id === vidId);
+      if (!v) return;
+      const liked = (v.likedBy || []).includes(currentUser.uid);
+      await updateDoc(doc(db, 'videos', vidId), {
+        likedBy: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+    };
+
+    window.addVideoComment = async (e, vidId) => {
+      e.preventDefault();
+      if (currentProfile.muted) return toast('You are muted', 'error');
+      const inp = document.getElementById('vid-comm-in');
+      const text = inp.value.trim();
+      if (!text) return;
+      await updateDoc(doc(db, 'videos', vidId), {
+        comments: arrayUnion({ id: crypto.randomUUID(), authorId: currentUser.uid, authorName: currentProfile.displayName, text, createdAt: Date.now() })
+      });
+      inp.value = '';
+    };
+
+    // =========================================================================
+    // 12. DEVELOPER ADMIN PANEL
+    // =========================================================================
+    function renderAdminWorkspace() {
+      if (!isAdminUser()) return;
+      document.getElementById('workspace-icon').innerHTML = '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+      document.getElementById('workspace-title').textContent = 'Developer Admin Panel';
+      document.getElementById('workspace-topic').textContent = currentUser.email;
+
+      const usersArr = Object.values(usersMap);
+      const statsHtml = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          ${[['Users', usersArr.length], ['Posts', postsList.length], ['Videos', videosList.length], ['Channels', channelsList.length]].map(([k, v]) => `
+            <div class="bg-card border hairline rounded-lg p-3.5">
+              <div class="text-[11px] font-semibold uppercase text-muted">${k}</div>
+              <div class="text-xl font-bold text-ink mt-1">${v}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      let tabContent = '';
+      if (adminTab === 'users') {
+        const filtered = usersArr.filter(u => (u.displayName + u.email + u.handle).toLowerCase().includes(adminUserSearch.toLowerCase()));
+        tabContent = `
+          <div class="bg-card border hairline rounded-lg p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold text-ink">User Management</h3>
+              <input type="text" value="${escapeAttr(adminUserSearch)}" oninput="adminUserSearch=this.value; renderAdminWorkspace();" placeholder="Search users..." class="bg-rail text-ink text-xs rounded-md px-3 py-1.5 border hairline w-56 focus:outline-none" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="text-muted border-b hairline">
+                  <tr><th class="py-2">User</th><th class="py-2">Email</th><th class="py-2">Status</th><th class="py-2 text-right">Actions</th></tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  ${filtered.map(u => {
+                    const isProtected = ADMIN_EMAILS.includes((u.email || '').toLowerCase());
+                    return `
+                      <tr>
+                        <td class="py-2.5 font-medium text-ink">${escapeHtml(u.displayName)} <span class="text-muted">@${escapeHtml(u.handle||'user')}</span></td>
+                        <td class="py-2.5 text-sub">${escapeHtml(u.email)}</td>
+                        <td class="py-2.5">${u.banned ? '<span class="text-red-400 font-semibold">Banned</span>' : u.muted ? '<span class="text-amber-400 font-semibold">Muted</span>' : '<span class="text-emerald-400">Active</span>'}</td>
+                        <td class="py-2.5 text-right space-x-1 whitespace-nowrap">
+                          ${isProtected ? '<span class="text-muted">Protected Admin</span>' : `
+                            <button onclick="${u.banned ? `adminSetUser('${u.uid}', { banned: false, banReason: '' })` : `openBanModal('${u.uid}')`}" class="px-2 py-1 rounded ${u.banned?'bg-emerald-600':'bg-red-600'} text-white font-medium">${u.banned?'Unban':'Ban'}</button>
+                            <button onclick="adminSetUser('${u.uid}', { muted: ${!u.muted} })" class="px-2 py-1 rounded bg-amber-600 text-white font-medium">${u.muted?'Unmute':'Mute'}</button>
+                            <button onclick="adminSetUser('${u.uid}', { isVip: ${!u.isVip} })" class="px-2 py-1 rounded bg-sky-600 text-white font-medium">${u.isVip?'Remove VIP':'Grant VIP'}</button>
+                          `}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (adminTab === 'channels') {
+        tabContent = `
+          <div class="bg-card border hairline rounded-lg p-4 space-y-4">
+            <h3 class="text-sm font-semibold text-ink">Channel Manager</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="adm-ch-name" type="text" placeholder="channel-name" class="bg-rail text-ink text-xs rounded-md px-3 py-2 border hairline focus:outline-none" />
+              <input id="adm-ch-topic" type="text" placeholder="Topic (optional)" class="bg-rail text-ink text-xs rounded-md px-3 py-2 border hairline focus:outline-none" />
+              <button onclick="adminCreateChannel()" class="accent-bg text-white text-xs font-semibold rounded-md py-2">Create Channel</button>
+            </div>
+            <div class="divide-y divide-white/5">
+              ${channelsList.map(ch => `
+                <div class="py-2 flex items-center justify-between text-xs">
+                  <div><span class="font-semibold text-ink">#${escapeHtml(ch.name)}</span> <span class="text-muted ml-2">${escapeHtml(ch.topic||'')}</span></div>
+                  <button onclick="deleteDocByPath('channels','${ch.id}')" class="text-red-400 hover:underline">Delete</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (adminTab === 'announcement') {
+        tabContent = `
+          <div class="bg-card border hairline rounded-lg p-4 space-y-3">
+            <h3 class="text-sm font-semibold text-ink">Global Announcement</h3>
+            <input id="adm-ann-text" type="text" value="${escapeAttr(globalAnnouncement?.text || '')}" placeholder="Enter global notice text..." class="w-full bg-rail text-ink text-sm rounded-md px-3 py-2 border hairline focus:outline-none" />
+            <div class="flex gap-2">
+              <button onclick="adminPublishAnnouncement()" class="px-4 py-1.5 accent-bg text-white text-xs font-semibold rounded-md">Publish Notice</button>
+              <button onclick="adminClearAnnouncement()" class="px-4 py-1.5 bg-rail hover:bg-hover text-sub text-xs font-medium rounded-md border hairline">Clear Notice</button>
+            </div>
+          </div>
+        `;
+      } else if (adminTab === 'content') {
+        tabContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-card border hairline rounded-lg p-4 space-y-2">
+              <h3 class="text-sm font-semibold text-ink">Posts (${postsList.length})</h3>
+              <div class="divide-y divide-white/5 max-h-80 overflow-y-auto">
+                ${postsList.map(p => `
+                  <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="truncate"><span class="font-semibold text-ink">${escapeHtml(p.authorName)}:</span> <span class="text-sub">${escapeHtml(p.text || '[Media]')}</span></div>
+                    <button onclick="deleteDocByPath('posts','${p.id}')" class="shrink-0 text-red-400 hover:underline">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="bg-card border hairline rounded-lg p-4 space-y-2">
+              <h3 class="text-sm font-semibold text-ink">Videos (${videosList.length})</h3>
+              <div class="divide-y divide-white/5 max-h-80 overflow-y-auto">
+                ${videosList.map(v => `
+                  <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="truncate"><span class="font-semibold text-ink">${escapeHtml(v.title)}</span> <span class="text-muted">by ${escapeHtml(v.authorName)}</span></div>
+                    <button onclick="deleteDocByPath('videos','${v.id}')" class="shrink-0 text-red-400 hover:underline">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('workspace-body').innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-5xl mx-auto pb-10">${statsHtml}${tabContent}</div>
+        </div>
+      `;
+    }
+
+    window.openBanModal = (uid) => {
+      pendingBanUid = uid;
+      const u = usersMap[uid];
+      document.getElementById('ban-target-label').textContent = `Suspend ${u?.displayName || 'User'} (${u?.email || ''})?`;
+      document.getElementById('ban-reason-input').value = '';
+      openModal('ban-modal');
+    };
+
+    window.confirmBanUser = async () => {
+      if (!pendingBanUid) return;
+      const reason = document.getElementById('ban-reason-input').value.trim();
+      await updateDoc(doc(db, 'users', pendingBanUid), { banned: true, banReason: reason });
+      pendingBanUid = null;
+      closeModal('ban-modal');
+      toast('User suspended');
+    };
+
+    window.adminSetUser = async (uid, data) => {
+      await updateDoc(doc(db, 'users', uid), data);
+      toast('User updated');
+    };
+
+    window.adminCreateChannel = async () => {
+      const name = document.getElementById('adm-ch-name').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      const topic = document.getElementById('adm-ch-topic').value.trim();
+      if (!name) return toast('Enter a channel name', 'error');
+      await setDoc(doc(db, 'channels', name), { name, topic, createdAt: Date.now() });
+      document.getElementById('adm-ch-name').value = '';
+      document.getElementById('adm-ch-topic').value = '';
+      toast(`Channel #${name} created`);
+    };
+
+    window.adminPublishAnnouncement = async () => {
+      const text = document.getElementById('adm-ann-text').value.trim();
+      if (!text) return;
+      await setDoc(doc(db, 'announcements', 'global'), { text, active: true, updatedAt: Date.now() });
+      toast('Global announcement published');
+    };
+
+    window.adminClearAnnouncement = async () => {
+      await setDoc(doc(db, 'announcements', 'global'), { text: '', active: false, updatedAt: Date.now() });
+      toast('Global announcement cleared');
+    };
+
+    // =========================================================================
+    // 13. PROFILE MODAL (LIVE PREVIEW) & USER POPOUT CARD
+    // =========================================================================
+    window.openProfileModal = () => {
+      if (!currentProfile) return;
+      tempProfAvatar = currentProfile.avatar || makeFallbackAvatar(currentProfile.displayName);
+      tempProfBannerImg = currentProfile.bannerImg || '';
+      tempProfAccent = currentProfile.accentColor || '#5865f2';
+
+      document.getElementById('prof-name').value = currentProfile.displayName || '';
+      document.getElementById('prof-handle').value = currentProfile.handle || '';
+      document.getElementById('prof-status').value = currentProfile.status || 'online';
+      document.getElementById('prof-bio').value = currentProfile.bio || '';
+      document.getElementById('prof-banner-color').value = currentProfile.bannerColor || '#5865f2';
+      renderProfileLivePreview();
+      openModal('profile-modal');
+    };
+
+    window.setProfAccent = (hex) => {
+      tempProfAccent = hex;
+      applyAccent(hex);
+      renderProfileLivePreview();
+    };
+
+    window.renderProfileLivePreview = () => {
+      const name = document.getElementById('prof-name').value || 'User';
+      const handle = document.getElementById('prof-handle').value || 'user';
+      const status = document.getElementById('prof-status').value || 'online';
+      const bio = document.getElementById('prof-bio').value || 'No bio yet.';
+      const bColor = document.getElementById('prof-banner-color').value || '#5865f2';
+      const bannerStyle = tempProfBannerImg ? `background-image:url(${tempProfBannerImg})` : `background-color:${bColor}`;
+
+      document.getElementById('prof-live-preview').innerHTML = `
+        <div class="h-20 w-full bg-cover bg-center" style="${bannerStyle}"></div>
+        <div class="px-4 pb-4 -mt-8">
+          <div class="relative inline-block">
+            <img src="${tempProfAvatar}" class="w-16 h-16 rounded-full object-cover border-4 border-rail bg-sidebar" />
+            <span class="w-3.5 h-3.5 rounded-full st-${status} border-2 border-rail absolute bottom-0.5 right-0.5"></span>
+          </div>
+          <div class="mt-2 font-bold text-sm text-ink">${escapeHtml(name)}</div>
+          <div class="text-xs text-muted">@${escapeHtml(handle)}</div>
+          <div class="mt-3 pt-2.5 border-t hairline text-xs text-sub">${escapeHtml(bio)}</div>
+        </div>
+      `;
+    };
+
+    window.saveProfileSettings = async () => {
+      await updateDoc(doc(db, 'users', currentUser.uid), {
+        displayName: document.getElementById('prof-name').value.trim() || currentProfile.displayName,
+        handle: (document.getElementById('prof-handle').value.trim() || currentProfile.handle).toLowerCase().replace(/[^a-z0-9_]/g, ''),
+        status: document.getElementById('prof-status').value,
+        bio: document.getElementById('prof-bio').value.trim(),
+        bannerColor: document.getElementById('prof-banner-color').value,
+        bannerImg: tempProfBannerImg,
+        avatar: tempProfAvatar,
+        accentColor: tempProfAccent
+      });
+      closeModal('profile-modal');
+      toast('Profile saved');
+    };
+
+    window.openUserPopout = (uid) => {
+      const u = usersMap[uid];
+      if (!u) return;
+      const bannerStyle = u.bannerImg ? `background-image:url(${u.bannerImg})` : `background-color:${u.bannerColor || '#5865f2'}`;
+      const isProtected = ADMIN_EMAILS.includes((u.email || '').toLowerCase());
+
+      document.getElementById('user-popout-body').innerHTML = `
+        <div class="h-20 w-full bg-cover bg-center" style="${bannerStyle}"></div>
+        <div class="px-4 pb-4 -mt-8">
+          <div class="flex items-end justify-between">
+            <div class="relative">
+              <img src="${u.avatar || makeFallbackAvatar(u.displayName)}" class="w-16 h-16 rounded-full object-cover border-4 border-rail bg-sidebar" />
+              <span class="w-3.5 h-3.5 rounded-full st-${u.status||'offline'} border-2 border-rail absolute bottom-0.5 right-0.5"></span>
+            </div>
+            ${u.uid !== currentUser.uid ? `<button onclick="closeModal('user-popout-modal'); openDmWith('${u.uid}')" class="px-3 py-1.5 accent-bg text-white text-xs font-semibold rounded-md">Send Message</button>` : ''}
+          </div>
+          <div class="mt-2">
+            <div class="text-sm font-bold text-ink flex items-center gap-1.5">
+              ${escapeHtml(u.displayName)}
+              ${u.isAdmin ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">ADMIN</span>' : u.isVip ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">VIP</span>' : ''}
+            </div>
+            <div class="text-xs text-muted">@${escapeHtml(u.handle || 'user')}</div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t hairline text-xs text-sub">${escapeHtml(u.bio || 'No bio set.')}</div>
+          ${isAdminUser() && !isProtected && u.uid !== currentUser.uid ? `
+            <div class="mt-3 pt-2.5 border-t hairline flex items-center gap-1.5">
+              <button onclick="adminSetUser('${u.uid}', { muted: ${!u.muted} }); closeModal('user-popout-modal');" class="flex-1 py-1 bg-amber-600/20 hover:bg-amber-600 text-amber-400 hover:text-white text-[11px] font-semibold rounded">${u.muted?'Unmute':'Mute'}</button>
+              <button onclick="closeModal('user-popout-modal'); ${u.banned ? `adminSetUser('${u.uid}', { banned: false, banReason: '' })` : `openBanModal('${u.uid}')`}" class="flex-1 py-1 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-[11px] font-semibold rounded">${u.banned?'Unban':'Ban'}</button>
+              <button onclick="adminSetUser('${u.uid}', { isVip: ${!u.isVip} }); closeModal('user-popout-modal');" class="flex-1 py-1 bg-sky-600/20 hover:bg-sky-600 text-sky-400 hover:text-white text-[11px] font-semibold rounded">${u.isVip?'-VIP':'+VIP'}</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      openModal('user-popout-modal');
+    };
+
+    // =========================================================================
+    // 14. UTILITIES
+    // =========================================================================
+    window.deleteDocByPath = async (col, id) => {
+      try {
+        await deleteDoc(doc(db, col, id));
+        toast('Deleted');
+      } catch (err) {
+        toast('Delete failed: ' + err.message, 'error');
+      }
+    };
+
+    window.openLightbox = (src) => {
+      document.getElementById('lightbox-img').src = src;
+      openModal('lightbox-modal');
+    };
+
+    window.copyText = (txt) => {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast('Copied to clipboard');
+    };
+
+    window.openMobileDrawer = () => {
+      const sb = document.getElementById('secondary-sidebar');
+      sb.classList.remove('hidden');
+      sb.classList.add('fixed', 'inset-y-0', 'left-0', 'flex');
+      document.getElementById('mobile-backdrop').classList.remove('hidden');
+    };
+
+    window.closeMobileDrawer = () => {
+      const sb = document.getElementById('secondary-sidebar');
+      sb.classList.add('hidden');
+      sb.classList.remove('fixed', 'inset-y-0', 'left-0');
+      document.getElementById('mobile-backdrop').classList.add('hidden');
+    };
+
+    window.toggleMembersPane = () => {
+      const el = document.getElementById('members-pane');
+      el.classList.toggle('hidden');
+      el.classList.toggle('lg:flex');
+    };
+
+    window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    function applyAccent(hex) {
+      document.documentElement.style.setProperty('--accent', hex);
+      document.documentElement.style.setProperty('--accent-hover', hex);
+    }
+
+    function parseYoutubeId(url) {
+      const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function makeFallbackAvatar(name) {
+      const letter = encodeURIComponent((name || 'U').charAt(0).toUpperCase());
+      return `https://placehold.co/128x128/2b2d31/f2f3f5?text=${letter}`;
+    }
+
+    function toast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-3.5 py-2 rounded-md text-xs font-medium text-ink border shadow-lg ${type==='error'?'bg-red-950 border-red-500/40 text-red-200':'bg-sidebar hairline'}`;
+      div.textContent = msg;
+      root.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/`/g, '&#96;');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return 'just now';
+      const s = Math.floor((Date.now() - ts) / 1000);
+      if (s < 60) return 'just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      return Math.floor(s / 86400) + 'd ago';
+    }
+  </script>
+</body>
+</html>
