@@ -652,7 +652,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut
+      createUserWithEmailAndPassword, signInWithPopup, signInWithRedirect,
+      getRedirectResult, GoogleAuthProvider, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
@@ -677,6 +678,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
     const ADMIN_EMAILS = ["leolam6367@gmail.com", "ianyfeature@gmail.com"];
     const THEMES = [
@@ -1253,14 +1255,45 @@
     };
 
     document.getElementById("google-signin-btn").onclick = async () => {
+      const btn = document.getElementById("google-signin-btn");
       authErr.classList.add("hidden");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        authErr.textContent = err.message.replace("Firebase: ", "");
-        authErr.classList.remove("hidden");
+        const code = err?.code || "";
+        if (code === "auth/popup-blocked" && /^https?:/.test(window.location.protocol)) {
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirErr) {
+            authErr.textContent = redirErr.message.replace("Firebase: ", "");
+            authErr.classList.remove("hidden");
+          }
+        } else if (code === "auth/unauthorized-domain") {
+          const host = window.location.hostname || window.location.origin;
+          authErr.textContent = `Google Sign-In blocked: add "${host}" to Firebase Console → Authentication → Settings → Authorized domains, or sign in with Email/Password below.`;
+          authErr.classList.remove("hidden");
+        } else if (code === "auth/operation-not-supported-in-this-environment") {
+          authErr.textContent = "Google popup sign-in is blocked in this embedded/local preview environment. Open the app over http:// or https:// on an authorized domain, or sign in with Email/Password below.";
+          authErr.classList.remove("hidden");
+        } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
+          authErr.textContent = (err.message || "Google Sign-In failed").replace("Firebase: ", "");
+          authErr.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
       }
     };
+
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.code && err.code !== "auth/null-user") {
+        authErr.textContent = (err.message || "Google redirect sign-in failed").replace("Firebase: ", "");
+        authErr.classList.remove("hidden");
+      }
+    });
 
     document.getElementById("auth-form").onsubmit = async (e) => {
       e.preventDefault();
@@ -2440,18 +2473,6 @@
       await updateDoc(doc(db, "users", uid), { outgoingRequests: arrayRemove(state.user.uid), friends: arrayUnion(state.user.uid) });
       showToast("Friend added!", "success");
       checkAndAwardAchievements({ friendsCount: (state.profile?.friends?.length || 0) + 1 });
-    }
-    }
-
-    async function sendFriendReq(uid) {
-      await updateDoc(doc(db, "users", state.user.uid), { outgoingRequests: arrayUnion(uid) });
-      await updateDoc(doc(db, "users", uid), { incomingRequests: arrayUnion(state.user.uid) });
-      showToast("Friend request sent", "success");
-    }
-    async function acceptFriendReq(uid) {
-      await updateDoc(doc(db, "users", state.user.uid), { incomingRequests: arrayRemove(uid), friends: arrayUnion(uid) });
-      await updateDoc(doc(db, "users", uid), { outgoingRequests: arrayRemove(state.user.uid), friends: arrayUnion(state.user.uid) });
-      showToast("Friend added!", "success");
     }
     async function declineFriendReq(uid) {
       await updateDoc(doc(db, "users", state.user.uid), { incomingRequests: arrayRemove(uid) });
