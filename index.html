@@ -636,6 +636,7 @@
        MODAL, LIGHTBOX & TOAST CONTAINERS
   ========================================================================= -->
   <div id="modal-root" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4"></div>
+  <div id="confirm-modal-root" class="hidden fixed inset-0 z-[60] backdrop flex items-center justify-center p-4"></div>
   <div id="lightbox-root" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
     <button id="lightbox-close" class="absolute top-4 right-4 text-white/80 hover:text-white p-2 rad-sm bg-white/10">
       <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -692,6 +693,25 @@
     const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥", "😮", "🎉"];
     const WATCH_CATEGORIES = ["All", "Gaming", "Music", "Tech", "Vlogs", "Clips", "Other"];
     const INTEREST_TAGS = ["Gaming", "Music", "Coding", "Design", "Movies", "Anime", "Sports", "Tech", "Art", "Podcasts"];
+
+    const VIDEO_VISIBILITY = {
+      public: { label: "Public", desc: "Anyone on OmniHub can discover and watch" },
+      unlisted: { label: "People with Link", desc: "Hidden from Watch Hub, viewable via direct link" },
+      specific: { label: "Specific Users", desc: "Only users you select can view this video" },
+      private: { label: "Private", desc: "Only you can view this video" }
+    };
+
+    const ACHIEVEMENTS = [
+      { id: "first_chat", title: "First Words", desc: "Send your first message", icon: "💬", stat: "messagesSent", target: 1 },
+      { id: "chatterbox", title: "Chatterbox", desc: "Send 25 messages", icon: "🗣️", stat: "messagesSent", target: 25 },
+      { id: "chat_legend", title: "Chat Legend", desc: "Send 100 messages", icon: "⚡", stat: "messagesSent", target: 100 },
+      { id: "first_video", title: "Director's Debut", desc: "Publish your first video", icon: "🎬", stat: "videosCreated", target: 1 },
+      { id: "video_creator", title: "Content Creator", desc: "Publish 5 videos", icon: "🎥", stat: "videosCreated", target: 5 },
+      { id: "video_watcher", title: "Avid Viewer", desc: "Watch 5 videos", icon: "🍿", stat: "videosWatched", target: 5 },
+      { id: "first_post", title: "Town Crier", desc: "Publish your first feed post", icon: "📝", stat: "postsCreated", target: 1 },
+      { id: "social_butterfly", title: "Social Butterfly", desc: "Add your first friend", icon: "🤝", stat: "friendsCount", target: 1 },
+      { id: "community_builder", title: "Community Builder", desc: "Create a server", icon: "🏗️", stat: "serversCreated", target: 1 }
+    ];
 
     /* -------------------------------------------------------------------------
        2. 6-LANGUAGE I18N DICTIONARY
@@ -1001,6 +1021,120 @@
     }
     document.getElementById("lightbox-close").onclick = () => document.getElementById("lightbox-root").classList.add("hidden");
     document.getElementById("lightbox-root").onclick = (e) => { if (e.target.id === "lightbox-root") e.currentTarget.classList.add("hidden"); };
+
+    /* -------------------------------------------------------------------------
+       5B. DELETE CONFIRMATION MODAL & AUTO-ACHIEVEMENT ENGINE
+    ------------------------------------------------------------------------- */
+    function openConfirmModal({ title = "Confirm Delete", message = "Are you sure you want to delete this? This action cannot be undone.", confirmLabel = "Delete", onConfirm }) {
+      const root = document.getElementById("confirm-modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">${escapeHtml(title)}</h3>
+            <button id="cfm-close" class="btn-ghost p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="p-4 space-y-4">
+            <p class="text-xs t-2 leading-relaxed">${escapeHtml(message)}</p>
+            <div class="flex items-center justify-end gap-2">
+              <button id="cfm-cancel" class="btn-ghost border b-hair px-3.5 py-1.5 text-xs font-medium">${escapeHtml(t("cancel"))}</button>
+              <button id="cfm-ok" class="btn-danger px-3.5 py-1.5 text-xs font-semibold">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const close = () => root.classList.add("hidden");
+      document.getElementById("cfm-close").onclick = close;
+      document.getElementById("cfm-cancel").onclick = close;
+      root.onclick = (e) => { if (e.target === root) close(); };
+      document.getElementById("cfm-ok").onclick = async () => {
+        close();
+        if (typeof onConfirm === "function") await onConfirm();
+      };
+    }
+
+    function getUserStatValue(profile, statKey) {
+      if (!profile) return 0;
+      if (statKey === "friendsCount") return (profile.friends || []).length;
+      return Number(profile.stats?.[statKey]) || 0;
+    }
+
+    async function checkAndAwardAchievements(overrides = {}) {
+      if (!state.user || !state.profile) return;
+      const earned = new Set(state.profile.achievements || []);
+      const newlyUnlocked = [];
+
+      ACHIEVEMENTS.forEach((ach) => {
+        if (earned.has(ach.id)) return;
+        const currentVal = overrides[ach.stat] !== undefined
+          ? overrides[ach.stat]
+          : getUserStatValue(state.profile, ach.stat);
+        if (currentVal >= ach.target) {
+          newlyUnlocked.push(ach);
+        }
+      });
+
+      if (newlyUnlocked.length === 0) return;
+      const newIds = newlyUnlocked.map((a) => a.id);
+      state.profile.achievements = [...(state.profile.achievements || []), ...newIds];
+
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          achievements: arrayUnion(...newIds)
+        });
+        newlyUnlocked.forEach((ach) => {
+          showToast(`🏆 Achievement Unlocked: ${ach.icon} ${ach.title}!`, "success");
+        });
+      } catch (err) {
+        console.warn("Achievement award sync error:", err);
+      }
+    }
+
+    async function trackUserAction(statKey, amount = 1) {
+      if (!state.user || !state.profile) return;
+      const currentStats = { ...(state.profile.stats || {}) };
+      const nextVal = (Number(currentStats[statKey]) || 0) + amount;
+      currentStats[statKey] = nextVal;
+      state.profile.stats = currentStats;
+
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          [`stats.${statKey}`]: increment(amount)
+        });
+      } catch (err) {
+        console.warn("Stat tracking sync error:", err);
+      }
+      await checkAndAwardAchievements({ [statKey]: nextVal });
+    }
+
+    function renderAchievementBadges(achievementIds = []) {
+      if (!Array.isArray(achievementIds) || achievementIds.length === 0) return "";
+      const items = achievementIds.map((id) => ACHIEVEMENTS.find((a) => a.id === id)).filter(Boolean);
+      if (items.length === 0) return "";
+      return `
+        <div class="mt-3 pt-2.5 border-t b-hair">
+          <div class="text-[10px] font-semibold uppercase tracking-wider t-3 mb-1.5">Achievements (${items.length})</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${items.map((a) => `
+              <span title="${escapeHtml(a.title + " — " + a.desc)}" class="inline-flex items-center gap-1 px-2 py-0.5 rad-sm bg-3 border b-hair text-[11px] t-1">
+                <span>${a.icon}</span>
+                <span>${escapeHtml(a.title)}</span>
+              </span>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function canViewVideo(v, isDirectLink = false) {
+      if (!v) return false;
+      if (state.isAdmin || (state.user && v.authorId === state.user.uid)) return true;
+      const vis = v.visibility || "public";
+      if (vis === "public") return true;
+      if (vis === "unlisted") return Boolean(isDirectLink);
+      if (vis === "specific") return Boolean(state.user && Array.isArray(v.allowedUsers) && v.allowedUsers.includes(state.user.uid));
+      return false;
+    }
 
     /* -------------------------------------------------------------------------
        6. 2-IN-1 MEDIA UPLOAD ENGINE (Cloudinary Unsigned API + Canvas Fallback)
@@ -1347,6 +1481,8 @@
           incomingRequests: [],
           outgoingRequests: [],
           following: [],
+          achievements: [],
+          stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0 },
           createdAt: serverTimestamp()
         });
       }
@@ -1442,8 +1578,20 @@
       });
 
       applyTranslations();
-      navigate("home", "friends");
+      if (location.hash.startsWith("#video-")) {
+        state.activeVideoId = location.hash.slice(7);
+        navigate("watch");
+      } else {
+        navigate("home", "friends");
+      }
     }
+
+    window.addEventListener("hashchange", () => {
+      if (state.user && location.hash.startsWith("#video-")) {
+        state.activeVideoId = location.hash.slice(7);
+        navigate("watch");
+      }
+    });
 
     document.getElementById("dismiss-announcement").onclick = () => {
       document.getElementById("global-announcement").classList.add("hidden");
@@ -1735,7 +1883,7 @@
       } else if (state.scope === "watch" && state.activeVideoId) {
         panel.classList.remove("hidden");
         panel.classList.add("lg:flex");
-        const upNext = state.videos.filter((v) => v.id !== state.activeVideoId).slice(0, 10);
+        const upNext = state.videos.filter((v) => v.id !== state.activeVideoId && canViewVideo(v, false)).slice(0, 10);
         panel.innerHTML = `
           <div class="text-[11px] font-semibold uppercase tracking-wider t-3 mb-2">Up Next</div>
           <div class="space-y-2">
@@ -1756,6 +1904,7 @@
           b.onclick = () => {
             state.activeVideoId = b.dataset.upnext;
             updateDoc(doc(db, "videos", state.activeVideoId), { views: increment(1) }).catch(() => {});
+            trackUserAction("videosWatched");
             renderWatchContent();
             renderRightPanel();
           };
@@ -1942,6 +2091,7 @@
             });
           }
           deleteDoc(doc(typingCol, state.user.uid)).catch(() => {});
+          trackUserAction("messagesSent");
         } catch (err) {
           showToast("Failed to send: " + err.message, "error");
         }
@@ -2099,7 +2249,15 @@
         const eb = row.querySelector('[data-act="edit"]');
         if (eb) eb.onclick = () => { state.editingMsgId = msg.id; renderMessages(msgCol); };
         const dbBtn = row.querySelector('[data-act="delete"]');
-        if (dbBtn) dbBtn.onclick = async () => { await deleteDoc(doc(msgCol, msg.id)); showToast("Message deleted"); };
+        if (dbBtn) dbBtn.onclick = () => openConfirmModal({
+          title: "Delete Message",
+          message: "Are you sure you want to permanently delete this message?",
+          confirmLabel: "Delete",
+          onConfirm: async () => {
+            await deleteDoc(doc(msgCol, msg.id));
+            showToast("Message deleted");
+          }
+        });
 
         if (state.editingMsgId === msg.id) {
           row.querySelector("#edit-save-btn").onclick = async () => {
@@ -2261,10 +2419,28 @@
           `;
           card.querySelector("[data-prof]").onclick = () => openProfilePopover(u.uid);
           card.querySelector("[data-dm]").onclick = () => openOrCreateDm(u.uid);
-          card.querySelector("[data-rem]").onclick = () => removeFriend(u.uid);
+          card.querySelector("[data-rem]").onclick = () => openConfirmModal({
+            title: "Remove Friend",
+            message: `Remove ${u.displayName || u.username} from your friends list?`,
+            confirmLabel: "Remove",
+            onConfirm: () => removeFriend(u.uid)
+          });
           body.appendChild(card);
         });
       }
+    }
+
+    async function sendFriendReq(uid) {
+      await updateDoc(doc(db, "users", state.user.uid), { outgoingRequests: arrayUnion(uid) });
+      await updateDoc(doc(db, "users", uid), { incomingRequests: arrayUnion(state.user.uid) });
+      showToast("Friend request sent", "success");
+    }
+    async function acceptFriendReq(uid) {
+      await updateDoc(doc(db, "users", state.user.uid), { incomingRequests: arrayRemove(uid), friends: arrayUnion(uid) });
+      await updateDoc(doc(db, "users", uid), { outgoingRequests: arrayRemove(state.user.uid), friends: arrayUnion(state.user.uid) });
+      showToast("Friend added!", "success");
+      checkAndAwardAchievements({ friendsCount: (state.profile?.friends?.length || 0) + 1 });
+    }
     }
 
     async function sendFriendReq(uid) {
@@ -2332,6 +2508,7 @@
             <div class="text-xs t-3 mb-2">@${escapeHtml(u.username || "")}</div>
             ${u.customStatus ? `<div class="text-xs t-2 mb-2">${escapeHtml(u.customStatus)}</div>` : ""}
             ${u.bio ? `<p class="text-xs t-2 pt-2 border-t b-hair leading-relaxed">${escapeHtml(u.bio)}</p>` : ""}
+            ${renderAchievementBadges(u.achievements)}
             ${!isMe ? `
               <div class="flex flex-wrap gap-2 mt-4 pt-3 border-t b-hair">
                 <button id="pop-msg" class="flex-1 btn-accent py-2 text-xs font-semibold">${escapeHtml(t("message"))}</button>
@@ -2449,7 +2626,15 @@
         card.querySelector("[data-prof]").onclick = () => openProfilePopover(post.authorId);
         card.querySelector("[data-copy]").onclick = () => copyText(`${location.origin}${location.pathname}#post-${post.id}`);
         if (card.querySelector("[data-lb]")) card.querySelector("[data-lb]").onclick = () => openLightbox(post.mediaUrl);
-        if (card.querySelector("[data-del]")) card.querySelector("[data-del]").onclick = () => deleteDoc(doc(db, "posts", post.id));
+        if (card.querySelector("[data-del]")) card.querySelector("[data-del]").onclick = () => openConfirmModal({
+          title: "Delete Post",
+          message: "Are you sure you want to permanently delete this post?",
+          confirmLabel: "Delete",
+          onConfirm: async () => {
+            await deleteDoc(doc(db, "posts", post.id));
+            showToast("Post deleted");
+          }
+        });
         card.querySelector("[data-like]").onclick = () => updateDoc(doc(db, "posts", post.id), { likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) });
         card.querySelector("[data-ctoggle]").onclick = () => card.querySelector("[data-cdrawer]").classList.toggle("hidden");
         card.querySelector("[data-cform]").onsubmit = async (e) => {
@@ -2514,6 +2699,7 @@
         });
         closeModal();
         showToast("Post published!", "success");
+        trackUserAction("postsCreated");
       };
     }
 
@@ -2548,13 +2734,35 @@
 
       if (state.activeVideoId) {
         const v = state.videos.find((x) => x.id === state.activeVideoId);
-        if (v) { renderTheater(c, v); return; }
+        if (v) {
+          const isDirect = location.hash === `#video-${v.id}`;
+          if (!canViewVideo(v, isDirect)) {
+            c.innerHTML = `
+              <div class="max-w-md mx-auto text-center py-16 space-y-3">
+                <div class="text-2xl">🔒</div>
+                <div class="text-sm font-semibold t-1">Access Restricted</div>
+                <p class="text-xs t-3">This video is private or restricted to specific users selected by the creator.</p>
+                <button id="th-back-restricted" class="btn-accent px-4 py-1.5 text-xs font-semibold">Back to Watch Hub</button>
+              </div>
+            `;
+            document.getElementById("th-back-restricted").onclick = () => {
+              state.activeVideoId = null;
+              if (location.hash.startsWith("#video-")) history.replaceState(null, "", location.pathname);
+              renderWatchContent();
+              renderRightPanel();
+            };
+            return;
+          }
+          renderTheater(c, v);
+          return;
+        }
         state.activeVideoId = null;
       }
 
       const list = state.videos.filter((v) => {
+        if (!canViewVideo(v, false)) return false;
         const catOk = state.watchCategory === "All" || (v.category || "Other") === state.watchCategory;
-        const qOk = !state.watchSearch || (v.title || "").toLowerCase().includes(state.watchSearch);
+        const qOk = !state.watchSearch || (v.title || "").toLowerCase().includes(state.watchSearch) || (v.tags || []).some((tg) => tg.toLowerCase().includes(state.watchSearch));
         return catOk && qOk;
       });
 
@@ -2567,11 +2775,16 @@
       const grid = document.getElementById("watch-grid");
       list.forEach((v) => {
         const author = state.usersMap[v.authorId] || { displayName: "Creator" };
+        const vis = v.visibility || "public";
+        const visBadge = vis !== "public"
+          ? `<span class="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold rad-sm bg-black/80 text-amber-300 border border-white/15">${escapeHtml(VIDEO_VISIBILITY[vis]?.label || vis)}</span>`
+          : "";
         const card = document.createElement("div");
         card.className = "bg-1 border b-hair rad-md overflow-hidden cursor-pointer hover:border-[var(--border-strong)] transition-colors";
         card.innerHTML = `
           <div class="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
             ${v.thumbnailUrl ? `<img src="${escapeHtml(v.thumbnailUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : `<svg class="w-10 h-10 text-white/30" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`}
+            ${visBadge}
             <span class="absolute bottom-2 right-2 px-2 py-0.5 text-[10px] font-medium rad-sm bg-black/75 text-white">${escapeHtml(v.category || "Other")}</span>
           </div>
           <div class="p-3 flex gap-2.5">
@@ -2585,6 +2798,7 @@
         card.onclick = () => {
           state.activeVideoId = v.id;
           updateDoc(doc(db, "videos", v.id), { views: increment(1) }).catch(() => {});
+          trackUserAction("videosWatched");
           renderWatchContent();
           renderRightPanel();
         };
@@ -2599,10 +2813,19 @@
       const following = (state.profile?.following || []).includes(v.authorId);
       const comments = v.comments || [];
       const ytId = getYoutubeId(v.videoUrl);
+      const vis = v.visibility || "public";
+      const isCreatorOrAdmin = v.authorId === state.user.uid || state.isAdmin;
 
       c.innerHTML = `
         <div class="max-w-4xl mx-auto space-y-4">
-          <button id="th-back" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">← Back to Watch Hub</button>
+          <div class="flex items-center justify-between gap-2">
+            <button id="th-back" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">← Back to Watch Hub</button>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 text-[11px] font-medium rad-sm bg-3 border b-hair t-2">${escapeHtml(VIDEO_VISIBILITY[vis]?.label || "Public")}</span>
+              <button id="th-share" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">Copy Link</button>
+              ${isCreatorOrAdmin ? `<button id="th-privacy" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">Viewing Access</button>` : ""}
+            </div>
+          </div>
           <div class="aspect-video w-full bg-black rad-md overflow-hidden border b-hair">
             ${ytId ? `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`
               : `<video src="${escapeHtml(v.videoUrl)}" controls autoplay playsinline class="w-full h-full"></video>`}
@@ -2620,9 +2843,10 @@
               </div>
               <div class="flex items-center gap-2">
                 <button id="th-like" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium" style="${liked ? "color:var(--accent);border-color:var(--accent);" : ""}">♥ ${likes.length}</button>
-                ${(v.authorId === state.user.uid || state.isAdmin) ? `<button id="th-del" class="btn-ghost border b-hair px-3 py-1.5 text-xs" style="color:var(--danger);">Delete</button>` : ""}
+                ${isCreatorOrAdmin ? `<button id="th-del" class="btn-ghost border b-hair px-3 py-1.5 text-xs" style="color:var(--danger);">Delete</button>` : ""}
               </div>
             </div>
+            ${Array.isArray(v.tags) && v.tags.length > 0 ? `<div class="flex flex-wrap gap-1.5">${v.tags.map((tg) => `<span class="text-[10px] px-2 py-0.5 rad-sm bg-3 t-2">#${escapeHtml(tg)}</span>`).join("")}</div>` : ""}
             ${v.description ? `<p class="text-xs t-2 pt-3 border-t b-hair leading-relaxed whitespace-pre-wrap">${escapeHtml(v.description)}</p>` : ""}
           </div>
           <div class="bg-1 border b-hair rad-md p-4 space-y-3">
@@ -2640,13 +2864,30 @@
           </div>
         </div>
       `;
-      document.getElementById("th-back").onclick = () => { state.activeVideoId = null; renderWatchContent(); renderRightPanel(); };
+      document.getElementById("th-back").onclick = () => {
+        state.activeVideoId = null;
+        if (location.hash.startsWith("#video-")) history.replaceState(null, "", location.pathname);
+        renderWatchContent();
+        renderRightPanel();
+      };
+      document.getElementById("th-share").onclick = () => copyText(`${location.origin}${location.pathname}#video-${v.id}`);
+      const privBtn = document.getElementById("th-privacy");
+      if (privBtn) privBtn.onclick = () => openVideoPrivacyModal(v);
       c.querySelector("[data-prof]").onclick = () => openProfilePopover(v.authorId);
       const subBtn = document.getElementById("th-sub");
       if (subBtn) subBtn.onclick = () => updateDoc(doc(db, "users", state.user.uid), { following: following ? arrayRemove(v.authorId) : arrayUnion(v.authorId) });
       document.getElementById("th-like").onclick = () => updateDoc(doc(db, "videos", v.id), { likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) });
       const delBtn = document.getElementById("th-del");
-      if (delBtn) delBtn.onclick = async () => { await deleteDoc(doc(db, "videos", v.id)); state.activeVideoId = null; showToast("Video deleted"); };
+      if (delBtn) delBtn.onclick = () => openConfirmModal({
+        title: "Delete Video",
+        message: `Are you sure you want to permanently delete "${v.title}"?`,
+        confirmLabel: "Delete",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "videos", v.id));
+          state.activeVideoId = null;
+          showToast("Video deleted");
+        }
+      });
       document.getElementById("th-cform").onsubmit = async (e) => {
         e.preventDefault();
         const inp = document.getElementById("th-cinp");
@@ -2657,40 +2898,222 @@
       };
     }
 
+    function bindSpecificUserPicker(containerId, searchId, countId, selectedSet) {
+      const container = document.getElementById(containerId);
+      const searchInp = document.getElementById(searchId);
+      const countEl = document.getElementById(countId);
+
+      const draw = () => {
+        const ql = (searchInp?.value || "").trim().toLowerCase();
+        const users = Object.values(state.usersMap).filter((u) => {
+          if (u.uid === state.user.uid) return false;
+          if (!ql) return true;
+          return (u.displayName || "").toLowerCase().includes(ql) || (u.username || "").toLowerCase().includes(ql);
+        });
+        if (countEl) countEl.textContent = `${selectedSet.size} user${selectedSet.size === 1 ? "" : "s"} selected`;
+        if (users.length === 0) {
+          container.innerHTML = `<div class="text-[11px] t-3 py-3 text-center">No matching users.</div>`;
+          return;
+        }
+        container.innerHTML = users.map((u) => {
+          const checked = selectedSet.has(u.uid);
+          return `
+            <label class="flex items-center justify-between gap-2 p-2 rad-sm bg-1 border ${checked ? "b-strong" : "b-hair"} cursor-pointer hover:bg-[var(--bg-hover)]">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${getAvatar(u)}" class="w-6 h-6 rounded-full object-cover shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs font-medium t-1 truncate">${escapeHtml(u.displayName || u.username)}</div>
+                  <div class="text-[10px] t-3 truncate">@${escapeHtml(u.username || "")}</div>
+                </div>
+              </div>
+              <input type="checkbox" data-pick-uid="${u.uid}" ${checked ? "checked" : ""} />
+            </label>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-pick-uid]").forEach((cb) => {
+          cb.onchange = () => {
+            if (cb.checked) selectedSet.add(cb.dataset.pickUid);
+            else selectedSet.delete(cb.dataset.pickUid);
+            draw();
+          };
+        });
+      };
+
+      if (searchInp) searchInp.oninput = draw;
+      draw();
+    }
+
+    function openVideoPrivacyModal(v) {
+      let vis = v.visibility || "public";
+      const allowedSet = new Set(v.allowedUsers || []);
+      openModal("Video Viewing Options", `
+        <div class="space-y-3">
+          <div class="space-y-1.5">
+            ${Object.entries(VIDEO_VISIBILITY).map(([key, info]) => `
+              <label class="flex items-start gap-2.5 p-2.5 rad-sm bg-2 border b-hair cursor-pointer">
+                <input type="radio" name="vp-vis" value="${key}" ${vis === key ? "checked" : ""} class="mt-0.5" />
+                <div>
+                  <div class="text-xs font-semibold t-1">${escapeHtml(info.label)}</div>
+                  <div class="text-[11px] t-3">${escapeHtml(info.desc)}</div>
+                </div>
+              </label>
+            `).join("")}
+          </div>
+          <div id="vp-users-wrap" class="${vis === "specific" ? "" : "hidden"} p-3 bg-2 border b-hair rad-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold t-1">Allowed Viewers</span>
+              <span id="vp-users-count" class="text-[11px] t-3"></span>
+            </div>
+            <input id="vp-users-search" type="text" placeholder="Search users..." class="w-full input-field px-2.5 py-1.5 text-xs" />
+            <div id="vp-users-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+          </div>
+          <button id="vp-save" class="w-full btn-accent py-2 text-xs font-semibold">Save Viewing Options</button>
+        </div>
+      `);
+
+      bindSpecificUserPicker("vp-users-list", "vp-users-search", "vp-users-count", allowedSet);
+      document.querySelectorAll('input[name="vp-vis"]').forEach((r) => {
+        r.onchange = () => {
+          vis = r.value;
+          document.getElementById("vp-users-wrap").classList.toggle("hidden", vis !== "specific");
+        };
+      });
+      document.getElementById("vp-save").onclick = async () => {
+        await updateDoc(doc(db, "videos", v.id), {
+          visibility: vis,
+          allowedUsers: vis === "specific" ? Array.from(allowedSet) : []
+        });
+        closeModal();
+        showToast("Viewing options updated!", "success");
+      };
+    }
+
     function openUploadVideoModal() {
       if (!state.platformSettings.allowVideoUploads && !state.isAdmin) {
         showToast("Video uploads are currently disabled by an administrator.", "error");
         return;
       }
       let upVid = null, upThumb = "";
+      let selectedVis = "public";
+      const allowedUsersSet = new Set();
+
       openModal(t("upload_video"), `
-        <div class="space-y-3">
-          <input id="uv-title" type="text" placeholder="Video Title" class="w-full input-field px-3 py-2 text-sm" />
-          <textarea id="uv-desc" rows="2" placeholder="Description" class="w-full input-field px-3 py-2 text-xs resize-none"></textarea>
-          <select id="uv-cat" class="w-full input-field px-3 py-2 text-xs">
-            ${WATCH_CATEGORIES.filter((x) => x !== "All").map((cat) => `<option value="${cat}">${cat}</option>`).join("")}
-          </select>
-          <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
-            <div class="flex items-center gap-2">
-              <label class="btn-accent px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0">
-                Upload Video File
-                <input id="uv-file" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" />
-              </label>
-              <span id="uv-status" class="text-xs t-3 truncate"></span>
+        <div class="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
+          <!-- Live Preview Banner -->
+          <div id="uv-preview-box" class="aspect-video w-full bg-0 border b-hair rad-md overflow-hidden flex flex-col items-center justify-center relative">
+            <div class="text-center p-4 space-y-1">
+              <div class="text-xs font-semibold t-2">Video Preview</div>
+              <div class="text-[11px] t-3">Upload a video file or paste a YouTube / MP4 link below</div>
             </div>
-            <div id="uv-prog-wrap" class="hidden h-1.5 w-full bg-0 rounded-full overflow-hidden"><div id="uv-prog-bar" class="h-full" style="width:0%;background:var(--accent);"></div></div>
-            <input id="uv-url" type="url" placeholder="Or paste YouTube / direct MP4 URL..." class="w-full input-field px-3 py-1.5 text-xs" />
           </div>
-          <div class="flex items-center gap-2">
-            <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer shrink-0">
-              Thumbnail Image
-              <input id="uv-thumb-file" type="file" accept="image/*" class="hidden" />
-            </label>
-            <input id="uv-thumb-url" type="url" placeholder="Or thumbnail URL..." class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-medium t-2 mb-1">Title *</label>
+                <input id="uv-title" type="text" placeholder="Give your video a title" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium t-2 mb-1">Description</label>
+                <textarea id="uv-desc" rows="3" placeholder="Tell viewers about your video..." class="w-full input-field px-3 py-2 text-xs resize-none"></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium t-2 mb-1">Category</label>
+                  <select id="uv-cat" class="w-full input-field px-2.5 py-1.5 text-xs">
+                    ${WATCH_CATEGORIES.filter((x) => x !== "All").map((cat) => `<option value="${cat}">${cat}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium t-2 mb-1">Tags</label>
+                  <input id="uv-tags" type="text" placeholder="gaming, montage" class="w-full input-field px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <!-- Video Source -->
+              <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
+                <div class="text-[11px] font-semibold t-1">Video Source *</div>
+                <div class="flex items-center gap-2">
+                  <label class="btn-accent px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0">
+                    Upload File
+                    <input id="uv-file" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" />
+                  </label>
+                  <span id="uv-status" class="text-[11px] t-3 truncate">MP4, WebM, MOV</span>
+                </div>
+                <div id="uv-prog-wrap" class="hidden h-1.5 w-full bg-0 rounded-full overflow-hidden"><div id="uv-prog-bar" class="h-full" style="width:0%;background:var(--accent);"></div></div>
+                <input id="uv-url" type="url" placeholder="Or paste YouTube / direct MP4 URL..." class="w-full input-field px-2.5 py-1.5 text-xs" />
+              </div>
+
+              <!-- Thumbnail -->
+              <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
+                <div class="text-[11px] font-semibold t-1">Thumbnail (Optional)</div>
+                <div class="flex items-center gap-2">
+                  <label class="btn-ghost border b-hair px-2.5 py-1.5 text-xs cursor-pointer shrink-0">
+                    Upload Image
+                    <input id="uv-thumb-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <input id="uv-thumb-url" type="url" placeholder="Or thumbnail URL..." class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
           </div>
-          <button id="uv-submit" class="w-full btn-accent py-2 text-sm font-semibold">Publish Video</button>
+
+          <!-- Viewing & Privacy Options -->
+          <div class="p-3 bg-2 border b-hair rad-md space-y-2.5">
+            <div class="text-xs font-semibold t-1">Who can view this video?</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${Object.entries(VIDEO_VISIBILITY).map(([key, info]) => `
+                <label class="flex items-start gap-2 p-2.5 rad-sm bg-1 border b-hair cursor-pointer">
+                  <input type="radio" name="uv-vis" value="${key}" ${key === "public" ? "checked" : ""} class="mt-0.5" />
+                  <div>
+                    <div class="text-xs font-semibold t-1">${escapeHtml(info.label)}</div>
+                    <div class="text-[10px] t-3 leading-snug">${escapeHtml(info.desc)}</div>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+            <div id="uv-users-wrap" class="hidden pt-2 border-t b-hair space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold t-1">Select Allowed Viewers</span>
+                <span id="uv-users-count" class="text-[11px] t-3">0 users selected</span>
+              </div>
+              <input id="uv-users-search" type="text" placeholder="Search users by name or @username..." class="w-full input-field px-2.5 py-1.5 text-xs" />
+              <div id="uv-users-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <button id="uv-submit" class="w-full btn-accent py-2.5 text-sm font-semibold">Publish Video</button>
         </div>
-      `);
+      `, "max-w-2xl");
+
+      const updatePreview = () => {
+        const box = document.getElementById("uv-preview-box");
+        const vUrl = document.getElementById("uv-url").value.trim();
+        const tUrl = document.getElementById("uv-thumb-url").value.trim();
+        const ytId = getYoutubeId(vUrl);
+        if (ytId) {
+          box.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
+        } else if (vUrl) {
+          box.innerHTML = `<video src="${escapeHtml(vUrl)}" poster="${escapeHtml(tUrl)}" controls playsinline class="w-full h-full bg-black"></video>`;
+        } else if (tUrl) {
+          box.innerHTML = `<img src="${escapeHtml(tUrl)}" class="w-full h-full object-cover" />`;
+        }
+      };
+
+      document.getElementById("uv-url").oninput = updatePreview;
+      document.getElementById("uv-thumb-url").oninput = updatePreview;
+
+      bindSpecificUserPicker("uv-users-list", "uv-users-search", "uv-users-count", allowedUsersSet);
+      document.querySelectorAll('input[name="uv-vis"]').forEach((r) => {
+        r.onchange = () => {
+          selectedVis = r.value;
+          document.getElementById("uv-users-wrap").classList.toggle("hidden", selectedVis !== "specific");
+        };
+      });
+
       document.getElementById("uv-file").onchange = async (e) => {
         const f = e.target.files[0];
         if (!f) return;
@@ -2701,7 +3124,11 @@
             document.getElementById("uv-status").textContent = `Uploading... ${pct}%`;
           });
           document.getElementById("uv-url").value = upVid.url;
+          if (!document.getElementById("uv-thumb-url").value && upVid.thumbnailUrl) {
+            document.getElementById("uv-thumb-url").value = upVid.thumbnailUrl;
+          }
           document.getElementById("uv-status").textContent = "Uploaded!";
+          updatePreview();
         } catch (err) { document.getElementById("uv-status").textContent = err.message; showToast(err.message, "error"); }
       };
       document.getElementById("uv-thumb-file").onchange = async (e) => {
@@ -2711,6 +3138,7 @@
           const r = await uploadMedia(f);
           upThumb = r.url;
           document.getElementById("uv-thumb-url").value = r.url;
+          updatePreview();
           showToast("Thumbnail ready", "success");
         } catch (err) { showToast(err.message, "error"); }
       };
@@ -2718,13 +3146,20 @@
         const title = document.getElementById("uv-title").value.trim();
         const videoUrl = document.getElementById("uv-url").value.trim();
         if (!title || !videoUrl) return showToast("Title and video are required", "error");
+        if (selectedVis === "specific" && allowedUsersSet.size === 0) {
+          return showToast("Select at least one user or change viewing option", "error");
+        }
         const ytId = getYoutubeId(videoUrl);
         const thumb = document.getElementById("uv-thumb-url").value.trim() || upThumb || (upVid ? upVid.thumbnailUrl : "") || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
-        await addDoc(collection(db, "videos"), {
+        const tags = document.getElementById("uv-tags").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8);
+        const ref = await addDoc(collection(db, "videos"), {
           authorId: state.user.uid,
           title,
           description: document.getElementById("uv-desc").value.trim(),
           category: document.getElementById("uv-cat").value,
+          tags,
+          visibility: selectedVis,
+          allowedUsers: selectedVis === "specific" ? Array.from(allowedUsersSet) : [],
           videoUrl,
           thumbnailUrl: thumb,
           views: 0,
@@ -2733,7 +3168,13 @@
           createdAt: serverTimestamp()
         });
         closeModal();
-        showToast("Video published!", "success");
+        if (selectedVis === "unlisted") {
+          copyText(`${location.origin}${location.pathname}#video-${ref.id}`);
+          showToast("Unlisted video published & link copied!", "success");
+        } else {
+          showToast("Video published!", "success");
+        }
+        trackUserAction("videosCreated");
       };
     }
 
@@ -2811,6 +3252,7 @@
           await addDoc(collection(db, "servers", ref.id, "channels"), { name: ch, createdAt: serverTimestamp() });
         }
         closeModal(); openServer(ref.id); showToast("Server created!", "success");
+        trackUserAction("serversCreated");
       };
       document.getElementById("sm-join").onclick = async () => {
         const code = document.getElementById("sm-code").value.trim().toUpperCase();
@@ -2838,7 +3280,17 @@
       const ac = document.getElementById("so-addch");
       if (ac) ac.onclick = () => { closeModal(); openCreateChannelModal(srv.id); };
       const dl = document.getElementById("so-del");
-      if (dl) dl.onclick = async () => { await deleteDoc(doc(db, "servers", srv.id)); closeModal(); navigate("home", "friends"); showToast("Server deleted"); };
+      if (dl) dl.onclick = () => openConfirmModal({
+        title: "Delete Server",
+        message: `Are you sure you want to permanently delete "${srv.name}"? All channels will be lost.`,
+        confirmLabel: "Delete Server",
+        onConfirm: async () => {
+          await deleteDoc(doc(db, "servers", srv.id));
+          closeModal();
+          navigate("home", "friends");
+          showToast("Server deleted");
+        }
+      });
       const lv = document.getElementById("so-leave");
       if (lv) lv.onclick = async () => { await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(state.user.uid) }); closeModal(); navigate("home", "friends"); showToast("Left server"); };
     }
@@ -2871,6 +3323,7 @@
             ${[
               ["account", "My Account"],
               ["profile", t("profile")],
+              ["achievements", "Achievements"],
               ["appearance", t("appearance")],
               ["language", t("language")],
               ["media", "Media & Storage"]
@@ -2974,6 +3427,38 @@
           });
           showToast("Profile saved!", "success");
         };
+      } else if (activeTab === "achievements") {
+        title.textContent = "Achievements";
+        const earned = new Set(p.achievements || []);
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="text-xs t-3">Unlocked ${earned.size} of ${ACHIEVEMENTS.length} achievements automatically through your activity.</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${ACHIEVEMENTS.map((a) => {
+                const isUnlocked = earned.has(a.id);
+                const cur = Math.min(getUserStatValue(p, a.stat), a.target);
+                const pct = Math.round((cur / a.target) * 100);
+                return `
+                  <div class="p-3 rad-md border ${isUnlocked ? "b-strong bg-2" : "b-hair bg-1 opacity-75"} space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${a.icon}</span>
+                        <div>
+                          <div class="text-xs font-semibold t-1">${escapeHtml(a.title)}</div>
+                          <div class="text-[11px] t-3">${escapeHtml(a.desc)}</div>
+                        </div>
+                      </div>
+                      ${isUnlocked ? `<span class="text-[10px] px-1.5 py-0.5 rad-sm font-semibold" style="background:var(--accent-subtle);color:var(--accent);">Unlocked</span>` : `<span class="text-[10px] t-3">${cur}/${a.target}</span>`}
+                    </div>
+                    <div class="h-1.5 w-full bg-0 rounded-full overflow-hidden">
+                      <div class="h-full" style="width:${isUnlocked ? 100 : pct}%;background:${isUnlocked ? "var(--success)" : "var(--accent)"};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
       } else if (activeTab === "appearance") {
         title.textContent = t("appearance");
         const curTh = localStorage.getItem("omnihub_theme") || "obsidian";
@@ -3418,22 +3903,37 @@
           };
         });
         body.querySelectorAll("[data-sdel]").forEach((b) => {
-          b.onclick = async () => {
-            try { await deleteDoc(doc(db, "servers", b.dataset.sdel)); showToast("Server deleted"); openAdminModal("content"); }
-            catch (err) { showToast(err.message, "error"); }
-          };
+          b.onclick = () => openConfirmModal({
+            title: "Delete Server",
+            message: "Are you sure you want to permanently delete this server?",
+            confirmLabel: "Delete",
+            onConfirm: async () => {
+              try { await deleteDoc(doc(db, "servers", b.dataset.sdel)); showToast("Server deleted"); openAdminModal("content"); }
+              catch (err) { showToast(err.message, "error"); }
+            }
+          });
         });
         body.querySelectorAll("[data-pdel]").forEach((b) => {
-          b.onclick = async () => {
-            try { await deleteDoc(doc(db, "posts", b.dataset.pdel)); showToast("Post deleted"); openAdminModal("content"); }
-            catch (err) { showToast(err.message, "error"); }
-          };
+          b.onclick = () => openConfirmModal({
+            title: "Delete Post",
+            message: "Are you sure you want to permanently delete this post?",
+            confirmLabel: "Delete",
+            onConfirm: async () => {
+              try { await deleteDoc(doc(db, "posts", b.dataset.pdel)); showToast("Post deleted"); openAdminModal("content"); }
+              catch (err) { showToast(err.message, "error"); }
+            }
+          });
         });
         body.querySelectorAll("[data-vdel]").forEach((b) => {
-          b.onclick = async () => {
-            try { await deleteDoc(doc(db, "videos", b.dataset.vdel)); showToast("Video deleted"); openAdminModal("content"); }
-            catch (err) { showToast(err.message, "error"); }
-          };
+          b.onclick = () => openConfirmModal({
+            title: "Delete Video",
+            message: "Are you sure you want to permanently delete this video?",
+            confirmLabel: "Delete",
+            onConfirm: async () => {
+              try { await deleteDoc(doc(db, "videos", b.dataset.vdel)); showToast("Video deleted"); openAdminModal("content"); }
+              catch (err) { showToast(err.message, "error"); }
+            }
+          });
         });
       } else if (tab === "media") {
         body.innerHTML = `
