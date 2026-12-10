@@ -321,6 +321,109 @@
       border: 1px solid var(--border);
     }
     .role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* =========================================================================
+       DISCORD PROFILE DECORATIONS, COSMETICS & PRESENCE STYLES
+    ========================================================================= */
+    @keyframes decoSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes decoPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes effectFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.75; }
+      50% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    .av-deco-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .av-deco-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .deco-cyber-halo {
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), inset 0 0 6px rgba(56, 189, 248, 0.45);
+    }
+    .deco-solar-flare {
+      border: 2.5px dashed #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+      animation: decoSpin 14s linear infinite;
+    }
+    .deco-sakura-bloom {
+      border: 2.5px solid #f472b6;
+      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.28);
+      animation: decoPulse 3s ease-in-out infinite;
+    }
+    .deco-emerald-circuit {
+      border: 2.5px double #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+    .deco-royal-crown {
+      border: 2.5px solid #eab308;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35);
+    }
+    .deco-prism-aura {
+      border: 2.5px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #5865f2, #ec4899, #f59e0b, #10b981, #5865f2) border-box;
+      animation: decoSpin 8s linear infinite;
+    }
+    .deco-void-eclipse {
+      border: 2.5px solid #a855f7;
+      box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.3);
+      animation: decoPulse 2.6s ease-in-out infinite;
+    }
+
+    /* Nameplate Styles */
+    .np-gold { color: #fbbf24 !important; font-weight: 700; }
+    .np-cyber { color: #38bdf8 !important; font-weight: 700; }
+    .np-crimson { color: #f87171 !important; font-weight: 700; }
+    .np-amethyst { color: #c084fc !important; font-weight: 700; }
+    .np-emerald { color: #34d399 !important; font-weight: 700; }
+
+    /* Profile Banner Effects */
+    .pe-starfield {
+      background-image: radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px),
+                        radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px);
+      background-size: 26px 26px, 17px 17px;
+      background-position: 0 0, 9px 11px;
+      animation: effectFloat 4s ease-in-out infinite;
+    }
+    .pe-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .pe-confetti {
+      background-image: radial-gradient(#fbbf24 1.5px, transparent 1.5px),
+                        radial-gradient(#ec4899 1.5px, transparent 1.5px),
+                        radial-gradient(#38bdf8 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 12px 14px, 20px 6px;
+      animation: effectFloat 3.4s ease-in-out infinite;
+    }
+
+    /* Unread Channel Pill */
+    .ch-unread-pill {
+      position: absolute;
+      left: -8px;
+      width: 4px;
+      height: 8px;
+      border-radius: 0 4px 4px 0;
+      background-color: var(--text-1);
+    }
   </style>
 </head>
 <body class="select-none">
@@ -546,6 +649,10 @@
             <span class="rail-pill"></span>
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
           </button>
+          <button id="rail-shop-btn" class="rail-btn" title="Cosmetics & Decoration Shop" style="color: #fbbf24;">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </button>
 
           <div class="w-8 h-px bg-[var(--border)] my-0.5 shrink-0"></div>
 
@@ -572,19 +679,27 @@
           <!-- Discord Voice Connected Dock -->
           <div id="voice-dock" class="hidden border-t b-hair bg-0 px-2.5 py-2 shrink-0"></div>
 
+          <!-- Quick Status Switcher Popover (Anchored above User Mini-Bar) -->
+          <div id="status-switcher-popover" class="hidden mx-2 mb-1.5 p-2.5 bg-2 border b-strong rad-md shadow-2xl space-y-2 z-30"></div>
+
           <!-- Bottom User Status Mini-Bar -->
           <div class="h-[56px] px-2.5 border-t b-hair bg-0 flex items-center justify-between gap-1.5 shrink-0">
-            <button id="user-bar-profile" class="flex items-center gap-2.5 min-w-0 flex-1 p-1 rad-sm btn-ghost text-left">
-              <div class="relative shrink-0">
+            <button id="user-bar-profile" class="flex items-center gap-2.5 min-w-0 flex-1 p-1 rad-sm btn-ghost text-left" title="Set Status & Profile">
+              <div id="me-avatar-wrap" class="av-deco-wrap shrink-0">
                 <img id="me-avatar" src="" alt="" class="w-8 h-8 rounded-full object-cover bg-3" />
-                <span id="me-status-dot" class="status-dot st-online absolute -bottom-0.5 -right-0.5"></span>
+                <span id="me-deco-ring" class="av-deco-ring hidden"></span>
+                <span id="me-status-dot" class="status-dot st-online absolute -bottom-0.5 -right-0.5 z-10"></span>
               </div>
               <div class="min-w-0 flex-1">
                 <div id="me-displayname" class="text-xs font-semibold t-1 truncate">User</div>
-                <div id="me-customstatus" class="text-[11px] t-3 truncate">online</div>
+                <div id="me-customstatus" class="text-[11px] t-3 truncate">Online</div>
               </div>
             </button>
             <div class="flex items-center gap-0.5 shrink-0">
+              <button id="open-shop-mini-btn" type="button" class="btn-ghost px-1.5 py-1 text-[11px] font-semibold flex items-center gap-1" title="OmniCoins & Decoration Shop" style="color: #fbbf24;">
+                <span>🪙</span>
+                <span id="me-coins-badge">0</span>
+              </button>
               <button id="open-admin-btn" type="button" class="hidden btn-ghost p-1.5" title="Developer Admin Panel" style="color: var(--warning);">
                 <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </button>
@@ -734,6 +849,34 @@
       { id: "first_post", title: "Town Crier", desc: "Publish your first feed post", icon: "📝", stat: "postsCreated", target: 1 },
       { id: "social_butterfly", title: "Social Butterfly", desc: "Add your first friend", icon: "🤝", stat: "friendsCount", target: 1 },
       { id: "community_builder", title: "Community Builder", desc: "Create a server", icon: "🏗️", stat: "serversCreated", target: 1 }
+    ];
+
+    const COSMETICS_CATALOG = [
+      // Avatar Decorations
+      { id: "deco_cyber", category: "avatar", name: "Cyber Halo", price: 150, cssClass: "deco-cyber-halo", icon: "💠", desc: "Electric cyan hologram ring around your avatar" },
+      { id: "deco_sakura", category: "avatar", name: "Sakura Bloom", price: 200, cssClass: "deco-sakura-bloom", icon: "🌸", desc: "Soft pulsing cherry blossom frame" },
+      { id: "deco_emerald", category: "avatar", name: "Emerald Circuit", price: 250, cssClass: "deco-emerald-circuit", icon: "🔋", desc: "Dual-lined matrix emerald border" },
+      { id: "deco_solar", category: "avatar", name: "Solar Flare", price: 320, cssClass: "deco-solar-flare", icon: "☀️", desc: "Rotating amber corona ring" },
+      { id: "deco_void", category: "avatar", name: "Void Eclipse", price: 400, cssClass: "deco-void-eclipse", icon: "🔮", desc: "Pulsing amethyst twilight aura" },
+      { id: "deco_crown", category: "avatar", name: "Royal Sovereign", price: 550, cssClass: "deco-royal-crown", icon: "👑", desc: "Gilded champion ring with crown crest" },
+      { id: "deco_prism", category: "avatar", name: "Prism Spectrum", price: 750, cssClass: "deco-prism-aura", icon: "🌈", desc: "Full-spectrum rotating chromatic ring" },
+
+      // Profile Banner Effects
+      { id: "eff_starfield", category: "effect", name: "Starfield Drift", price: 220, cssClass: "pe-starfield", icon: "✨", desc: "Floating starlight particles on your profile banner" },
+      { id: "eff_grid", category: "effect", name: "Cyber Grid", price: 260, cssClass: "pe-grid", icon: "🌐", desc: "Architectural blueprint grid overlay" },
+      { id: "eff_confetti", category: "effect", name: "Festival Sparks", price: 350, cssClass: "pe-confetti", icon: "🎉", desc: "Celebratory floating sparks across your card" },
+
+      // Nameplate Colors
+      { id: "np_cyber", category: "nameplate", name: "Cyber Cyan Name", price: 180, cssClass: "np-cyber", icon: "💎", desc: "Vibrant cyan display name across chat & members" },
+      { id: "np_emerald", category: "nameplate", name: "Emerald Mint Name", price: 180, cssClass: "np-emerald", icon: "🌿", desc: "Crisp emerald display name highlight" },
+      { id: "np_amethyst", category: "nameplate", name: "Amethyst Royal Name", price: 240, cssClass: "np-amethyst", icon: "🍇", desc: "Regal violet nameplate tint" },
+      { id: "np_crimson", category: "nameplate", name: "Crimson Flame Name", price: 280, cssClass: "np-crimson", icon: "🔥", desc: "Bold crimson display name styling" },
+      { id: "np_gold", category: "nameplate", name: "24K Gold Foil Name", price: 450, cssClass: "np-gold", icon: "🏆", desc: "Prestigious golden nameplate across OmniHub" },
+
+      // Profile Card Themes
+      { id: "card_velvet", category: "card", name: "Midnight Velvet Card", price: 300, bg: "#141224", border: "#4c3f91", icon: "🌌", desc: "Deep indigo profile card surface & border" },
+      { id: "card_obsidian_gold", category: "card", name: "Obsidian & Gold Card", price: 500, bg: "#14120e", border: "#b48327", icon: "⚜️", desc: "Luxury dark slate card trimmed in warm gold" },
+      { id: "card_forest", category: "card", name: "Deep Pine Card", price: 300, bg: "#0f1c18", border: "#1f6f54", icon: "🌲", desc: "Rich evergreen profile card backdrop" }
     ];
 
     /* -------------------------------------------------------------------------
@@ -963,365 +1106,148 @@
       editingMsgId: null,
       pendingAttachment: null,
       searchQuery: "",
+      // Background Notifications & Live Presence
+      unreadBgCount: 0,
+      unreadDms: {},
+      unreadChannels: {},
+      dmSnapshotsInitialized: false,
+      knownIncomingReqs: null,
+      presenceHeartbeatTimer: null,
+      idleCheckTimer: null,
+      lastActivityAt: Date.now(),
+      autoIdleActive: false,
       // Unsubscribers
       unsubs: {}
     };
 
     /* -------------------------------------------------------------------------
-       5. UTILITIES
+       5. UTILITIES, PRESENCE RESOLVER, COSMETICS & WEB NOTIFICATIONS
     ------------------------------------------------------------------------- */
     function escapeHtml(s = "") {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
-    function getYoutubeId(url = "") {
-      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function renderMarkdown(text = "") {
-      let html = escapeHtml(text);
-      html = html.replace(/```([\s\S]*?)```/g, '<pre class="md-code-block">$1</pre>');
-      html = html.replace(/`([^`]+)`/g, '<code class="md-inline-code">$1</code>');
-      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-      html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--accent);">$1</a>');
-      return html.replace(/\n/g, "<br>");
-    }
-
-    function formatTime(ts) {
-      if (!ts) return "";
-      const d = ts.toDate ? ts.toDate() : new Date(ts);
-      const now = new Date();
-      const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      if (d.toDateString() === now.toDateString()) return time;
-      return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}`;
-    }
-
-    function getTsMillis(ts) {
-      if (!ts) return 0;
-      if (ts.toMillis) return ts.toMillis();
-      if (ts.seconds) return ts.seconds * 1000;
-      return Number(ts) || 0;
-    }
-
-    function getAvatar(u) {
-      if (u && u.avatarUrl) return u.avatarUrl;
-      const name = (u && (u.displayName || u.username)) || "U";
-      return `https://placehold.co/96x96/1e222a/f2f3f5?text=${encodeURIComponent(name.slice(0, 2).toUpperCase())}`;
-    }
-
-    function genInviteCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-    }
-
-    function showToast(msg, type = "info") {
-      const root = document.getElementById("toast-root");
-      const el = document.createElement("div");
-      const border = type === "error" ? "var(--danger)" : type === "success" ? "var(--success)" : "var(--border-strong)";
-      el.className = "pointer-events-auto bg-3 border rad-sm px-3.5 py-2.5 text-xs font-medium t-1 shadow-xl max-w-xs";
-      el.style.borderColor = border;
-      el.textContent = msg;
-      root.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transition = "opacity 200ms";
-        setTimeout(() => el.remove(), 220);
-      }, 3200);
-    }
-
-    function copyText(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Copied to clipboard", "success");
-      } catch {
-        showToast("Failed to copy", "error");
+    function getEffectiveStatus(u, isSelf = false) {
+      if (!u) return "offline";
+      const pref = u.preferredStatus || u.status || "online";
+      if (pref === "invisible") return isSelf ? "invisible" : "offline";
+      if (isSelf) {
+        if (state.autoIdleActive && pref === "online") return "idle";
+        return pref;
       }
-      ta.remove();
+      if (u.isOnline === false) return "offline";
+      const lastSeenMs = getTsMillis(u.lastSeen);
+      if (lastSeenMs > 0 && Date.now() - lastSeenMs > 75000) return "offline";
+      if (lastSeenMs === 0 && u.isOnline !== true && pref === "offline") return "offline";
+      return pref === "offline" ? "offline" : pref;
     }
 
-    function openLightbox(url) {
-      document.getElementById("lightbox-img").src = url;
-      document.getElementById("lightbox-root").classList.remove("hidden");
-    }
-    document.getElementById("lightbox-close").onclick = () => document.getElementById("lightbox-root").classList.add("hidden");
-    document.getElementById("lightbox-root").onclick = (e) => { if (e.target.id === "lightbox-root") e.currentTarget.classList.add("hidden"); };
-
-    /* -------------------------------------------------------------------------
-       5B. DELETE CONFIRMATION MODAL & AUTO-ACHIEVEMENT ENGINE
-    ------------------------------------------------------------------------- */
-    function openConfirmModal({ title = "Confirm Delete", message = "Are you sure you want to delete this? This action cannot be undone.", confirmLabel = "Delete", onConfirm }) {
-      const root = document.getElementById("confirm-modal-root");
-      root.innerHTML = `
-        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
-          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
-            <h3 class="text-sm font-semibold t-1">${escapeHtml(title)}</h3>
-            <button id="cfm-close" class="btn-ghost p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-          </div>
-          <div class="p-4 space-y-4">
-            <p class="text-xs t-2 leading-relaxed">${escapeHtml(message)}</p>
-            <div class="flex items-center justify-end gap-2">
-              <button id="cfm-cancel" class="btn-ghost border b-hair px-3.5 py-1.5 text-xs font-medium">${escapeHtml(t("cancel"))}</button>
-              <button id="cfm-ok" class="btn-danger px-3.5 py-1.5 text-xs font-semibold">${escapeHtml(confirmLabel)}</button>
-            </div>
-          </div>
-        </div>
-      `;
-      root.classList.remove("hidden");
-      const close = () => root.classList.add("hidden");
-      document.getElementById("cfm-close").onclick = close;
-      document.getElementById("cfm-cancel").onclick = close;
-      root.onclick = (e) => { if (e.target === root) close(); };
-      document.getElementById("cfm-ok").onclick = async () => {
-        close();
-        if (typeof onConfirm === "function") await onConfirm();
-      };
+    function getStatusLabel(st) {
+      if (st === "online") return "Online";
+      if (st === "idle") return "Idle";
+      if (st === "dnd") return "Do Not Disturb";
+      if (st === "invisible") return "Invisible";
+      return "Offline";
     }
 
-    function getUserStatValue(profile, statKey) {
-      if (!profile) return 0;
-      if (statKey === "friendsCount") return (profile.friends || []).length;
-      return Number(profile.stats?.[statKey]) || 0;
+    function getEquippedCosmetic(u, category) {
+      const eq = u?.equippedCosmetics || {};
+      const itemId = eq[category];
+      if (!itemId) return null;
+      return COSMETICS_CATALOG.find((c) => c.id === itemId && c.category === category) || null;
     }
 
-    async function checkAndAwardAchievements(overrides = {}) {
-      if (!state.user || !state.profile) return;
-      const earned = new Set(state.profile.achievements || []);
-      const newlyUnlocked = [];
-
-      ACHIEVEMENTS.forEach((ach) => {
-        if (earned.has(ach.id)) return;
-        const currentVal = overrides[ach.stat] !== undefined
-          ? overrides[ach.stat]
-          : getUserStatValue(state.profile, ach.stat);
-        if (currentVal >= ach.target) {
-          newlyUnlocked.push(ach);
-        }
-      });
-
-      if (newlyUnlocked.length === 0) return;
-      const newIds = newlyUnlocked.map((a) => a.id);
-      state.profile.achievements = [...(state.profile.achievements || []), ...newIds];
-
-      try {
-        await updateDoc(doc(db, "users", state.user.uid), {
-          achievements: arrayUnion(...newIds)
-        });
-        newlyUnlocked.forEach((ach) => {
-          showToast(`🏆 Achievement Unlocked: ${ach.icon} ${ach.title}!`, "success");
-        });
-      } catch (err) {
-        console.warn("Achievement award sync error:", err);
-      }
-    }
-
-    async function trackUserAction(statKey, amount = 1) {
-      if (!state.user || !state.profile) return;
-      const currentStats = { ...(state.profile.stats || {}) };
-      const nextVal = (Number(currentStats[statKey]) || 0) + amount;
-      currentStats[statKey] = nextVal;
-      state.profile.stats = currentStats;
-
-      try {
-        await updateDoc(doc(db, "users", state.user.uid), {
-          [`stats.${statKey}`]: increment(amount)
-        });
-      } catch (err) {
-        console.warn("Stat tracking sync error:", err);
-      }
-      await checkAndAwardAchievements({ [statKey]: nextVal });
-    }
-
-    function renderAchievementBadges(achievementIds = []) {
-      if (!Array.isArray(achievementIds) || achievementIds.length === 0) return "";
-      const items = achievementIds.map((id) => ACHIEVEMENTS.find((a) => a.id === id)).filter(Boolean);
-      if (items.length === 0) return "";
+    function renderUserAvatarHtml(u, sizePx = 36, statusSizePx = 10, showStatus = true, isSelf = false) {
+      const deco = getEquippedCosmetic(u, "avatar");
+      const effStatus = getEffectiveStatus(u, isSelf);
+      const isCrown = deco && deco.id === "deco_royal_crown";
       return `
-        <div class="mt-3 pt-2.5 border-t b-hair">
-          <div class="text-[10px] font-semibold uppercase tracking-wider t-3 mb-1.5">Achievements (${items.length})</div>
-          <div class="flex flex-wrap gap-1.5">
-            ${items.map((a) => `
-              <span title="${escapeHtml(a.title + " — " + a.desc)}" class="inline-flex items-center gap-1 px-2 py-0.5 rad-sm bg-3 border b-hair text-[11px] t-1">
-                <span>${a.icon}</span>
-                <span>${escapeHtml(a.title)}</span>
-              </span>
-            `).join("")}
-          </div>
+        <div class="av-deco-wrap" style="width:${sizePx}px;height:${sizePx}px;">
+          <img src="${getAvatar(u)}" class="w-full h-full rounded-full object-cover bg-3" />
+          ${deco ? `<span class="av-deco-ring ${deco.cssClass}"></span>` : ""}
+          ${isCrown ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[11px] z-10 pointer-events-none">👑</span>` : ""}
+          ${showStatus ? `<span class="status-dot st-${effStatus} absolute -bottom-0.5 -right-0.5 z-10" style="width:${statusSizePx}px;height:${statusSizePx}px;"></span>` : ""}
         </div>
       `;
     }
 
-    function canViewVideo(v, isDirectLink = false) {
-      if (!v) return false;
-      if (state.isAdmin || (state.user && v.authorId === state.user.uid)) return true;
-      const vis = v.visibility || "public";
-      if (vis === "public") return true;
-      if (vis === "unlisted") return Boolean(isDirectLink);
-      if (vis === "specific") return Boolean(state.user && Array.isArray(v.allowedUsers) && v.allowedUsers.includes(state.user.uid));
-      return false;
+    function getNameplateClass(u) {
+      const np = getEquippedCosmetic(u, "nameplate");
+      return np ? np.cssClass : "";
     }
 
-    /* -------------------------------------------------------------------------
-       6. 2-IN-1 MEDIA UPLOAD ENGINE (Cloudinary Unsigned API + Canvas Fallback)
-    ------------------------------------------------------------------------- */
-    function getEffectiveCloudinary() {
-      const cloudName = state.mediaSettings.cloudName || localStorage.getItem("omnihub_cloud_name") || "";
-      const uploadPreset = state.mediaSettings.uploadPreset || localStorage.getItem("omnihub_upload_preset") || "";
-      return { cloudName: cloudName.trim(), uploadPreset: uploadPreset.trim() };
-    }
-
-    function compressImageCanvas(file, maxKB = 175) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Failed to read file"));
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Invalid image file"));
-          img.onload = () => {
-            let { width, height } = img;
-            const maxDim = 1080;
-            if (width > maxDim || height > maxDim) {
-              const r = Math.min(maxDim / width, maxDim / height);
-              width = Math.round(width * r);
-              height = Math.round(height * r);
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            let q = 0.82;
-            let dataUrl = canvas.toDataURL("image/jpeg", q);
-            while (dataUrl.length * 0.75 > maxKB * 1024 && q > 0.25) {
-              q -= 0.1;
-              dataUrl = canvas.toDataURL("image/jpeg", q);
-            }
-            resolve({ url: dataUrl, mediaType: "image", thumbnailUrl: dataUrl });
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function uploadMedia(file, onProgress = () => {}) {
-      const isVideo = file.type.startsWith("video/");
-      const isImage = file.type.startsWith("image/");
-      if (!isVideo && !isImage) {
-        return Promise.reject(new Error("Unsupported file type. Use images or MP4/WebM/MOV videos."));
-      }
-      const { cloudName, uploadPreset } = getEffectiveCloudinary();
-      if (cloudName && uploadPreset) {
-        return new Promise((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          const fd = new FormData();
-          fd.append("file", file);
-          fd.append("upload_preset", uploadPreset);
-          xhr.upload.addEventListener("progress", (e) => {
-            if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-          });
-          xhr.onreadystatechange = () => {
-            if (xhr.readyState === 4) {
-              if (xhr.status >= 200 && xhr.status < 300) {
-                try {
-                  const res = JSON.parse(xhr.responseText);
-                  const url = res.secure_url;
-                  const mediaType = res.resource_type === "video" || isVideo ? "video" : "image";
-                  const thumbnailUrl = mediaType === "video" ? url.replace(/\.[^/.]+$/, ".jpg") : url;
-                  onProgress(100);
-                  resolve({ url, mediaType, thumbnailUrl });
-                } catch { reject(new Error("Invalid Cloudinary response")); }
-              } else {
-                let msg = "Cloudinary upload failed";
-                try { const err = JSON.parse(xhr.responseText); if (err.error?.message) msg = err.error.message; } catch {}
-                reject(new Error(msg));
-              }
-            }
-          };
-          xhr.onerror = () => reject(new Error("Network error during upload"));
-          xhr.open("POST", `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/auto/upload`, true);
-          xhr.send(fd);
-        });
-      }
-      if (isImage) {
-        onProgress(50);
-        return compressImageCanvas(file).then((r) => { onProgress(100); return r; });
-      }
-      return Promise.reject(new Error("Cloudinary is not configured yet. Configure it in Settings → Media & Storage or paste a YouTube/MP4 URL."));
-    }
-
-    /* -------------------------------------------------------------------------
-       7. AUTHENTICATION & 3-STEP ONBOARDING
-    ------------------------------------------------------------------------- */
-    let authMode = "login";
-    const tabLogin = document.getElementById("tab-login");
-    const tabReg = document.getElementById("tab-register");
-    const authSubmit = document.getElementById("auth-submit");
-    const authErr = document.getElementById("auth-error");
-
-    function setAuthMode(m) {
-      authMode = m;
-      authErr.classList.add("hidden");
-      tabLogin.style.borderColor = m === "login" ? "var(--accent)" : "transparent";
-      tabLogin.style.color = m === "login" ? "var(--text-1)" : "var(--text-3)";
-      tabReg.style.borderColor = m === "register" ? "var(--accent)" : "transparent";
-      tabReg.style.color = m === "register" ? "var(--text-1)" : "var(--text-3)";
-      authSubmit.textContent = m === "login" ? t("sign_in") : t("create_account");
-    }
-    tabLogin.onclick = () => setAuthMode("login");
-    tabReg.onclick = () => setAuthMode("register");
-
-    document.getElementById("auth-lang-select").onchange = (e) => {
-      currentLang = e.target.value;
-      localStorage.setItem("omnihub_lang", currentLang);
-      applyTranslations();
-      setAuthMode(authMode);
-    };
-
-    document.getElementById("google-signin-btn").onclick = async () => {
-      const btn = document.getElementById("google-signin-btn");
-      authErr.classList.add("hidden");
-      btn.disabled = true;
-      btn.classList.add("opacity-70");
+    // Zero-Setup Background Web Notifications + Synthesized Web Audio Chime
+    function playNotificationChime() {
+      const mySt = getEffectiveStatus(state.profile, true);
+      if (mySt === "dnd") return;
       try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        const code = err?.code || "";
-        if (code === "auth/popup-blocked" && /^https?:/.test(window.location.protocol)) {
-          try {
-            await signInWithRedirect(auth, googleProvider);
-            return;
-          } catch (redirErr) {
-            authErr.textContent = redirErr.message.replace("Firebase: ", "");
-            authErr.classList.remove("hidden");
-          }
-        } else if (code === "auth/unauthorized-domain") {
-          const host = window.location.hostname || window.location.origin;
-          authErr.textContent = `Google Sign-In blocked: add "${host}" to Firebase Console → Authentication → Settings → Authorized domains, or sign in with Email/Password below.`;
-          authErr.classList.remove("hidden");
-        } else if (code === "auth/operation-not-supported-in-this-environment") {
-          authErr.textContent = "Google popup sign-in is blocked in this embedded/local preview environment. Open the app over http:// or https:// on an authorized domain, or sign in with Email/Password below.";
-          authErr.classList.remove("hidden");
-        } else if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
-          authErr.textContent = (err.message || "Google Sign-In failed").replace("Firebase: ", "");
-          authErr.classList.remove("hidden");
-        }
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove("opacity-70");
-      }
-    };
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.26);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 600);
+      } catch {}
+    }
 
-    getRedirectResult(auth).catch((err) => {
-      if (err && err.code && err.code !== "auth/null-user") {
-        authErr.textContent = (err.message || "Google redirect sign-in failed").replace("Firebase: ", "");
-        authErr.classList.remove("hidden");
+    function ensureNotificationPermission() {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    function triggerBackgroundNotification({ title, body, icon, tag, onClick }) {
+      const isBackground = document.hidden || !document.hasFocus();
+      if (!isBackground) return;
+
+      state.unreadBgCount += 1;
+      document.title = `(${state.unreadBgCount}) OmniHub`;
+      playNotificationChime();
+
+      if (!("Notification" in window)) return;
+      const mySt = getEffectiveStatus(state.profile, true);
+      if (mySt === "dnd") return;
+
+      if (Notification.permission === "granted") {
+        try {
+          const n = new Notification(title || "OmniHub", {
+            body: body || "You have a new notification",
+            icon: icon || "https://placehold.co/96x96/5865f2/ffffff?text=O",
+            tag: tag || "omnihub-bg",
+            silent: true
+          });
+          n.onclick = () => {
+            window.focus();
+            n.close();
+            if (typeof onClick === "function") onClick();
+          };
+        } catch {}
+      }
+    }
+
+    window.addEventListener("focus", () => {
+      if (state.unreadBgCount > 0) {
+        state.unreadBgCount = 0;
+        document.title = "OmniHub";
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.unreadBgCount > 0) {
+        state.unreadBgCount = 0;
+        document.title = "OmniHub";
       }
     });
 
@@ -1478,26 +1404,94 @@
         const dn = document.getElementById("ob-displayname").value.trim() || profile.displayName || "User";
         const un = (document.getElementById("ob-username").value.trim() || dn).toLowerCase().replace(/[^a-z0-9_]/g, "") || "user";
         await updateDoc(doc(db, "users", state.user.uid), {
-          displayName: dn,
-          username: un,
-          avatarUrl: obAvatar,
-          bannerColor: obBannerColor,
-          bio: document.getElementById("ob-bio").value.trim(),
-          status: document.getElementById("ob-status").value,
-          customStatus: document.getElementById("ob-customstatus").value.trim(),
-          interests: Array.from(obInterests),
-          onboarded: true
-        });
-        document.getElementById("onboarding-screen").classList.add("hidden");
-        showToast("Welcome to OmniHub!", "success");
-      };
-      renderStep();
+        achievements: arrayUnion(...newIds)
+      });
+      newlyUnlocked.forEach((ach) => {
+        showToast(`🏆 Achievement Unlocked: ${ach.icon} ${ach.title}! (+50 🪙)`, "success");
+      });
+      await updateDoc(doc(db, "users", state.user.uid), {
+        coins: increment(newlyUnlocked.length * 50)
+      }).catch(() => {});
+    } catch (err) {
+      console.warn("Achievement award sync error:", err);
     }
+  }
 
     function cleanupListeners() {
       Object.values(state.unsubs).forEach((fn) => { if (typeof fn === "function") fn(); });
       state.unsubs = {};
+      if (state.presenceHeartbeatTimer) { clearInterval(state.presenceHeartbeatTimer); state.presenceHeartbeatTimer = null; }
+      if (state.idleCheckTimer) { clearInterval(state.idleCheckTimer); state.idleCheckTimer = null; }
     }
+
+    /* -------------------------------------------------------------------------
+       7B. REAL-TIME PRESENCE HEARTBEAT & AUTO-IDLE DETECTION ENGINE
+    ------------------------------------------------------------------------- */
+    async function writePresenceUpdate(extra = {}) {
+      if (!state.user) return;
+      const pref = state.profile?.preferredStatus || state.profile?.status || "online";
+      const effectiveSelf = state.autoIdleActive && pref === "online" ? "idle" : pref;
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          isOnline: true,
+          status: effectiveSelf === "invisible" ? "offline" : effectiveSelf,
+          preferredStatus: pref,
+          lastSeen: Date.now(),
+          ...extra
+        });
+      } catch {}
+    }
+
+    function markOfflineBestEffort() {
+      if (!state.user) return;
+      try {
+        updateDoc(doc(db, "users", state.user.uid), {
+          isOnline: false,
+          status: "offline",
+          lastSeen: Date.now()
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function startPresenceEngine() {
+      if (state.presenceHeartbeatTimer) clearInterval(state.presenceHeartbeatTimer);
+      if (state.idleCheckTimer) clearInterval(state.idleCheckTimer);
+      state.lastActivityAt = Date.now();
+      state.autoIdleActive = false;
+
+      const recordActivity = () => {
+        state.lastActivityAt = Date.now();
+        if (state.autoIdleActive) {
+          state.autoIdleActive = false;
+          renderUserBar();
+          writePresenceUpdate();
+        }
+      };
+
+      ["mousemove", "keydown", "pointerdown", "touchstart", "scroll"].forEach((evt) => {
+        window.addEventListener(evt, recordActivity, { passive: true });
+      });
+
+      writePresenceUpdate();
+
+      state.presenceHeartbeatTimer = setInterval(() => {
+        if (state.user) writePresenceUpdate();
+      }, 25000);
+
+      state.idleCheckTimer = setInterval(() => {
+        if (!state.user || !state.profile) return;
+        const pref = state.profile.preferredStatus || state.profile.status || "online";
+        if (pref === "online" && !state.autoIdleActive && Date.now() - state.lastActivityAt > 180000) {
+          state.autoIdleActive = true;
+          renderUserBar();
+          writePresenceUpdate();
+        }
+      }, 15000);
+    }
+
+    window.addEventListener("pagehide", markOfflineBestEffort);
+    window.addEventListener("beforeunload", markOfflineBestEffort);
+    document.addEventListener("click", () => ensureNotificationPermission(), { once: true });
 
     onAuthStateChanged(auth, async (user) => {
       cleanupListeners();
@@ -1533,7 +1527,14 @@
           bannerColor: "#5865f2",
           bio: "",
           status: "online",
+          preferredStatus: "online",
+          isOnline: true,
+          lastSeen: Date.now(),
           customStatus: "",
+          coins: 500,
+          ownedCosmetics: [],
+          equippedCosmetics: {},
+          lastDailyClaim: 0,
           interests: [],
           isAdmin: ADMIN_EMAILS.includes((user.email || "").toLowerCase()),
           isVip: false,
@@ -1552,7 +1553,9 @@
 
       document.getElementById("auth-screen").classList.add("hidden");
       syncAdminButtons();
+      ensureNotificationPermission();
       startCoreListeners();
+      startPresenceEngine();
     });
 
     /* -------------------------------------------------------------------------
@@ -1560,10 +1563,35 @@
     ------------------------------------------------------------------------- */
     function startCoreListeners() {
       let onboardingShown = false;
+      state.dmSnapshotsInitialized = false;
+      state.knownIncomingReqs = null;
 
       state.unsubs.profile = onSnapshot(doc(db, "users", state.user.uid), (snap) => {
         if (!snap.exists()) return;
-        state.profile = { uid: snap.id, ...snap.data() };
+        const data = snap.data();
+        // Ensure legacy accounts automatically receive starter 500 OmniCoins
+        if (typeof data.coins !== "number") {
+          updateDoc(doc(db, "users", state.user.uid), { coins: 500 }).catch(() => {});
+          data.coins = 500;
+        }
+        // Detect new incoming friend requests for background Web Notifications
+        const newInc = Array.isArray(data.incomingRequests) ? data.incomingRequests : [];
+        if (state.knownIncomingReqs !== null) {
+          const added = newInc.filter((uid) => !state.knownIncomingReqs.includes(uid));
+          added.forEach((uid) => {
+            const sender = state.usersMap[uid] || { displayName: "Someone" };
+            triggerBackgroundNotification({
+              title: "New Friend Request",
+              body: `${sender.displayName || sender.username} sent you a friend request on OmniHub.`,
+              icon: getAvatar(sender),
+              tag: `fr-${uid}`,
+              onClick: () => { state.friendsTab = "pending"; navigate("home", "friends"); }
+            });
+          });
+        }
+        state.knownIncomingReqs = [...newInc];
+
+        state.profile = { uid: snap.id, ...data };
         state.isAdmin = checkAdminStatus(state.user, state.profile);
         syncAdminButtons();
         applyLockoutState();
@@ -1614,8 +1642,39 @@
 
       const dmQ = query(collection(db, "dms"), where("participants", "array-contains", state.user.uid));
       state.unsubs.dms = onSnapshot(dmQ, (snap) => {
+        const prevMap = {};
+        state.dms.forEach((d) => { prevMap[d.id] = d; });
+
         state.dms = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => getTsMillis(b.updatedAt) - getTsMillis(a.updatedAt));
+
+        if (state.dmSnapshotsInitialized) {
+          state.dms.forEach((dm) => {
+            const old = prevMap[dm.id];
+            const oldTs = old ? getTsMillis(old.updatedAt) : 0;
+            const newTs = getTsMillis(dm.updatedAt);
+            const senderId = dm.lastSenderId || (dm.participants || []).find((id) => id !== state.user.uid);
+            if (newTs > oldTs && senderId && senderId !== state.user.uid && dm.lastMessage) {
+              const isViewingThisDm = state.scope === "home" && state.homeSub === "dm" && state.activeDmId === dm.id && !document.hidden && document.hasFocus();
+              if (!isViewingThisDm) {
+                state.unreadDms[dm.id] = (state.unreadDms[dm.id] || 0) + 1;
+                const sender = state.usersMap[senderId] || { displayName: "Direct Message" };
+                triggerBackgroundNotification({
+                  title: `${sender.displayName || sender.username}`,
+                  body: dm.lastMessage,
+                  icon: getAvatar(sender),
+                  tag: `dm-${dm.id}`,
+                  onClick: () => {
+                    delete state.unreadDms[dm.id];
+                    state.activeDmId = dm.id;
+                    navigate("home", "dm");
+                  }
+                });
+              }
+            }
+          });
+        }
+        state.dmSnapshotsInitialized = true;
         if (state.scope === "home") renderSidebar();
       });
 
@@ -1684,10 +1743,125 @@
     function renderUserBar() {
       const p = state.profile;
       if (!p) return;
+      const effSt = getEffectiveStatus(p, true);
+      const deco = getEquippedCosmetic(p, "avatar");
+      const npClass = getNameplateClass(p);
+
       document.getElementById("me-avatar").src = getAvatar(p);
-      document.getElementById("me-displayname").textContent = p.displayName || p.username || "User";
-      document.getElementById("me-customstatus").textContent = p.customStatus || p.status || "online";
-      document.getElementById("me-status-dot").className = `status-dot st-${p.status || "online"} absolute -bottom-0.5 -right-0.5`;
+      const ring = document.getElementById("me-deco-ring");
+      if (ring) {
+        if (deco) {
+          ring.className = `av-deco-ring ${deco.cssClass}`;
+        } else {
+          ring.className = "av-deco-ring hidden";
+        }
+      }
+      const dnEl = document.getElementById("me-displayname");
+      dnEl.textContent = p.displayName || p.username || "User";
+      dnEl.className = `text-xs font-semibold t-1 truncate ${npClass}`;
+      document.getElementById("me-customstatus").textContent = p.customStatus || getStatusLabel(effSt);
+      document.getElementById("me-status-dot").className = `status-dot st-${effSt} absolute -bottom-0.5 -right-0.5 z-10`;
+      const coinsEl = document.getElementById("me-coins-badge");
+      if (coinsEl) coinsEl.textContent = Number(p.coins ?? 0).toLocaleString();
+    }
+
+    function toggleStatusSwitcherPopover() {
+      const pop = document.getElementById("status-switcher-popover");
+      if (!pop) return;
+      if (!pop.classList.contains("hidden")) {
+        pop.classList.add("hidden");
+        return;
+      }
+      const p = state.profile || {};
+      const curPref = p.preferredStatus || p.status || "online";
+      const canClaimDaily = Date.now() - (Number(p.lastDailyClaim) || 0) >= 86400000;
+
+      pop.innerHTML = `
+        <div class="flex items-center justify-between pb-1.5 border-b b-hair">
+          <span class="text-[11px] font-bold uppercase tracking-wider t-3">Presence & Cosmetics</span>
+          <button id="ssp-close" class="btn-ghost p-0.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="space-y-1">
+          ${[
+            ["online", "Online", "Active and receiving notifications"],
+            ["idle", "Idle", "Away from keyboard"],
+            ["dnd", "Do Not Disturb", "Mutes desktop notification chimes"],
+            ["invisible", "Invisible", "Appear offline to other users"]
+          ].map(([id, lbl, sub]) => `
+            <button type="button" data-set-st="${id}" class="w-full flex items-center justify-between gap-2 px-2 py-1.5 rad-sm text-left ${curPref === id ? "bg-3 border b-strong" : "btn-ghost"}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="status-dot st-${id} shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium t-1">${lbl}</div>
+                  <div class="text-[10px] t-3 truncate">${sub}</div>
+                </div>
+              </div>
+              ${curPref === id ? `<span class="text-xs font-bold" style="color:var(--accent);">✓</span>` : ""}
+            </button>
+          `).join("")}
+        </div>
+        <div class="pt-1.5 border-t b-hair space-y-1.5">
+          <div class="flex gap-1.5">
+            <input id="ssp-custom-inp" type="text" value="${escapeHtml(p.customStatus || "")}" placeholder="Set a custom status..." class="flex-1 input-field px-2 py-1 text-xs" />
+            <button id="ssp-custom-save" type="button" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Set</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="ssp-daily" type="button" class="py-1.5 px-2 rad-sm text-[11px] font-semibold border b-hair ${canClaimDaily ? "btn-accent border-transparent" : "btn-ghost opacity-60"}">
+              ${canClaimDaily ? "🎁 +100 Daily 🪙" : "✓ Claimed Today"}
+            </button>
+            <button id="ssp-shop" type="button" class="py-1.5 px-2 rad-sm text-[11px] font-semibold btn-ghost border b-hair" style="color:#fbbf24;">
+              🛍️ Decorate
+            </button>
+          </div>
+          <button id="ssp-view-prof" type="button" class="w-full py-1.5 px-2 rad-sm text-[11px] font-medium btn-ghost border b-hair text-center">
+            View My Discord Profile Card
+          </button>
+        </div>
+      `;
+      pop.classList.remove("hidden");
+      document.getElementById("ssp-close").onclick = () => pop.classList.add("hidden");
+
+      pop.querySelectorAll("[data-set-st]").forEach((btn) => {
+        btn.onclick = async () => {
+          const nextSt = btn.dataset.setSt;
+          state.autoIdleActive = false;
+          state.profile.preferredStatus = nextSt;
+          state.profile.status = nextSt === "invisible" ? "offline" : nextSt;
+          renderUserBar();
+          pop.classList.add("hidden");
+          await writePresenceUpdate({ preferredStatus: nextSt, status: nextSt === "invisible" ? "offline" : nextSt });
+          showToast(`Status set to ${getStatusLabel(nextSt)}`, "success");
+        };
+      });
+
+      document.getElementById("ssp-custom-save").onclick = async () => {
+        const val = document.getElementById("ssp-custom-inp").value.trim();
+        state.profile.customStatus = val;
+        renderUserBar();
+        pop.classList.add("hidden");
+        await updateDoc(doc(db, "users", state.user.uid), { customStatus: val });
+        showToast(val ? "Custom status updated" : "Custom status cleared", "success");
+      };
+
+      document.getElementById("ssp-daily").onclick = async () => {
+        if (!canClaimDaily) return showToast("You already claimed today's 100 OmniCoins!", "info");
+        await updateDoc(doc(db, "users", state.user.uid), {
+          coins: increment(100),
+          lastDailyClaim: Date.now()
+        });
+        pop.classList.add("hidden");
+        showToast("🎁 Claimed +100 Daily OmniCoins!", "success");
+      };
+
+      document.getElementById("ssp-shop").onclick = () => {
+        pop.classList.add("hidden");
+        openShopModal();
+      };
+
+      document.getElementById("ssp-view-prof").onclick = () => {
+        pop.classList.add("hidden");
+        openProfilePopover(state.user.uid);
+      };
     }
 
     function renderRail() {
@@ -1853,22 +2027,22 @@
           state.dms.forEach((dm) => {
             const otherUid = (dm.participants || []).find((id) => id !== state.user.uid) || state.user.uid;
             const other = state.usersMap[otherUid] || { displayName: "User", status: "offline" };
+            const unread = state.unreadDms[dm.id] || 0;
             const btn = document.createElement("button");
             btn.className = `nav-item w-full flex items-center gap-2.5 px-2 py-1.5 text-left ${state.homeSub === "dm" && state.activeDmId === dm.id ? "active" : ""}`;
             btn.innerHTML = `
-              <div class="relative shrink-0">
-                <img src="${getAvatar(other)}" class="w-8 h-8 rounded-full object-cover" />
-                <span class="status-dot st-${other.status || "offline"} absolute -bottom-0.5 -right-0.5"></span>
-              </div>
+              ${renderUserAvatarHtml(other, 32, 10, true, false)}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-medium t-1 truncate">${escapeHtml(other.displayName || other.username)}</span>
-                  <span class="text-[10px] t-3 shrink-0">${formatTime(dm.updatedAt)}</span>
+                  <span class="text-xs font-medium t-1 truncate ${getNameplateClass(other)}">${escapeHtml(other.displayName || other.username)}</span>
+                  ${unread > 0
+                    ? `<span class="px-1.5 py-0.2 text-[10px] font-bold rounded-full text-white shrink-0" style="background:var(--danger);">${unread}</span>`
+                    : `<span class="text-[10px] t-3 shrink-0">${formatTime(dm.updatedAt)}</span>`}
                 </div>
-                <div class="text-[11px] t-3 truncate">${escapeHtml(dm.lastMessage || "Start chatting")}</div>
+                <div class="text-[11px] ${unread > 0 ? "t-1 font-semibold" : "t-3"} truncate">${escapeHtml(dm.lastMessage || "Start chatting")}</div>
               </div>
             `;
-            btn.onclick = () => { state.activeDmId = dm.id; navigate("home", "dm"); };
+            btn.onclick = () => { delete state.unreadDms[dm.id]; state.activeDmId = dm.id; navigate("home", "dm"); };
             contentEl.appendChild(btn);
           });
         }
@@ -1905,24 +2079,25 @@
         headerEl.onclick = () => openServerMenuModal(srv, isOwnerOrAdmin);
 
         const chev = document.createElement("span");
-        chev.className = "btn-ghost p-1 pointer-events-none";
-        chev.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
-        actionsEl.appendChild(chev);
-
-        // Discord Server Banner Strip
-        if (srv.bannerUrl || srv.bannerColor) {
-          const ban = document.createElement("div");
-          ban.className = "mb-2 rad-sm overflow-hidden border b-hair relative";
-          ban.style.background = srv.bannerColor || "var(--bg-3)";
-          ban.innerHTML = `
-            ${srv.bannerUrl ? `<img src="${escapeHtml(srv.bannerUrl)}" class="w-full h-20 object-cover block" />` : `<div class="h-12 w-full"></div>`}
-            <div class="px-2.5 py-1.5 bg-0/85 backdrop-blur-sm flex items-center justify-between text-[11px]">
-              <span class="t-2 truncate">${escapeHtml(srv.description || `${(srv.members || []).length} members`)}</span>
-              <button type="button" data-inv-quick class="font-semibold shrink-0 ml-2 hover:underline" style="color:var(--accent);">Invite</button>
+        // Discord Server Banner Strip + Boost Tier Progress
+        const memberCount = (srv.members || []).length;
+        const boostTier = memberCount >= 15 ? "Level 3" : memberCount >= 8 ? "Level 2" : memberCount >= 3 ? "Level 1" : "Base";
+        const ban = document.createElement("div");
+        ban.className = "mb-2 rad-sm overflow-hidden border b-hair relative";
+        ban.style.background = srv.bannerColor || "var(--bg-3)";
+        ban.innerHTML = `
+          ${srv.bannerUrl ? `<img src="${escapeHtml(srv.bannerUrl)}" class="w-full h-20 object-cover block" />` : `<div class="h-10 w-full"></div>`}
+          <div class="px-2.5 py-1.5 bg-0/90 backdrop-blur-sm space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold t-1 flex items-center gap-1"><span style="color:#f472b6;">✦</span> ${boostTier}</span>
+              <span class="t-3">${memberCount} members</span>
+              <button type="button" data-inv-quick class="font-semibold shrink-0 hover:underline" style="color:var(--accent);">Invite</button>
             </div>
-          `;
-          ban.querySelector("[data-inv-quick]").onclick = (e) => { e.stopPropagation(); openInviteModal(srv); };
-          contentEl.appendChild(ban);
+            ${srv.description ? `<div class="text-[10px] t-3 truncate">${escapeHtml(srv.description)}</div>` : ""}
+          </div>
+        `;
+        ban.querySelector("[data-inv-quick]").onclick = (e) => { e.stopPropagation(); openInviteModal(srv); };
+        contentEl.appendChild(ban);
         }
 
         // Scheduled Events Pill (Discord-style)
@@ -1987,11 +2162,13 @@
             if (isCollapsed && !isActive && voiceMembers.length === 0) return;
 
             const row = document.createElement("div");
-            row.className = `ch-row nav-item w-full flex items-center justify-between gap-1 px-2 py-1.5 text-sm cursor-pointer ${isActive ? "active" : ""}`;
+            row.className = `ch-row nav-item relative w-full flex items-center justify-between gap-1 px-2 py-1.5 text-sm cursor-pointer ${isActive ? "active" : ""}`;
+            const hasUnread = !isActive && Boolean(state.unreadChannels[ch.id]);
             row.innerHTML = `
+              ${hasUnread ? `<span class="ch-unread-pill"></span>` : ""}
               <div class="flex items-center gap-2 min-w-0 flex-1">
                 ${getChannelIconSvg(chType)}
-                <span class="truncate">${escapeHtml(ch.name)}</span>
+                <span class="truncate ${hasUnread ? "font-semibold t-1" : ""}">${escapeHtml(ch.name)}</span>
                 ${ch.locked ? `<svg class="w-3 h-3 t-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>` : ""}
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1999,9 +2176,7 @@
                 ${isOwnerOrAdmin ? `<button type="button" data-ch-edit class="ch-gear btn-ghost p-0.5" title="Edit Channel"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>` : ""}
               </div>
             `;
-            row.onclick = () => selectChannel(ch.id);
-            const editBtn = row.querySelector("[data-ch-edit]");
-            if (editBtn) editBtn.onclick = (e) => { e.stopPropagation(); openEditChannelModal(srv.id, ch); };
+            row.onclick = () => { delete state.unreadChannels[ch.id]; selectChannel(ch.id); };
             contentEl.appendChild(row);
 
             // Render Connected Voice Users Nested Under Voice Channel (Discord-style)
@@ -2058,10 +2233,10 @@
         const getMemberColor = (uid) => {
           const rIds = memberRoles[uid] || [];
           const found = roles.find((r) => rIds.includes(r.id));
-          return found ? found.color : "";
+        const isOnline = (u) => {
+          const st = getEffectiveStatus(u, u.uid === state.user?.uid);
+          return st !== "offline" && st !== "invisible";
         };
-
-        const isOnline = (u) => u.status && u.status !== "offline" && u.status !== "invisible";
         const onlineMembers = members.filter(isOnline);
         const offlineMembers = members.filter((u) => !isOnline(u));
 
@@ -2082,15 +2257,13 @@
           const isAdm = ADMIN_EMAILS.includes((u.email || "").toLowerCase()) || u.isAdmin === true;
           const isOwn = u.uid === srv.ownerId;
           const roleColor = getMemberColor(u.uid);
+          const npClass = roleColor ? "" : getNameplateClass(u);
           return `
             <button data-rp-uid="${u.uid}" class="w-full flex items-center gap-2.5 p-1.5 rad-sm btn-ghost text-left ${isOff ? "opacity-55" : ""}">
-              <div class="relative shrink-0">
-                <img src="${getAvatar(u)}" class="w-7 h-7 rounded-full object-cover" />
-                <span class="status-dot st-${u.status || "offline"} absolute -bottom-0.5 -right-0.5"></span>
-              </div>
+              ${renderUserAvatarHtml(u, 28, 9, true, u.uid === state.user?.uid)}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1">
-                  <span class="text-xs font-medium truncate" style="color:${roleColor || "var(--text-1)"};">${escapeHtml(u.displayName || u.username)}</span>
+                  <span class="text-xs font-medium truncate ${npClass}" style="${roleColor ? `color:${roleColor};` : ""}">${escapeHtml(u.displayName || u.username)}</span>
                   ${isOwn ? `<svg class="w-3 h-3 shrink-0" style="color:var(--warning);" title="Server Owner" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>` : ""}
                   ${isAdm ? `<span class="text-[9px] px-1 rounded font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">STAFF</span>` : ""}
                 </div>
@@ -2123,7 +2296,10 @@
         panel.classList.remove("hidden");
         panel.classList.add("lg:flex");
         const allUsers = Object.values(state.usersMap);
-        const onlineUsers = allUsers.filter((u) => u.status && u.status !== "offline" && u.status !== "invisible");
+        const onlineUsers = allUsers.filter((u) => {
+          const st = getEffectiveStatus(u, u.uid === state.user?.uid);
+          return st !== "offline" && st !== "invisible";
+        });
         panel.innerHTML = `
           <div class="text-[11px] font-semibold uppercase tracking-wider t-3 mb-2">Community</div>
           <div class="grid grid-cols-2 gap-2 mb-4">
@@ -2134,11 +2310,8 @@
           <div class="space-y-1">
             ${onlineUsers.slice(0, 12).map((u) => `
               <button data-rp-uid="${u.uid}" class="w-full flex items-center gap-2 p-1.5 rad-sm btn-ghost text-left">
-                <div class="relative shrink-0">
-                  <img src="${getAvatar(u)}" class="w-7 h-7 rounded-full object-cover" />
-                  <span class="status-dot st-${u.status} absolute -bottom-0.5 -right-0.5"></span>
-                </div>
-                <span class="text-xs t-1 truncate">${escapeHtml(u.displayName || u.username)}</span>
+                ${renderUserAvatarHtml(u, 28, 9, true, u.uid === state.user?.uid)}
+                <span class="text-xs t-1 truncate ${getNameplateClass(u)}">${escapeHtml(u.displayName || u.username)}</span>
               </button>
             `).join("")}
           </div>
@@ -2370,6 +2543,35 @@
         const text = chatInput.value.trim();
         const media = state.pendingAttachment;
         if (!text && !media) return;
+
+        // Discord-style Slash Commands (/coins, /daily, /shrug, /tableflip)
+        if (!media && text.startsWith("/")) {
+          const cmd = text.split(" ")[0].toLowerCase();
+          if (cmd === "/coins") {
+            chatInput.value = "";
+            showToast(`🪙 Your OmniCoins Balance: ${Number(state.profile?.coins ?? 0).toLocaleString()} coins`, "info");
+            return;
+          }
+          if (cmd === "/daily") {
+            chatInput.value = "";
+            const canClaim = Date.now() - (Number(state.profile?.lastDailyClaim) || 0) >= 86400000;
+            if (!canClaim) return showToast("Daily OmniCoins already claimed today!", "info");
+            await updateDoc(doc(db, "users", state.user.uid), { coins: increment(100), lastDailyClaim: Date.now() });
+            showToast("🎁 Claimed +100 Daily OmniCoins!", "success");
+            return;
+          }
+          if (cmd === "/shop") {
+            chatInput.value = "";
+            openShopModal();
+            return;
+          }
+        }
+
+        const formattedText = text
+          .replace(/^\/shrug\b/i, "¯\\_(ツ)_/¯")
+          .replace(/^\/tableflip\b/i, "(╯°□°)╯︵ ┻━┻")
+          .replace(/^\/unflip\b/i, "┬─┬ ノ( ゜-゜ノ)");
+
         state.lastSentAt = Date.now();
         chatInput.value = "";
         state.pendingAttachment = null;
@@ -2377,7 +2579,7 @@
 
         const payload = {
           authorId: state.user.uid,
-          text,
+          text: formattedText,
           mediaUrl: media ? media.url : "",
           mediaType: media ? media.mediaType : "",
           replyTo: state.replyTo ? { id: state.replyTo.id, authorName: state.replyTo.authorName, text: state.replyTo.text.slice(0, 80) } : null,
@@ -2393,31 +2595,39 @@
           await addDoc(msgCol, payload);
           if (type === "dm") {
             await updateDoc(doc(db, "dms", targetId), {
-              lastMessage: text || (media ? `[${media.mediaType}]` : ""),
+              lastMessage: formattedText || (media ? `[${media.mediaType}]` : ""),
+              lastSenderId: state.user.uid,
               updatedAt: serverTimestamp()
             });
           }
           deleteDoc(doc(typingCol, state.user.uid)).catch(() => {});
           trackUserAction("messagesSent");
+          // Reward +2 OmniCoins per message sent
+          updateDoc(doc(db, "users", state.user.uid), { coins: increment(2) }).catch(() => {});
         } catch (err) {
           showToast("Failed to send: " + err.message, "error");
         }
       }
-
-      document.getElementById("chat-send-btn").onclick = sendMsg;
-      chatInput.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMsg(); } };
-      chatInput.oninput = () => {
-        setDoc(doc(typingCol, state.user.uid), {
-          name: state.profile?.displayName || "User",
-          updatedAt: Date.now()
-        }).catch(() => {});
-        clearTimeout(typingTimer);
-        typingTimer = setTimeout(() => deleteDoc(doc(typingCol, state.user.uid)).catch(() => {}), 4000);
-      };
-
+      let initialSnapshot = true;
       const q = query(msgCol, orderBy("createdAt", "asc"));
       state.unsubs.messages = onSnapshot(q, (snap) => {
+        const prevIds = new Set(state.messages.map((m) => m.id));
         state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!initialSnapshot && type === "channel") {
+          state.messages.forEach((m) => {
+            if (!prevIds.has(m.id) && m.authorId !== state.user.uid) {
+              const sender = state.usersMap[m.authorId] || { displayName: "Member" };
+              const srv = state.servers.find((s) => s.id === state.activeServerId);
+              triggerBackgroundNotification({
+                title: `#${activeCh?.name || "channel"} (${srv?.name || "Server"})`,
+                body: `${sender.displayName}: ${m.text || "[Attachment]"}`,
+                icon: getAvatar(sender),
+                tag: `ch-${targetId}`
+              });
+            }
+          });
+        }
+        initialSnapshot = false;
         renderMessages(msgCol, true);
       });
 
@@ -2549,11 +2759,11 @@
           <div class="flex items-start gap-3">
             ${grouped
               ? `<div class="w-9 shrink-0 text-[10px] t-3 text-right pt-1 msg-compact-time">${formatTime(msg.createdAt).split(" ").pop()}</div>`
-              : `<img src="${getAvatar(author)}" data-puid="${msg.authorId}" class="w-9 h-9 rounded-full object-cover cursor-pointer shrink-0 mt-0.5" />`}
+              : `<div data-puid="${msg.authorId}" class="cursor-pointer shrink-0 mt-0.5">${renderUserAvatarHtml(author, 36, 9, false, false)}</div>`}
             <div class="min-w-0 flex-1">
               ${grouped ? "" : `
                 <div class="flex items-baseline gap-2 mb-0.5">
-                  <button data-puid="${msg.authorId}" class="text-sm font-semibold hover:underline" style="color:${roleColor || "var(--text-1)"};">${escapeHtml(author.displayName || author.username)}</button>
+                  <button data-puid="${msg.authorId}" class="text-sm font-semibold hover:underline ${roleColor ? "" : getNameplateClass(author)}" style="${roleColor ? `color:${roleColor};` : ""}">${escapeHtml(author.displayName || author.username)}</button>
                   <span class="text-[11px] t-3">${formatTime(msg.createdAt)}</span>
                   ${msg.pinned ? `<span class="text-[10px] px-1.5 rounded border b-hair t-3">Pinned</span>` : ""}
                 </div>
@@ -2793,20 +3003,21 @@
         });
       } else {
         const list = friends.map((id) => state.usersMap[id]).filter(Boolean)
-          .filter((u) => state.friendsTab === "all" || (u.status && u.status !== "offline" && u.status !== "invisible"));
+          .filter((u) => {
+            const st = getEffectiveStatus(u, false);
+            return state.friendsTab === "all" || (st !== "offline" && st !== "invisible");
+          });
         if (list.length === 0) { body.innerHTML = `<div class="text-center text-xs t-3 py-14">No friends to show here.</div>`; return; }
         list.forEach((u) => {
+          const effSt = getEffectiveStatus(u, false);
           const card = document.createElement("div");
           card.className = "flex items-center justify-between p-3 mb-2 rad-md bg-1 border b-hair";
           card.innerHTML = `
             <div class="flex items-center gap-3 cursor-pointer" data-prof>
-              <div class="relative">
-                <img src="${getAvatar(u)}" class="w-9 h-9 rounded-full object-cover" />
-                <span class="status-dot st-${u.status || "offline"} absolute -bottom-0.5 -right-0.5"></span>
-              </div>
+              ${renderUserAvatarHtml(u, 36, 10, true, false)}
               <div>
-                <div class="text-sm font-medium t-1">${escapeHtml(u.displayName || u.username)}</div>
-                <div class="text-xs t-3">${escapeHtml(u.customStatus || u.status || "offline")}</div>
+                <div class="text-sm font-medium t-1 ${getNameplateClass(u)}">${escapeHtml(u.displayName || u.username)}</div>
+                <div class="text-xs t-3">${escapeHtml(u.customStatus || getStatusLabel(effSt))}</div>
               </div>
             </div>
             <div class="flex items-center gap-2">
@@ -2872,6 +3083,10 @@
       const isMe = uid === state.user.uid;
       const isFriend = (state.profile?.friends || []).includes(uid);
       const isTargetAdmin = ADMIN_EMAILS.includes((u.email || "").toLowerCase());
+      const effSt = getEffectiveStatus(u, isMe);
+      const cardTheme = getEquippedCosmetic(u, "card");
+      const bannerEffect = getEquippedCosmetic(u, "effect");
+      const npClass = getNameplateClass(u);
 
       // Server Role Context if inside a server
       const activeSrv = state.scope === "server" ? state.servers.find((s) => s.id === state.activeServerId) : null;
@@ -2881,52 +3096,86 @@
       const userSrvRoleIds = (activeSrv?.memberRoles || {})[uid] || [];
       const assignedRoles = srvRoles.filter((r) => userSrvRoleIds.includes(r.id));
 
+      // Mutual servers
+      const mutualServers = isMe ? [] : state.servers.filter((s) => (s.members || []).includes(uid));
+      const memberSince = u.createdAt ? new Date(getTsMillis(u.createdAt)).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : "OmniHub Member";
+
       openModal(u.displayName || u.username || "Profile", `
-        <div class="rad-md overflow-hidden border b-hair bg-2">
-          <div class="h-24 w-full" style="background:${escapeHtml(u.bannerColor || "#5865f2")};">
+        <div class="rad-md overflow-hidden border bg-2" style="${cardTheme ? `background:${cardTheme.bg};border-color:${cardTheme.border};` : "border-color:var(--border-strong);"}">
+          <div class="h-28 w-full relative overflow-hidden" style="background:${escapeHtml(u.bannerColor || "#5865f2")};">
             ${u.bannerUrl ? `<img src="${escapeHtml(u.bannerUrl)}" class="w-full h-full object-cover" />` : ""}
+            ${bannerEffect ? `<div class="absolute inset-0 pointer-events-none ${bannerEffect.cssClass}"></div>` : ""}
           </div>
           <div class="px-4 pb-4">
-            <div class="-mt-10 mb-3 flex items-end justify-between">
-              <div class="relative">
-                <img src="${getAvatar(u)}" class="w-20 h-20 rounded-full object-cover border-4" style="border-color:var(--bg-2);" />
-                <span class="status-dot st-${u.status || "offline"} absolute bottom-1 right-1" style="width:14px;height:14px;"></span>
+            <div class="-mt-11 mb-3 flex items-end justify-between gap-2">
+              <div class="rounded-full p-1" style="background:${cardTheme ? cardTheme.bg : "var(--bg-2)"};">
+                ${renderUserAvatarHtml(u, 76, 15, true, isMe)}
               </div>
-              <div class="flex gap-1.5">
+              <div class="flex flex-wrap justify-end gap-1.5 pb-1">
                 ${activeSrv && activeSrv.ownerId === uid ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">SERVER OWNER</span>` : ""}
-                ${isTargetAdmin ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">ADMIN</span>` : ""}
-                ${u.isVip ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:var(--accent-subtle);color:var(--accent);">VIP</span>` : ""}
+                ${isTargetAdmin ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">STAFF</span>` : ""}
+                ${u.isVip ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:var(--accent-subtle);color:var(--accent);">NITRO / VIP</span>` : ""}
+                <span class="text-[10px] px-2 py-0.5 rad-sm font-semibold bg-3 border b-hair t-2">${getStatusLabel(effSt)}</span>
               </div>
             </div>
-            <div class="text-base font-bold t-1">${escapeHtml(u.displayName || u.username)}</div>
-            <div class="text-xs t-3 mb-2">@${escapeHtml(u.username || "")}</div>
-            ${u.customStatus ? `<div class="text-xs t-2 mb-2">${escapeHtml(u.customStatus)}</div>` : ""}
-            ${u.bio ? `<p class="text-xs t-2 pt-2 border-t b-hair leading-relaxed">${escapeHtml(u.bio)}</p>` : ""}
 
-            ${isSrvMember && (assignedRoles.length > 0 || canManageSrvRoles) ? `
-              <div class="mt-3 pt-2.5 border-t b-hair">
-                <div class="text-[10px] font-semibold uppercase tracking-wider t-3 mb-1.5">Server Roles</div>
-                <div class="flex flex-wrap gap-1.5">
-                  ${assignedRoles.map((r) => `
-                    <span class="role-pill">
-                      <span class="role-dot" style="background:${escapeHtml(r.color)};"></span>
-                      <span class="t-1">${escapeHtml(r.name)}</span>
-                      ${canManageSrvRoles ? `<button type="button" data-rm-role="${r.id}" class="t-3 hover:t-1 ml-0.5">×</button>` : ""}
-                    </span>
-                  `).join("")}
-                  ${canManageSrvRoles && srvRoles.filter((r) => !userSrvRoleIds.includes(r.id)).length > 0 ? `
-                    <select id="pop-add-role" class="input-field px-2 py-0.5 text-[11px]">
-                      <option value="">+ Add Role</option>
-                      ${srvRoles.filter((r) => !userSrvRoleIds.includes(r.id)).map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("")}
-                    </select>
-                  ` : ""}
+            <!-- Discord Inner Profile Box -->
+            <div class="p-3.5 rad-md bg-1/90 border b-hair space-y-3">
+              <div>
+                <div class="text-base font-bold t-1 ${npClass}">${escapeHtml(u.displayName || u.username)}</div>
+                <div class="text-xs t-3">@${escapeHtml(u.username || "")}</div>
+                ${u.customStatus ? `<div class="mt-1.5 inline-block px-2.5 py-1 rad-sm bg-2 border b-hair text-xs t-1">${escapeHtml(u.customStatus)}</div>` : ""}
+              </div>
+
+              ${u.bio ? `
+                <div class="pt-2.5 border-t b-hair">
+                  <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1">About Me</div>
+                  <p class="text-xs t-2 leading-relaxed whitespace-pre-wrap">${escapeHtml(u.bio)}</p>
+                </div>
+              ` : ""}
+
+              <div class="pt-2.5 border-t b-hair grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-0.5">Member Since</div>
+                  <div class="t-2 font-medium">${escapeHtml(memberSince)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-0.5">${isMe ? "OmniCoins" : "Mutual Servers"}</div>
+                  <div class="t-2 font-medium">${isMe ? `🪙 ${Number(u.coins ?? 0).toLocaleString()}` : `${mutualServers.length} server${mutualServers.length === 1 ? "" : "s"}`}</div>
                 </div>
               </div>
-            ` : ""}
 
-            ${renderAchievementBadges(u.achievements)}
-            ${!isMe ? `
-              <div class="flex flex-wrap gap-2 mt-4 pt-3 border-t b-hair">
+              ${isSrvMember && (assignedRoles.length > 0 || canManageSrvRoles) ? `
+                <div class="pt-2.5 border-t b-hair">
+                  <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1.5">Server Roles</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${assignedRoles.map((r) => `
+                      <span class="role-pill">
+                        <span class="role-dot" style="background:${escapeHtml(r.color)};"></span>
+                        <span class="t-1">${escapeHtml(r.name)}</span>
+                        ${canManageSrvRoles ? `<button type="button" data-rm-role="${r.id}" class="t-3 hover:t-1 ml-0.5">×</button>` : ""}
+                      </span>
+                    `).join("")}
+                    ${canManageSrvRoles && srvRoles.filter((r) => !userSrvRoleIds.includes(r.id)).length > 0 ? `
+                      <select id="pop-add-role" class="input-field px-2 py-0.5 text-[11px]">
+                        <option value="">+ Add Role</option>
+                        ${srvRoles.filter((r) => !userSrvRoleIds.includes(r.id)).map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join("")}
+                      </select>
+                    ` : ""}
+                  </div>
+                </div>
+              ` : ""}
+
+              ${renderAchievementBadges(u.achievements)}
+            </div>
+
+            ${isMe ? `
+              <div class="flex gap-2 mt-3">
+                <button id="pop-edit-prof" class="flex-1 btn-ghost border b-hair py-2 text-xs font-semibold">Edit Profile</button>
+                <button id="pop-open-shop" class="flex-1 btn-accent py-2 text-xs font-semibold">🛍️ Decorate Profile</button>
+              </div>
+            ` : `
+              <div class="flex flex-wrap gap-2 mt-3">
                 <button id="pop-msg" class="flex-1 btn-accent py-2 text-xs font-semibold">${escapeHtml(t("message"))}</button>
                 ${!isFriend ? `<button id="pop-add" class="flex-1 btn-ghost border b-hair py-2 text-xs font-semibold">${escapeHtml(t("add_friend"))}</button>` : ""}
                 ${canManageSrvRoles && isSrvMember && activeSrv.ownerId !== uid ? `
@@ -2937,53 +3186,15 @@
                   <button id="pop-ban" class="btn-ghost border b-hair px-3 py-2 text-xs" style="color:var(--danger);">${u.banned ? "Unban" : "Ban"}</button>
                 ` : ""}
               </div>
-            ` : ""}
+            `}
           </div>
         </div>
       `);
 
-      const addRoleSel = document.getElementById("pop-add-role");
-      if (addRoleSel) {
-        addRoleSel.onchange = async () => {
-          const rid = addRoleSel.value;
-          if (!rid) return;
-          await updateDoc(doc(db, "servers", activeSrv.id), {
-            [`memberRoles.${uid}`]: arrayUnion(rid)
-          });
-          showToast("Role assigned", "success");
-          openProfilePopover(uid);
-        };
-      }
-      document.querySelectorAll("[data-rm-role]").forEach((b) => {
-        b.onclick = async () => {
-          await updateDoc(doc(db, "servers", activeSrv.id), {
-            [`memberRoles.${uid}`]: arrayRemove(b.dataset.rmRole)
-          });
-          showToast("Role removed");
-          openProfilePopover(uid);
-        };
-      });
-      const kickB = document.getElementById("pop-kick");
-      if (kickB) {
-        kickB.onclick = () => openConfirmModal({
-          title: "Kick Member",
-          message: `Kick ${u.displayName || u.username} from ${activeSrv.name}?`,
-          confirmLabel: "Kick",
-          onConfirm: async () => {
-            await updateDoc(doc(db, "servers", activeSrv.id), { members: arrayRemove(uid) });
-            await logServerAudit(activeSrv.id, `Kicked ${u.displayName || u.username}`);
-            closeModal();
-            showToast("Member kicked");
-          }
-        });
-      }
-
-      const mb = document.getElementById("pop-msg");
-      if (mb) mb.onclick = () => { closeModal(); openOrCreateDm(uid); };
-      const ab = document.getElementById("pop-add");
-      if (ab) ab.onclick = () => { sendFriendReq(uid); closeModal(); };
-      const mutB = document.getElementById("pop-mute");
-      if (mutB) mutB.onclick = async () => { await updateDoc(doc(db, "users", uid), { muted: !u.muted }); showToast(u.muted ? "Unmuted" : "Muted"); closeModal(); };
+      const editProfB = document.getElementById("pop-edit-prof");
+      if (editProfB) editProfB.onclick = () => { closeModal(); openSettingsModal("profile"); };
+      const openShopB = document.getElementById("pop-open-shop");
+      if (openShopB) openShopB.onclick = () => { closeModal(); openShopModal(); };
       const banB = document.getElementById("pop-ban");
       if (banB) banB.onclick = async () => { await updateDoc(doc(db, "users", uid), { banned: !u.banned }); showToast(u.banned ? "Unbanned" : "Banned"); closeModal(); };
     }
@@ -3634,8 +3845,143 @@
     }
 
     /* -------------------------------------------------------------------------
-       15. DISCORD-STYLE SETTINGS MODAL (Left-Nav Tabs + Live Profile Preview)
+       15. COSMETICS & DECORATION SHOP MODAL + DISCORD-STYLE SETTINGS MODAL
     ------------------------------------------------------------------------- */
+    function openShopModal(activeCat = "all") {
+      const p = state.profile || {};
+      const coins = Number(p.coins ?? 0);
+      const owned = new Set(p.ownedCosmetics || []);
+      const equipped = p.equippedCosmetics || {};
+      const canClaimDaily = Date.now() - (Number(p.lastDailyClaim) || 0) >= 86400000;
+
+      const items = activeCat === "all"
+        ? COSMETICS_CATALOG
+        : COSMETICS_CATALOG.filter((c) => c.category === activeCat);
+
+      const cardTheme = getEquippedCosmetic(p, "card");
+      const bannerEffect = getEquippedCosmetic(p, "effect");
+      const npClass = getNameplateClass(p);
+
+      openModal("OmniHub Cosmetics & Decoration Shop", `
+        <div class="space-y-4 max-h-[82vh] overflow-y-auto pr-1">
+          <!-- Top Wallet & Live Preview Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+            <div class="md:col-span-2 p-3.5 rad-md border flex flex-wrap items-center justify-between gap-3" style="${cardTheme ? `background:${cardTheme.bg};border-color:${cardTheme.border};` : "background:var(--bg-2);border-color:var(--border-strong);"}">
+              <div class="flex items-center gap-3">
+                ${renderUserAvatarHtml(p, 52, 12, true, true)}
+                <div>
+                  <div class="text-sm font-bold t-1 ${npClass}">${escapeHtml(p.displayName || p.username || "User")}</div>
+                  <div class="text-xs t-3">@${escapeHtml(p.username || "")} • Live Preview</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="px-3 py-1.5 rad-sm bg-0 border b-hair text-xs font-bold flex items-center gap-1.5" style="color:#fbbf24;">
+                  <span>🪙</span>
+                  <span>${coins.toLocaleString()} OmniCoins</span>
+                </div>
+                <button id="shop-daily-btn" class="px-3 py-1.5 text-xs font-semibold ${canClaimDaily ? "btn-accent" : "btn-ghost border b-hair opacity-65"}">
+                  ${canClaimDaily ? "🎁 +100 Daily" : "✓ Claimed"}
+                </button>
+              </div>
+            </div>
+            <div class="p-3 bg-2 border b-hair rad-md text-[11px] t-2 space-y-1">
+              <div class="font-semibold t-1">How to earn OmniCoins</div>
+              <div>• Claim <strong>+100 🪙</strong> daily bonus</div>
+              <div>• Chat in channels & DMs (<strong>+2 🪙</strong>/msg)</div>
+              <div>• Unlock Achievements (<strong>+50 🪙</strong> each)</div>
+            </div>
+          </div>
+
+          <!-- Category Filter Tabs -->
+          <div class="flex items-center gap-1.5 border-b b-hair pb-2 overflow-x-auto">
+            ${[
+              ["all", "All Cosmetics"],
+              ["avatar", "Avatar Decorations"],
+              ["effect", "Profile Effects"],
+              ["nameplate", "Nameplate Colors"],
+              ["card", "Profile Card Themes"]
+            ].map(([id, lbl]) => `
+              <button data-shopcat="${id}" class="px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${activeCat === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
+          </div>
+
+          <!-- Catalog Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${items.map((item) => {
+              const isOwned = owned.has(item.id);
+              const isEquipped = equipped[item.category] === item.id;
+              return `
+                <div class="p-3.5 bg-2 border ${isEquipped ? "b-strong" : "b-hair"} rad-md flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-lg">${item.icon}</span>
+                      <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rad-sm bg-3 t-3 font-semibold">${escapeHtml(item.category)}</span>
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold t-1 ${item.category === "nameplate" ? item.cssClass : ""}">${escapeHtml(item.name)}</div>
+                      <p class="text-[11px] t-3 mt-0.5 leading-snug">${escapeHtml(item.desc)}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair">
+                    <span class="text-xs font-bold" style="color:#fbbf24;">${isOwned ? "Owned" : `🪙 ${item.price}`}</span>
+                    ${isOwned
+                      ? `<button data-equip-id="${item.id}" data-equip-cat="${item.category}" class="px-3 py-1 text-xs font-semibold ${isEquipped ? "btn-ghost border b-hair" : "btn-accent"}">${isEquipped ? "Unequip" : "Equip"}</button>`
+                      : `<button data-buy-id="${item.id}" class="btn-accent px-3 py-1 text-xs font-semibold" ${coins < item.price ? "disabled" : ""}>Buy</button>`}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `, "max-w-3xl");
+
+      document.querySelectorAll("[data-shopcat]").forEach((b) => {
+        b.onclick = () => openShopModal(b.dataset.shopcat);
+      });
+
+      const dailyBtn = document.getElementById("shop-daily-btn");
+      if (dailyBtn) {
+        dailyBtn.onclick = async () => {
+          if (!canClaimDaily) return showToast("Already claimed today's bonus!", "info");
+          await updateDoc(doc(db, "users", state.user.uid), {
+            coins: increment(100),
+            lastDailyClaim: Date.now()
+          });
+          showToast("🎁 +100 OmniCoins added!", "success");
+          setTimeout(() => openShopModal(activeCat), 250);
+        };
+      }
+
+      document.querySelectorAll("[data-buy-id]").forEach((b) => {
+        b.onclick = async () => {
+          const item = COSMETICS_CATALOG.find((c) => c.id === b.dataset.buyId);
+          if (!item) return;
+          const curCoins = Number(state.profile?.coins ?? 0);
+          if (curCoins < item.price) return showToast("Not enough OmniCoins!", "error");
+          await updateDoc(doc(db, "users", state.user.uid), {
+            coins: increment(-item.price),
+            ownedCosmetics: arrayUnion(item.id),
+            [`equippedCosmetics.${item.category}`]: item.id
+          });
+          showToast(`Purchased & equipped ${item.name}!`, "success");
+          setTimeout(() => openShopModal(activeCat), 250);
+        };
+      });
+
+      document.querySelectorAll("[data-equip-id]").forEach((b) => {
+        b.onclick = async () => {
+          const itemId = b.dataset.equipId;
+          const cat = b.dataset.equipCat;
+          const currentlyEquipped = state.profile?.equippedCosmetics?.[cat] === itemId;
+          await updateDoc(doc(db, "users", state.user.uid), {
+            [`equippedCosmetics.${cat}`]: currentlyEquipped ? "" : itemId
+          });
+          showToast(currentlyEquipped ? "Cosmetic unequipped" : "Cosmetic equipped!", "success");
+          setTimeout(() => openShopModal(activeCat), 250);
+        };
+      });
+    }
+
     function openSettingsModal(activeTab = "profile") {
       const p = state.profile || {};
       const root = document.getElementById("modal-root");
@@ -4080,6 +4426,7 @@
                   <div class="min-w-0">
                     <div class="font-medium t-1 truncate flex items-center gap-1.5">
                       <span>${escapeHtml(u.displayName || u.username)}</span>
+                      <span class="text-[10px]" style="color:#fbbf24;">🪙 ${Number(u.coins ?? 0)}</span>
                       ${isUAdm ? `<span class="text-[9px] px-1 rounded font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">ADMIN</span>` : ""}
                       ${u.isVip ? `<span class="text-[9px] px-1 rounded font-semibold" style="background:var(--accent-subtle);color:var(--accent);">VIP</span>` : ""}
                     </div>
@@ -4087,6 +4434,7 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
+                  <button data-acoins="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] btn-ghost" style="color:#fbbf24;" title="Grant +250 OmniCoins">+250 🪙</button>
                   ${!isRootAdm ? `<button data-aadm="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.isAdmin ? "btn-accent border-transparent" : "btn-ghost"}">${u.isAdmin ? "Revoke Admin" : "Make Admin"}</button>` : `<span class="text-[10px] t-3 px-1.5">Root</span>`}
                   <button data-avip="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.isVip ? "btn-accent border-transparent" : "btn-ghost"}">VIP</button>
                   <button data-amute="${u.uid}" class="px-2 py-1 rad-sm border b-hair text-[11px] ${u.muted ? "bg-amber-600 text-white border-transparent" : "btn-ghost"}">${u.muted ? "Unmute" : "Mute"}</button>
@@ -4097,12 +4445,12 @@
             `;
           }).join("");
 
-          el.querySelectorAll("[data-aadm]").forEach((b) => {
+          el.querySelectorAll("[data-acoins]").forEach((b) => {
             b.onclick = async () => {
-              const u = state.usersMap[b.dataset.aadm];
+              const u = state.usersMap[b.dataset.acoins];
               try {
-                await updateDoc(doc(db, "users", u.uid), { isAdmin: !u.isAdmin });
-                showToast(u.isAdmin ? "Admin revoked" : "Admin granted", "success");
+                await updateDoc(doc(db, "users", u.uid), { coins: increment(250) });
+                showToast(`Granted +250 OmniCoins to ${u.displayName || u.username}`, "success");
                 openAdminModal("users");
               } catch (err) { showToast(err.message, "error"); }
             };
@@ -5551,11 +5899,13 @@
     document.getElementById("rail-home-btn").onclick = () => navigate("home", "friends");
     document.getElementById("rail-feed-btn").onclick = () => navigate("feed");
     document.getElementById("rail-watch-btn").onclick = () => navigate("watch");
+    document.getElementById("rail-shop-btn").onclick = () => openShopModal();
     document.getElementById("rail-add-server-btn").onclick = openServerModal;
 
     document.getElementById("user-bar-profile").onclick = () => {
-      if (state.user) openProfilePopover(state.user.uid);
+      if (state.user) toggleStatusSwitcherPopover();
     };
+    document.getElementById("open-shop-mini-btn").onclick = () => openShopModal();
     document.getElementById("open-settings-btn").onclick = () => openSettingsModal("profile");
     document.getElementById("open-admin-btn").onclick = () => openAdminModal("overview");
     document.getElementById("header-admin-btn").onclick = () => openAdminModal("overview");
