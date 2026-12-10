@@ -385,6 +385,11 @@
       box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.3);
       animation: decoPulse 2.6s ease-in-out infinite;
     }
+    .deco-frost-crystal {
+      border: 2.5px solid #67e8f9;
+      box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.35), inset 0 0 6px rgba(165, 243, 252, 0.5);
+      animation: decoPulse 3.2s ease-in-out infinite;
+    }
 
     /* Nameplate Styles */
     .np-gold { color: #fbbf24 !important; font-weight: 700; }
@@ -392,6 +397,7 @@
     .np-crimson { color: #f87171 !important; font-weight: 700; }
     .np-amethyst { color: #c084fc !important; font-weight: 700; }
     .np-emerald { color: #34d399 !important; font-weight: 700; }
+    .np-rose { color: #fb7185 !important; font-weight: 700; }
 
     /* Profile Banner Effects */
     .pe-starfield {
@@ -413,6 +419,11 @@
       background-size: 28px 28px;
       background-position: 0 0, 12px 14px, 20px 6px;
       animation: effectFloat 3.4s ease-in-out infinite;
+    }
+    .pe-aurora {
+      background-image: radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.45), transparent 55%),
+                        radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.45), transparent 55%);
+      animation: effectFloat 5s ease-in-out infinite;
     }
 
     /* Unread Channel Pill */
@@ -860,15 +871,18 @@
       { id: "deco_void", category: "avatar", name: "Void Eclipse", price: 400, cssClass: "deco-void-eclipse", icon: "🔮", desc: "Pulsing amethyst twilight aura" },
       { id: "deco_crown", category: "avatar", name: "Royal Sovereign", price: 550, cssClass: "deco-royal-crown", icon: "👑", desc: "Gilded champion ring with crown crest" },
       { id: "deco_prism", category: "avatar", name: "Prism Spectrum", price: 750, cssClass: "deco-prism-aura", icon: "🌈", desc: "Full-spectrum rotating chromatic ring" },
+      { id: "deco_frost", category: "avatar", name: "Frost Crystal", price: 300, cssClass: "deco-frost-crystal", icon: "❄️", desc: "Glacial ice ring with crisp crystal sheen" },
 
       // Profile Banner Effects
       { id: "eff_starfield", category: "effect", name: "Starfield Drift", price: 220, cssClass: "pe-starfield", icon: "✨", desc: "Floating starlight particles on your profile banner" },
       { id: "eff_grid", category: "effect", name: "Cyber Grid", price: 260, cssClass: "pe-grid", icon: "🌐", desc: "Architectural blueprint grid overlay" },
       { id: "eff_confetti", category: "effect", name: "Festival Sparks", price: 350, cssClass: "pe-confetti", icon: "🎉", desc: "Celebratory floating sparks across your card" },
+      { id: "eff_aurora", category: "effect", name: "Northern Aurora", price: 420, cssClass: "pe-aurora", icon: "🌌", desc: "Soft drifting arctic aurora banner glow" },
 
       // Nameplate Colors
       { id: "np_cyber", category: "nameplate", name: "Cyber Cyan Name", price: 180, cssClass: "np-cyber", icon: "💎", desc: "Vibrant cyan display name across chat & members" },
       { id: "np_emerald", category: "nameplate", name: "Emerald Mint Name", price: 180, cssClass: "np-emerald", icon: "🌿", desc: "Crisp emerald display name highlight" },
+      { id: "np_rose", category: "nameplate", name: "Sakura Rose Name", price: 200, cssClass: "np-rose", icon: "🌹", desc: "Warm rose pink display name accent" },
       { id: "np_amethyst", category: "nameplate", name: "Amethyst Royal Name", price: 240, cssClass: "np-amethyst", icon: "🍇", desc: "Regal violet nameplate tint" },
       { id: "np_crimson", category: "nameplate", name: "Crimson Flame Name", price: 280, cssClass: "np-crimson", icon: "🔥", desc: "Bold crimson display name styling" },
       { id: "np_gold", category: "nameplate", name: "24K Gold Foil Name", price: 450, cssClass: "np-gold", icon: "🏆", desc: "Prestigious golden nameplate across OmniHub" },
@@ -876,7 +890,8 @@
       // Profile Card Themes
       { id: "card_velvet", category: "card", name: "Midnight Velvet Card", price: 300, bg: "#141224", border: "#4c3f91", icon: "🌌", desc: "Deep indigo profile card surface & border" },
       { id: "card_obsidian_gold", category: "card", name: "Obsidian & Gold Card", price: 500, bg: "#14120e", border: "#b48327", icon: "⚜️", desc: "Luxury dark slate card trimmed in warm gold" },
-      { id: "card_forest", category: "card", name: "Deep Pine Card", price: 300, bg: "#0f1c18", border: "#1f6f54", icon: "🌲", desc: "Rich evergreen profile card backdrop" }
+      { id: "card_forest", category: "card", name: "Deep Pine Card", price: 300, bg: "#0f1c18", border: "#1f6f54", icon: "🌲", desc: "Rich evergreen profile card backdrop" },
+      { id: "card_crimson", category: "card", name: "Crimson Slate Card", price: 380, bg: "#1c1014", border: "#9f2b3c", icon: "🩸", desc: "Rich burgundy-slate profile card finish" }
     ];
 
     /* -------------------------------------------------------------------------
@@ -1209,17 +1224,36 @@
       }
     }
 
-    function triggerBackgroundNotification({ title, body, icon, tag, onClick }) {
-      const isBackground = document.hidden || !document.hasFocus();
-      if (!isBackground) return;
+    function updateFaviconBadge(count = 0) {
+      try {
+        let link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        const badgeSvg = count > 0
+          ? `<circle cx="50" cy="14" r="12" fill="#e5484d"/><text x="50" y="19" text-anchor="middle" font-size="14" font-family="Inter,sans-serif" font-weight="700" fill="#fff">${count > 9 ? "9+" : count}</text>`
+          : "";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865f2"/><text x="32" y="44" text-anchor="middle" font-size="34" font-family="Inter,sans-serif" font-weight="700" fill="#ffffff">O</text>${badgeSvg}</svg>`;
+        link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      } catch {}
+    }
 
-      state.unreadBgCount += 1;
-      document.title = `(${state.unreadBgCount}) OmniHub`;
+    function triggerBackgroundNotification({ title, body, icon, tag, onClick, force = false }) {
+      const isBackground = document.hidden || !document.hasFocus();
+      if (!isBackground && !force) return;
+
+      if (isBackground) {
+        state.unreadBgCount += 1;
+        document.title = `(${state.unreadBgCount}) OmniHub`;
+        updateFaviconBadge(state.unreadBgCount);
+      }
       playNotificationChime();
 
       if (!("Notification" in window)) return;
       const mySt = getEffectiveStatus(state.profile, true);
-      if (mySt === "dnd") return;
+      if (mySt === "dnd" && !force) return;
 
       if (Notification.permission === "granted") {
         try {
@@ -1242,14 +1276,17 @@
       if (state.unreadBgCount > 0) {
         state.unreadBgCount = 0;
         document.title = "OmniHub";
+        updateFaviconBadge(0);
       }
     });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && state.unreadBgCount > 0) {
         state.unreadBgCount = 0;
         document.title = "OmniHub";
+        updateFaviconBadge(0);
       }
     });
+    updateFaviconBadge(0);
 
     function getAvatar(u) {
       if (u && u.avatarUrl) return escapeHtml(u.avatarUrl);
@@ -1811,6 +1848,13 @@
           renderUserBar();
           writePresenceUpdate();
         }
+        // Periodically refresh online/offline indicators so stale heartbeats flip to Offline live
+        if (state.scope === "home") {
+          renderSidebar();
+          if (state.homeSub === "friends") renderFriendsView();
+        } else if (state.scope === "server" || state.scope === "feed") {
+          renderRightPanel();
+        }
       }, 15000);
     }
 
@@ -2100,6 +2144,7 @@
       const p = state.profile || {};
       const curPref = p.preferredStatus || p.status || "online";
       const canClaimDaily = Date.now() - (Number(p.lastDailyClaim) || 0) >= 86400000;
+      const notifPerm = ("Notification" in window) ? Notification.permission : "unsupported";
 
       pop.innerHTML = `
         <div class="flex items-center justify-between pb-1.5 border-b b-hair">
@@ -2138,6 +2183,12 @@
               🛍️ Decorate
             </button>
           </div>
+          <button id="ssp-notif" type="button" class="w-full py-1.5 px-2 rad-sm text-[11px] font-medium btn-ghost border b-hair flex items-center justify-between">
+            <span>🔔 Background Alerts</span>
+            <span class="text-[10px] font-semibold" style="color:${notifPerm === "granted" ? "var(--success)" : "var(--warning)"};">
+              ${notifPerm === "granted" ? "Active (Test)" : notifPerm === "denied" ? "Blocked" : "Enable"}
+            </span>
+          </button>
           <button id="ssp-view-prof" type="button" class="w-full py-1.5 px-2 rad-sm text-[11px] font-medium btn-ghost border b-hair text-center">
             View My Discord Profile Card
           </button>
@@ -2181,6 +2232,25 @@
       document.getElementById("ssp-shop").onclick = () => {
         pop.classList.add("hidden");
         openShopModal();
+      };
+
+      document.getElementById("ssp-notif").onclick = async () => {
+        if (!("Notification" in window)) return showToast("Browser does not support desktop notifications", "error");
+        if (Notification.permission === "default") {
+          const res = await Notification.requestPermission();
+          if (res === "granted") {
+            triggerBackgroundNotification({ title: "OmniHub Notifications Active", body: "You will now receive alerts for DMs, server messages, and friend requests while in the background.", force: true });
+            showToast("Background notifications enabled!", "success");
+          } else {
+            showToast("Notifications were blocked in browser settings", "error");
+          }
+          pop.classList.add("hidden");
+        } else if (Notification.permission === "granted") {
+          triggerBackgroundNotification({ title: "OmniHub Test Alert", body: "Background Web Notifications & sound chime are working!", force: true });
+          showToast("Sent test notification!", "success");
+        } else {
+          showToast("Notifications are blocked — allow them in your browser site settings.", "error");
+        }
       };
 
       document.getElementById("ssp-view-prof").onclick = () => {
@@ -3587,6 +3657,766 @@
       });
     }
 
+    /* -------------------------------------------------------------------------
+       12. SOCIAL FEED (Posts, Media Upload, Likes, Comments, Filters)
+    ------------------------------------------------------------------------- */
+    function renderFeedView() {
+      document.getElementById("main-header-icon").innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>`;
+      document.getElementById("main-header-title").textContent = t("nav_feed");
+      document.getElementById("main-header-subtitle").textContent = "Community updates, screenshots & discussions";
+      document.getElementById("main-header-actions").innerHTML = "";
+
+      const mv = document.getElementById("main-view");
+      mv.innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4">
+          <div class="max-w-2xl mx-auto space-y-4">
+            <!-- Post Composer -->
+            <div class="bg-1 border b-hair rad-md p-4 space-y-3">
+              <div class="flex items-start gap-3">
+                ${renderUserAvatarHtml(state.profile, 36, 9, false, true)}
+                <textarea id="feed-text" rows="2" placeholder="Share what's on your mind... (+15 🪙 per post)" class="flex-1 input-field p-2.5 text-sm resize-none"></textarea>
+              </div>
+              <div id="feed-media-preview" class="hidden p-2 bg-2 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+                <span id="feed-media-label" class="t-1 truncate"></span>
+                <button id="feed-media-clear" type="button" class="btn-ghost p-1"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div id="feed-upload-wrap" class="hidden">
+                <div class="h-1.5 w-full bg-0 rounded-full overflow-hidden"><div id="feed-upload-bar" class="h-full transition-all" style="width:0%;background:var(--accent);"></div></div>
+                <div id="feed-upload-txt" class="text-[10px] t-3 mt-0.5">Uploading... 0%</div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t b-hair">
+                <label class="btn-ghost px-2.5 py-1.5 text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span>Photo / Video</span>
+                  <input id="feed-file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden" />
+                </label>
+                <button id="feed-post-btn" type="button" class="btn-accent px-4 py-1.5 text-xs font-semibold">${escapeHtml(t("create_post"))}</button>
+              </div>
+            </div>
+
+            <!-- Feed Posts List -->
+            <div id="feed-list" class="space-y-3"></div>
+          </div>
+        </div>
+      `;
+
+      let feedMedia = null;
+      document.getElementById("feed-file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const wrap = document.getElementById("feed-upload-wrap");
+        const bar = document.getElementById("feed-upload-bar");
+        const txt = document.getElementById("feed-upload-txt");
+        wrap.classList.remove("hidden");
+        try {
+          feedMedia = await uploadMedia(f, (pct) => {
+            bar.style.width = `${pct}%`;
+            txt.textContent = `Uploading ${f.name}... ${pct}%`;
+          });
+          document.getElementById("feed-media-label").textContent = `Attached: ${f.name} (${feedMedia.mediaType})`;
+          document.getElementById("feed-media-preview").classList.remove("hidden");
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          wrap.classList.add("hidden");
+          e.target.value = "";
+        }
+      };
+
+      document.getElementById("feed-media-clear").onclick = () => {
+        feedMedia = null;
+        document.getElementById("feed-media-preview").classList.add("hidden");
+      };
+
+      document.getElementById("feed-post-btn").onclick = async () => {
+        if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+        const text = document.getElementById("feed-text").value.trim();
+        if (!text && !feedMedia) return showToast("Write something or attach media first", "error");
+        try {
+          await addDoc(collection(db, "posts"), {
+            authorId: state.user.uid,
+            text,
+            mediaUrl: feedMedia ? feedMedia.url : "",
+            mediaType: feedMedia ? feedMedia.mediaType : "",
+            likes: [],
+            comments: [],
+            createdAt: serverTimestamp()
+          });
+          document.getElementById("feed-text").value = "";
+          feedMedia = null;
+          document.getElementById("feed-media-preview").classList.add("hidden");
+          showToast("Post published! (+15 🪙)", "success");
+          updateDoc(doc(db, "users", state.user.uid), { coins: increment(15) }).catch(() => {});
+          trackUserAction("postsCreated");
+        } catch (err) {
+          showToast("Failed to post: " + err.message, "error");
+        }
+      };
+
+      if (state.unsubs.posts) state.unsubs.posts();
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      state.unsubs.posts = onSnapshot(q, (snap) => {
+        state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "feed") renderFeedList();
+      });
+    }
+
+    function renderFeedList() {
+      const el = document.getElementById("feed-list");
+      if (!el) return;
+      const friends = state.profile?.friends || [];
+      const list = state.posts.filter((p) => {
+        if (state.feedFilter === "friends") return p.authorId === state.user.uid || friends.includes(p.authorId);
+        if (state.feedFilter === "media") return Boolean(p.mediaUrl || getYoutubeId(p.text || ""));
+        return true;
+      });
+
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-center text-xs t-3 py-14 bg-1 border b-hair rad-md">No posts to display yet. Be the first to share!</div>`;
+        return;
+      }
+
+      el.innerHTML = "";
+      list.forEach((post) => {
+        const author = state.usersMap[post.authorId] || { displayName: "User", username: "user" };
+        const likes = Array.isArray(post.likes) ? post.likes : [];
+        const liked = likes.includes(state.user.uid);
+        const comments = Array.isArray(post.comments) ? post.comments : [];
+        const canDel = post.authorId === state.user.uid || state.isAdmin;
+        const ytId = getYoutubeId(post.text || "");
+
+        const card = document.createElement("article");
+        card.className = "bg-1 border b-hair rad-md p-4 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 cursor-pointer" data-prof="${post.authorId}">
+              ${renderUserAvatarHtml(author, 36, 9, true, post.authorId === state.user.uid)}
+              <div>
+                <div class="text-sm font-semibold t-1 ${getNameplateClass(author)}">${escapeHtml(author.displayName || author.username)}</div>
+                <div class="text-[11px] t-3">@${escapeHtml(author.username || "")} • ${formatTime(post.createdAt)}</div>
+              </div>
+            </div>
+            ${canDel ? `<button data-del-post class="btn-ghost p-1.5" style="color:var(--danger);" title="Delete Post"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>` : ""}
+          </div>
+
+          ${post.text ? `<div class="text-sm t-1 leading-relaxed break-words select-text">${renderMarkdown(post.text)}</div>` : ""}
+
+          ${post.mediaUrl ? (post.mediaType === "video"
+            ? `<video src="${escapeHtml(post.mediaUrl)}" controls playsinline class="w-full max-h-96 rad-sm border b-hair bg-black"></video>`
+            : `<img src="${escapeHtml(post.mediaUrl)}" data-lb="${escapeHtml(post.mediaUrl)}" class="w-full max-h-96 rad-sm border b-hair object-cover cursor-pointer" />`) : ""}
+
+          ${ytId ? `<div class="aspect-video rad-sm overflow-hidden border b-hair bg-black"><iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" frameborder="0" allowfullscreen></iframe></div>` : ""}
+
+          <div class="flex items-center gap-3 pt-2 border-t b-hair text-xs">
+            <button data-like class="btn-ghost px-2.5 py-1 flex items-center gap-1.5 font-medium" style="${liked ? "color:var(--danger);" : ""}">
+              <span>${liked ? "❤️" : "🤍"}</span><span>${likes.length}</span>
+            </button>
+            <span class="t-3 flex items-center gap-1">💬 ${comments.length}</span>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            ${comments.slice(-5).map((c) => {
+              const ca = state.usersMap[c.authorId] || { displayName: "User" };
+              return `
+                <div class="flex items-start gap-2 text-xs bg-2 p-2 rad-sm border b-hair">
+                  <img src="${getAvatar(ca)}" class="w-5 h-5 rounded-full object-cover shrink-0 mt-0.5" />
+                  <div class="min-w-0 flex-1">
+                    <span class="font-semibold t-1 ${getNameplateClass(ca)}">${escapeHtml(ca.displayName || ca.username)}</span>
+                    <span class="text-[10px] t-3 ml-1">${formatTime(c.createdAt)}</span>
+                    <div class="t-2 break-words mt-0.5">${escapeHtml(c.text || "")}</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+            <form data-cform class="flex gap-2">
+              <input data-cinp type="text" placeholder="Write a comment..." class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-semibold">Post</button>
+            </form>
+          </div>
+        `;
+
+        card.querySelector("[data-prof]").onclick = () => openProfilePopover(post.authorId);
+        card.querySelectorAll("[data-lb]").forEach((img) => { img.onclick = () => openLightbox(img.dataset.lb); });
+        card.querySelector("[data-like]").onclick = () => {
+          updateDoc(doc(db, "posts", post.id), {
+            likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+          });
+        };
+        const delBtn = card.querySelector("[data-del-post]");
+        if (delBtn) delBtn.onclick = () => openConfirmModal({
+          title: "Delete Post",
+          message: "Are you sure you want to permanently delete this feed post?",
+          confirmLabel: "Delete",
+          onConfirm: async () => { await deleteDoc(doc(db, "posts", post.id)); showToast("Post deleted"); }
+        });
+        card.querySelector("[data-cform]").onsubmit = async (e) => {
+          e.preventDefault();
+          if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+          const inp = card.querySelector("[data-cinp]");
+          const txt = inp.value.trim();
+          if (!txt) return;
+          inp.value = "";
+          await updateDoc(doc(db, "posts", post.id), {
+            comments: arrayUnion({ authorId: state.user.uid, text: txt, createdAt: Date.now() })
+          });
+        };
+        el.appendChild(card);
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       13. WATCH HUB (YouTube-Style Video Grid, Theater Mode, Visibility Controls)
+    ------------------------------------------------------------------------- */
+    function renderWatchView() {
+      document.getElementById("main-header-icon").innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>`;
+      document.getElementById("main-header-title").textContent = t("nav_watch");
+      document.getElementById("main-header-subtitle").textContent = state.watchCategory;
+
+      const allowUpload = state.platformSettings.allowVideoUploads || state.isAdmin;
+      document.getElementById("main-header-actions").innerHTML = `
+        <input id="watch-search" type="text" value="${escapeHtml(state.watchSearch)}" placeholder="Search videos..." class="w-28 sm:w-44 input-field px-2.5 py-1 text-xs" />
+        ${allowUpload ? `<button id="watch-upload-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold whitespace-nowrap">+ ${escapeHtml(t("upload_video"))}</button>` : ""}
+      `;
+      document.getElementById("watch-search").oninput = (e) => {
+        state.watchSearch = e.target.value.trim().toLowerCase();
+        renderWatchContent();
+      };
+      if (document.getElementById("watch-upload-btn")) {
+        document.getElementById("watch-upload-btn").onclick = openUploadVideoModal;
+      }
+
+      document.getElementById("main-view").innerHTML = `<div id="watch-content" class="flex-1 overflow-y-auto p-4"></div>`;
+
+      if (state.unsubs.videos) state.unsubs.videos();
+      const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
+      state.unsubs.videos = onSnapshot(q, (snap) => {
+        state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "watch") {
+          renderWatchContent();
+          renderRightPanel();
+        }
+      });
+    }
+
+    function renderWatchContent() {
+      const container = document.getElementById("watch-content");
+      if (!container) return;
+
+      // Theater / Single Video Mode
+      if (state.activeVideoId) {
+        const v = state.videos.find((x) => x.id === state.activeVideoId);
+        if (!v || !canViewVideo(v, true)) {
+          container.innerHTML = `
+            <div class="max-w-xl mx-auto text-center py-16 space-y-3">
+              <div class="text-sm font-semibold t-1">Video unavailable or private</div>
+              <button id="w-back-err" class="btn-accent px-4 py-2 text-xs font-semibold">Back to Watch Hub</button>
+            </div>
+          `;
+          document.getElementById("w-back-err").onclick = () => {
+            state.activeVideoId = null;
+            history.replaceState(null, "", location.pathname);
+            renderWatchContent();
+            renderRightPanel();
+          };
+          return;
+        }
+
+        const author = state.usersMap[v.authorId] || { displayName: "Creator", username: "creator" };
+        const likes = Array.isArray(v.likes) ? v.likes : [];
+        const dislikes = Array.isArray(v.dislikes) ? v.dislikes : [];
+        const liked = likes.includes(state.user.uid);
+        const disliked = dislikes.includes(state.user.uid);
+        const comments = Array.isArray(v.comments) ? v.comments : [];
+        const following = (state.profile?.following || []).includes(v.authorId);
+        const isOwn = v.authorId === state.user.uid;
+        const canManage = isOwn || state.isAdmin;
+        const ytId = getYoutubeId(v.videoUrl || "");
+        const visInfo = VIDEO_VISIBILITY[v.visibility || "public"] || VIDEO_VISIBILITY.public;
+
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <button id="w-back" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">← Back to Watch Hub</button>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] px-2 py-0.5 rad-sm bg-3 border b-hair t-2">${escapeHtml(visInfo.label)}</span>
+                <button id="w-share" class="btn-ghost border b-hair px-2.5 py-1 text-xs">Share Link</button>
+                ${canManage ? `<button id="w-edit" class="btn-ghost border b-hair px-2.5 py-1 text-xs">Edit</button>` : ""}
+                ${canManage ? `<button id="w-del" class="btn-danger px-2.5 py-1 text-xs">Delete</button>` : ""}
+              </div>
+            </div>
+
+            <div class="aspect-video w-full bg-black rad-md overflow-hidden border b-hair">
+              ${ytId
+                ? `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`
+                : `<video src="${escapeHtml(v.videoUrl || "")}" controls autoplay playsinline class="w-full h-full object-contain"></video>`}
+            </div>
+
+            <div class="space-y-3">
+              <h1 class="text-lg font-bold t-1">${escapeHtml(v.title || "Untitled Video")}</h1>
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b b-hair">
+                <div class="flex items-center gap-3">
+                  <div data-w-prof class="flex items-center gap-2.5 cursor-pointer">
+                    ${renderUserAvatarHtml(author, 40, 10, true, isOwn)}
+                    <div>
+                      <div class="text-sm font-semibold t-1 ${getNameplateClass(author)}">${escapeHtml(author.displayName || author.username)}</div>
+                      <div class="text-[11px] t-3">${v.views || 0} views • ${formatTime(v.createdAt)}</div>
+                    </div>
+                  </div>
+                  ${!isOwn ? `<button id="w-sub" class="px-3.5 py-1.5 text-xs font-semibold ${following ? "btn-ghost border b-hair" : "btn-accent"}">${following ? "Following" : "Follow"}</button>` : ""}
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="w-like" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold" style="${liked ? "color:var(--accent);border-color:var(--accent);" : ""}">👍 ${likes.length}</button>
+                  <button id="w-dislike" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold" style="${disliked ? "color:var(--danger);border-color:var(--danger);" : ""}">👎 ${dislikes.length}</button>
+                </div>
+              </div>
+
+              ${v.description ? `<div class="p-3 bg-1 border b-hair rad-md text-xs t-2 leading-relaxed whitespace-pre-wrap select-text">${escapeHtml(v.description)}</div>` : ""}
+
+              <!-- Comments -->
+              <div class="space-y-3 pt-2">
+                <div class="text-xs font-semibold t-1">Comments (${comments.length})</div>
+                <form id="w-cform" class="flex gap-2">
+                  <input id="w-cinp" type="text" placeholder="Add a comment..." class="flex-1 input-field px-3 py-2 text-xs" />
+                  <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">Comment</button>
+                </form>
+                <div class="space-y-2">
+                  ${comments.map((c) => {
+                    const ca = state.usersMap[c.authorId] || { displayName: "User" };
+                    return `
+                      <div class="p-3 bg-1 border b-hair rad-md flex items-start gap-2.5 text-xs">
+                        <img src="${getAvatar(ca)}" class="w-7 h-7 rounded-full object-cover shrink-0" />
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-2">
+                            <span class="font-semibold t-1 ${getNameplateClass(ca)}">${escapeHtml(ca.displayName || ca.username)}</span>
+                            <span class="text-[10px] t-3">${formatTime(c.createdAt)}</span>
+                          </div>
+                          <div class="t-2 mt-0.5 break-words">${escapeHtml(c.text || "")}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("w-back").onclick = () => {
+          state.activeVideoId = null;
+          history.replaceState(null, "", location.pathname);
+          renderWatchContent();
+          renderRightPanel();
+        };
+        document.getElementById("w-share").onclick = () => copyText(`${location.origin}${location.pathname}#video-${v.id}`);
+        container.querySelector("[data-w-prof]").onclick = () => openProfilePopover(v.authorId);
+        if (document.getElementById("w-sub")) {
+          document.getElementById("w-sub").onclick = () => updateDoc(doc(db, "users", state.user.uid), {
+            following: following ? arrayRemove(v.authorId) : arrayUnion(v.authorId)
+          });
+        }
+        document.getElementById("w-like").onclick = () => updateDoc(doc(db, "videos", v.id), {
+          likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid),
+          dislikes: arrayRemove(state.user.uid)
+        });
+        document.getElementById("w-dislike").onclick = () => updateDoc(doc(db, "videos", v.id), {
+          dislikes: disliked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid),
+          likes: arrayRemove(state.user.uid)
+        });
+        if (document.getElementById("w-edit")) document.getElementById("w-edit").onclick = () => openEditVideoModal(v);
+        if (document.getElementById("w-del")) {
+          document.getElementById("w-del").onclick = () => openConfirmModal({
+            title: "Delete Video",
+            message: `Permanently delete "${v.title}"?`,
+            confirmLabel: "Delete",
+            onConfirm: async () => {
+              await deleteDoc(doc(db, "videos", v.id));
+              state.activeVideoId = null;
+              history.replaceState(null, "", location.pathname);
+              showToast("Video deleted");
+            }
+          });
+        }
+        document.getElementById("w-cform").onsubmit = async (e) => {
+          e.preventDefault();
+          if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+          const inp = document.getElementById("w-cinp");
+          const txt = inp.value.trim();
+          if (!txt) return;
+          inp.value = "";
+          await updateDoc(doc(db, "videos", v.id), {
+            comments: arrayUnion({ authorId: state.user.uid, text: txt, createdAt: Date.now() })
+          });
+        };
+        return;
+      }
+
+      // Grid View
+      const visible = state.videos.filter((v) => {
+        if (!canViewVideo(v, false)) return false;
+        if (state.watchCategory !== "All" && (v.category || "Other") !== state.watchCategory) return false;
+        if (state.watchSearch) {
+          const hay = `${v.title || ""} ${v.description || ""} ${v.category || ""}`.toLowerCase();
+          if (!hay.includes(state.watchSearch)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs t-3 py-16">No videos found in ${escapeHtml(state.watchCategory)}. Upload the first one!</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          ${visible.map((v) => {
+            const author = state.usersMap[v.authorId] || { displayName: "Creator" };
+            const ytId = getYoutubeId(v.videoUrl || "");
+            const thumb = v.thumbnailUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+            return `
+              <div data-vid="${v.id}" class="bg-1 border b-hair hover:border-[var(--border-strong)] rad-md overflow-hidden cursor-pointer transition-colors flex flex-col">
+                <div class="aspect-video bg-black relative overflow-hidden">
+                  ${thumb ? `<img src="${escapeHtml(thumb)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center t-3 text-xs">Video</div>`}
+                  <span class="absolute bottom-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rad-sm bg-black/80 text-white font-medium">${escapeHtml(v.category || "Video")}</span>
+                </div>
+                <div class="p-3 flex items-start gap-2.5">
+                  <img src="${getAvatar(author)}" class="w-8 h-8 rounded-full object-cover shrink-0 mt-0.5" />
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold t-1 line-clamp-2">${escapeHtml(v.title || "Untitled")}</div>
+                    <div class="text-[11px] t-3 mt-1 truncate">${escapeHtml(author.displayName || author.username)}</div>
+                    <div class="text-[10px] t-3">${v.views || 0} views • ${formatTime(v.createdAt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-vid]").forEach((card) => {
+        card.onclick = () => {
+          state.activeVideoId = card.dataset.vid;
+          history.replaceState(null, "", `#video-${state.activeVideoId}`);
+          updateDoc(doc(db, "videos", state.activeVideoId), { views: increment(1) }).catch(() => {});
+          trackUserAction("videosWatched");
+          renderWatchContent();
+          renderRightPanel();
+        };
+      });
+    }
+
+    function openUploadVideoModal() {
+      let uploadedVideoUrl = "";
+      let uploadedThumbUrl = "";
+      const selectedUsers = new Set();
+
+      openModal(`${t("upload_video")} (+30 🪙)`, `
+        <div class="space-y-3 text-xs max-h-[75vh] overflow-y-auto pr-1">
+          <input id="uv-title" type="text" placeholder="Video Title *" class="w-full input-field px-3 py-2 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="uv-cat" class="input-field px-2.5 py-2">
+              ${WATCH_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}">${c}</option>`).join("")}
+            </select>
+            <select id="uv-vis" class="input-field px-2.5 py-2">
+              ${Object.entries(VIDEO_VISIBILITY).map(([k, v]) => `<option value="${k}">${escapeHtml(v.label)}</option>`).join("")}
+            </select>
+          </div>
+          <div id="uv-spec-wrap" class="hidden p-2.5 bg-2 border b-hair rad-sm space-y-1.5">
+            <div class="font-semibold t-1">Allowed Users</div>
+            <div id="uv-spec-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+          </div>
+          <textarea id="uv-desc" rows="2" placeholder="Description (optional)" class="w-full input-field p-2.5 resize-none"></textarea>
+          <input id="uv-url" type="url" placeholder="Paste YouTube URL or direct MP4/WebM URL..." class="w-full input-field px-3 py-2" />
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="btn-ghost border b-hair px-3 py-1.5 cursor-pointer">Upload Video File<input id="uv-vfile" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" /></label>
+            <label class="btn-ghost border b-hair px-3 py-1.5 cursor-pointer">Custom Thumbnail<input id="uv-tfile" type="file" accept="image/*" class="hidden" /></label>
+            <span id="uv-status" class="t-3"></span>
+          </div>
+          <button id="uv-submit" class="w-full btn-accent py-2 text-sm font-semibold">Publish Video</button>
+        </div>
+      `);
+
+      const visSel = document.getElementById("uv-vis");
+      const specWrap = document.getElementById("uv-spec-wrap");
+      const drawSpec = () => {
+        const list = document.getElementById("uv-spec-list");
+        list.innerHTML = Object.values(state.usersMap).filter((u) => u.uid !== state.user.uid).map((u) => {
+          const on = selectedUsers.has(u.uid);
+          return `<button type="button" data-su="${u.uid}" class="px-2 py-1 rad-sm border ${on ? "btn-accent border-transparent" : "btn-ghost b-hair"}">${escapeHtml(u.displayName || u.username)}</button>`;
+        }).join("");
+        list.querySelectorAll("[data-su]").forEach((b) => {
+          b.onclick = () => {
+            if (selectedUsers.has(b.dataset.su)) selectedUsers.delete(b.dataset.su);
+            else selectedUsers.add(b.dataset.su);
+            drawSpec();
+          };
+        });
+      };
+      visSel.onchange = () => {
+        specWrap.classList.toggle("hidden", visSel.value !== "specific");
+        if (visSel.value === "specific") drawSpec();
+      };
+
+      document.getElementById("uv-vfile").onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const st = document.getElementById("uv-status");
+        try {
+          const r = await uploadMedia(f, (pct) => { st.textContent = `Uploading video... ${pct}%`; });
+          uploadedVideoUrl = r.url;
+          if (!uploadedThumbUrl && r.thumbnailUrl) uploadedThumbUrl = r.thumbnailUrl;
+          document.getElementById("uv-url").value = r.url;
+          st.textContent = "Video ready!";
+        } catch (err) { st.textContent = ""; showToast(err.message, "error"); }
+      };
+
+      document.getElementById("uv-tfile").onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        try {
+          const r = await uploadMedia(f);
+          uploadedThumbUrl = r.url;
+          document.getElementById("uv-status").textContent = "Thumbnail ready!";
+        } catch (err) { showToast(err.message, "error"); }
+      };
+
+      document.getElementById("uv-submit").onclick = async () => {
+        const title = document.getElementById("uv-title").value.trim();
+        const videoUrl = (document.getElementById("uv-url").value.trim() || uploadedVideoUrl).trim();
+        if (!title || !videoUrl) return showToast("Enter a title and video URL/file", "error");
+        const ytId = getYoutubeId(videoUrl);
+        const thumb = uploadedThumbUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+        try {
+          await addDoc(collection(db, "videos"), {
+            authorId: state.user.uid,
+            title,
+            description: document.getElementById("uv-desc").value.trim(),
+            category: document.getElementById("uv-cat").value,
+            visibility: visSel.value,
+            allowedUsers: Array.from(selectedUsers),
+            videoUrl,
+            thumbnailUrl: thumb,
+            views: 0,
+            likes: [],
+            dislikes: [],
+            comments: [],
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          showToast("Video published! (+30 🪙)", "success");
+          updateDoc(doc(db, "users", state.user.uid), { coins: increment(30) }).catch(() => {});
+          trackUserAction("videosCreated");
+        } catch (err) { showToast("Publish failed: " + err.message, "error"); }
+      };
+    }
+
+    function openEditVideoModal(v) {
+      openModal("Edit Video", `
+        <div class="space-y-3 text-xs">
+          <input id="ev-title" type="text" value="${escapeHtml(v.title || "")}" class="w-full input-field px-3 py-2 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="ev-cat" class="input-field px-2.5 py-2">
+              ${WATCH_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}" ${v.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+            <select id="ev-vis" class="input-field px-2.5 py-2">
+              ${Object.entries(VIDEO_VISIBILITY).map(([k, info]) => `<option value="${k}" ${(v.visibility || "public") === k ? "selected" : ""}>${escapeHtml(info.label)}</option>`).join("")}
+            </select>
+          </div>
+          <textarea id="ev-desc" rows="3" class="w-full input-field p-2.5 resize-none">${escapeHtml(v.description || "")}</textarea>
+          <button id="ev-save" class="w-full btn-accent py-2 text-xs font-semibold">Save Video</button>
+        </div>
+      `);
+      document.getElementById("ev-save").onclick = async () => {
+        await updateDoc(doc(db, "videos", v.id), {
+          title: document.getElementById("ev-title").value.trim() || v.title,
+          category: document.getElementById("ev-cat").value,
+          visibility: document.getElementById("ev-vis").value,
+          description: document.getElementById("ev-desc").value.trim()
+        });
+        closeModal();
+        showToast("Video updated!", "success");
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       15. OMNICOINS & DISCORD COSMETICS / DECORATION SHOP
+    ------------------------------------------------------------------------- */
+    function openShopModal(activeCat = "avatar", previewOverride = null) {
+      const p = state.profile || {};
+      const coins = Number(p.coins ?? 0);
+      const owned = new Set(p.ownedCosmetics || []);
+      const equipped = { ...(p.equippedCosmetics || {}) };
+      const previewEq = { ...equipped, ...(previewOverride || {}) };
+      const canClaimDaily = Date.now() - (Number(p.lastDailyClaim) || 0) >= 86400000;
+
+      const pvUser = { ...p, equippedCosmetics: previewEq };
+      const pvCard = getEquippedCosmetic(pvUser, "card");
+      const pvEffect = getEquippedCosmetic(pvUser, "effect");
+      const pvNp = getNameplateClass(pvUser);
+
+      const items = COSMETICS_CATALOG.filter((c) => c.category === activeCat);
+      const catLabels = [
+        ["avatar", "Avatar Frames"],
+        ["effect", "Banner Effects"],
+        ["nameplate", "Nameplates"],
+        ["card", "Card Themes"]
+      ];
+
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-4xl h-[85vh] bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col">
+          <!-- Shop Header -->
+          <div class="px-5 py-3.5 border-b b-hair bg-0 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <span class="text-lg">🛍️</span>
+              <div>
+                <h3 class="text-sm font-bold t-1">OmniHub Decoration Shop</h3>
+                <p class="text-[11px] t-3">Customize your Discord-style profile with OmniCoins</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rad-sm bg-2 border b-strong text-xs font-bold flex items-center gap-1.5" style="color:#fbbf24;">
+                <span>🪙</span>
+                <span>${coins.toLocaleString()} OmniCoins</span>
+              </div>
+              <button id="shop-daily" type="button" class="px-3 py-1.5 text-xs font-semibold ${canClaimDaily ? "btn-accent" : "btn-ghost border b-hair opacity-60"}">
+                ${canClaimDaily ? "🎁 Claim +100 Daily" : "✓ Claimed Today"}
+              </button>
+              <button id="modal-close-btn" class="btn-ghost p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+            <!-- Left: Live Discord Profile Preview -->
+            <div class="lg:w-72 bg-0/60 border-b lg:border-b-0 lg:border-r b-hair p-4 shrink-0 overflow-y-auto space-y-3">
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3">Live Profile Preview</div>
+              <div class="rad-md overflow-hidden border bg-2 shadow-xl" style="${pvCard ? `background:${pvCard.bg};border-color:${pvCard.border};` : "border-color:var(--border-strong);"}">
+                <div class="h-24 w-full relative overflow-hidden" style="background:${escapeHtml(p.bannerColor || "#5865f2")};">
+                  ${p.bannerUrl ? `<img src="${escapeHtml(p.bannerUrl)}" class="w-full h-full object-cover" />` : ""}
+                  ${pvEffect ? `<div class="absolute inset-0 pointer-events-none ${pvEffect.cssClass}"></div>` : ""}
+                </div>
+                <div class="px-3.5 pb-3.5">
+                  <div class="-mt-9 mb-2 inline-block rounded-full p-1" style="background:${pvCard ? pvCard.bg : "var(--bg-2)"};">
+                    ${renderUserAvatarHtml(pvUser, 64, 13, true, true)}
+                  </div>
+                  <div class="p-2.5 rad-sm bg-1/90 border b-hair space-y-1.5">
+                    <div class="text-sm font-bold t-1 ${pvNp}">${escapeHtml(p.displayName || p.username || "User")}</div>
+                    <div class="text-[11px] t-3">@${escapeHtml(p.username || "user")}</div>
+                    ${p.customStatus ? `<div class="text-[11px] t-2">${escapeHtml(p.customStatus)}</div>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="p-3 rad-sm bg-2 border b-hair text-[11px] t-3 space-y-1">
+                <div class="font-semibold t-1">How to Earn OmniCoins 🪙</div>
+                <div>• Daily Check-in: <strong class="t-1">+100 🪙</strong></div>
+                <div>• Chat Message: <strong class="t-1">+2 🪙</strong></div>
+                <div>• Feed Post: <strong class="t-1">+15 🪙</strong></div>
+                <div>• Upload Video: <strong class="t-1">+30 🪙</strong></div>
+                <div>• Achievements: <strong class="t-1">+50 🪙</strong></div>
+              </div>
+            </div>
+
+            <!-- Right: Cosmetics Grid -->
+            <div class="flex-1 flex flex-col min-w-0 min-h-0">
+              <div class="px-4 py-2.5 border-b b-hair flex items-center gap-1.5 overflow-x-auto shrink-0">
+                ${catLabels.map(([id, lbl]) => `
+                  <button data-scat="${id}" class="px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${activeCat === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+                `).join("")}
+              </div>
+              <div class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+                ${items.map((item) => {
+                  const isOwned = owned.has(item.id);
+                  const isEq = equipped[item.category] === item.id;
+                  const canAfford = coins >= item.price;
+                  return `
+                    <div class="p-3.5 bg-2 border ${isEq ? "b-strong" : "b-hair"} rad-md flex flex-col justify-between gap-3">
+                      <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rad-md bg-0 border b-hair flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-bold t-1 truncate">${escapeHtml(item.name)}</span>
+                            ${isEq ? `<span class="text-[10px] px-1.5 py-0.5 rad-sm font-semibold shrink-0" style="background:var(--accent-subtle);color:var(--accent);">Equipped</span>` : ""}
+                          </div>
+                          <p class="text-[11px] t-3 mt-0.5 leading-snug">${escapeHtml(item.desc)}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair">
+                        <button data-sprev="${item.id}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Preview</button>
+                        ${isOwned
+                          ? `<button data-seq="${item.id}" class="px-3 py-1 text-[11px] font-semibold ${isEq ? "btn-ghost border b-hair" : "btn-accent"}">${isEq ? "Unequip" : "Equip"}</button>`
+                          : `<button data-sbuy="${item.id}" class="px-3 py-1 text-[11px] font-semibold ${canAfford ? "btn-accent" : "btn-ghost border b-hair opacity-55"}">🪙 ${item.price} Buy</button>`}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("modal-close-btn").onclick = closeModal;
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+
+      document.getElementById("shop-daily").onclick = async () => {
+        if (!canClaimDaily) return showToast("Already claimed today's +100 OmniCoins!", "info");
+        await updateDoc(doc(db, "users", state.user.uid), { coins: increment(100), lastDailyClaim: Date.now() });
+        state.profile.coins = coins + 100;
+        state.profile.lastDailyClaim = Date.now();
+        renderUserBar();
+        showToast("🎁 Claimed +100 Daily OmniCoins!", "success");
+        openShopModal(activeCat, previewOverride);
+      };
+
+      root.querySelectorAll("[data-scat]").forEach((b) => {
+        b.onclick = () => openShopModal(b.dataset.scat, previewOverride);
+      });
+
+      root.querySelectorAll("[data-sprev]").forEach((b) => {
+        b.onclick = () => {
+          const item = COSMETICS_CATALOG.find((c) => c.id === b.dataset.sprev);
+          if (!item) return;
+          openShopModal(activeCat, { ...(previewOverride || {}), [item.category]: item.id });
+        };
+      });
+
+      root.querySelectorAll("[data-sbuy]").forEach((b) => {
+        b.onclick = async () => {
+          const item = COSMETICS_CATALOG.find((c) => c.id === b.dataset.sbuy);
+          if (!item) return;
+          if (coins < item.price) return showToast(`Need ${item.price - coins} more OmniCoins!`, "error");
+          const nextEq = { ...equipped, [item.category]: item.id };
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), {
+              coins: increment(-item.price),
+              ownedCosmetics: arrayUnion(item.id),
+              equippedCosmetics: nextEq
+            });
+            state.profile.coins = coins - item.price;
+            state.profile.ownedCosmetics = [...(p.ownedCosmetics || []), item.id];
+            state.profile.equippedCosmetics = nextEq;
+            renderUserBar();
+            showToast(`Purchased & equipped ${item.name}!`, "success");
+            openShopModal(activeCat);
+          } catch (err) { showToast("Purchase failed: " + err.message, "error"); }
+        };
+      });
+
+      root.querySelectorAll("[data-seq]").forEach((b) => {
+        b.onclick = async () => {
+          const item = COSMETICS_CATALOG.find((c) => c.id === b.dataset.seq);
+          if (!item) return;
+          const nextEq = { ...equipped };
+          if (nextEq[item.category] === item.id) delete nextEq[item.category];
+          else nextEq[item.category] = item.id;
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), { equippedCosmetics: nextEq });
+            state.profile.equippedCosmetics = nextEq;
+            renderUserBar();
+            showToast(nextEq[item.category] ? `Equipped ${item.name}` : `Unequipped ${item.name}`, "success");
+            openShopModal(activeCat);
+          } catch (err) { showToast("Equip failed: " + err.message, "error"); }
+        };
+      });
+    }
+
     function openSettingsModal(activeTab = "profile") {
       const p = state.profile || {};
       const root = document.getElementById("modal-root");
@@ -3640,41 +4470,55 @@
       } else if (activeTab === "profile") {
         title.textContent = t("profile");
         let av = p.avatarUrl || "", bn = p.bannerUrl || "", bc = p.bannerColor || "#5865f2";
+        const pvCard = getEquippedCosmetic(p, "card");
+        const pvEffect = getEquippedCosmetic(p, "effect");
+        const pvDeco = getEquippedCosmetic(p, "avatar");
+        const pvNp = getNameplateClass(p);
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="space-y-3">
-              <div class="flex gap-2">
+              <div class="flex flex-wrap gap-2">
                 <label class="btn-accent px-3 py-1.5 text-xs font-medium cursor-pointer">Upload Avatar<input id="sp-av-f" type="file" accept="image/*" class="hidden" /></label>
                 <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">Upload Banner<input id="sp-bn-f" type="file" accept="image/*" class="hidden" /></label>
+                <button id="sp-open-shop" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold" style="color:#fbbf24;">🛍️ Decorate</button>
               </div>
               <input id="sp-dn" type="text" value="${escapeHtml(p.displayName || "")}" placeholder="Display Name" class="w-full input-field px-3 py-1.5 text-xs" />
               <input id="sp-un" type="text" value="${escapeHtml(p.username || "")}" placeholder="Username" class="w-full input-field px-3 py-1.5 text-xs" />
               <input id="sp-cs" type="text" value="${escapeHtml(p.customStatus || "")}" placeholder="Custom Status" class="w-full input-field px-3 py-1.5 text-xs" />
               <select id="sp-st" class="w-full input-field px-3 py-1.5 text-xs">
-                ${["online", "idle", "dnd", "invisible"].map((s) => `<option value="${s}" ${p.status === s ? "selected" : ""}>${s.toUpperCase()}</option>`).join("")}
+                ${["online", "idle", "dnd", "invisible"].map((s) => `<option value="${s}" ${(p.preferredStatus || p.status) === s ? "selected" : ""}>${getStatusLabel(s)}</option>`).join("")}
               </select>
               <textarea id="sp-bio" rows="3" placeholder="Bio" class="w-full input-field px-3 py-1.5 text-xs resize-none">${escapeHtml(p.bio || "")}</textarea>
               <button id="sp-save" class="btn-accent px-4 py-2 text-xs font-semibold">${escapeHtml(t("save_changes"))}</button>
             </div>
-            <!-- Live Profile Card Preview -->
+            <!-- Live Discord Profile Card Preview -->
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider t-3 mb-2">Live Preview</div>
-              <div class="rad-md overflow-hidden border b-hair bg-2">
-                <div id="pv-banner" class="h-20 w-full" style="background:${escapeHtml(bc)};">${bn ? `<img src="${escapeHtml(bn)}" class="w-full h-full object-cover" />` : ""}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider t-3 mb-2">Live Discord Preview</div>
+              <div class="rad-md overflow-hidden border bg-2" style="${pvCard ? `background:${pvCard.bg};border-color:${pvCard.border};` : "border-color:var(--border-strong);"}">
+                <div id="pv-banner" class="h-24 w-full relative overflow-hidden" style="background:${escapeHtml(bc)};">
+                  ${bn ? `<img src="${escapeHtml(bn)}" class="w-full h-full object-cover" />` : ""}
+                  ${pvEffect ? `<div class="absolute inset-0 pointer-events-none ${pvEffect.cssClass}"></div>` : ""}
+                </div>
                 <div class="px-4 pb-4">
-                  <div class="-mt-8 mb-2 relative inline-block">
-                    <img id="pv-av" src="${getAvatar(p)}" class="w-16 h-16 rounded-full object-cover border-4" style="border-color:var(--bg-2);" />
-                    <span id="pv-dot" class="status-dot st-${p.status || "online"} absolute bottom-0.5 right-0.5" style="width:12px;height:12px;"></span>
+                  <div class="-mt-9 mb-2 inline-block rounded-full p-1" style="background:${pvCard ? pvCard.bg : "var(--bg-2)"};">
+                    <div class="av-deco-wrap" style="width:64px;height:64px;">
+                      <img id="pv-av" src="${getAvatar(p)}" class="w-full h-full rounded-full object-cover bg-3" />
+                      ${pvDeco ? `<span class="av-deco-ring ${pvDeco.cssClass}"></span>` : ""}
+                      <span id="pv-dot" class="status-dot st-${getEffectiveStatus(p, true)} absolute bottom-0 right-0 z-10" style="width:13px;height:13px;"></span>
+                    </div>
                   </div>
-                  <div id="pv-dn" class="text-sm font-bold t-1">${escapeHtml(p.displayName || "")}</div>
-                  <div id="pv-un" class="text-xs t-3">@${escapeHtml(p.username || "")}</div>
-                  <div id="pv-cs" class="text-xs t-2 mt-1">${escapeHtml(p.customStatus || "")}</div>
-                  <p id="pv-bio" class="text-xs t-2 mt-2 pt-2 border-t b-hair">${escapeHtml(p.bio || "")}</p>
+                  <div class="p-3 rad-sm bg-1/90 border b-hair">
+                    <div id="pv-dn" class="text-sm font-bold t-1 ${pvNp}">${escapeHtml(p.displayName || "")}</div>
+                    <div id="pv-un" class="text-xs t-3">@${escapeHtml(p.username || "")}</div>
+                    <div id="pv-cs" class="text-xs t-2 mt-1">${escapeHtml(p.customStatus || "")}</div>
+                    <p id="pv-bio" class="text-xs t-2 mt-2 pt-2 border-t b-hair">${escapeHtml(p.bio || "")}</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         `;
+        document.getElementById("sp-open-shop").onclick = () => { closeModal(); openShopModal(); };
         document.getElementById("sp-dn").oninput = (e) => { document.getElementById("pv-dn").textContent = e.target.value; };
         document.getElementById("sp-un").oninput = (e) => { document.getElementById("pv-un").textContent = "@" + e.target.value; };
         document.getElementById("sp-cs").oninput = (e) => { document.getElementById("pv-cs").textContent = e.target.value; };
