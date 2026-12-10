@@ -1251,6 +1251,322 @@
       }
     });
 
+    function getAvatar(u) {
+      if (u && u.avatarUrl) return escapeHtml(u.avatarUrl);
+      const letter = ((u?.displayName || u?.username || "U")[0] || "U").toUpperCase();
+      return `https://placehold.co/96x96/5865f2/ffffff?text=${encodeURIComponent(letter)}`;
+    }
+
+    function getTsMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts === "number") return ts;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (typeof ts.seconds === "number") return ts.seconds * 1000;
+      return 0;
+    }
+
+    function formatTime(ts) {
+      const ms = getTsMillis(ts);
+      if (!ms) return "";
+      const d = new Date(ms);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (sameDay) return timeStr;
+      return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${timeStr}`;
+    }
+
+    function getYoutubeId(text = "") {
+      const m = String(text).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function renderMarkdown(raw = "") {
+      let html = escapeHtml(raw);
+      html = html.replace(/\`\`\`([\s\S]*?)\`\`\`/g, '<pre class="md-code-block">$1</pre>');
+      html = html.replace(/`([^`]+)`/g, '<code class="md-inline-code">$1</code>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      html = html.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+      html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--accent);">$1</a>');
+      html = html.replace(/\n/g, "<br>");
+      return html;
+    }
+
+    function genInviteCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function showToast(msg, type = "info") {
+      const root = document.getElementById("toast-root");
+      if (!root) return;
+      const el = document.createElement("div");
+      const border = type === "error" ? "var(--danger)" : type === "success" ? "var(--success)" : "var(--border-strong)";
+      el.className = "pointer-events-auto px-3.5 py-2 rad-sm bg-1 border shadow-xl text-xs font-medium t-1 max-w-xs";
+      el.style.borderColor = border;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied to clipboard!", "success");
+      } catch {
+        showToast("Unable to copy text", "error");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function openConfirmModal({ title = "Confirm", message = "Are you sure?", confirmLabel = "Confirm", onConfirm }) {
+      const root = document.getElementById("confirm-modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">${escapeHtml(title)}</h3>
+            <button id="cfm-close" class="btn-ghost p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="p-4 space-y-4">
+            <p class="text-xs t-2 leading-relaxed">${escapeHtml(message)}</p>
+            <div class="flex justify-end gap-2">
+              <button id="cfm-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">Cancel</button>
+              <button id="cfm-ok" class="btn-danger px-3.5 py-1.5 text-xs font-semibold">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const hide = () => root.classList.add("hidden");
+      document.getElementById("cfm-close").onclick = hide;
+      document.getElementById("cfm-cancel").onclick = hide;
+      root.onclick = (e) => { if (e.target === root) hide(); };
+      document.getElementById("cfm-ok").onclick = async () => {
+        hide();
+        if (typeof onConfirm === "function") await onConfirm();
+      };
+    }
+
+    function openLightbox(url) {
+      const root = document.getElementById("lightbox-root");
+      const img = document.getElementById("lightbox-img");
+      if (!root || !img || !url) return;
+      img.src = url;
+      root.classList.remove("hidden");
+    }
+    document.getElementById("lightbox-close").onclick = () => document.getElementById("lightbox-root").classList.add("hidden");
+    document.getElementById("lightbox-root").onclick = (e) => {
+      if (e.target.id === "lightbox-root") e.target.classList.add("hidden");
+    };
+
+    function compressImageToDataUrl(file, maxDim = 960, maxBytes = 180000) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Failed to read image file"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image file"));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            let quality = 0.82;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            while (dataUrl.length > maxBytes && quality > 0.25) {
+              quality -= 0.12;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve({ url: dataUrl, mediaType: "image", thumbnailUrl: dataUrl });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function uploadMedia(file, onProgress) {
+      const isVideo = file.type.startsWith("video/");
+      const cn = (state.mediaSettings.cloudName || localStorage.getItem("omnihub_cloud_name") || "").trim();
+      const pr = (state.mediaSettings.uploadPreset || localStorage.getItem("omnihub_upload_preset") || "").trim();
+
+      if (!cn || !pr) {
+        if (isVideo) {
+          return Promise.reject(new Error("Configure Cloudinary in Settings → Media or Admin Panel to upload video files, or paste a direct video/YouTube URL."));
+        }
+        if (typeof onProgress === "function") onProgress(50);
+        return compressImageToDataUrl(file).then((res) => {
+          if (typeof onProgress === "function") onProgress(100);
+          return res;
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", pr);
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${encodeURIComponent(cn)}/auto/upload`);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && typeof onProgress === "function") {
+            onProgress(Math.round((ev.loaded / ev.total) * 100));
+          }
+        };
+        xhr.onerror = () => reject(new Error("Network error uploading media"));
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const data = JSON.parse(xhr.responseText);
+              const secureUrl = data.secure_url || data.url;
+              const thumb = isVideo && secureUrl ? secureUrl.replace(/\.(mp4|webm|mov)(\?.*)?$/i, ".jpg") : secureUrl;
+              resolve({ url: secureUrl, mediaType: isVideo ? "video" : "image", thumbnailUrl: thumb });
+            } catch {
+              reject(new Error("Invalid response from media host"));
+            }
+          } else {
+            reject(new Error("Media upload failed — check Cloudinary Cloud Name and Unsigned Preset"));
+          }
+        };
+        xhr.send(fd);
+      });
+    }
+
+    function canViewVideo(v, isDirect = false) {
+      if (!v) return false;
+      const vis = v.visibility || "public";
+      if (state.isAdmin || v.authorId === state.user?.uid) return true;
+      if (vis === "public") return true;
+      if (vis === "unlisted") return Boolean(isDirect);
+      if (vis === "specific") return Array.isArray(v.allowedUsers) && v.allowedUsers.includes(state.user?.uid);
+      return false;
+    }
+
+    function getUserStatValue(p, stat) {
+      if (!p) return 0;
+      if (stat === "friendsCount") return (p.friends || []).length;
+      return Number(p.stats?.[stat]) || 0;
+    }
+
+    function renderAchievementBadges(achIds = []) {
+      const list = Array.isArray(achIds) ? achIds : [];
+      if (list.length === 0) return "";
+      const badges = list.map((id) => ACHIEVEMENTS.find((a) => a.id === id)).filter(Boolean);
+      if (badges.length === 0) return "";
+      return `
+        <div class="pt-2.5 border-t b-hair">
+          <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1.5">Achievements (${badges.length})</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${badges.map((a) => `<span title="${escapeHtml(a.title + " — " + a.desc)}" class="inline-flex items-center gap-1 px-2 py-0.5 rad-sm bg-2 border b-hair text-[11px] t-1"><span>${a.icon}</span><span>${escapeHtml(a.title)}</span></span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    async function trackUserAction(statKey) {
+      if (!state.user || !statKey) return;
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          [`stats.${statKey}`]: increment(1)
+        });
+        const curVal = getUserStatValue(state.profile, statKey) + 1;
+        await checkAndAwardAchievements({ [statKey]: curVal });
+      } catch (err) {
+        console.warn("Track action error:", err);
+      }
+    }
+
+    async function checkAndAwardAchievements(overrides = {}) {
+      if (!state.user || !state.profile) return;
+      const earned = new Set(state.profile.achievements || []);
+      const newlyUnlocked = ACHIEVEMENTS.filter((ach) => {
+        if (earned.has(ach.id)) return false;
+        const val = overrides[ach.stat] !== undefined ? overrides[ach.stat] : getUserStatValue(state.profile, ach.stat);
+        return val >= ach.target;
+      });
+      if (newlyUnlocked.length === 0) return;
+      const newIds = newlyUnlocked.map((a) => a.id);
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          achievements: arrayUnion(...newIds),
+          coins: increment(newlyUnlocked.length * 50)
+        });
+        newlyUnlocked.forEach((ach) => {
+          showToast(`🏆 Achievement Unlocked: ${ach.icon} ${ach.title}! (+50 🪙)`, "success");
+        });
+      } catch (err) {
+        console.warn("Achievement award sync error:", err);
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       6. AUTHENTICATION FLOW (Google + Email/Password)
+    ------------------------------------------------------------------------- */
+    let authMode = "login";
+    const authErr = document.getElementById("auth-error");
+    const authSubmit = document.getElementById("auth-submit");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+
+    document.getElementById("auth-lang-select").onchange = (e) => {
+      currentLang = e.target.value;
+      localStorage.setItem("omnihub_lang", currentLang);
+      applyTranslations();
+    };
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      authErr.classList.add("hidden");
+      tabLogin.style.borderColor = mode === "login" ? "var(--accent)" : "transparent";
+      tabLogin.style.color = mode === "login" ? "var(--text-1)" : "var(--text-3)";
+      tabRegister.style.borderColor = mode === "register" ? "var(--accent)" : "transparent";
+      tabRegister.style.color = mode === "register" ? "var(--text-1)" : "var(--text-3)";
+      authSubmit.textContent = mode === "login" ? t("sign_in") : t("create_account");
+    }
+    tabLogin.onclick = () => setAuthMode("login");
+    tabRegister.onclick = () => setAuthMode("register");
+
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.message) {
+        authErr.textContent = err.message.replace("Firebase: ", "");
+        authErr.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("google-signin-btn").onclick = async () => {
+      authErr.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+          try { await signInWithRedirect(auth, googleProvider); } catch (e2) {
+            authErr.textContent = e2.message.replace("Firebase: ", "");
+            authErr.classList.remove("hidden");
+          }
+        } else {
+          authErr.textContent = err.message.replace("Firebase: ", "");
+          authErr.classList.remove("hidden");
+        }
+      }
+    };
+
     document.getElementById("auth-form").onsubmit = async (e) => {
       e.preventDefault();
       authErr.classList.add("hidden");
@@ -1403,19 +1719,28 @@
         applyTranslations();
         const dn = document.getElementById("ob-displayname").value.trim() || profile.displayName || "User";
         const un = (document.getElementById("ob-username").value.trim() || dn).toLowerCase().replace(/[^a-z0-9_]/g, "") || "user";
-        await updateDoc(doc(db, "users", state.user.uid), {
-        achievements: arrayUnion(...newIds)
-      });
-      newlyUnlocked.forEach((ach) => {
-        showToast(`🏆 Achievement Unlocked: ${ach.icon} ${ach.title}! (+50 🪙)`, "success");
-      });
-      await updateDoc(doc(db, "users", state.user.uid), {
-        coins: increment(newlyUnlocked.length * 50)
-      }).catch(() => {});
-    } catch (err) {
-      console.warn("Achievement award sync error:", err);
+        const st = document.getElementById("ob-status").value || "online";
+        try {
+          await updateDoc(doc(db, "users", state.user.uid), {
+            displayName: dn,
+            username: un,
+            avatarUrl: obAvatar,
+            bannerColor: obBannerColor,
+            bio: document.getElementById("ob-bio").value.trim(),
+            status: st === "invisible" ? "offline" : st,
+            preferredStatus: st,
+            customStatus: document.getElementById("ob-customstatus").value.trim(),
+            interests: Array.from(obInterests),
+            onboarded: true
+          });
+          document.getElementById("onboarding-screen").classList.add("hidden");
+          showToast("Welcome to OmniHub!", "success");
+        } catch (err) {
+          showToast("Failed to save profile: " + err.message, "error");
+        }
+      };
+      renderStep();
     }
-  }
 
     function cleanupListeners() {
       Object.values(state.unsubs).forEach((fn) => { if (typeof fn === "function") fn(); });
@@ -2079,6 +2404,10 @@
         headerEl.onclick = () => openServerMenuModal(srv, isOwnerOrAdmin);
 
         const chev = document.createElement("span");
+        chev.className = "t-3";
+        chev.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>`;
+        actionsEl.appendChild(chev);
+
         // Discord Server Banner Strip + Boost Tier Progress
         const memberCount = (srv.members || []).length;
         const boostTier = memberCount >= 15 ? "Level 3" : memberCount >= 8 ? "Level 2" : memberCount >= 3 ? "Level 1" : "Base";
@@ -2098,7 +2427,6 @@
         `;
         ban.querySelector("[data-inv-quick]").onclick = (e) => { e.stopPropagation(); openInviteModal(srv); };
         contentEl.appendChild(ban);
-        }
 
         // Scheduled Events Pill (Discord-style)
         const events = Array.isArray(srv.events) ? srv.events : [];
@@ -2177,6 +2505,8 @@
               </div>
             `;
             row.onclick = () => { delete state.unreadChannels[ch.id]; selectChannel(ch.id); };
+            const editBtn = row.querySelector("[data-ch-edit]");
+            if (editBtn) editBtn.onclick = (e) => { e.stopPropagation(); openEditChannelModal(srv.id, ch); };
             contentEl.appendChild(row);
 
             // Render Connected Voice Users Nested Under Voice Channel (Discord-style)
@@ -2233,6 +2563,9 @@
         const getMemberColor = (uid) => {
           const rIds = memberRoles[uid] || [];
           const found = roles.find((r) => rIds.includes(r.id));
+          return found ? found.color : "";
+        };
+
         const isOnline = (u) => {
           const st = getEffectiveStatus(u, u.uid === state.user?.uid);
           return st !== "offline" && st !== "invisible";
@@ -2608,6 +2941,25 @@
           showToast("Failed to send: " + err.message, "error");
         }
       }
+
+      document.getElementById("chat-send-btn").onclick = sendMsg;
+      chatInput.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMsg();
+        }
+      };
+      chatInput.oninput = () => {
+        setDoc(doc(typingCol, state.user.uid), {
+          name: state.profile?.displayName || state.profile?.username || "Someone",
+          updatedAt: Date.now()
+        }).catch(() => {});
+        if (typingTimer) clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          deleteDoc(doc(typingCol, state.user.uid)).catch(() => {});
+        }, 3500);
+      };
+
       let initialSnapshot = true;
       const q = query(msgCol, orderBy("createdAt", "asc"));
       state.unsubs.messages = onSnapshot(q, (snap) => {
@@ -3195,789 +3547,42 @@
       if (editProfB) editProfB.onclick = () => { closeModal(); openSettingsModal("profile"); };
       const openShopB = document.getElementById("pop-open-shop");
       if (openShopB) openShopB.onclick = () => { closeModal(); openShopModal(); };
+      const msgB = document.getElementById("pop-msg");
+      if (msgB) msgB.onclick = () => { closeModal(); openOrCreateDm(uid); };
+      const addB = document.getElementById("pop-add");
+      if (addB) addB.onclick = async () => { await sendFriendReq(uid); closeModal(); };
+      const kickB = document.getElementById("pop-kick");
+      if (kickB && activeSrv) kickB.onclick = async () => {
+        await updateDoc(doc(db, "servers", activeSrv.id), { members: arrayRemove(uid) });
+        await logServerAudit(activeSrv.id, `Kicked ${u.displayName || uid}`);
+        showToast("Member kicked");
+        closeModal();
+      };
+      const muteB = document.getElementById("pop-mute");
+      if (muteB) muteB.onclick = async () => {
+        await updateDoc(doc(db, "users", uid), { muted: !u.muted });
+        showToast(u.muted ? "Unmuted" : "Muted");
+        closeModal();
+      };
       const banB = document.getElementById("pop-ban");
       if (banB) banB.onclick = async () => { await updateDoc(doc(db, "users", uid), { banned: !u.banned }); showToast(u.banned ? "Unbanned" : "Banned"); closeModal(); };
-    }
 
-    /* -------------------------------------------------------------------------
-       12. SOCIAL FEED (FACEBOOK / X STYLE)
-    ------------------------------------------------------------------------- */
-    function renderFeedView() {
-      if (state.unsubs.posts) { state.unsubs.posts(); state.unsubs.posts = null; }
-      document.getElementById("main-header-icon").innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>`;
-      document.getElementById("main-header-title").textContent = t("nav_feed");
-      document.getElementById("main-header-subtitle").textContent = "";
-      document.getElementById("main-header-actions").innerHTML = `<button id="feed-new-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold">${escapeHtml(t("create_post"))}</button>`;
-      document.getElementById("feed-new-btn").onclick = openCreatePostModal;
-
-      document.getElementById("main-view").innerHTML = `
-        <div class="flex-1 overflow-y-auto p-4">
-          <div id="feed-list" class="max-w-[640px] mx-auto space-y-4"></div>
-        </div>
-      `;
-
-      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-      state.unsubs.posts = onSnapshot(q, (snap) => {
-        state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderFeedList();
-      });
-    }
-
-    function renderFeedList() {
-      const list = document.getElementById("feed-list");
-      if (!list) return;
-      const friends = state.profile?.friends || [];
-      const filtered = state.posts.filter((p) => {
-        if (state.feedFilter === "friends") return p.authorId === state.user.uid || friends.includes(p.authorId);
-        if (state.feedFilter === "media") return Boolean(p.mediaUrl);
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="text-center text-xs t-3 py-16">No posts to show here yet.</div>`;
-        return;
-      }
-
-      list.innerHTML = "";
-      filtered.forEach((post) => {
-        const author = state.usersMap[post.authorId] || { displayName: "User", username: "user" };
-        const likes = post.likes || [];
-        const liked = likes.includes(state.user.uid);
-        const comments = post.comments || [];
-
-        const card = document.createElement("article");
-        card.className = "bg-1 border b-hair rad-md p-4 space-y-3";
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" data-prof>
-              <img src="${getAvatar(author)}" class="w-9 h-9 rounded-full object-cover" />
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-semibold t-1">${escapeHtml(author.displayName || author.username)}</span>
-                  ${post.category ? `<span class="text-[10px] px-2 py-0.5 rad-sm bg-3 t-2">${escapeHtml(post.category)}</span>` : ""}
-                </div>
-                <div class="text-[11px] t-3">${formatTime(post.createdAt)}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1">
-              <button data-copy class="btn-ghost p-1.5 text-xs" title="Copy Link"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
-              ${(post.authorId === state.user.uid || state.isAdmin) ? `<button data-del class="btn-ghost p-1.5 text-xs" style="color:var(--danger);" title="Delete"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg></button>` : ""}
-            </div>
-          </div>
-          ${post.text ? `<div class="text-sm t-1 leading-relaxed select-text">${renderMarkdown(post.text)}</div>` : ""}
-          ${post.mediaUrl ? (post.mediaType === "video"
-            ? `<video src="${escapeHtml(post.mediaUrl)}" controls playsinline class="w-full max-h-[420px] rad-sm border b-hair bg-black"></video>`
-            : `<img src="${escapeHtml(post.mediaUrl)}" data-lb class="w-full max-h-[420px] object-contain rad-sm border b-hair cursor-pointer bg-black/20" />`) : ""}
-          <div class="flex items-center gap-3 pt-2 border-t b-hair">
-            <button data-like class="btn-ghost px-2.5 py-1 text-xs font-medium flex items-center gap-1.5" style="${liked ? "color:var(--accent);" : ""}">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${liked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-              <span>${likes.length}</span>
-            </button>
-            <button data-ctoggle class="btn-ghost px-2.5 py-1 text-xs font-medium flex items-center gap-1.5">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <span>${comments.length}</span>
-            </button>
-          </div>
-          <div data-cdrawer class="hidden space-y-2 pt-2 border-t b-hair">
-            ${comments.map((c) => {
-              const ca = state.usersMap[c.authorId] || { displayName: "User" };
-              return `<div class="text-xs bg-2 rad-sm px-3 py-2"><span class="font-semibold t-1">${escapeHtml(ca.displayName)}</span> <span class="t-2">${escapeHtml(c.text)}</span></div>`;
-            }).join("")}
-            <form data-cform class="flex gap-2">
-              <input type="text" placeholder="Write a comment..." class="flex-1 input-field px-3 py-1.5 text-xs" />
-              <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-medium">Post</button>
-            </form>
-          </div>
-        `;
-        card.querySelector("[data-prof]").onclick = () => openProfilePopover(post.authorId);
-        card.querySelector("[data-copy]").onclick = () => copyText(`${location.origin}${location.pathname}#post-${post.id}`);
-        if (card.querySelector("[data-lb]")) card.querySelector("[data-lb]").onclick = () => openLightbox(post.mediaUrl);
-        if (card.querySelector("[data-del]")) card.querySelector("[data-del]").onclick = () => openConfirmModal({
-          title: "Delete Post",
-          message: "Are you sure you want to permanently delete this post?",
-          confirmLabel: "Delete",
-          onConfirm: async () => {
-            await deleteDoc(doc(db, "posts", post.id));
-            showToast("Post deleted");
-          }
-        });
-        card.querySelector("[data-like]").onclick = () => updateDoc(doc(db, "posts", post.id), { likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) });
-        card.querySelector("[data-ctoggle]").onclick = () => card.querySelector("[data-cdrawer]").classList.toggle("hidden");
-        card.querySelector("[data-cform]").onsubmit = async (e) => {
-          e.preventDefault();
-          const inp = e.target.querySelector("input");
-          const txt = inp.value.trim();
-          if (!txt) return;
-          inp.value = "";
-          await updateDoc(doc(db, "posts", post.id), { comments: arrayUnion({ authorId: state.user.uid, text: txt, createdAt: Date.now() }) });
-        };
-        list.appendChild(card);
-      });
-    }
-
-    function openCreatePostModal() {
-      let media = null;
-      openModal(t("create_post"), `
-        <div class="space-y-3">
-          <textarea id="cp-text" rows="4" placeholder="Share an update..." class="w-full input-field p-3 text-sm resize-none"></textarea>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="cp-cat" type="text" placeholder="Tag (e.g. News, Gaming)" class="input-field px-3 py-1.5 text-xs" />
-            <input id="cp-url" type="url" placeholder="Or paste image/video URL" class="input-field px-3 py-1.5 text-xs" />
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">
-              Upload Image / Video
-              <input id="cp-file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" class="hidden" />
-            </label>
-            <span id="cp-status" class="text-xs t-3 truncate"></span>
-          </div>
-          <div id="cp-prog-wrap" class="hidden h-1.5 w-full bg-0 rounded-full overflow-hidden"><div id="cp-prog-bar" class="h-full" style="width:0%;background:var(--accent);"></div></div>
-          <button id="cp-submit" class="w-full btn-accent py-2 text-sm font-semibold">${escapeHtml(t("create_post"))}</button>
-        </div>
-      `);
-      document.getElementById("cp-file").onchange = async (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        document.getElementById("cp-prog-wrap").classList.remove("hidden");
-        try {
-          media = await uploadMedia(f, (pct) => {
-            document.getElementById("cp-prog-bar").style.width = `${pct}%`;
-            document.getElementById("cp-status").textContent = `Uploading... ${pct}%`;
-          });
-          document.getElementById("cp-status").textContent = `Ready: ${f.name}`;
-        } catch (err) { document.getElementById("cp-status").textContent = err.message; showToast(err.message, "error"); }
-      };
-      document.getElementById("cp-submit").onclick = async () => {
-        const text = document.getElementById("cp-text").value.trim();
-        const urlInp = document.getElementById("cp-url").value.trim();
-        const mediaUrl = media ? media.url : urlInp;
-        const mediaType = media ? media.mediaType : (/\.(mp4|webm|mov)$/i.test(urlInp) ? "video" : urlInp ? "image" : "");
-        if (!text && !mediaUrl) return showToast("Add text or media first", "error");
-        await addDoc(collection(db, "posts"), {
-          authorId: state.user.uid,
-          text,
-          category: document.getElementById("cp-cat").value.trim(),
-          mediaUrl,
-          mediaType,
-          likes: [],
-          comments: [],
-          createdAt: serverTimestamp()
-        });
-        closeModal();
-        showToast("Post published!", "success");
-        trackUserAction("postsCreated");
-      };
-    }
-
-    /* -------------------------------------------------------------------------
-       13. WATCH HUB (YOUTUBE-STYLE VIDEO PLATFORM)
-    ------------------------------------------------------------------------- */
-    function renderWatchView() {
-      if (state.unsubs.videos) { state.unsubs.videos(); state.unsubs.videos = null; }
-      document.getElementById("main-header-icon").innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>`;
-      document.getElementById("main-header-title").textContent = t("nav_watch");
-      document.getElementById("main-header-subtitle").textContent = "";
-      document.getElementById("main-header-actions").innerHTML = `
-        <input id="watch-search" type="text" value="${escapeHtml(state.watchSearch)}" placeholder="Search videos..." class="w-32 sm:w-48 input-field px-2.5 py-1 text-xs" />
-        <button id="watch-upload-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold">${escapeHtml(t("upload_video"))}</button>
-      `;
-      document.getElementById("watch-search").oninput = (e) => { state.watchSearch = e.target.value.trim().toLowerCase(); renderWatchContent(); };
-      document.getElementById("watch-upload-btn").onclick = openUploadVideoModal;
-
-      document.getElementById("main-view").innerHTML = `<div id="watch-container" class="flex-1 overflow-y-auto p-4"></div>`;
-
-      const q = query(collection(db, "videos"), orderBy("createdAt", "desc"));
-      state.unsubs.videos = onSnapshot(q, (snap) => {
-        state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderWatchContent();
-        if (state.activeVideoId) renderRightPanel();
-      });
-    }
-
-    function renderWatchContent() {
-      const c = document.getElementById("watch-container");
-      if (!c) return;
-
-      if (state.activeVideoId) {
-        const v = state.videos.find((x) => x.id === state.activeVideoId);
-        if (v) {
-          const isDirect = location.hash === `#video-${v.id}`;
-          if (!canViewVideo(v, isDirect)) {
-            c.innerHTML = `
-              <div class="max-w-md mx-auto text-center py-16 space-y-3">
-                <div class="text-2xl">🔒</div>
-                <div class="text-sm font-semibold t-1">Access Restricted</div>
-                <p class="text-xs t-3">This video is private or restricted to specific users selected by the creator.</p>
-                <button id="th-back-restricted" class="btn-accent px-4 py-1.5 text-xs font-semibold">Back to Watch Hub</button>
-              </div>
-            `;
-            document.getElementById("th-back-restricted").onclick = () => {
-              state.activeVideoId = null;
-              if (location.hash.startsWith("#video-")) history.replaceState(null, "", location.pathname);
-              renderWatchContent();
-              renderRightPanel();
-            };
-            return;
-          }
-          renderTheater(c, v);
-          return;
-        }
-        state.activeVideoId = null;
-      }
-
-      const list = state.videos.filter((v) => {
-        if (!canViewVideo(v, false)) return false;
-        const catOk = state.watchCategory === "All" || (v.category || "Other") === state.watchCategory;
-        const qOk = !state.watchSearch || (v.title || "").toLowerCase().includes(state.watchSearch) || (v.tags || []).some((tg) => tg.toLowerCase().includes(state.watchSearch));
-        return catOk && qOk;
-      });
-
-      if (list.length === 0) {
-        c.innerHTML = `<div class="text-center text-xs t-3 py-16">No videos found. Upload a video to get started!</div>`;
-        return;
-      }
-
-      c.innerHTML = `<div id="watch-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 max-w-6xl mx-auto"></div>`;
-      const grid = document.getElementById("watch-grid");
-      list.forEach((v) => {
-        const author = state.usersMap[v.authorId] || { displayName: "Creator" };
-        const vis = v.visibility || "public";
-        const visBadge = vis !== "public"
-          ? `<span class="absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold rad-sm bg-black/80 text-amber-300 border border-white/15">${escapeHtml(VIDEO_VISIBILITY[vis]?.label || vis)}</span>`
-          : "";
-        const card = document.createElement("div");
-        card.className = "bg-1 border b-hair rad-md overflow-hidden cursor-pointer hover:border-[var(--border-strong)] transition-colors";
-        card.innerHTML = `
-          <div class="aspect-video bg-black relative flex items-center justify-center overflow-hidden">
-            ${v.thumbnailUrl ? `<img src="${escapeHtml(v.thumbnailUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : `<svg class="w-10 h-10 text-white/30" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`}
-            ${visBadge}
-            <span class="absolute bottom-2 right-2 px-2 py-0.5 text-[10px] font-medium rad-sm bg-black/75 text-white">${escapeHtml(v.category || "Other")}</span>
-          </div>
-          <div class="p-3 flex gap-2.5">
-            <img src="${getAvatar(author)}" class="w-8 h-8 rounded-full object-cover shrink-0 mt-0.5" />
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-semibold t-1 line-clamp-1">${escapeHtml(v.title)}</div>
-              <div class="text-xs t-3 mt-0.5">${escapeHtml(author.displayName)} • ${v.views || 0} views</div>
-            </div>
-          </div>
-        `;
-        card.onclick = () => {
-          state.activeVideoId = v.id;
-          updateDoc(doc(db, "videos", v.id), { views: increment(1) }).catch(() => {});
-          trackUserAction("videosWatched");
-          renderWatchContent();
-          renderRightPanel();
-        };
-        grid.appendChild(card);
-      });
-    }
-
-    function renderTheater(c, v) {
-      const author = state.usersMap[v.authorId] || { displayName: "Creator" };
-      const likes = v.likes || [];
-      const liked = likes.includes(state.user.uid);
-      const following = (state.profile?.following || []).includes(v.authorId);
-      const comments = v.comments || [];
-      const ytId = getYoutubeId(v.videoUrl);
-      const vis = v.visibility || "public";
-      const isCreatorOrAdmin = v.authorId === state.user.uid || state.isAdmin;
-
-      c.innerHTML = `
-        <div class="max-w-4xl mx-auto space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <button id="th-back" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">← Back to Watch Hub</button>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 text-[11px] font-medium rad-sm bg-3 border b-hair t-2">${escapeHtml(VIDEO_VISIBILITY[vis]?.label || "Public")}</span>
-              <button id="th-share" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">Copy Link</button>
-              ${isCreatorOrAdmin ? `<button id="th-privacy" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">Viewing Access</button>` : ""}
-            </div>
-          </div>
-          <div class="aspect-video w-full bg-black rad-md overflow-hidden border b-hair">
-            ${ytId ? `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`
-              : `<video src="${escapeHtml(v.videoUrl)}" controls autoplay playsinline class="w-full h-full"></video>`}
-          </div>
-          <div class="bg-1 border b-hair rad-md p-4 space-y-3">
-            <h3 class="text-base font-bold t-1">${escapeHtml(v.title)}</h3>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <img src="${getAvatar(author)}" data-prof class="w-9 h-9 rounded-full object-cover cursor-pointer" />
-                <div>
-                  <div class="text-sm font-semibold t-1">${escapeHtml(author.displayName)}</div>
-                  <div class="text-xs t-3">${v.views || 0} views • ${formatTime(v.createdAt)}</div>
-                </div>
-                ${v.authorId !== state.user.uid ? `<button id="th-sub" class="ml-2 px-3 py-1.5 text-xs font-semibold ${following ? "btn-ghost border b-hair" : "btn-accent"}">${following ? "Subscribed" : "Subscribe"}</button>` : ""}
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="th-like" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium" style="${liked ? "color:var(--accent);border-color:var(--accent);" : ""}">♥ ${likes.length}</button>
-                ${isCreatorOrAdmin ? `<button id="th-del" class="btn-ghost border b-hair px-3 py-1.5 text-xs" style="color:var(--danger);">Delete</button>` : ""}
-              </div>
-            </div>
-            ${Array.isArray(v.tags) && v.tags.length > 0 ? `<div class="flex flex-wrap gap-1.5">${v.tags.map((tg) => `<span class="text-[10px] px-2 py-0.5 rad-sm bg-3 t-2">#${escapeHtml(tg)}</span>`).join("")}</div>` : ""}
-            ${v.description ? `<p class="text-xs t-2 pt-3 border-t b-hair leading-relaxed whitespace-pre-wrap">${escapeHtml(v.description)}</p>` : ""}
-          </div>
-          <div class="bg-1 border b-hair rad-md p-4 space-y-3">
-            <div class="text-xs font-semibold t-1">Comments (${comments.length})</div>
-            <form id="th-cform" class="flex gap-2">
-              <input id="th-cinp" type="text" placeholder="Add a comment..." class="flex-1 input-field px-3 py-1.5 text-xs" />
-              <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-semibold">Post</button>
-            </form>
-            <div class="space-y-2">
-              ${comments.map((cm) => {
-                const ca = state.usersMap[cm.authorId] || { displayName: "User" };
-                return `<div class="text-xs bg-2 rad-sm p-2.5"><span class="font-semibold t-1">${escapeHtml(ca.displayName)}</span> <span class="t-2">${escapeHtml(cm.text)}</span></div>`;
-              }).join("")}
-            </div>
-          </div>
-        </div>
-      `;
-      document.getElementById("th-back").onclick = () => {
-        state.activeVideoId = null;
-        if (location.hash.startsWith("#video-")) history.replaceState(null, "", location.pathname);
-        renderWatchContent();
-        renderRightPanel();
-      };
-      document.getElementById("th-share").onclick = () => copyText(`${location.origin}${location.pathname}#video-${v.id}`);
-      const privBtn = document.getElementById("th-privacy");
-      if (privBtn) privBtn.onclick = () => openVideoPrivacyModal(v);
-      c.querySelector("[data-prof]").onclick = () => openProfilePopover(v.authorId);
-      const subBtn = document.getElementById("th-sub");
-      if (subBtn) subBtn.onclick = () => updateDoc(doc(db, "users", state.user.uid), { following: following ? arrayRemove(v.authorId) : arrayUnion(v.authorId) });
-      document.getElementById("th-like").onclick = () => updateDoc(doc(db, "videos", v.id), { likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) });
-      const delBtn = document.getElementById("th-del");
-      if (delBtn) delBtn.onclick = () => openConfirmModal({
-        title: "Delete Video",
-        message: `Are you sure you want to permanently delete "${v.title}"?`,
-        confirmLabel: "Delete",
-        onConfirm: async () => {
-          await deleteDoc(doc(db, "videos", v.id));
-          state.activeVideoId = null;
-          showToast("Video deleted");
-        }
-      });
-      document.getElementById("th-cform").onsubmit = async (e) => {
-        e.preventDefault();
-        const inp = document.getElementById("th-cinp");
-        const txt = inp.value.trim();
-        if (!txt) return;
-        inp.value = "";
-        await updateDoc(doc(db, "videos", v.id), { comments: arrayUnion({ authorId: state.user.uid, text: txt, createdAt: Date.now() }) });
-      };
-    }
-
-    function bindSpecificUserPicker(containerId, searchId, countId, selectedSet) {
-      const container = document.getElementById(containerId);
-      const searchInp = document.getElementById(searchId);
-      const countEl = document.getElementById(countId);
-
-      const draw = () => {
-        const ql = (searchInp?.value || "").trim().toLowerCase();
-        const users = Object.values(state.usersMap).filter((u) => {
-          if (u.uid === state.user.uid) return false;
-          if (!ql) return true;
-          return (u.displayName || "").toLowerCase().includes(ql) || (u.username || "").toLowerCase().includes(ql);
-        });
-        if (countEl) countEl.textContent = `${selectedSet.size} user${selectedSet.size === 1 ? "" : "s"} selected`;
-        if (users.length === 0) {
-          container.innerHTML = `<div class="text-[11px] t-3 py-3 text-center">No matching users.</div>`;
-          return;
-        }
-        container.innerHTML = users.map((u) => {
-          const checked = selectedSet.has(u.uid);
-          return `
-            <label class="flex items-center justify-between gap-2 p-2 rad-sm bg-1 border ${checked ? "b-strong" : "b-hair"} cursor-pointer hover:bg-[var(--bg-hover)]">
-              <div class="flex items-center gap-2 min-w-0">
-                <img src="${getAvatar(u)}" class="w-6 h-6 rounded-full object-cover shrink-0" />
-                <div class="min-w-0">
-                  <div class="text-xs font-medium t-1 truncate">${escapeHtml(u.displayName || u.username)}</div>
-                  <div class="text-[10px] t-3 truncate">@${escapeHtml(u.username || "")}</div>
-                </div>
-              </div>
-              <input type="checkbox" data-pick-uid="${u.uid}" ${checked ? "checked" : ""} />
-            </label>
-          `;
-        }).join("");
-
-        container.querySelectorAll("[data-pick-uid]").forEach((cb) => {
-          cb.onchange = () => {
-            if (cb.checked) selectedSet.add(cb.dataset.pickUid);
-            else selectedSet.delete(cb.dataset.pickUid);
-            draw();
-          };
-        });
-      };
-
-      if (searchInp) searchInp.oninput = draw;
-      draw();
-    }
-
-    function openVideoPrivacyModal(v) {
-      let vis = v.visibility || "public";
-      const allowedSet = new Set(v.allowedUsers || []);
-      openModal("Video Viewing Options", `
-        <div class="space-y-3">
-          <div class="space-y-1.5">
-            ${Object.entries(VIDEO_VISIBILITY).map(([key, info]) => `
-              <label class="flex items-start gap-2.5 p-2.5 rad-sm bg-2 border b-hair cursor-pointer">
-                <input type="radio" name="vp-vis" value="${key}" ${vis === key ? "checked" : ""} class="mt-0.5" />
-                <div>
-                  <div class="text-xs font-semibold t-1">${escapeHtml(info.label)}</div>
-                  <div class="text-[11px] t-3">${escapeHtml(info.desc)}</div>
-                </div>
-              </label>
-            `).join("")}
-          </div>
-          <div id="vp-users-wrap" class="${vis === "specific" ? "" : "hidden"} p-3 bg-2 border b-hair rad-sm space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold t-1">Allowed Viewers</span>
-              <span id="vp-users-count" class="text-[11px] t-3"></span>
-            </div>
-            <input id="vp-users-search" type="text" placeholder="Search users..." class="w-full input-field px-2.5 py-1.5 text-xs" />
-            <div id="vp-users-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
-          </div>
-          <button id="vp-save" class="w-full btn-accent py-2 text-xs font-semibold">Save Viewing Options</button>
-        </div>
-      `);
-
-      bindSpecificUserPicker("vp-users-list", "vp-users-search", "vp-users-count", allowedSet);
-      document.querySelectorAll('input[name="vp-vis"]').forEach((r) => {
-        r.onchange = () => {
-          vis = r.value;
-          document.getElementById("vp-users-wrap").classList.toggle("hidden", vis !== "specific");
-        };
-      });
-      document.getElementById("vp-save").onclick = async () => {
-        await updateDoc(doc(db, "videos", v.id), {
-          visibility: vis,
-          allowedUsers: vis === "specific" ? Array.from(allowedSet) : []
-        });
-        closeModal();
-        showToast("Viewing options updated!", "success");
-      };
-    }
-
-    function openUploadVideoModal() {
-      if (!state.platformSettings.allowVideoUploads && !state.isAdmin) {
-        showToast("Video uploads are currently disabled by an administrator.", "error");
-        return;
-      }
-      let upVid = null, upThumb = "";
-      let selectedVis = "public";
-      const allowedUsersSet = new Set();
-
-      openModal(t("upload_video"), `
-        <div class="space-y-4 max-h-[80vh] overflow-y-auto pr-1">
-          <!-- Live Preview Banner -->
-          <div id="uv-preview-box" class="aspect-video w-full bg-0 border b-hair rad-md overflow-hidden flex flex-col items-center justify-center relative">
-            <div class="text-center p-4 space-y-1">
-              <div class="text-xs font-semibold t-2">Video Preview</div>
-              <div class="text-[11px] t-3">Upload a video file or paste a YouTube / MP4 link below</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="space-y-2.5">
-              <div>
-                <label class="block text-[11px] font-medium t-2 mb-1">Title *</label>
-                <input id="uv-title" type="text" placeholder="Give your video a title" class="w-full input-field px-3 py-2 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-medium t-2 mb-1">Description</label>
-                <textarea id="uv-desc" rows="3" placeholder="Tell viewers about your video..." class="w-full input-field px-3 py-2 text-xs resize-none"></textarea>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[11px] font-medium t-2 mb-1">Category</label>
-                  <select id="uv-cat" class="w-full input-field px-2.5 py-1.5 text-xs">
-                    ${WATCH_CATEGORIES.filter((x) => x !== "All").map((cat) => `<option value="${cat}">${cat}</option>`).join("")}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-medium t-2 mb-1">Tags</label>
-                  <input id="uv-tags" type="text" placeholder="gaming, montage" class="w-full input-field px-2.5 py-1.5 text-xs" />
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-2.5">
-              <!-- Video Source -->
-              <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
-                <div class="text-[11px] font-semibold t-1">Video Source *</div>
-                <div class="flex items-center gap-2">
-                  <label class="btn-accent px-3 py-1.5 text-xs font-medium cursor-pointer shrink-0">
-                    Upload File
-                    <input id="uv-file" type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" />
-                  </label>
-                  <span id="uv-status" class="text-[11px] t-3 truncate">MP4, WebM, MOV</span>
-                </div>
-                <div id="uv-prog-wrap" class="hidden h-1.5 w-full bg-0 rounded-full overflow-hidden"><div id="uv-prog-bar" class="h-full" style="width:0%;background:var(--accent);"></div></div>
-                <input id="uv-url" type="url" placeholder="Or paste YouTube / direct MP4 URL..." class="w-full input-field px-2.5 py-1.5 text-xs" />
-              </div>
-
-              <!-- Thumbnail -->
-              <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
-                <div class="text-[11px] font-semibold t-1">Thumbnail (Optional)</div>
-                <div class="flex items-center gap-2">
-                  <label class="btn-ghost border b-hair px-2.5 py-1.5 text-xs cursor-pointer shrink-0">
-                    Upload Image
-                    <input id="uv-thumb-file" type="file" accept="image/*" class="hidden" />
-                  </label>
-                  <input id="uv-thumb-url" type="url" placeholder="Or thumbnail URL..." class="flex-1 input-field px-2.5 py-1.5 text-xs" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Viewing & Privacy Options -->
-          <div class="p-3 bg-2 border b-hair rad-md space-y-2.5">
-            <div class="text-xs font-semibold t-1">Who can view this video?</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${Object.entries(VIDEO_VISIBILITY).map(([key, info]) => `
-                <label class="flex items-start gap-2 p-2.5 rad-sm bg-1 border b-hair cursor-pointer">
-                  <input type="radio" name="uv-vis" value="${key}" ${key === "public" ? "checked" : ""} class="mt-0.5" />
-                  <div>
-                    <div class="text-xs font-semibold t-1">${escapeHtml(info.label)}</div>
-                    <div class="text-[10px] t-3 leading-snug">${escapeHtml(info.desc)}</div>
-                  </div>
-                </label>
-              `).join("")}
-            </div>
-            <div id="uv-users-wrap" class="hidden pt-2 border-t b-hair space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold t-1">Select Allowed Viewers</span>
-                <span id="uv-users-count" class="text-[11px] t-3">0 users selected</span>
-              </div>
-              <input id="uv-users-search" type="text" placeholder="Search users by name or @username..." class="w-full input-field px-2.5 py-1.5 text-xs" />
-              <div id="uv-users-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-            </div>
-          </div>
-
-          <button id="uv-submit" class="w-full btn-accent py-2.5 text-sm font-semibold">Publish Video</button>
-        </div>
-      `, "max-w-2xl");
-
-      const updatePreview = () => {
-        const box = document.getElementById("uv-preview-box");
-        const vUrl = document.getElementById("uv-url").value.trim();
-        const tUrl = document.getElementById("uv-thumb-url").value.trim();
-        const ytId = getYoutubeId(vUrl);
-        if (ytId) {
-          box.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
-        } else if (vUrl) {
-          box.innerHTML = `<video src="${escapeHtml(vUrl)}" poster="${escapeHtml(tUrl)}" controls playsinline class="w-full h-full bg-black"></video>`;
-        } else if (tUrl) {
-          box.innerHTML = `<img src="${escapeHtml(tUrl)}" class="w-full h-full object-cover" />`;
-        }
-      };
-
-      document.getElementById("uv-url").oninput = updatePreview;
-      document.getElementById("uv-thumb-url").oninput = updatePreview;
-
-      bindSpecificUserPicker("uv-users-list", "uv-users-search", "uv-users-count", allowedUsersSet);
-      document.querySelectorAll('input[name="uv-vis"]').forEach((r) => {
-        r.onchange = () => {
-          selectedVis = r.value;
-          document.getElementById("uv-users-wrap").classList.toggle("hidden", selectedVis !== "specific");
-        };
-      });
-
-      document.getElementById("uv-file").onchange = async (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        document.getElementById("uv-prog-wrap").classList.remove("hidden");
-        try {
-          upVid = await uploadMedia(f, (pct) => {
-            document.getElementById("uv-prog-bar").style.width = `${pct}%`;
-            document.getElementById("uv-status").textContent = `Uploading... ${pct}%`;
-          });
-          document.getElementById("uv-url").value = upVid.url;
-          if (!document.getElementById("uv-thumb-url").value && upVid.thumbnailUrl) {
-            document.getElementById("uv-thumb-url").value = upVid.thumbnailUrl;
-          }
-          document.getElementById("uv-status").textContent = "Uploaded!";
-          updatePreview();
-        } catch (err) { document.getElementById("uv-status").textContent = err.message; showToast(err.message, "error"); }
-      };
-      document.getElementById("uv-thumb-file").onchange = async (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        try {
-          const r = await uploadMedia(f);
-          upThumb = r.url;
-          document.getElementById("uv-thumb-url").value = r.url;
-          updatePreview();
-          showToast("Thumbnail ready", "success");
-        } catch (err) { showToast(err.message, "error"); }
-      };
-      document.getElementById("uv-submit").onclick = async () => {
-        const title = document.getElementById("uv-title").value.trim();
-        const videoUrl = document.getElementById("uv-url").value.trim();
-        if (!title || !videoUrl) return showToast("Title and video are required", "error");
-        if (selectedVis === "specific" && allowedUsersSet.size === 0) {
-          return showToast("Select at least one user or change viewing option", "error");
-        }
-        const ytId = getYoutubeId(videoUrl);
-        const thumb = document.getElementById("uv-thumb-url").value.trim() || upThumb || (upVid ? upVid.thumbnailUrl : "") || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
-        const tags = document.getElementById("uv-tags").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 8);
-        const ref = await addDoc(collection(db, "videos"), {
-          authorId: state.user.uid,
-          title,
-          description: document.getElementById("uv-desc").value.trim(),
-          category: document.getElementById("uv-cat").value,
-          tags,
-          visibility: selectedVis,
-          allowedUsers: selectedVis === "specific" ? Array.from(allowedUsersSet) : [],
-          videoUrl,
-          thumbnailUrl: thumb,
-          views: 0,
-          likes: [],
-          comments: [],
-          createdAt: serverTimestamp()
-        });
-        closeModal();
-        if (selectedVis === "unlisted") {
-          copyText(`${location.origin}${location.pathname}#video-${ref.id}`);
-          showToast("Unlisted video published & link copied!", "success");
-        } else {
-          showToast("Video published!", "success");
-        }
-        trackUserAction("videosCreated");
-      };
-    }
-
-    /* -------------------------------------------------------------------------
-       15. COSMETICS & DECORATION SHOP MODAL + DISCORD-STYLE SETTINGS MODAL
-    ------------------------------------------------------------------------- */
-    function openShopModal(activeCat = "all") {
-      const p = state.profile || {};
-      const coins = Number(p.coins ?? 0);
-      const owned = new Set(p.ownedCosmetics || []);
-      const equipped = p.equippedCosmetics || {};
-      const canClaimDaily = Date.now() - (Number(p.lastDailyClaim) || 0) >= 86400000;
-
-      const items = activeCat === "all"
-        ? COSMETICS_CATALOG
-        : COSMETICS_CATALOG.filter((c) => c.category === activeCat);
-
-      const cardTheme = getEquippedCosmetic(p, "card");
-      const bannerEffect = getEquippedCosmetic(p, "effect");
-      const npClass = getNameplateClass(p);
-
-      openModal("OmniHub Cosmetics & Decoration Shop", `
-        <div class="space-y-4 max-h-[82vh] overflow-y-auto pr-1">
-          <!-- Top Wallet & Live Preview Strip -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-            <div class="md:col-span-2 p-3.5 rad-md border flex flex-wrap items-center justify-between gap-3" style="${cardTheme ? `background:${cardTheme.bg};border-color:${cardTheme.border};` : "background:var(--bg-2);border-color:var(--border-strong);"}">
-              <div class="flex items-center gap-3">
-                ${renderUserAvatarHtml(p, 52, 12, true, true)}
-                <div>
-                  <div class="text-sm font-bold t-1 ${npClass}">${escapeHtml(p.displayName || p.username || "User")}</div>
-                  <div class="text-xs t-3">@${escapeHtml(p.username || "")} • Live Preview</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <div class="px-3 py-1.5 rad-sm bg-0 border b-hair text-xs font-bold flex items-center gap-1.5" style="color:#fbbf24;">
-                  <span>🪙</span>
-                  <span>${coins.toLocaleString()} OmniCoins</span>
-                </div>
-                <button id="shop-daily-btn" class="px-3 py-1.5 text-xs font-semibold ${canClaimDaily ? "btn-accent" : "btn-ghost border b-hair opacity-65"}">
-                  ${canClaimDaily ? "🎁 +100 Daily" : "✓ Claimed"}
-                </button>
-              </div>
-            </div>
-            <div class="p-3 bg-2 border b-hair rad-md text-[11px] t-2 space-y-1">
-              <div class="font-semibold t-1">How to earn OmniCoins</div>
-              <div>• Claim <strong>+100 🪙</strong> daily bonus</div>
-              <div>• Chat in channels & DMs (<strong>+2 🪙</strong>/msg)</div>
-              <div>• Unlock Achievements (<strong>+50 🪙</strong> each)</div>
-            </div>
-          </div>
-
-          <!-- Category Filter Tabs -->
-          <div class="flex items-center gap-1.5 border-b b-hair pb-2 overflow-x-auto">
-            ${[
-              ["all", "All Cosmetics"],
-              ["avatar", "Avatar Decorations"],
-              ["effect", "Profile Effects"],
-              ["nameplate", "Nameplate Colors"],
-              ["card", "Profile Card Themes"]
-            ].map(([id, lbl]) => `
-              <button data-shopcat="${id}" class="px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${activeCat === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
-            `).join("")}
-          </div>
-
-          <!-- Catalog Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${items.map((item) => {
-              const isOwned = owned.has(item.id);
-              const isEquipped = equipped[item.category] === item.id;
-              return `
-                <div class="p-3.5 bg-2 border ${isEquipped ? "b-strong" : "b-hair"} rad-md flex flex-col justify-between gap-3">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-lg">${item.icon}</span>
-                      <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rad-sm bg-3 t-3 font-semibold">${escapeHtml(item.category)}</span>
-                    </div>
-                    <div>
-                      <div class="text-xs font-bold t-1 ${item.category === "nameplate" ? item.cssClass : ""}">${escapeHtml(item.name)}</div>
-                      <p class="text-[11px] t-3 mt-0.5 leading-snug">${escapeHtml(item.desc)}</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair">
-                    <span class="text-xs font-bold" style="color:#fbbf24;">${isOwned ? "Owned" : `🪙 ${item.price}`}</span>
-                    ${isOwned
-                      ? `<button data-equip-id="${item.id}" data-equip-cat="${item.category}" class="px-3 py-1 text-xs font-semibold ${isEquipped ? "btn-ghost border b-hair" : "btn-accent"}">${isEquipped ? "Unequip" : "Equip"}</button>`
-                      : `<button data-buy-id="${item.id}" class="btn-accent px-3 py-1 text-xs font-semibold" ${coins < item.price ? "disabled" : ""}>Buy</button>`}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `, "max-w-3xl");
-
-      document.querySelectorAll("[data-shopcat]").forEach((b) => {
-        b.onclick = () => openShopModal(b.dataset.shopcat);
-      });
-
-      const dailyBtn = document.getElementById("shop-daily-btn");
-      if (dailyBtn) {
-        dailyBtn.onclick = async () => {
-          if (!canClaimDaily) return showToast("Already claimed today's bonus!", "info");
-          await updateDoc(doc(db, "users", state.user.uid), {
-            coins: increment(100),
-            lastDailyClaim: Date.now()
-          });
-          showToast("🎁 +100 OmniCoins added!", "success");
-          setTimeout(() => openShopModal(activeCat), 250);
+      const addRoleSel = document.getElementById("pop-add-role");
+      if (addRoleSel && activeSrv) {
+        addRoleSel.onchange = async () => {
+          const rid = addRoleSel.value;
+          if (!rid) return;
+          await updateDoc(doc(db, "servers", activeSrv.id), { [`memberRoles.${uid}`]: arrayUnion(rid) });
+          showToast("Role assigned", "success");
+          openProfilePopover(uid);
         };
       }
-
-      document.querySelectorAll("[data-buy-id]").forEach((b) => {
-        b.onclick = async () => {
-          const item = COSMETICS_CATALOG.find((c) => c.id === b.dataset.buyId);
-          if (!item) return;
-          const curCoins = Number(state.profile?.coins ?? 0);
-          if (curCoins < item.price) return showToast("Not enough OmniCoins!", "error");
-          await updateDoc(doc(db, "users", state.user.uid), {
-            coins: increment(-item.price),
-            ownedCosmetics: arrayUnion(item.id),
-            [`equippedCosmetics.${item.category}`]: item.id
-          });
-          showToast(`Purchased & equipped ${item.name}!`, "success");
-          setTimeout(() => openShopModal(activeCat), 250);
-        };
-      });
-
-      document.querySelectorAll("[data-equip-id]").forEach((b) => {
-        b.onclick = async () => {
-          const itemId = b.dataset.equipId;
-          const cat = b.dataset.equipCat;
-          const currentlyEquipped = state.profile?.equippedCosmetics?.[cat] === itemId;
-          await updateDoc(doc(db, "users", state.user.uid), {
-            [`equippedCosmetics.${cat}`]: currentlyEquipped ? "" : itemId
-          });
-          showToast(currentlyEquipped ? "Cosmetic unequipped" : "Cosmetic equipped!", "success");
-          setTimeout(() => openShopModal(activeCat), 250);
+      document.querySelectorAll("[data-rm-role]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!activeSrv) return;
+          await updateDoc(doc(db, "servers", activeSrv.id), { [`memberRoles.${uid}`]: arrayRemove(btn.dataset.rmRole) });
+          showToast("Role removed");
+          openProfilePopover(uid);
         };
       });
     }
@@ -4086,11 +3691,13 @@
           catch (err) { showToast(err.message, "error"); }
         };
         document.getElementById("sp-save").onclick = async () => {
+          const nextSt = document.getElementById("sp-st").value;
           await updateDoc(doc(db, "users", state.user.uid), {
             displayName: document.getElementById("sp-dn").value.trim() || p.displayName,
             username: document.getElementById("sp-un").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "") || p.username,
             customStatus: document.getElementById("sp-cs").value.trim(),
-            status: document.getElementById("sp-st").value,
+            status: nextSt === "invisible" ? "offline" : nextSt,
+            preferredStatus: nextSt,
             bio: document.getElementById("sp-bio").value.trim(),
             avatarUrl: av, bannerUrl: bn
           });
@@ -4451,6 +4058,16 @@
               try {
                 await updateDoc(doc(db, "users", u.uid), { coins: increment(250) });
                 showToast(`Granted +250 OmniCoins to ${u.displayName || u.username}`, "success");
+                openAdminModal("users");
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+          el.querySelectorAll("[data-aadm]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.aadm];
+              try {
+                await updateDoc(doc(db, "users", u.uid), { isAdmin: !u.isAdmin });
+                showToast(u.isAdmin ? "Admin revoked" : "Admin granted", "success");
                 openAdminModal("users");
               } catch (err) { showToast(err.message, "error"); }
             };
