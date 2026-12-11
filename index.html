@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OmniHub" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <title>OmniHub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -426,6 +433,87 @@
       animation: effectFloat 5s ease-in-out infinite;
     }
 
+    /* New Rare, Epic, Legendary & Mythic Decorations */
+    .deco-supernova {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #f97316, #fbbf24, #ef4444, #a855f7, #f97316) border-box;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);
+      animation: decoSpin 5s linear infinite;
+    }
+    .deco-dragon-sovereign {
+      border: 3px double #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4), inset 0 0 8px rgba(251, 191, 36, 0.5);
+      animation: decoPulse 2.2s ease-in-out infinite;
+    }
+    .deco-angelic-halo {
+      border: 2.5px solid #fef08a;
+      box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.32), inset 0 0 8px rgba(255, 255, 255, 0.6);
+      animation: decoPulse 2.8s ease-in-out infinite;
+    }
+    .deco-abyssal-vortex {
+      border: 3px dashed #8b5cf6;
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.35);
+      animation: decoSpin 9s linear infinite;
+    }
+    .deco-diamond-crest {
+      border: 2.5px solid #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.45), inset 0 0 8px rgba(224, 242, 254, 0.65);
+      animation: decoPulse 2.4s ease-in-out infinite;
+    }
+    .deco-vip-imperial {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 45deg, #fbbf24, #fef08a, #d97706, #f59e0b, #fbbf24) border-box;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45);
+      animation: decoSpin 6s linear infinite;
+    }
+
+    /* Extra Nameplates */
+    .np-holo {
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fbbf24, #38bdf8);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+      animation: decoSpin 6s linear infinite;
+    }
+    .np-vip-royal {
+      color: #fde047 !important;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .np-obsidian-flame {
+      color: #fb923c !important;
+      font-weight: 700;
+    }
+
+    /* Extra Banner Effects */
+    .pe-nebula {
+      background-image: radial-gradient(circle at 25% 25%, rgba(236, 72, 153, 0.5), transparent 50%),
+                        radial-gradient(circle at 75% 65%, rgba(56, 189, 248, 0.5), transparent 50%),
+                        radial-gradient(rgba(255,255,255,0.75) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      animation: effectFloat 4.5s ease-in-out infinite;
+    }
+    .pe-gold-dust {
+      background-image: radial-gradient(#fde047 1.5px, transparent 1.5px),
+                        radial-gradient(#f59e0b 1px, transparent 1px);
+      background-size: 24px 24px, 15px 15px;
+      background-position: 0 0, 8px 10px;
+      animation: effectFloat 3s ease-in-out infinite;
+    }
+    .pe-matrix {
+      background-image: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, transparent 100%),
+                        repeating-linear-gradient(90deg, rgba(16, 185, 129, 0.14) 0px, rgba(16, 185, 129, 0.14) 1px, transparent 1px, transparent 14px);
+    }
+
+    /* Rarity Pills */
+    .rar-rare { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .rar-epic { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.38); }
+    .rar-legendary { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .rar-mythic { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.45); }
+
     /* Unread Channel Pill */
     .ch-unread-pill {
       position: absolute;
@@ -736,6 +824,10 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div id="main-header-actions" class="flex items-center gap-1.5"></div>
+            <button id="header-notif-btn" type="button" class="relative btn-ghost p-1.5" title="Notifications & OS Push Setup">
+              <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="header-notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style="background:var(--danger);">0</span>
+            </button>
             <button id="header-admin-btn" type="button" class="hidden btn-ghost px-2 py-1 text-xs font-semibold items-center gap-1 border b-hair" style="color: var(--warning);" title="Developer Admin Panel">
               <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               <span class="hidden sm:inline">Admin</span>
@@ -787,53 +879,53 @@
   <div id="lightbox-root" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
     <button id="lightbox-close" class="absolute top-4 right-4 text-white/80 hover:text-white p-2 rad-sm bg-white/10">
       <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-    </button>
-    <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[90vh] rad-md object-contain" />
-  </div>
-  <div id="toast-root" class="fixed bottom-16 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    const VIP_LIFETIME_COST = 10000;
+    const VIP_30D_COST = 4500;
 
-  <!-- =========================================================================
-       APPLICATION SCRIPT (Firebase v10.12.2 Modular)
-  ========================================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, signInWithPopup, signInWithRedirect,
-      getRedirectResult, GoogleAuthProvider, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
-      addDoc, collection, query, where, orderBy, onSnapshot,
-      serverTimestamp, arrayUnion, arrayRemove, increment, getDocs
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    const COSMETICS_CATALOG = [
+      // Avatar Decorations (Rare -> Epic -> Legendary -> Mythic VIP)
+      { id: "deco_cyber", category: "avatar", rarity: "RARE", name: "Cyber Halo", price: 650, cssClass: "deco-cyber-halo", icon: "💠", desc: "Electric cyan hologram ring around your avatar" },
+      { id: "deco_sakura", category: "avatar", rarity: "RARE", name: "Sakura Bloom", price: 800, cssClass: "deco-sakura-bloom", icon: "🌸", desc: "Soft pulsing cherry blossom frame" },
+      { id: "deco_emerald", category: "avatar", rarity: "RARE", name: "Emerald Circuit", price: 950, cssClass: "deco-emerald-circuit", icon: "🔋", desc: "Dual-lined matrix emerald border" },
+      { id: "deco_frost", category: "avatar", rarity: "EPIC", name: "Frost Crystal", price: 1400, cssClass: "deco-frost-crystal", icon: "❄️", desc: "Glacial ice ring with crisp crystal sheen" },
+      { id: "deco_solar", category: "avatar", rarity: "EPIC", name: "Solar Flare", price: 1850, cssClass: "deco-solar-flare", icon: "☀️", desc: "Rotating amber corona ring" },
+      { id: "deco_void", category: "avatar", rarity: "EPIC", name: "Void Eclipse", price: 2400, cssClass: "deco-void-eclipse", icon: "🔮", desc: "Pulsing amethyst twilight aura" },
+      { id: "deco_abyssal", category: "avatar", rarity: "LEGENDARY", name: "Abyssal Vortex", price: 3600, cssClass: "deco-abyssal-vortex", icon: "🌀", desc: "High-speed violet singularity orbit" },
+      { id: "deco_angelic", category: "avatar", rarity: "LEGENDARY", name: "Celestial Halo", price: 4500, cssClass: "deco-angelic-halo", icon: "😇", desc: "Radiant golden-white seraphic ring" },
+      { id: "deco_diamond", category: "avatar", rarity: "LEGENDARY", name: "Diamond Sovereign", price: 5800, cssClass: "deco-diamond-crest", icon: "💎", desc: "Prismatic glacial diamond refraction frame" },
+      { id: "deco_crown", category: "avatar", rarity: "LEGENDARY", name: "Royal Sovereign", price: 6500, cssClass: "deco-royal-crown", icon: "👑", desc: "Gilded champion ring with floating crown crest" },
+      { id: "deco_supernova", category: "avatar", rarity: "MYTHIC", name: "Supernova Core", price: 8500, cssClass: "deco-supernova", icon: "💥", desc: "Solar-plasma chromatic ring in rapid orbit" },
+      { id: "deco_prism", category: "avatar", rarity: "MYTHIC", name: "Prism Spectrum", price: 9500, cssClass: "deco-prism-aura", icon: "🌈", desc: "Full-spectrum rotating chromatic ring" },
+      { id: "deco_dragon", category: "avatar", rarity: "MYTHIC", vipOnly: true, name: "Crimson Dragon Aura", price: 11000, cssClass: "deco-dragon-sovereign", icon: "🐉", desc: "VIP Exclusive: Blazing imperial dragon border" },
+      { id: "deco_vip_imperial", category: "avatar", rarity: "MYTHIC", vipOnly: true, name: "Imperial VIP Crown", price: 14000, cssClass: "deco-vip-imperial", icon: "⚜️", desc: "VIP Exclusive: Forged 24K spinning sovereign halo" },
 
-    /* -------------------------------------------------------------------------
-       1. FIREBASE CONFIGURATION & CONSTANTS
-    ------------------------------------------------------------------------- */
-    const firebaseConfig = {
-      apiKey: "AIzaSyDxgmQiCZumFQp74Lg0jdOm-sWyfhTHG1k",
-      authDomain: "omnihubentertament.firebaseapp.com",
-      projectId: "omnihubentertament",
-      storageBucket: "omnihubentertament.firebasestorage.app",
-      messagingSenderId: "921287277718",
-      appId: "1:921287277718:web:9db9f557aefe99951796b7",
-      measurementId: "G-1MCH7TNHQF"
-    };
+      // Profile Banner Effects
+      { id: "eff_starfield", category: "effect", rarity: "RARE", name: "Starfield Drift", price: 900, cssClass: "pe-starfield", icon: "✨", desc: "Floating starlight particles on your profile banner" },
+      { id: "eff_grid", category: "effect", rarity: "RARE", name: "Cyber Grid", price: 1100, cssClass: "pe-grid", icon: "🌐", desc: "Architectural blueprint grid overlay" },
+      { id: "eff_matrix", category: "effect", rarity: "EPIC", name: "Emerald Telemetry", price: 1950, cssClass: "pe-matrix", icon: "📟", desc: "Tactical vertical telemetry scanlines" },
+      { id: "eff_confetti", category: "effect", rarity: "EPIC", name: "Festival Sparks", price: 2400, cssClass: "pe-confetti", icon: "🎉", desc: "Celebratory floating sparks across your card" },
+      { id: "eff_aurora", category: "effect", rarity: "LEGENDARY", name: "Northern Aurora", price: 3900, cssClass: "pe-aurora", icon: "🌌", desc: "Soft drifting arctic aurora banner glow" },
+      { id: "eff_nebula", category: "effect", rarity: "LEGENDARY", name: "Cosmic Nebula", price: 5200, cssClass: "pe-nebula", icon: "🪐", desc: "Deep-space stardust and magenta-cyan clouds" },
+      { id: "eff_gold_dust", category: "effect", rarity: "MYTHIC", vipOnly: true, name: "24K Gold Dust", price: 8800, cssClass: "pe-gold-dust", icon: "🌟", desc: "VIP Exclusive: Shimmering golden ember particles" },
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
+      // Nameplate Colors
+      { id: "np_cyber", category: "nameplate", rarity: "RARE", name: "Cyber Cyan Name", price: 750, cssClass: "np-cyber", icon: "💎", desc: "Vibrant cyan display name across chat & members" },
+      { id: "np_emerald", category: "nameplate", rarity: "RARE", name: "Emerald Mint Name", price: 750, cssClass: "np-emerald", icon: "🌿", desc: "Crisp emerald display name highlight" },
+      { id: "np_rose", category: "nameplate", rarity: "RARE", name: "Sakura Rose Name", price: 900, cssClass: "np-rose", icon: "🌹", desc: "Warm rose pink display name accent" },
+      { id: "np_amethyst", category: "nameplate", rarity: "EPIC", name: "Amethyst Royal Name", price: 1600, cssClass: "np-amethyst", icon: "🍇", desc: "Regal violet nameplate tint" },
+      { id: "np_crimson", category: "nameplate", rarity: "EPIC", name: "Crimson Flame Name", price: 2100, cssClass: "np-crimson", icon: "🔥", desc: "Bold crimson display name styling" },
+      { id: "np_obsidian_flame", category: "nameplate", rarity: "LEGENDARY", name: "Solar Amber Name", price: 3400, cssClass: "np-obsidian-flame", icon: "☄️", desc: "Molten amber-orange display name glow" },
+      { id: "np_gold", category: "nameplate", rarity: "LEGENDARY", name: "24K Gold Foil Name", price: 4800, cssClass: "np-gold", icon: "🏆", desc: "Prestigious golden nameplate across OmniHub" },
+      { id: "np_holo", category: "nameplate", rarity: "MYTHIC", name: "Chromatic Holo Name", price: 7900, cssClass: "np-holo", icon: "🦄", desc: "Animated multi-spectrum holographic display name" },
+      { id: "np_vip_royal", category: "nameplate", rarity: "MYTHIC", vipOnly: true, name: "Sovereign VIP Gold", price: 10500, cssClass: "np-vip-royal", icon: "👑", desc: "VIP Exclusive: Radiant sovereign gold typography" },
 
-    const ADMIN_EMAILS = ["leolam6367@gmail.com", "ianyfeature@gmail.com"];
-    const THEMES = [
-      { id: "obsidian", name: "Obsidian", bg: "#0b0c0e" },
-      { id: "ash", name: "Discord Ash", bg: "#2b2d31" },
-      { id: "oled", name: "Midnight OLED", bg: "#000000" },
-      { id: "nord", name: "Nord Frost", bg: "#2e3440" },
-      { id: "daylight", name: "Daylight", bg: "#f3f4f6" }
+      // Profile Card Themes
+      { id: "card_velvet", category: "card", rarity: "RARE", name: "Midnight Velvet Card", price: 1200, bg: "#141224", border: "#4c3f91", icon: "🌌", desc: "Deep indigo profile card surface & border" },
+      { id: "card_forest", category: "card", rarity: "RARE", name: "Deep Pine Card", price: 1200, bg: "#0f1c18", border: "#1f6f54", icon: "🌲", desc: "Rich evergreen profile card backdrop" },
+      { id: "card_crimson", category: "card", rarity: "EPIC", name: "Crimson Slate Card", price: 2500, bg: "#1c1014", border: "#9f2b3c", icon: "🩸", desc: "Rich burgundy-slate profile card finish" },
+      { id: "card_cyber_noir", category: "card", rarity: "LEGENDARY", name: "Cyber Noir Card", price: 4200, bg: "#0b1520", border: "#0284c7", icon: "🛸", desc: "Deep abyssal blue card trimmed in electric cyan" },
+      { id: "card_obsidian_gold", category: "card", rarity: "LEGENDARY", name: "Obsidian & Gold Card", price: 5500, bg: "#14120e", border: "#b48327", icon: "⚜️", desc: "Luxury dark slate card trimmed in warm gold" },
+      { id: "card_imperial_vip", category: "card", rarity: "MYTHIC", vipOnly: true, name: "Imperial VIP Palace", price: 12000, bg: "#19130a", border: "#eab308", icon: "🏰", desc: "VIP Exclusive: Royal obsidian-gold sanctuary card" }
     ];
     const ACCENT_PRESETS = [
       "#5865f2", "#3b82f6", "#10b981", "#f59e0b",
@@ -1123,6 +1215,8 @@
       searchQuery: "",
       // Background Notifications & Live Presence
       unreadBgCount: 0,
+      notifications: [],
+      swRegistration: null,
       unreadDms: {},
       unreadChannels: {},
       dmSnapshotsInitialized: false,
@@ -1136,8 +1230,90 @@
     };
 
     /* -------------------------------------------------------------------------
-       5. UTILITIES, PRESENCE RESOLVER, COSMETICS & WEB NOTIFICATIONS
+       5. UTILITIES, PRESENCE RESOLVER, COSMETICS & CROSS-OS WEB NOTIFICATIONS
     ------------------------------------------------------------------------- */
+    function detectPlatformEnv() {
+      const ua = navigator.userAgent || "";
+      const platform = navigator.platform || "";
+      const isIPad = /iPad/.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isIPhone = /iPhone|iPod/.test(ua);
+      const isIOS = isIPad || isIPhone;
+      const isMac = !isIOS && /Mac/.test(platform);
+      const isWindows = /Win/.test(platform);
+      const isAndroid = /Android/.test(ua);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+      return {
+        isIOS, isIPad, isIPhone, isMac, isWindows, isAndroid, isStandalone, isSafari,
+        osLabel: isIPad ? "iPadOS" : isIPhone ? "iOS" : isMac ? "macOS" : isWindows ? "Windows" : isAndroid ? "Android" : "Desktop/Web"
+      };
+    }
+
+    function initCrossPlatformPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#5865f2"/><text x="256" y="345" text-anchor="middle" font-size="280" font-family="Inter,system-ui,sans-serif" font-weight="800" fill="#ffffff">O</text></svg>`;
+        const iconDataUrl = `data:image/svg+xml,${encodeURIComponent(iconSvg)}`;
+        const appleIcon = document.getElementById("apple-touch-icon");
+        if (appleIcon) appleIcon.href = iconDataUrl;
+
+        const manifestObj = {
+          name: "OmniHub",
+          short_name: "OmniHub",
+          description: "OmniHub — Real-Time Messaging, Servers, Social Feed & Watch Hub",
+          start_url: location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#0b0c0e",
+          theme_color: "#5865f2",
+          icons: [
+            { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const manifestLink = document.getElementById("dynamic-manifest");
+        if (manifestLink) {
+          manifestLink.href = `data:application/manifest+json,${encodeURIComponent(JSON.stringify(manifestObj))}`;
+        }
+
+        // Register an inline Blob Service Worker when supported so Windows, macOS, Android & iOS/iPadOS Home Screen PWAs can dispatch OS-level ServiceWorker notifications
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('notificationclick', (event) => {
+              event.notification.close();
+              event.waitUntil(
+                self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
+                  for (const client of clientsArr) {
+                    if ('focus' in client) return client.focus();
+                  }
+                  if (self.clients.openWindow) return self.clients.openWindow('/');
+                })
+              );
+            });
+            self.addEventListener('message', (event) => {
+              if (event.data && event.data.type === 'SHOW_OS_NOTIF') {
+                const { title, options } = event.data;
+                self.registration.showNotification(title, options);
+              }
+            });
+          `;
+          const blob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).then((reg) => {
+            state.swRegistration = reg;
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+    initCrossPlatformPWA();
+
+    function isUserVip(u) {
+      if (!u) return false;
+      if (u.isVip !== true) return false;
+      if (u.vipExpiresAt && Number(u.vipExpiresAt) > 0 && Date.now() > Number(u.vipExpiresAt)) return false;
+      return true;
+    }
+
     function escapeHtml(s = "") {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
@@ -1175,12 +1351,13 @@
     function renderUserAvatarHtml(u, sizePx = 36, statusSizePx = 10, showStatus = true, isSelf = false) {
       const deco = getEquippedCosmetic(u, "avatar");
       const effStatus = getEffectiveStatus(u, isSelf);
-      const isCrown = deco && deco.id === "deco_royal_crown";
+      const isCrown = deco && (deco.id === "deco_royal_crown" || deco.id === "deco_vip_imperial");
+      const vipUser = isUserVip(u);
       return `
         <div class="av-deco-wrap" style="width:${sizePx}px;height:${sizePx}px;">
           <img src="${getAvatar(u)}" class="w-full h-full rounded-full object-cover bg-3" />
           ${deco ? `<span class="av-deco-ring ${deco.cssClass}"></span>` : ""}
-          ${isCrown ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[11px] z-10 pointer-events-none">👑</span>` : ""}
+          ${isCrown ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[11px] z-10 pointer-events-none">👑</span>` : (vipUser && sizePx >= 36 ? `<span class="absolute -top-2 -left-1 text-[10px] z-10 pointer-events-none" title="VIP Member">👑</span>` : "")}
           ${showStatus ? `<span class="status-dot st-${effStatus} absolute -bottom-0.5 -right-0.5 z-10" style="width:${statusSizePx}px;height:${statusSizePx}px;"></span>` : ""}
         </div>
       `;
@@ -1188,10 +1365,11 @@
 
     function getNameplateClass(u) {
       const np = getEquippedCosmetic(u, "nameplate");
-      return np ? np.cssClass : "";
+      if (np) return np.cssClass;
+      return isUserVip(u) ? "np-vip-royal" : "";
     }
 
-    // Zero-Setup Background Web Notifications + Synthesized Web Audio Chime
+    // Cross-OS Background Web Notifications (macOS, Windows, iOS/iPadOS, Android) + Synthesized Chime + Vibration
     function playNotificationChime() {
       const mySt = getEffectiveStatus(state.profile, true);
       if (mySt === "dnd") return;
@@ -1199,28 +1377,61 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
         const now = ctx.currentTime;
-        [587.33, 880].forEach((freq, idx) => {
+        [587.33, 880, 1174.66].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-          gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.09 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.24);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.075, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + idx * 0.09);
-          osc.stop(now + idx * 0.09 + 0.26);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.26);
         });
-        setTimeout(() => ctx.close().catch(() => {}), 600);
+        setTimeout(() => ctx.close().catch(() => {}), 650);
       } catch {}
+    }
+
+    async function requestCrossOsNotificationPermission() {
+      const env = detectPlatformEnv();
+      if (!("Notification" in window)) {
+        if (env.isIOS && !env.isStandalone) {
+          openIosInstallGuideModal();
+        } else {
+          showToast("Your browser does not support system notifications — in-app alerts remain active.", "info");
+        }
+        return "unsupported";
+      }
+      if (Notification.permission === "granted") return "granted";
+      try {
+        const res = await Notification.requestPermission();
+        updateNotifBellBadge();
+        return res;
+      } catch {
+        return Notification.permission;
+      }
     }
 
     function ensureNotificationPermission() {
       if (!("Notification" in window)) return;
       if (Notification.permission === "default") {
-        Notification.requestPermission().catch(() => {});
+        Notification.requestPermission().then(() => updateNotifBellBadge()).catch(() => {});
+      }
+    }
+
+    function updateNotifBellBadge() {
+      const badge = document.getElementById("header-notif-badge");
+      if (!badge) return;
+      const unreadCount = state.notifications.filter((n) => !n.read).length;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
       }
     }
 
@@ -1240,51 +1451,87 @@
       } catch {}
     }
 
-    function triggerBackgroundNotification({ title, body, icon, tag, onClick, force = false }) {
+    async function triggerBackgroundNotification({ title, body, icon, tag, onClick, force = false }) {
       const isBackground = document.hidden || !document.hasFocus();
+
+      // Always log into the cross-OS Notification Center inbox
+      state.notifications.unshift({
+        id: "ntf_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title: title || "OmniHub",
+        body: body || "New notification",
+        icon: icon || "https://placehold.co/96x96/5865f2/ffffff?text=O",
+        createdAt: Date.now(),
+        read: !isBackground && !force,
+        onClick
+      });
+      if (state.notifications.length > 40) state.notifications.length = 40;
+      updateNotifBellBadge();
+
       if (!isBackground && !force) return;
 
       if (isBackground) {
         state.unreadBgCount += 1;
         document.title = `(${state.unreadBgCount}) OmniHub`;
         updateFaviconBadge(state.unreadBgCount);
+        if ("setAppBadge" in navigator) {
+          navigator.setAppBadge(state.unreadBgCount).catch(() => {});
+        }
       }
-      playNotificationChime();
 
-      if (!("Notification" in window)) return;
       const mySt = getEffectiveStatus(state.profile, true);
       if (mySt === "dnd" && !force) return;
 
-      if (Notification.permission === "granted") {
-        try {
-          const n = new Notification(title || "OmniHub", {
-            body: body || "You have a new notification",
-            icon: icon || "https://placehold.co/96x96/5865f2/ffffff?text=O",
-            tag: tag || "omnihub-bg",
-            silent: true
-          });
-          n.onclick = () => {
-            window.focus();
-            n.close();
-            if (typeof onClick === "function") onClick();
-          };
-        } catch {}
+      playNotificationChime();
+      if ("vibrate" in navigator) {
+        try { navigator.vibrate([120, 60, 120]); } catch {}
       }
+
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const notifIcon = icon || "https://placehold.co/192x192/5865f2/ffffff?text=O";
+      const options = {
+        body: body || "You have a new notification",
+        icon: notifIcon,
+        badge: notifIcon,
+        tag: tag || "omnihub-bg",
+        renotify: true,
+        silent: false
+      };
+
+      // 1. Prefer ServiceWorkerRegistration.showNotification (required by iOS/iPadOS Safari 16.4+ & Android Chrome, and rock-solid on macOS/Windows)
+      try {
+        const reg = state.swRegistration || (navigator.serviceWorker ? await navigator.serviceWorker.getRegistration().catch(() => null) : null);
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title || "OmniHub", options);
+          return;
+        }
+      } catch {}
+
+      // 2. Fallback to standard Window Notification constructor (macOS Safari/Chrome/Firefox, Windows Edge/Chrome/Firefox)
+      try {
+        const n = new Notification(title || "OmniHub", options);
+        n.onclick = () => {
+          window.focus();
+          n.close();
+          if (typeof onClick === "function") onClick();
+        };
+      } catch {}
     }
 
-    window.addEventListener("focus", () => {
+    function clearBackgroundBadges() {
       if (state.unreadBgCount > 0) {
         state.unreadBgCount = 0;
         document.title = "OmniHub";
         updateFaviconBadge(0);
+        if ("clearAppBadge" in navigator) {
+          navigator.clearAppBadge().catch(() => {});
+        }
       }
-    });
+    }
+
+    window.addEventListener("focus", clearBackgroundBadges);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && state.unreadBgCount > 0) {
-        state.unreadBgCount = 0;
-        document.title = "OmniHub";
-        updateFaviconBadge(0);
-      }
+      if (!document.hidden) clearBackgroundBadges();
     });
     updateFaviconBadge(0);
 
@@ -1427,13 +1674,14 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, width, height);
             let quality = 0.82;
-            let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            while (dataUrl.length > maxBytes && quality > 0.25) {
-              quality -= 0.12;
-              dataUrl = canvas.toDataURL("image/jpeg", quality);
-            }
-            resolve({ url: dataUrl, mediaType: "image", thumbnailUrl: dataUrl });
-          };
+          const dailyReward = isUserVip(state.profile) ? 200 : 100;
+          await updateDoc(doc(db, "users", state.user.uid), {
+            coins: increment(dailyReward),
+            lastDailyClaim: Date.now()
+          });
+          pop.classList.add("hidden");
+          showToast(`🎁 Claimed +${dailyReward} Daily OmniCoins!${isUserVip(state.profile) ? " (2x VIP Bonus!)" : ""}`, "success");
+        };
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
@@ -2235,22 +2483,8 @@
       };
 
       document.getElementById("ssp-notif").onclick = async () => {
-        if (!("Notification" in window)) return showToast("Browser does not support desktop notifications", "error");
-        if (Notification.permission === "default") {
-          const res = await Notification.requestPermission();
-          if (res === "granted") {
-            triggerBackgroundNotification({ title: "OmniHub Notifications Active", body: "You will now receive alerts for DMs, server messages, and friend requests while in the background.", force: true });
-            showToast("Background notifications enabled!", "success");
-          } else {
-            showToast("Notifications were blocked in browser settings", "error");
-          }
-          pop.classList.add("hidden");
-        } else if (Notification.permission === "granted") {
-          triggerBackgroundNotification({ title: "OmniHub Test Alert", body: "Background Web Notifications & sound chime are working!", force: true });
-          showToast("Sent test notification!", "success");
-        } else {
-          showToast("Notifications are blocked — allow them in your browser site settings.", "error");
-        }
+        pop.classList.add("hidden");
+        openNotificationCenterModal();
       };
 
       document.getElementById("ssp-view-prof").onclick = () => {
@@ -2498,6 +2732,27 @@
         ban.querySelector("[data-inv-quick]").onclick = (e) => { e.stopPropagation(); openInviteModal(srv); };
         contentEl.appendChild(ban);
 
+        // VIP Lounge Button inside Servers
+        const vipLoungeBtn = document.createElement("button");
+        vipLoungeBtn.className = "nav-item w-full flex items-center justify-between px-2.5 py-1.5 text-xs mb-1";
+        vipLoungeBtn.style.color = "#fbbf24";
+        vipLoungeBtn.innerHTML = `
+          <span class="flex items-center gap-2 font-semibold">
+            <span>👑</span>
+            <span>VIP Lounge</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded-full" style="background:rgba(251,191,36,0.16);color:#fbbf24;">${isUserVip(state.profile) ? "UNLOCKED" : "VIP"}</span>
+        `;
+        vipLoungeBtn.onclick = () => {
+          if (!isUserVip(state.profile)) {
+            showToast("VIP Membership required! Unlock VIP in the Shop for 10,000 🪙", "info");
+            openShopModal("vip");
+            return;
+          }
+          openVipLoungeModal();
+        };
+        contentEl.appendChild(vipLoungeBtn);
+
         // Scheduled Events Pill (Discord-style)
         const events = Array.isArray(srv.events) ? srv.events : [];
         const evBtn = document.createElement("button");
@@ -2659,6 +2914,7 @@
         const renderMemberRow = (u, isOff = false) => {
           const isAdm = ADMIN_EMAILS.includes((u.email || "").toLowerCase()) || u.isAdmin === true;
           const isOwn = u.uid === srv.ownerId;
+          const vipU = isUserVip(u);
           const roleColor = getMemberColor(u.uid);
           const npClass = roleColor ? "" : getNameplateClass(u);
           return `
@@ -2668,6 +2924,7 @@
                 <div class="flex items-center gap-1">
                   <span class="text-xs font-medium truncate ${npClass}" style="${roleColor ? `color:${roleColor};` : ""}">${escapeHtml(u.displayName || u.username)}</span>
                   ${isOwn ? `<svg class="w-3 h-3 shrink-0" style="color:var(--warning);" title="Server Owner" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>` : ""}
+                  ${vipU ? `<span class="text-[9px] px-1 rounded font-bold shrink-0" style="background:rgba(251,191,36,0.18);color:#fbbf24;">${escapeHtml(u.vipBadgeText || "VIP")}</span>` : ""}
                   ${isAdm ? `<span class="text-[9px] px-1 rounded font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">STAFF</span>` : ""}
                 </div>
                 ${u.customStatus ? `<div class="text-[10px] t-3 truncate">${escapeHtml(u.customStatus)}</div>` : ""}
@@ -2936,10 +3193,11 @@
         }
         const chSlow = Number(activeCh?.slowmode) || 0;
         const slowSec = Math.max(Number(state.platformSettings.slowmodeSeconds) || 0, chSlow);
-        if (slowSec > 0 && !state.isAdmin && !isOwnerOrAdmin) {
+        const bypassSlowmode = state.isAdmin || isOwnerOrAdmin || isUserVip(state.profile);
+        if (slowSec > 0 && !bypassSlowmode) {
           const elapsed = (Date.now() - state.lastSentAt) / 1000;
           if (elapsed < slowSec) {
-            showToast(`Slowmode active: wait ${Math.ceil(slowSec - elapsed)}s`, "error");
+            showToast(`Slowmode active: wait ${Math.ceil(slowSec - elapsed)}s (VIPs bypass slowmode!)`, "error");
             return;
           }
         }
@@ -2947,7 +3205,7 @@
         const media = state.pendingAttachment;
         if (!text && !media) return;
 
-        // Discord-style Slash Commands (/coins, /daily, /shrug, /tableflip)
+        // Discord-style Slash Commands (/coins, /daily, /shop, plus VIP commands /vip, /crown, /flex)
         if (!media && text.startsWith("/")) {
           const cmd = text.split(" ")[0].toLowerCase();
           if (cmd === "/coins") {
@@ -2959,8 +3217,9 @@
             chatInput.value = "";
             const canClaim = Date.now() - (Number(state.profile?.lastDailyClaim) || 0) >= 86400000;
             if (!canClaim) return showToast("Daily OmniCoins already claimed today!", "info");
-            await updateDoc(doc(db, "users", state.user.uid), { coins: increment(100), lastDailyClaim: Date.now() });
-            showToast("🎁 Claimed +100 Daily OmniCoins!", "success");
+            const amt = isUserVip(state.profile) ? 200 : 100;
+            await updateDoc(doc(db, "users", state.user.uid), { coins: increment(amt), lastDailyClaim: Date.now() });
+            showToast(`🎁 Claimed +${amt} Daily OmniCoins!`, "success");
             return;
           }
           if (cmd === "/shop") {
@@ -2968,12 +3227,36 @@
             openShopModal();
             return;
           }
+          if (cmd === "/vip" || cmd === "/flex") {
+            chatInput.value = "";
+            if (!isUserVip(state.profile)) {
+              showToast("VIP Membership required for /vip & /flex!", "error");
+              return;
+            }
+            const coinsBal = Number(state.profile?.coins ?? 0).toLocaleString();
+            const badge = state.profile?.vipBadgeText || "VIP";
+            const msgText = cmd === "/flex"
+              ? `👑 **[${badge}]** flexing **${coinsBal} OmniCoins** & Royal VIP Status! ✨`
+              : `👑 **[${badge}]** has entered the chat! ✨`;
+            await addDoc(msgCol, {
+              authorId: state.user.uid,
+              text: msgText,
+              vipHighlight: true,
+              reactions: { "👑": [state.user.uid] },
+              pinned: false,
+              edited: false,
+              createdAt: serverTimestamp()
+            });
+            return;
+          }
         }
 
         const formattedText = text
           .replace(/^\/shrug\b/i, "¯\\_(ツ)_/¯")
           .replace(/^\/tableflip\b/i, "(╯°□°)╯︵ ┻━┻")
-          .replace(/^\/unflip\b/i, "┬─┬ ノ( ゜-゜ノ)");
+          .replace(/^\/unflip\b/i, "┬─┬ ノ( ゜-゜ノ)")
+          .replace(/^\/crown\b/i, "👑✨")
+          .replace(/^\/sparkles\b/i, "✨🌟✨");
 
         state.lastSentAt = Date.now();
         chatInput.value = "";
@@ -2983,6 +3266,7 @@
         const payload = {
           authorId: state.user.uid,
           text: formattedText,
+          vipHighlight: isUserVip(state.profile),
           mediaUrl: media ? media.url : "",
           mediaType: media ? media.mediaType : "",
           replyTo: state.replyTo ? { id: state.replyTo.id, authorName: state.replyTo.authorName, text: state.replyTo.text.slice(0, 80) } : null,
@@ -3005,8 +3289,9 @@
           }
           deleteDoc(doc(typingCol, state.user.uid)).catch(() => {});
           trackUserAction("messagesSent");
-          // Reward +2 OmniCoins per message sent
-          updateDoc(doc(db, "users", state.user.uid), { coins: increment(2) }).catch(() => {});
+          // Reward +2 OmniCoins per message sent (+4 for VIPs!)
+          const msgCoins = isUserVip(state.profile) ? 4 : 2;
+          updateDoc(doc(db, "users", state.user.uid), { coins: increment(msgCoins) }).catch(() => {});
         } catch (err) {
           showToast("Failed to send: " + err.message, "error");
         }
@@ -3102,49 +3387,12 @@
         const isSrvMod = activeSrv && activeSrv.ownerId === state.user.uid;
         const canDel = isOwn || state.isAdmin || isSrvMod;
         const roleColor = getAuthorRoleColor(msg.authorId);
+        const authorIsVip = isUserVip(author);
 
         const row = document.createElement("div");
         row.className = `msg-row ${grouped ? "" : "msg-group-start"}`;
-
-        const replyHtml = msg.replyTo ? `
-          <div class="flex items-center gap-1.5 text-[11px] t-3 mb-1 pl-12">
-            <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-            <span class="font-medium t-2">${escapeHtml(msg.replyTo.authorName)}</span>
-            <span class="truncate">${escapeHtml(msg.replyTo.text || "[media]")}</span>
-          </div>
-        ` : "";
-
-        // Interactive Poll Block (Discord-style)
-        let pollHtml = "";
-        if (msg.poll && Array.isArray(msg.poll.options)) {
-          const votes = msg.poll.votes || {}; // { uid: optionIdx }
-          const totalVotes = Object.keys(votes).length;
-          const myVote = votes[state.user.uid];
-          pollHtml = `
-            <div class="mt-2 max-w-md p-3.5 bg-1 border b-strong rad-md space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--accent);">📊 Poll</span>
-                <span class="text-[11px] t-3">${totalVotes} vote${totalVotes === 1 ? "" : "s"}</span>
-              </div>
-              <div class="text-sm font-semibold t-1">${escapeHtml(msg.poll.question)}</div>
-              <div class="space-y-1.5">
-                ${msg.poll.options.map((opt, idx) => {
-                  const count = Object.values(votes).filter((v) => v === idx).length;
-                  const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-                  const chosen = myVote === idx;
-                  return `
-                    <button type="button" data-poll-opt="${idx}" class="w-full relative overflow-hidden p-2 rad-sm border text-left transition-colors ${chosen ? "b-strong" : "b-hair hover:bg-[var(--bg-hover)]"}" style="background:var(--bg-2);">
-                      <div class="poll-bar absolute inset-y-0 left-0 pointer-events-none" style="width:${pct}%;background:${chosen ? "var(--accent-subtle)" : "rgba(255,255,255,0.05)"};"></div>
-                      <div class="relative flex items-center justify-between gap-2 text-xs">
-                        <span class="font-medium t-1 flex items-center gap-1.5">${chosen ? `<span style="color:var(--accent);">✓</span>` : ""}${escapeHtml(opt)}</span>
-                        <span class="text-[11px] t-2 font-semibold shrink-0">${pct}% (${count})</span>
-                      </div>
-                    </button>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-          `;
+        if (authorIsVip && msg.vipHighlight) {
+          row.style.borderLeft = "2px solid rgba(251, 191, 36, 0.55)";
         }
 
         // Media & YouTube Auto-Embed
@@ -3186,6 +3434,7 @@
               ${grouped ? "" : `
                 <div class="flex items-baseline gap-2 mb-0.5">
                   <button data-puid="${msg.authorId}" class="text-sm font-semibold hover:underline ${roleColor ? "" : getNameplateClass(author)}" style="${roleColor ? `color:${roleColor};` : ""}">${escapeHtml(author.displayName || author.username)}</button>
+                  ${authorIsVip ? `<span class="text-[9px] px-1.5 py-0.2 rad-sm font-bold" style="background:rgba(251,191,36,0.18);color:#fbbf24;">👑 ${escapeHtml(author.vipBadgeText || "VIP")}</span>` : ""}
                   <span class="text-[11px] t-3">${formatTime(msg.createdAt)}</span>
                   ${msg.pinned ? `<span class="text-[10px] px-1.5 rounded border b-hair t-3">Pinned</span>` : ""}
                 </div>
@@ -3536,7 +3785,7 @@
               <div class="flex flex-wrap justify-end gap-1.5 pb-1">
                 ${activeSrv && activeSrv.ownerId === uid ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">SERVER OWNER</span>` : ""}
                 ${isTargetAdmin ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:rgba(240,178,50,0.18);color:var(--warning);">STAFF</span>` : ""}
-                ${u.isVip ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-semibold" style="background:var(--accent-subtle);color:var(--accent);">NITRO / VIP</span>` : ""}
+                ${isUserVip(u) ? `<span class="text-[10px] px-2 py-0.5 rad-sm font-bold" style="background:rgba(251,191,36,0.2);color:#fbbf24;">👑 ${escapeHtml(u.vipBadgeText || "VIP")}</span>` : ""}
                 <span class="text-[10px] px-2 py-0.5 rad-sm font-semibold bg-3 border b-hair t-2">${getStatusLabel(effSt)}</span>
               </div>
             </div>
@@ -3745,8 +3994,9 @@
           document.getElementById("feed-text").value = "";
           feedMedia = null;
           document.getElementById("feed-media-preview").classList.add("hidden");
-          showToast("Post published! (+15 🪙)", "success");
-          updateDoc(doc(db, "users", state.user.uid), { coins: increment(15) }).catch(() => {});
+          const postCoins = isUserVip(state.profile) ? 30 : 15;
+          showToast(`Post published! (+${postCoins} 🪙)`, "success");
+          updateDoc(doc(db, "users", state.user.uid), { coins: increment(postCoins) }).catch(() => {});
           trackUserAction("postsCreated");
         } catch (err) {
           showToast("Failed to post: " + err.message, "error");
@@ -4200,8 +4450,9 @@
             createdAt: serverTimestamp()
           });
           closeModal();
-          showToast("Video published! (+30 🪙)", "success");
-          updateDoc(doc(db, "users", state.user.uid), { coins: increment(30) }).catch(() => {});
+          const vidCoins = isUserVip(state.profile) ? 60 : 30;
+          showToast(`Video published! (+${vidCoins} 🪙)`, "success");
+          updateDoc(doc(db, "users", state.user.uid), { coins: increment(vidCoins) }).catch(() => {});
           trackUserAction("videosCreated");
         } catch (err) { showToast("Publish failed: " + err.message, "error"); }
       };
@@ -4236,48 +4487,224 @@
     }
 
     /* -------------------------------------------------------------------------
-       15. OMNICOINS & DISCORD COSMETICS / DECORATION SHOP
+       15. OMNICOINS, VIP PASS & DISCORD COSMETICS / DECORATION SHOP
     ------------------------------------------------------------------------- */
+    function openNotificationCenterModal() {
+      const env = detectPlatformEnv();
+      const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+      state.notifications.forEach((n) => { n.read = true; });
+      updateNotifBellBadge();
+
+      openModal(`Notifications & OS Background Alerts (${env.osLabel})`, `
+        <div class="space-y-4 max-h-[78vh] overflow-y-auto pr-1 text-xs">
+          <!-- OS Background Notification Status Card -->
+          <div class="p-3.5 bg-2 border b-strong rad-md space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold t-1 flex items-center gap-1.5">
+                  <span>🔔 Cross-OS Background Notifications</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rad-sm bg-3 border b-hair t-2">${env.osLabel}${env.isStandalone ? " PWA" : ""}</span>
+                </div>
+                <div class="text-[11px] t-3 mt-0.5">
+                  ${perm === "granted"
+                    ? "Active! System banners, lock-screen alerts, and chimes will fire in the background."
+                    : perm === "denied"
+                      ? "Blocked in browser settings. Enable Notifications for this site in your browser/OS settings."
+                      : env.isIOS && !env.isStandalone
+                        ? "On iOS / iPadOS, tap Share → Add to Home Screen first, then enable system alerts."
+                        : "Tap below to grant OS-level background notifications on macOS, Windows, iOS, iPadOS & Android."}
+                </div>
+              </div>
+              <span class="text-[10px] px-2 py-1 rad-sm font-bold shrink-0" style="background:${perm === "granted" ? "rgba(35,165,90,0.18)" : "rgba(240,178,50,0.18)"};color:${perm === "granted" ? "var(--success)" : "var(--warning)"};">
+                ${perm === "granted" ? "ENABLED" : perm === "denied" ? "BLOCKED" : "ACTION NEEDED"}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="nc-enable-btn" type="button" class="btn-accent px-3 py-1.5 font-semibold">
+                ${perm === "granted" ? "Send Test OS Alert" : "Enable OS Notifications"}
+              </button>
+              ${env.isIOS ? `<button id="nc-ios-guide" type="button" class="btn-ghost border b-hair px-3 py-1.5 font-semibold">iOS / iPadOS Setup Guide</button>` : ""}
+              <button id="nc-clear-all" type="button" class="btn-ghost border b-hair px-3 py-1.5">Clear History</button>
+            </div>
+          </div>
+
+          <!-- Recent Notification Inbox -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider t-3">Recent Alerts (${state.notifications.length})</div>
+            ${state.notifications.length === 0
+              ? `<div class="text-center t-3 py-10 bg-2 border b-hair rad-md">No recent notifications yet.</div>`
+              : state.notifications.map((n) => `
+                <div data-nc-item="${n.id}" class="p-2.5 bg-2 border b-hair hover:border-[var(--border-strong)] rad-sm flex items-start gap-2.5 cursor-pointer">
+                  <img src="${escapeHtml(n.icon)}" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold t-1 truncate">${escapeHtml(n.title)}</span>
+                      <span class="text-[10px] t-3 shrink-0">${formatTime(n.createdAt)}</span>
+                    </div>
+                    <div class="text-[11px] t-2 line-clamp-2 mt-0.5">${escapeHtml(n.body)}</div>
+                  </div>
+                </div>
+              `).join("")}
+          </div>
+        </div>
+      `);
+
+      document.getElementById("nc-enable-btn").onclick = async () => {
+        const res = await requestCrossOsNotificationPermission();
+        if (res === "granted") {
+          await triggerBackgroundNotification({
+            title: `OmniHub (${env.osLabel})`,
+            body: "Background system notifications, lock-screen alerts & audio chimes are active!",
+            force: true
+          });
+          showToast("Sent live OS test notification!", "success");
+          openNotificationCenterModal();
+        } else if (res === "denied") {
+          showToast("Notifications are blocked — allow Notifications in your browser/OS settings.", "error");
+        }
+      };
+
+      const iosBtn = document.getElementById("nc-ios-guide");
+      if (iosBtn) iosBtn.onclick = () => openIosInstallGuideModal();
+
+      document.getElementById("nc-clear-all").onclick = () => {
+        state.notifications = [];
+        updateNotifBellBadge();
+        openNotificationCenterModal();
+      };
+
+      document.querySelectorAll("[data-nc-item]").forEach((el) => {
+        el.onclick = () => {
+          const item = state.notifications.find((x) => x.id === el.dataset.ncItem);
+          closeModal();
+          if (item && typeof item.onClick === "function") item.onClick();
+        };
+      });
+    }
+
+    function openIosInstallGuideModal() {
+      openModal("iOS & iPadOS Background Notifications Setup", `
+        <div class="space-y-3 text-xs t-2 leading-relaxed">
+          <p class="t-1 font-semibold">Apple iOS 16.4+ & iPadOS 16.4+ require web apps to be added to the Home Screen before delivering system lock-screen notifications:</p>
+          <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+            <div><strong class="t-1">1.</strong> Tap the <strong class="t-1">Share</strong> button (<span class="px-1.5 py-0.5 bg-3 rounded">↑</span>) in Safari's toolbar.</div>
+            <div><strong class="t-1">2.</strong> Scroll down and tap <strong class="t-1">Add to Home Screen</strong>.</div>
+            <div><strong class="t-1">3.</strong> Launch <strong class="t-1">OmniHub</strong> from your Home Screen icon.</div>
+            <div><strong class="t-1">4.</strong> Tap the <strong class="t-1">Bell Icon</strong> in the header and press <strong class="t-1">Enable OS Notifications</strong>.</div>
+          </div>
+          <button id="ios-guide-ok" class="w-full btn-accent py-2 font-semibold">Got It</button>
+        </div>
+      `);
+      document.getElementById("ios-guide-ok").onclick = closeModal;
+    }
+
+    function openVipLoungeModal() {
+      const p = state.profile || {};
+      const curBadge = p.vipBadgeText || "VIP";
+      openModal("👑 OmniHub VIP Lounge & Perks", `
+        <div class="space-y-4 text-xs">
+          <div class="p-4 rad-md border" style="background:linear-gradient(135deg, rgba(251,191,36,0.14), rgba(217,119,6,0.06));border-color:rgba(251,191,36,0.45);">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-sm font-bold" style="color:#fde047;">👑 Active VIP Membership</span>
+              <span class="text-[10px] px-2 py-0.5 rad-sm font-bold" style="background:rgba(251,191,36,0.2);color:#fbbf24;">
+                ${p.vipExpiresAt && Number(p.vipExpiresAt) > 0 ? `Expires ${new Date(Number(p.vipExpiresAt)).toLocaleDateString()}` : "LIFETIME ROYAL PASS"}
+              </span>
+            </div>
+            <p class="t-2">Thank you for supporting OmniHub! Enjoy 2x OmniCoins, slowmode immunity, Mythic VIP shop items, and custom VIP profile titles.</p>
+          </div>
+
+          <div class="p-3.5 bg-2 border b-hair rad-md space-y-2">
+            <div class="font-semibold t-1">Custom VIP Badge Title (Max 14 chars)</div>
+            <div class="flex gap-2">
+              <input id="vip-badge-inp" type="text" maxlength="14" value="${escapeHtml(curBadge)}" placeholder="VIP / FOUNDER / KING" class="flex-1 input-field px-3 py-1.5 uppercase font-bold" />
+              <button id="vip-badge-save" class="btn-accent px-3.5 py-1.5 font-semibold">Update Badge</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-3 bg-2 border b-hair rad-sm">
+              <div class="font-semibold t-1">⚡ 2x OmniCoin Earnings</div>
+              <div class="text-[11px] t-3 mt-0.5">+200 🪙 daily, +4 🪙/msg, +30 🪙/post, +60 🪙/video</div>
+            </div>
+            <div class="p-3 bg-2 border b-hair rad-sm">
+              <div class="font-semibold t-1">🛡️ Channel Slowmode Bypass</div>
+              <div class="text-[11px] t-3 mt-0.5">Send messages without slowmode cooldowns</div>
+            </div>
+            <div class="p-3 bg-2 border b-hair rad-sm">
+              <div class="font-semibold t-1">💬 VIP Slash Commands</div>
+              <div class="text-[11px] t-3 mt-0.5">Use <code>/vip</code>, <code>/flex</code>, <code>/crown</code>, <code>/sparkles</code> in chat</div>
+            </div>
+            <div class="p-3 bg-2 border b-hair rad-sm">
+              <div class="font-semibold t-1">🐉 Mythic VIP Cosmetics</div>
+              <div class="text-[11px] t-3 mt-0.5">Exclusive Imperial frames, gold dust & palace cards</div>
+            </div>
+          </div>
+        </div>
+      `);
+      document.getElementById("vip-badge-save").onclick = async () => {
+        const val = (document.getElementById("vip-badge-inp").value.trim() || "VIP").slice(0, 14).toUpperCase();
+        await updateDoc(doc(db, "users", state.user.uid), { vipBadgeText: val });
+        state.profile.vipBadgeText = val;
+        showToast(`VIP Badge updated to "${val}"!`, "success");
+      };
+    }
+
     function openShopModal(activeCat = "avatar", previewOverride = null) {
       const p = state.profile || {};
       const coins = Number(p.coins ?? 0);
       const owned = new Set(p.ownedCosmetics || []);
       const equipped = { ...(p.equippedCosmetics || {}) };
       const previewEq = { ...equipped, ...(previewOverride || {}) };
+      const vipActive = isUserVip(p);
+      const dailyAmt = vipActive ? 200 : 100;
       const canClaimDaily = Date.now() - (Number(p.lastDailyClaim) || 0) >= 86400000;
+      const canSpin = Date.now() - (Number(p.lastLuckySpin) || 0) >= 43200000;
 
       const pvUser = { ...p, equippedCosmetics: previewEq };
       const pvCard = getEquippedCosmetic(pvUser, "card");
       const pvEffect = getEquippedCosmetic(pvUser, "effect");
       const pvNp = getNameplateClass(pvUser);
 
-      const items = COSMETICS_CATALOG.filter((c) => c.category === activeCat);
+      const items = activeCat === "vip"
+        ? COSMETICS_CATALOG.filter((c) => c.vipOnly || c.rarity === "MYTHIC")
+        : COSMETICS_CATALOG.filter((c) => c.category === activeCat);
+
       const catLabels = [
+        ["vip", "👑 VIP & Mythic"],
         ["avatar", "Avatar Frames"],
         ["effect", "Banner Effects"],
         ["nameplate", "Nameplates"],
         ["card", "Card Themes"]
       ];
 
+      const getRarityBadge = (rar = "RARE") => {
+        const cls = rar === "MYTHIC" ? "rar-mythic" : rar === "LEGENDARY" ? "rar-legendary" : rar === "EPIC" ? "rar-epic" : "rar-rare";
+        return `<span class="text-[9px] px-1.5 py-0.2 rounded font-bold tracking-wider ${cls}">${rar}</span>`;
+      };
+
       const root = document.getElementById("modal-root");
       root.innerHTML = `
-        <div class="w-full max-w-4xl h-[85vh] bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col">
+        <div class="w-full max-w-4xl h-[86vh] bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col">
           <!-- Shop Header -->
           <div class="px-5 py-3.5 border-b b-hair bg-0 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5">
               <span class="text-lg">🛍️</span>
               <div>
-                <h3 class="text-sm font-bold t-1">OmniHub Decoration Shop</h3>
-                <p class="text-[11px] t-3">Customize your Discord-style profile with OmniCoins</p>
+                <h3 class="text-sm font-bold t-1">OmniHub Royal Armory & VIP Shop</h3>
+                <p class="text-[11px] t-3">Unlock VIP Membership & collect Rare, Epic, Legendary, and Mythic decorations</p>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <div class="px-3 py-1.5 rad-sm bg-2 border b-strong text-xs font-bold flex items-center gap-1.5" style="color:#fbbf24;">
                 <span>🪙</span>
                 <span>${coins.toLocaleString()} OmniCoins</span>
               </div>
+              <button id="shop-spin" type="button" class="px-3 py-1.5 text-xs font-semibold ${canSpin ? "btn-ghost border b-strong" : "btn-ghost border b-hair opacity-60"}" style="${canSpin ? "color:#c084fc;" : ""}">
+                ${canSpin ? "🎰 Lucky Spin" : "🎰 Spin Cooldown"}
+              </button>
               <button id="shop-daily" type="button" class="px-3 py-1.5 text-xs font-semibold ${canClaimDaily ? "btn-accent" : "btn-ghost border b-hair opacity-60"}">
-                ${canClaimDaily ? "🎁 Claim +100 Daily" : "✓ Claimed Today"}
+                ${canClaimDaily ? `🎁 Claim +${dailyAmt}` : "✓ Claimed Today"}
               </button>
               <button id="modal-close-btn" class="btn-ghost p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
@@ -4297,55 +4724,101 @@
                     ${renderUserAvatarHtml(pvUser, 64, 13, true, true)}
                   </div>
                   <div class="p-2.5 rad-sm bg-1/90 border b-hair space-y-1.5">
-                    <div class="text-sm font-bold t-1 ${pvNp}">${escapeHtml(p.displayName || p.username || "User")}</div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-bold t-1 truncate ${pvNp}">${escapeHtml(p.displayName || p.username || "User")}</span>
+                      ${vipActive ? `<span class="text-[9px] px-1.5 py-0.2 rounded font-bold shrink-0" style="background:rgba(251,191,36,0.2);color:#fbbf24;">${escapeHtml(p.vipBadgeText || "VIP")}</span>` : ""}
+                    </div>
                     <div class="text-[11px] t-3">@${escapeHtml(p.username || "user")}</div>
                     ${p.customStatus ? `<div class="text-[11px] t-2">${escapeHtml(p.customStatus)}</div>` : ""}
                   </div>
                 </div>
               </div>
               <div class="p-3 rad-sm bg-2 border b-hair text-[11px] t-3 space-y-1">
-                <div class="font-semibold t-1">How to Earn OmniCoins 🪙</div>
-                <div>• Daily Check-in: <strong class="t-1">+100 🪙</strong></div>
-                <div>• Chat Message: <strong class="t-1">+2 🪙</strong></div>
-                <div>• Feed Post: <strong class="t-1">+15 🪙</strong></div>
-                <div>• Upload Video: <strong class="t-1">+30 🪙</strong></div>
-                <div>• Achievements: <strong class="t-1">+50 🪙</strong></div>
+                <div class="font-semibold t-1">OmniCoin Rewards ${vipActive ? "(👑 2x VIP Active)" : ""}</div>
+                <div>• Daily Check-in: <strong class="t-1">+${vipActive ? 200 : 100} 🪙</strong></div>
+                <div>• Lucky Spin (12h): <strong class="t-1">+50 to +500 🪙</strong></div>
+                <div>• Chat Message: <strong class="t-1">+${vipActive ? 4 : 2} 🪙</strong></div>
+                <div>• Feed Post: <strong class="t-1">+${vipActive ? 30 : 15} 🪙</strong></div>
+                <div>• Upload Video: <strong class="t-1">+${vipActive ? 60 : 30} 🪙</strong></div>
               </div>
             </div>
 
-            <!-- Right: Cosmetics Grid -->
+            <!-- Right: VIP Pass Banner + Cosmetics Grid -->
             <div class="flex-1 flex flex-col min-w-0 min-h-0">
               <div class="px-4 py-2.5 border-b b-hair flex items-center gap-1.5 overflow-x-auto shrink-0">
                 ${catLabels.map(([id, lbl]) => `
                   <button data-scat="${id}" class="px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${activeCat === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
                 `).join("")}
               </div>
-              <div class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
-                ${items.map((item) => {
-                  const isOwned = owned.has(item.id);
-                  const isEq = equipped[item.category] === item.id;
-                  const canAfford = coins >= item.price;
-                  return `
-                    <div class="p-3.5 bg-2 border ${isEq ? "b-strong" : "b-hair"} rad-md flex flex-col justify-between gap-3">
-                      <div class="flex items-start gap-3">
-                        <div class="w-11 h-11 rad-md bg-0 border b-hair flex items-center justify-center text-xl shrink-0">${item.icon}</div>
-                        <div class="min-w-0 flex-1">
-                          <div class="flex items-center justify-between gap-1">
-                            <span class="text-xs font-bold t-1 truncate">${escapeHtml(item.name)}</span>
-                            ${isEq ? `<span class="text-[10px] px-1.5 py-0.5 rad-sm font-semibold shrink-0" style="background:var(--accent-subtle);color:var(--accent);">Equipped</span>` : ""}
+
+              <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- VIP Membership Purchase Card -->
+                <div class="p-4 rad-md border space-y-3" style="background:linear-gradient(135deg, rgba(251,191,36,0.12), rgba(88,101,242,0.08));border-color:rgba(251,191,36,0.45);">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold flex items-center gap-1.5" style="color:#fde047;">
+                        <span>👑 OmniHub Royal VIP Membership</span>
+                        ${vipActive ? `<span class="text-[10px] px-2 py-0.5 rounded font-bold" style="background:rgba(35,165,90,0.22);color:var(--success);">ACTIVE</span>` : ""}
+                      </div>
+                      <p class="text-[11px] t-2 mt-0.5">2x OmniCoin earnings, custom VIP badge title, slowmode bypass, VIP Lounge, /vip & /flex chat commands, and Mythic VIP cosmetics.</p>
+                    </div>
+                    ${vipActive ? `<button id="shop-vip-lounge" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">Open VIP Lounge</button>` : ""}
+                  </div>
+                  ${!vipActive ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                      <button id="buy-vip-30d" type="button" class="p-2.5 rad-sm bg-1 border b-strong hover:bg-[var(--bg-hover)] flex items-center justify-between text-xs">
+                        <div class="text-left">
+                          <div class="font-bold t-1">30-Day VIP Pass</div>
+                          <div class="text-[10px] t-3">Full VIP perks for 30 days</div>
+                        </div>
+                        <span class="px-2.5 py-1 rad-sm font-bold" style="background:rgba(251,191,36,0.2);color:#fbbf24;">🪙 ${VIP_30D_COST.toLocaleString()}</span>
+                      </button>
+                      <button id="buy-vip-life" type="button" class="p-2.5 rad-sm bg-1 border hover:bg-[var(--bg-hover)] flex items-center justify-between text-xs" style="border-color:rgba(251,191,36,0.6);">
+                        <div class="text-left">
+                          <div class="font-bold" style="color:#fde047;">Lifetime Royal VIP</div>
+                          <div class="text-[10px] t-3">Permanent VIP + 500 bonus coins</div>
+                        </div>
+                        <span class="px-2.5 py-1 rad-sm font-bold" style="background:#fbbf24;color:#0b0c0e;">🪙 ${VIP_LIFETIME_COST.toLocaleString()}</span>
+                      </button>
+                    </div>
+                  ` : ""}
+                </div>
+
+                <!-- Cosmetics Items Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+                  ${items.map((item) => {
+                    const isOwned = owned.has(item.id);
+                    const isEq = equipped[item.category] === item.id;
+                    const canAfford = coins >= item.price;
+                    const lockedByVip = item.vipOnly && !vipActive && !isOwned;
+                    return `
+                      <div class="p-3.5 bg-2 border ${isEq ? "b-strong" : "b-hair"} rad-md flex flex-col justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                          <div class="w-11 h-11 rad-md bg-0 border b-hair flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+                          <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="text-xs font-bold t-1 truncate">${escapeHtml(item.name)}</span>
+                              ${isEq ? `<span class="text-[10px] px-1.5 py-0.5 rad-sm font-semibold shrink-0" style="background:var(--accent-subtle);color:var(--accent);">Equipped</span>` : ""}
+                            </div>
+                            <div class="flex items-center gap-1.5 mt-1">
+                              ${getRarityBadge(item.rarity)}
+                              ${item.vipOnly ? `<span class="text-[9px] px-1.5 py-0.2 rounded font-bold" style="background:rgba(251,191,36,0.18);color:#fbbf24;">👑 VIP</span>` : ""}
+                            </div>
+                            <p class="text-[11px] t-3 mt-1 leading-snug">${escapeHtml(item.desc)}</p>
                           </div>
-                          <p class="text-[11px] t-3 mt-0.5 leading-snug">${escapeHtml(item.desc)}</p>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair">
+                          <button data-sprev="${item.id}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Preview</button>
+                          ${isOwned
+                            ? `<button data-seq="${item.id}" class="px-3 py-1 text-[11px] font-semibold ${isEq ? "btn-ghost border b-hair" : "btn-accent"}">${isEq ? "Unequip" : "Equip"}</button>`
+                            : lockedByVip
+                              ? `<button data-vip-req class="px-3 py-1 text-[11px] font-semibold btn-ghost border b-hair" style="color:#fbbf24;">👑 VIP Only (🪙 ${item.price.toLocaleString()})</button>`
+                              : `<button data-sbuy="${item.id}" class="px-3 py-1 text-[11px] font-semibold ${canAfford ? "btn-accent" : "btn-ghost border b-hair opacity-55"}">🪙 ${item.price.toLocaleString()} Buy</button>`}
                         </div>
                       </div>
-                      <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair">
-                        <button data-sprev="${item.id}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Preview</button>
-                        ${isOwned
-                          ? `<button data-seq="${item.id}" class="px-3 py-1 text-[11px] font-semibold ${isEq ? "btn-ghost border b-hair" : "btn-accent"}">${isEq ? "Unequip" : "Equip"}</button>`
-                          : `<button data-sbuy="${item.id}" class="px-3 py-1 text-[11px] font-semibold ${canAfford ? "btn-accent" : "btn-ghost border b-hair opacity-55"}">🪙 ${item.price} Buy</button>`}
-                      </div>
-                    </div>
-                  `;
-                }).join("")}
+                    `;
+                  }).join("")}
+                </div>
               </div>
             </div>
           </div>
@@ -4355,13 +4828,84 @@
       document.getElementById("modal-close-btn").onclick = closeModal;
       root.onclick = (e) => { if (e.target === root) closeModal(); };
 
+      if (document.getElementById("shop-vip-lounge")) {
+        document.getElementById("shop-vip-lounge").onclick = () => { closeModal(); openVipLoungeModal(); };
+      }
+
+      if (document.getElementById("buy-vip-30d")) {
+        document.getElementById("buy-vip-30d").onclick = () => {
+          if (coins < VIP_30D_COST) return showToast(`Need ${(VIP_30D_COST - coins).toLocaleString()} more OmniCoins for 30-Day VIP!`, "error");
+          openConfirmModal({
+            title: "Unlock 30-Day VIP Membership",
+            message: `Spend ${VIP_30D_COST.toLocaleString()} OmniCoins to unlock 30 days of VIP perks?`,
+            confirmLabel: "Unlock VIP",
+            onConfirm: async () => {
+              const exp = Date.now() + 30 * 86400000;
+              await updateDoc(doc(db, "users", state.user.uid), {
+                coins: increment(-VIP_30D_COST),
+                isVip: true,
+                vipExpiresAt: exp,
+                vipBadgeText: p.vipBadgeText || "VIP"
+              });
+              state.profile.coins = coins - VIP_30D_COST;
+              state.profile.isVip = true;
+              state.profile.vipExpiresAt = exp;
+              renderUserBar();
+              showToast("👑 Welcome to OmniHub VIP (30 Days)!", "success");
+              openShopModal(activeCat);
+            }
+          });
+        };
+      }
+
+      if (document.getElementById("buy-vip-life")) {
+        document.getElementById("buy-vip-life").onclick = () => {
+          if (coins < VIP_LIFETIME_COST) return showToast(`Need ${(VIP_LIFETIME_COST - coins).toLocaleString()} more OmniCoins for Lifetime VIP!`, "error");
+          openConfirmModal({
+            title: "Unlock Lifetime Royal VIP",
+            message: `Spend ${VIP_LIFETIME_COST.toLocaleString()} OmniCoins for permanent Lifetime VIP Membership?`,
+            confirmLabel: "Unlock Lifetime VIP",
+            onConfirm: async () => {
+              await updateDoc(doc(db, "users", state.user.uid), {
+                coins: increment(-VIP_LIFETIME_COST),
+                isVip: true,
+                vipExpiresAt: 0,
+                vipBadgeText: p.vipBadgeText || "ROYAL VIP"
+              });
+              state.profile.coins = coins - VIP_LIFETIME_COST;
+              state.profile.isVip = true;
+              state.profile.vipExpiresAt = 0;
+              renderUserBar();
+              showToast("👑 Lifetime Royal VIP Unlocked!", "success");
+              openShopModal(activeCat);
+            }
+          });
+        };
+      }
+
+      document.getElementById("shop-spin").onclick = async () => {
+        if (!canSpin) return showToast("Lucky Spin recharges every 12 hours!", "info");
+        const rewards = [75, 120, 180, 250, 350, 500];
+        const baseWon = rewards[Math.floor(Math.random() * rewards.length)];
+        const totalWon = vipActive ? baseWon * 2 : baseWon;
+        await updateDoc(doc(db, "users", state.user.uid), {
+          coins: increment(totalWon),
+          lastLuckySpin: Date.now()
+        });
+        state.profile.coins = coins + totalWon;
+        state.profile.lastLuckySpin = Date.now();
+        renderUserBar();
+        showToast(`🎰 Lucky Spin won +${totalWon} OmniCoins!${vipActive ? " (2x VIP!)" : ""}`, "success");
+        openShopModal(activeCat, previewOverride);
+      };
+
       document.getElementById("shop-daily").onclick = async () => {
-        if (!canClaimDaily) return showToast("Already claimed today's +100 OmniCoins!", "info");
-        await updateDoc(doc(db, "users", state.user.uid), { coins: increment(100), lastDailyClaim: Date.now() });
-        state.profile.coins = coins + 100;
+        if (!canClaimDaily) return showToast(`Already claimed today's +${dailyAmt} OmniCoins!`, "info");
+        await updateDoc(doc(db, "users", state.user.uid), { coins: increment(dailyAmt), lastDailyClaim: Date.now() });
+        state.profile.coins = coins + dailyAmt;
         state.profile.lastDailyClaim = Date.now();
         renderUserBar();
-        showToast("🎁 Claimed +100 Daily OmniCoins!", "success");
+        showToast(`🎁 Claimed +${dailyAmt} Daily OmniCoins!`, "success");
         openShopModal(activeCat, previewOverride);
       };
 
@@ -4377,11 +4921,15 @@
         };
       });
 
+      root.querySelectorAll("[data-vip-req]").forEach((b) => {
+        b.onclick = () => showToast("Unlock VIP Membership at the top of the shop to purchase Mythic VIP items!", "info");
+      });
+
       root.querySelectorAll("[data-sbuy]").forEach((b) => {
         b.onclick = async () => {
           const item = COSMETICS_CATALOG.find((c) => c.id === b.dataset.sbuy);
           if (!item) return;
-          if (coins < item.price) return showToast(`Need ${item.price - coins} more OmniCoins!`, "error");
+          if (coins < item.price) return showToast(`Need ${(item.price - coins).toLocaleString()} more OmniCoins!`, "error");
           const nextEq = { ...equipped, [item.category]: item.id };
           try {
             await updateDoc(doc(db, "users", state.user.uid), {
@@ -6362,7 +6910,7 @@
     document.getElementById("rail-watch-btn").onclick = () => navigate("watch");
     document.getElementById("rail-shop-btn").onclick = () => openShopModal();
     document.getElementById("rail-add-server-btn").onclick = openServerModal;
-
+    document.getElementById("header-notif-btn").onclick = () => openNotificationCenterModal();
     document.getElementById("user-bar-profile").onclick = () => {
       if (state.user) toggleStatusSwitcherPopover();
     };
