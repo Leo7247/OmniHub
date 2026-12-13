@@ -7365,3 +7365,1450 @@
     }
 
     /* ===== END OF PART 3 OF 4 — PASTE PART 4 DIRECTLY BELOW THIS LINE ===== */
+    /* -------------------------------------------------------------------------
+       19. COSMETICS, PROFILE DECORATIONS, ACHIEVEMENTS & VIP SHOP MODAL
+    ------------------------------------------------------------------------- */
+    function openShopModal(initialTab = "avatar") {
+      const root = document.getElementById("modal-root");
+      let activeTab = initialTab;
+
+      const render = () => {
+        const p = state.profile || {};
+        const coins = Number(p.coins) || 0;
+        const owned = new Set(p.ownedCosmetics || []);
+        const equipped = p.equippedCosmetics || {};
+        const vip = isUserVip(p);
+        const daily = getNextDailyRewardInfo(p);
+
+        const tabs = [
+          { id: "avatar", label: "Avatar Rings (16)" },
+          { id: "effect", label: "Banner Effects (10)" },
+          { id: "nameplate", label: "Nameplates (12)" },
+          { id: "card", label: "Card Themes (9)" },
+          { id: "crest", label: "Chat Crests (7)" },
+          { id: "vip", label: "👑 VIP Pass" },
+          { id: "achievements", label: "🏆 Achievements" }
+        ];
+
+        let contentHtml = "";
+        if (activeTab === "vip") {
+          const lastWeekly = Number(p.lastVipWeeklyClaim) || 0;
+          const weeklyReady = Date.now() - lastWeekly >= 604800000;
+          contentHtml = `
+            <div class="space-y-4">
+              <div class="p-5 rad-lg border space-y-3" style="background:linear-gradient(135deg, rgba(251,191,36,0.14), rgba(168,85,247,0.12));border-color:rgba(251,191,36,0.4);">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <div class="text-base font-bold t-1 flex items-center gap-2"><span>👑 OmniHub Permanent VIP</span>${vip ? `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">ACTIVE</span>` : ""}</div>
+                    <p class="text-xs t-2 mt-1">Unlock permanent prestige perks, 2× OmniCoins on every activity, Mythic VIP exclusives, and free Server Boosts.</p>
+                  </div>
+                  ${!vip
+                    ? `<button id="shop-buy-vip" type="button" class="px-4 py-2 rad-sm text-xs font-bold text-black" style="background:#fbbf24;">Unlock VIP (${VIP_COST.toLocaleString()} 🪙)</button>`
+                    : `<button id="shop-claim-weekly" type="button" class="px-4 py-2 rad-sm text-xs font-bold ${weeklyReady ? "text-black" : "bg-3 t-3"}" style="${weeklyReady ? "background:#fbbf24;" : ""}">${weeklyReady ? `Claim Weekly +${VIP_WEEKLY_BONUS} 🪙` : "Weekly Treasury Claimed"}</button>`}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-xs t-1">
+                  <div class="p-2.5 bg-0/60 rad-sm border b-hair">⚡ <strong>2× OmniCoin Earnings</strong> across chat, posts & videos</div>
+                  <div class="p-2.5 bg-0/60 rad-sm border b-hair">🏷️ <strong>15% Shop Discount</strong> on all standard cosmetics</div>
+                  <div class="p-2.5 bg-0/60 rad-sm border b-hair">🚀 <strong>Free Server Boosts</strong> + VIP Spotlight chat highlight</div>
+                  <div class="p-2.5 bg-0/60 rad-sm border b-hair">🌌 <strong>10 Mythic VIP Exclusives</strong> + Slowmode bypass</div>
+                </div>
+              </div>
+
+              ${vip ? `
+                <div class="bg-2 border b-hair rad-md p-4 space-y-2.5">
+                  <div class="text-xs font-bold t-1">Custom VIP Profile Tag</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${VIP_TAG_PRESETS.map((tg) => `<button type="button" data-vip-preset="${tg}" class="px-2.5 py-1 rad-sm text-xs border ${(p.vipTag || "VIP") === tg ? "border-amber-400 bg-amber-400/15 text-amber-300 font-bold" : "b-hair btn-ghost"}">✦ ${tg}</button>`).join("")}
+                  </div>
+                  <form id="vip-tag-form" class="flex gap-2 pt-1">
+                    <input id="vip-tag-inp" type="text" maxlength="8" value="${escapeHtml(p.vipTag || "VIP")}" placeholder="Custom tag (max 8 chars)" class="flex-1 input-field px-3 py-1.5 text-xs uppercase" />
+                    <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save Tag</button>
+                  </form>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        } else if (activeTab === "achievements") {
+          const unlocked = new Set(p.achievements || []);
+          contentHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${ACHIEVEMENTS.map((ach) => {
+                const done = unlocked.has(ach.id);
+                const cur = getUserStatValue(p, ach.stat);
+                const pct = Math.min(100, Math.round((cur / ach.target) * 100));
+                return `
+                  <div class="p-3 bg-2 border ${done ? "border-amber-400/50" : "b-hair"} rad-md space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="text-lg">${ach.icon}</span>
+                        <div>
+                          <div class="text-xs font-bold t-1">${escapeHtml(ach.title)}</div>
+                          <div class="text-[11px] t-3">${escapeHtml(ach.desc)}</div>
+                        </div>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded ${done ? "bg-emerald-500/20 text-emerald-300" : "bg-3 t-3"}">${done ? "UNLOCKED" : `${Math.min(cur, ach.target)}/${ach.target}`}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-0 rounded overflow-hidden">
+                      <div class="h-full" style="width:${pct}%;background:${done ? "var(--success)" : "var(--accent)"};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else {
+          const items = COSMETICS_CATALOG.filter((c) => {
+            if (c.category !== activeTab) return false;
+            if (state.shopRarityFilter !== "all" && c.rarity !== state.shopRarityFilter) return false;
+            return true;
+          });
+
+          contentHtml = `
+            <div class="space-y-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${["all", "rare", "epic", "legendary", "mythic"].map((r) => `
+                  <button type="button" data-shop-rar="${r}" class="px-2.5 py-1 rad-sm text-[11px] font-semibold capitalize ${state.shopRarityFilter === r ? "btn-accent" : "btn-ghost border b-hair"}">${r}</button>
+                `).join("")}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${items.map((item) => {
+                  const isOwned = owned.has(item.id);
+                  const isEq = equipped[item.category] === item.id;
+                  const rar = RARITY_META[item.rarity] || RARITY_META.rare;
+                  const effPrice = getItemEffectivePrice(item, p);
+                  const lockedVip = Boolean(item.vipOnly && !vip);
+
+                  return `
+                    <div class="bg-2 border ${isEq ? "border-[var(--accent)]" : "b-hair"} rad-md p-3 flex flex-col justify-between gap-2.5">
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${rar.cls}">${rar.label.toUpperCase()}</span>
+                          ${item.vipOnly ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">👑 VIP ONLY</span>` : ""}
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                          <div class="w-10 h-10 rad-md bg-0 border b-hair flex items-center justify-center text-lg shrink-0 ${item.category === "avatar" ? item.cssClass : item.category === "effect" ? item.cssClass : ""}" style="${item.category === "card" ? `background:${item.bg};border-color:${item.border};` : ""}">
+                            <span>${item.icon}</span>
+                          </div>
+                          <div class="min-w-0">
+                            <div class="text-xs font-bold truncate ${item.category === "nameplate" ? item.cssClass : "t-1"}">${escapeHtml(item.name)}</div>
+                            <div class="text-[11px] t-3 line-clamp-2">${escapeHtml(item.desc)}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between pt-2 border-t b-hair">
+                        <span class="text-xs font-bold" style="color:#fbbf24;">
+                          ${isOwned ? "Owned" : `${effPrice.toLocaleString()} 🪙${vip && !item.vipOnly ? ` <span class="text-[10px] t-3 line-through">${item.price.toLocaleString()}</span>` : ""}`}
+                        </span>
+                        ${isOwned
+                          ? `<button type="button" data-eq-item="${item.id}" class="px-3 py-1 rad-sm text-xs font-semibold ${isEq ? "btn-ghost border b-hair" : "btn-accent"}">${isEq ? "Unequip" : "Equip"}</button>`
+                          : lockedVip
+                          ? `<button type="button" data-go-vip="1" class="px-3 py-1 rad-sm text-xs font-semibold bg-amber-400/20 text-amber-300">Requires VIP</button>`
+                          : `<button type="button" data-buy-item="${item.id}" class="btn-accent px-3 py-1 text-xs font-semibold">Buy</button>`}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="w-full max-w-3xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <h3 class="text-sm font-bold t-1">🛍️ OmniHub Cosmetics & VIP Shop</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-0 border b-hair" style="color:#fbbf24;">🪙 ${coins.toLocaleString()}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="shop-daily-btn" type="button" class="px-2.5 py-1 rad-sm text-xs font-semibold ${daily.canClaim ? "btn-accent" : "bg-3 t-3"}">
+                  ${daily.canClaim ? `🎁 Daily +${daily.amount} 🪙` : `✓ Day ${p.dailyStreak || 1}`}
+                </button>
+                <button id="shop-close" class="btn-ghost p-1">✕</button>
+              </div>
+            </div>
+
+            <div class="px-4 py-2 border-b b-hair bg-0 flex gap-1.5 overflow-x-auto shrink-0">
+              ${tabs.map((tb) => `<button type="button" data-shop-tab="${tb.id}" class="px-3 py-1 rad-sm text-xs font-medium whitespace-nowrap ${activeTab === tb.id ? "btn-accent" : "btn-ghost"}">${tb.label}</button>`).join("")}
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1">${contentHtml}</div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+
+        document.getElementById("shop-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+        document.getElementById("shop-daily-btn").onclick = async () => {
+          if (await claimDailyReward()) render();
+        };
+        root.querySelectorAll("[data-shop-tab]").forEach((b) => {
+          b.onclick = () => { activeTab = b.dataset.shopTab; render(); };
+        });
+        root.querySelectorAll("[data-shop-rar]").forEach((b) => {
+          b.onclick = () => { state.shopRarityFilter = b.dataset.shopRar; render(); };
+        });
+        root.querySelectorAll("[data-go-vip]").forEach((b) => {
+          b.onclick = () => { activeTab = "vip"; render(); };
+        });
+
+        const buyVipBtn = document.getElementById("shop-buy-vip");
+        if (buyVipBtn) buyVipBtn.onclick = () => purchaseVipPass();
+        const claimWeeklyBtn = document.getElementById("shop-claim-weekly");
+        if (claimWeeklyBtn) claimWeeklyBtn.onclick = async () => { await claimVipWeeklyBonus(); render(); };
+
+        root.querySelectorAll("[data-vip-preset]").forEach((b) => {
+          b.onclick = async () => {
+            await updateDoc(doc(db, "users", state.user.uid), { vipTag: b.dataset.vipPreset });
+            showToast(`VIP Tag updated to ${b.dataset.vipPreset}`, "success");
+            render();
+          };
+        });
+        const vipTagForm = document.getElementById("vip-tag-form");
+        if (vipTagForm) {
+          vipTagForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const val = document.getElementById("vip-tag-inp").value.trim().toUpperCase().slice(0, 8) || "VIP";
+            await updateDoc(doc(db, "users", state.user.uid), { vipTag: val });
+            showToast(`VIP Tag set to ${val}`, "success");
+            render();
+          };
+        }
+
+        root.querySelectorAll("[data-buy-item]").forEach((b) => {
+          b.onclick = async () => {
+            const item = COSMETICS_CATALOG.find((x) => x.id === b.dataset.buyItem);
+            if (!item) return;
+            const cost = getItemEffectivePrice(item, state.profile);
+            const curCoins = Number(state.profile?.coins) || 0;
+            if (curCoins < cost) return showToast(`You need ${(cost - curCoins).toLocaleString()} more OmniCoins!`, "error");
+            try {
+              const nextCoins = curCoins - cost;
+              await updateDoc(doc(db, "users", state.user.uid), {
+                coins: nextCoins,
+                ownedCosmetics: arrayUnion(item.id),
+                [`equippedCosmetics.${item.category}`]: item.id
+              });
+              state.profile.coins = nextCoins;
+              state.profile.ownedCosmetics = [...(state.profile.ownedCosmetics || []), item.id];
+              state.profile.equippedCosmetics = { ...(state.profile.equippedCosmetics || {}), [item.category]: item.id };
+              renderUserBar();
+              showToast(`Unlocked & equipped ${item.name}!`, "success");
+              await checkAndAwardAchievements({ cosmeticsCount: state.profile.ownedCosmetics.length });
+              render();
+            } catch (err) {
+              showToast("Purchase failed: " + err.message, "error");
+            }
+          };
+        });
+
+        root.querySelectorAll("[data-eq-item]").forEach((b) => {
+          b.onclick = async () => {
+            const item = COSMETICS_CATALOG.find((x) => x.id === b.dataset.eqItem);
+            if (!item) return;
+            const isEq = state.profile?.equippedCosmetics?.[item.category] === item.id;
+            const nextVal = isEq ? "" : item.id;
+            await updateDoc(doc(db, "users", state.user.uid), {
+              [`equippedCosmetics.${item.category}`]: nextVal
+            });
+            state.profile.equippedCosmetics = { ...(state.profile.equippedCosmetics || {}), [item.category]: nextVal };
+            renderUserBar();
+            showToast(isEq ? `Unequipped ${item.name}` : `Equipped ${item.name}!`);
+            render();
+          };
+        });
+      };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       20. CROSS-OS NOTIFICATION INBOX & QUICK SWITCHER (CTRL+K / CMD+K)
+    ------------------------------------------------------------------------- */
+    function openNotificationInboxModal(initialTab = "inbox") {
+      const root = document.getElementById("modal-root");
+      let tab = initialTab;
+
+      const render = () => {
+        const osCtx = detectOSContext();
+        const unreadCount = state.notifInbox.filter((n) => !n.read).length;
+
+        let body = "";
+        if (tab === "bookmarks") {
+          body = `
+            <div class="space-y-2">
+              ${state.bookmarks.length === 0
+                ? `<div class="text-xs t-3 text-center py-8">No saved message bookmarks yet. Hover any chat message and click 🔖 to save it here.</div>`
+                : state.bookmarks.map((bm) => `
+                  <div class="p-3 bg-2 border b-hair rad-md flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 text-[11px] t-3">
+                        <strong class="t-1">${escapeHtml(bm.authorName)}</strong>
+                        <span>in ${escapeHtml(bm.contextLabel)}</span>
+                        <span>· ${formatTime(bm.savedAt)}</span>
+                      </div>
+                      <div class="text-xs t-2 mt-1 break-words">${escapeHtml(bm.text)}</div>
+                    </div>
+                    <button type="button" data-del-bm="${bm.id}" class="btn-ghost px-2 py-1 text-xs t-3 hover:t-1">✕</button>
+                  </div>
+                `).join("")}
+            </div>
+          `;
+        } else if (tab === "prefs") {
+          const prefs = state.notifPrefs;
+          const mutedKeys = Object.keys(state.mutedThreads);
+          body = `
+            <div class="space-y-4">
+              <div class="p-3.5 bg-2 border b-hair rad-md space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold t-1">Platform: ${escapeHtml(osCtx.osName)} ${osCtx.isStandalone ? "(Installed App)" : "(Browser)"}</div>
+                    <div class="text-[11px] t-3">Native OS Notification Permission: <strong class="t-1 uppercase">${escapeHtml(osCtx.permission)}</strong></div>
+                  </div>
+                  <div class="flex gap-1.5">
+                    ${osCtx.permission !== "granted" && osCtx.notifSupported
+                      ? `<button id="ntf-req-perm" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">Enable OS Alerts</button>`
+                      : `<button id="ntf-test-btn" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">Test Alert</button>`}
+                  </div>
+                </div>
+                ${osCtx.isIOS && !osCtx.isStandalone ? `<div class="text-[11px] t-3 pt-1 border-t b-hair">💡 On iOS/iPadOS, tap <strong>Share → Add to Home Screen</strong> to enable native lock-screen & badge notifications.</div>` : ""}
+              </div>
+
+              <div class="space-y-2 text-xs">
+                ${[
+                  { key: "dms", label: "Direct & Group Message Alerts" },
+                  { key: "mentions", label: "@Mention & @everyone Alerts" },
+                  { key: "serverMessages", label: "Server Channel Activity Alerts" },
+                  { key: "friendRequests", label: "Friend Request Alerts" },
+                  { key: "notifyInApp", label: "Show Floating In-App Banner Popups" },
+                  { key: "chime", label: "Play Notification Sound Chime" },
+                  { key: "respectDnd", label: "Silence Alerts While in Do Not Disturb (DND)" }
+                ].map((opt) => `
+                  <label class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm cursor-pointer">
+                    <span class="t-1">${opt.label}</span>
+                    <input type="checkbox" data-ntf-pref="${opt.key}" ${prefs[opt.key] ? "checked" : ""} />
+                  </label>
+                `).join("")}
+              </div>
+
+              ${mutedKeys.length > 0 ? `
+                <div class="space-y-1.5 pt-2 border-t b-hair">
+                  <div class="text-[11px] font-bold uppercase tracking-wider t-3">Muted Threads (${mutedKeys.length})</div>
+                  ${mutedKeys.map((tk) => `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 bg-2 border b-hair rad-sm text-xs">
+                      <span class="t-2 truncate">${escapeHtml(tk)}</span>
+                      <button type="button" data-unmute-tk="${escapeHtml(tk)}" class="text-xs font-semibold" style="color:var(--accent);">Unmute</button>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        } else {
+          body = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between pb-1">
+                <span class="text-[11px] t-3">${unreadCount} unread</span>
+                <div class="flex gap-2">
+                  <button id="ntf-mark-read" type="button" class="text-[11px] font-medium hover:underline" style="color:var(--accent);">Mark all read</button>
+                  <button id="ntf-clear-all" type="button" class="text-[11px] t-3 hover:t-1">Clear all</button>
+                </div>
+              </div>
+              ${state.notifInbox.length === 0
+                ? `<div class="text-xs t-3 text-center py-8">Your inbox is all caught up!</div>`
+                : state.notifInbox.map((n) => `
+                  <div data-open-ntf="${n.id}" class="p-3 bg-2 border ${n.read ? "b-hair opacity-75" : "border-[var(--accent)]"} rad-md flex items-start gap-2.5 cursor-pointer hover:bg-[var(--bg-hover)]">
+                    <img src="${escapeHtml(n.icon || "https://placehold.co/64x64/5865f2/ffffff?text=O")}" class="w-8 h-8 rounded-full object-cover shrink-0 bg-3" />
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold t-1 truncate">${escapeHtml(n.title)}</span>
+                        <span class="text-[10px] t-3 shrink-0">${formatTime(n.createdAt)}</span>
+                      </div>
+                      <div class="text-[11px] t-2 break-words mt-0.5">${escapeHtml(n.body)}</div>
+                    </div>
+                  </div>
+                `).join("")}
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="w-full max-w-lg bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+              <h3 class="text-sm font-bold t-1">🔔 Inbox & Notifications</h3>
+              <button id="ntf-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="px-4 py-2 border-b b-hair bg-0 flex gap-1.5">
+              <button type="button" data-ntf-tab="inbox" class="px-3 py-1 rad-sm text-xs font-medium ${tab === "inbox" ? "btn-accent" : "btn-ghost"}">Inbox (${state.notifInbox.length})</button>
+              <button type="button" data-ntf-tab="bookmarks" class="px-3 py-1 rad-sm text-xs font-medium ${tab === "bookmarks" ? "btn-accent" : "btn-ghost"}">🔖 Bookmarks (${state.bookmarks.length})</button>
+              <button type="button" data-ntf-tab="prefs" class="px-3 py-1 rad-sm text-xs font-medium ${tab === "prefs" ? "btn-accent" : "btn-ghost"}">⚙️ Alert Settings</button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1">${body}</div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+
+        document.getElementById("ntf-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+        root.querySelectorAll("[data-ntf-tab]").forEach((b) => {
+          b.onclick = () => { tab = b.dataset.ntfTab; render(); };
+        });
+
+        const markBtn = document.getElementById("ntf-mark-read");
+        if (markBtn) {
+          markBtn.onclick = () => {
+            state.notifInbox = state.notifInbox.map((n) => ({ ...n, read: true }));
+            persistNotifStateLocally();
+            syncHeaderNotifBadge();
+            swPostMessage({ type: "MARK_ALL_READ" });
+            render();
+          };
+        }
+        const clearBtn = document.getElementById("ntf-clear-all");
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            state.notifInbox = [];
+            persistNotifStateLocally();
+            syncHeaderNotifBadge();
+            swPostMessage({ type: "CLEAR_INBOX" });
+            render();
+          };
+        }
+        root.querySelectorAll("[data-open-ntf]").forEach((el) => {
+          el.onclick = () => {
+            const item = state.notifInbox.find((x) => x.id === el.dataset.openNtf);
+            if (!item) return;
+            item.read = true;
+            persistNotifStateLocally();
+            syncHeaderNotifBadge();
+            root.classList.add("hidden");
+            if (item.route) navigateFromNotifRoute(item.route);
+          };
+        });
+        root.querySelectorAll("[data-del-bm]").forEach((b) => {
+          b.onclick = async () => {
+            await deleteDoc(doc(db, "users", state.user.uid, "bookmarks", b.dataset.delBm)).catch(() => {});
+            render();
+          };
+        });
+        const reqPermBtn = document.getElementById("ntf-req-perm");
+        if (reqPermBtn) {
+          reqPermBtn.onclick = async () => {
+            const res = await ensureNotificationPermission();
+            showToast(`Notification permission: ${res}`, res === "granted" ? "success" : "info");
+            render();
+          };
+        }
+        const testBtn = document.getElementById("ntf-test-btn");
+        if (testBtn) {
+          testBtn.onclick = () => {
+            triggerBackgroundNotification({
+              title: "OmniHub Cross-OS Notification",
+              body: "Background alerts, sound chimes, and app badges are active!",
+              tag: "test-alert",
+              category: "system",
+              force: true,
+              ephemeral: true
+            });
+          };
+        }
+        root.querySelectorAll("[data-ntf-pref]").forEach((cb) => {
+          cb.onchange = () => {
+            state.notifPrefs[cb.dataset.ntfPref] = cb.checked;
+            persistNotifStateLocally();
+            swPostMessage({ type: "SET_PREFS", prefs: state.notifPrefs });
+          };
+        });
+        root.querySelectorAll("[data-unmute-tk]").forEach((b) => {
+          b.onclick = () => {
+            delete state.mutedThreads[b.dataset.unmuteTk];
+            persistNotifStateLocally();
+            render();
+          };
+        });
+      };
+      render();
+    }
+
+    function openQuickSwitcherModal() {
+      const root = document.getElementById("modal-root");
+      let qStr = "";
+
+      const buildItems = () => {
+        const items = [
+          { type: "Action", label: "Friends & Direct Messages", sub: "Go to Home", run: () => navigate("home", "friends") },
+          { type: "Action", label: "Social Feed", sub: "Browse community posts", run: () => navigate("feed") },
+          { type: "Action", label: "Watch Hub", sub: "Browse videos & clips", run: () => navigate("watch") },
+          { type: "Action", label: "Explore Public Servers", sub: "Server Discovery", run: () => navigate("discover") },
+          { type: "Action", label: "Cosmetics & VIP Shop", sub: "Spend OmniCoins", run: () => openShopModal("avatar") },
+          { type: "Action", label: "User Settings", sub: "Profile, Appearance & Privacy", run: () => openSettingsModal("profile") }
+        ];
+        if (state.isAdmin) {
+          items.push({ type: "Admin", label: "Developer Admin Panel", sub: "Platform & User Controls", run: () => openAdminPanelModal() });
+        }
+        state.servers.forEach((s) => {
+          items.push({ type: "Server", label: s.name, sub: `${(s.members || []).length} members`, run: () => openServer(s.id) });
+        });
+        state.dms.forEach((dm) => {
+          const m = getDmDisplayMeta(dm);
+          items.push({ type: m.isGroup ? "Group DM" : "DM", label: m.title, sub: dm.lastMessage || m.subtitle, run: () => { state.activeDmId = dm.id; navigate("home", "dm"); } });
+        });
+        Object.values(state.usersMap).forEach((u) => {
+          if (u.uid !== state.user.uid && !u.banned) {
+            items.push({ type: "User", label: `${u.displayName || u.username} (@${u.username || "user"})`, sub: "View Profile", run: () => openUserProfileModal(u.uid) });
+          }
+        });
+        if (!qStr) return items.slice(0, 14);
+        const low = qStr.toLowerCase();
+        return items.filter((i) => i.label.toLowerCase().includes(low) || i.sub.toLowerCase().includes(low) || i.type.toLowerCase().includes(low)).slice(0, 16);
+      };
+
+      const render = () => {
+        const results = buildItems();
+        root.innerHTML = `
+          <div class="w-full max-w-lg bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+            <div class="p-3 border-b b-hair flex items-center gap-2">
+              <span class="t-3 text-sm">⌘</span>
+              <input id="qs-input" type="text" value="${escapeHtml(qStr)}" placeholder="Where would you like to go? (Servers, DMs, Users, Settings...)" class="flex-1 bg-transparent border-none outline-none text-sm t-1" />
+              <button id="qs-close" class="btn-ghost px-2 py-0.5 text-xs">ESC</button>
+            </div>
+            <div class="max-h-80 overflow-y-auto p-2 space-y-1">
+              ${results.length === 0
+                ? `<div class="text-xs t-3 text-center py-6">No matching results.</div>`
+                : results.map((r, idx) => `
+                  <button type="button" data-qs-idx="${idx}" class="w-full flex items-center justify-between px-3 py-2 rad-sm btn-ghost text-left">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-semibold t-1 truncate">${escapeHtml(r.label)}</div>
+                      <div class="text-[10px] t-3 truncate">${escapeHtml(r.sub)}</div>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-3 t-2 shrink-0 ml-2">${r.type}</span>
+                  </button>
+                `).join("")}
+            </div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+        const inp = document.getElementById("qs-input");
+        inp.focus();
+        inp.setSelectionRange(qStr.length, qStr.length);
+        inp.oninput = (e) => { qStr = e.target.value; render(); };
+        inp.onkeydown = (e) => {
+          if (e.key === "Enter" && results[0]) {
+            e.preventDefault();
+            root.classList.add("hidden");
+            results[0].run();
+          }
+        };
+        document.getElementById("qs-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+        root.querySelectorAll("[data-qs-idx]").forEach((b) => {
+          b.onclick = () => {
+            const item = results[Number(b.dataset.qsIdx)];
+            root.classList.add("hidden");
+            if (item) item.run();
+          };
+        });
+      };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       21. USER PROFILE CARD MODAL & 5-TAB SETTINGS MODAL
+    ------------------------------------------------------------------------- */
+    function openUserProfileModal(uid) {
+      const u = uid === state.user.uid ? state.profile : (state.usersMap[uid] || { uid, displayName: "User" });
+      if (!u) return;
+      const root = document.getElementById("modal-root");
+      const isMe = u.uid === state.user.uid;
+      const cardCos = getEquippedCosmetic(u, "card");
+      const effCos = getEquippedCosmetic(u, "effect");
+      const effSt = getEffectiveStatus(u, isMe);
+      const isFr = areFriendsWith(u.uid);
+      const isBlocked = isUserBlockedByMe(u.uid);
+      const mutualServers = isMe ? state.servers : state.servers.filter((s) => (s.members || []).includes(u.uid));
+
+      root.innerHTML = `
+        <div class="w-full max-w-md border rad-lg shadow-2xl overflow-hidden" style="background:${cardCos ? cardCos.bg : "var(--bg-1)"};border-color:${cardCos ? cardCos.border : "var(--border-strong)"};">
+          <div class="h-24 relative" style="background:${escapeHtml(u.bannerColor || "#5865f2")};${u.bannerUrl ? `background-image:url('${escapeHtml(u.bannerUrl)}');background-size:cover;background-position:center;` : ""}">
+            ${effCos ? `<div class="absolute inset-0 ${effCos.cssClass} pointer-events-none"></div>` : ""}
+            <button id="up-close" class="absolute top-2.5 right-2.5 bg-black/55 text-white hover:bg-black/80 px-2 py-1 rad-sm text-xs">✕</button>
+          </div>
+          <div class="px-4 pb-4 -mt-9 relative space-y-3">
+            <div class="flex items-end justify-between gap-2">
+              ${renderUserAvatarHtml(u, 68, 14, true, isMe)}
+              <div class="flex items-center gap-1.5 flex-wrap pt-10">
+                ${isMe
+                  ? `<button id="up-edit-btn" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">Edit Profile</button>`
+                  : `
+                    <button id="up-msg-btn" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">${t("message")}</button>
+                    ${!isFr ? `<button id="up-addfr-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-medium">+ Friend</button>` : `<span class="text-[11px] px-2 py-1 rad-sm bg-3 t-2">✓ Friends</span>`}
+                    <button id="up-block-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs" style="color:var(--danger);">${isBlocked ? "Unblock" : "Block"}</button>
+                  `}
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="text-base font-bold ${getNameplateClass(u) || "t-1"}">${escapeHtml(u.displayName || u.username)}</h3>
+                ${renderUserFlairBadges(u)}
+              </div>
+              <div class="text-xs t-3">@${escapeHtml(u.username || "user")} · ${getStatusLabel(effSt)}</div>
+              ${u.customStatus ? `<div class="text-xs t-2 mt-1">💬 ${escapeHtml(u.customStatus)}</div>` : ""}
+              ${u.activityType && u.activityText && u.showActivity !== false ? `<div class="text-xs t-2 mt-0.5">🎮 ${escapeHtml(u.activityType)} <strong>${escapeHtml(u.activityText)}</strong></div>` : ""}
+            </div>
+
+            ${u.bio ? `<div class="p-3 bg-0/50 border b-hair rad-md text-xs t-2 whitespace-pre-wrap">${escapeHtml(u.bio)}</div>` : ""}
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 bg-0/50 border b-hair rad-sm">
+                <div class="text-xs font-bold" style="color:#fbbf24;">🪙 ${(Number(u.coins) || 0).toLocaleString()}</div>
+                <div class="text-[10px] t-3">OmniCoins</div>
+              </div>
+              <div class="p-2 bg-0/50 border b-hair rad-sm">
+                <div class="text-xs font-bold t-1">${(u.friends || []).length}</div>
+                <div class="text-[10px] t-3">Friends</div>
+              </div>
+              <div class="p-2 bg-0/50 border b-hair rad-sm">
+                <div class="text-xs font-bold t-1">${mutualServers.length}</div>
+                <div class="text-[10px] t-3">${isMe ? "Servers" : "Mutual"}</div>
+              </div>
+            </div>
+
+            ${renderAchievementBadges(u.achievements)}
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("up-close").onclick = () => root.classList.add("hidden");
+      root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+
+      const editBtn = document.getElementById("up-edit-btn");
+      if (editBtn) editBtn.onclick = () => openSettingsModal("profile");
+      const msgBtn = document.getElementById("up-msg-btn");
+      if (msgBtn) msgBtn.onclick = () => { root.classList.add("hidden"); openOrCreateDm(u.uid); };
+      const addFrBtn = document.getElementById("up-addfr-btn");
+      if (addFrBtn) addFrBtn.onclick = () => sendFriendRequestByUid(u.uid);
+      const blkBtn = document.getElementById("up-block-btn");
+      if (blkBtn) {
+        blkBtn.onclick = async () => {
+          await updateDoc(doc(db, "users", state.user.uid), {
+            blockedUsers: isBlocked ? arrayRemove(u.uid) : arrayUnion(u.uid)
+          });
+          showToast(isBlocked ? "User unblocked" : "User blocked");
+          root.classList.add("hidden");
+        };
+      }
+    }
+
+    function openSettingsModal(initialTab = "profile") {
+      const root = document.getElementById("modal-root");
+      let tab = initialTab;
+
+      const render = () => {
+        const p = state.profile || {};
+        const tabs = [
+          { id: "profile", label: t("profile") },
+          { id: "appearance", label: t("appearance") },
+          { id: "privacy", label: t("privacy") },
+          { id: "media", label: "Media & Cloudinary" },
+          { id: "language", label: t("language") }
+        ];
+
+        let body = "";
+        if (tab === "profile") {
+          body = `
+            <form id="set-prof-form" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-2 border b-hair rad-md p-3 space-y-2">
+                  <div class="text-xs font-semibold t-1">Avatar</div>
+                  <div class="flex items-center gap-2.5">
+                    <img id="set-av-prev" src="${getAvatar(p)}" class="w-12 h-12 rounded-full object-cover bg-3" />
+                    <label class="btn-accent px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                      Upload
+                      <input id="set-av-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                  <input id="set-av-url" type="url" value="${escapeHtml(p.avatarUrl || "")}" placeholder="Avatar image URL..." class="w-full input-field px-2.5 py-1 text-xs" />
+                </div>
+
+                <div class="bg-2 border b-hair rad-md p-3 space-y-2">
+                  <div class="text-xs font-semibold t-1">Profile Banner</div>
+                  <div class="flex items-center gap-2">
+                    <label class="btn-accent px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+                      Upload Banner
+                      <input id="set-bn-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <input id="set-bn-color" type="color" value="${escapeHtml(p.bannerColor || "#5865f2")}" class="w-8 h-7 bg-transparent border-0 cursor-pointer" title="Banner Color" />
+                  </div>
+                  <input id="set-bn-url" type="url" value="${escapeHtml(p.bannerUrl || "")}" placeholder="Banner image URL..." class="w-full input-field px-2.5 py-1 text-xs" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-medium t-2 mb-1">${t("display_name")}</label>
+                  <input id="set-dn" type="text" required maxlength="32" value="${escapeHtml(p.displayName || "")}" class="w-full input-field px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium t-2 mb-1">${t("username")}</label>
+                  <input id="set-un" type="text" required maxlength="24" value="${escapeHtml(p.username || "")}" class="w-full input-field px-3 py-2 text-xs" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Custom Status</label>
+                <input id="set-cs" type="text" maxlength="60" value="${escapeHtml(p.customStatus || "")}" placeholder="What are you up to?" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Bio</label>
+                <textarea id="set-bio" rows="3" maxlength="240" class="w-full input-field px-3 py-2 text-xs resize-none">${escapeHtml(p.bio || "")}</textarea>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">${t("save_changes")}</button>
+              </div>
+            </form>
+          `;
+        } else if (tab === "appearance") {
+          const curTheme = localStorage.getItem("omnihub_theme") || "obsidian";
+          const curAccent = localStorage.getItem("omnihub_accent") || "#5865f2";
+          const curDensity = localStorage.getItem("omnihub_density") || "cozy";
+          const curFont = localStorage.getItem("omnihub_fontsize") || "14.5px";
+          const curRadius = localStorage.getItem("omnihub_radius") || "standard";
+
+          body = `
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold t-1 mb-2">${t("theme")}</label>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  ${THEMES.map((th) => `
+                    <button type="button" data-app-th="${th.id}" class="p-2.5 rad-md border text-xs font-medium flex flex-col items-center gap-1.5 ${curTheme === th.id ? "border-[var(--accent)] bg-3" : "b-hair bg-2"}">
+                      <span class="w-6 h-6 rounded-full border b-strong" style="background:${th.bg}"></span>
+                      <span class="truncate w-full text-center">${th.name}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold t-1 mb-2">${t("accent_color")}</label>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  ${ACCENT_PRESETS.map((c) => `
+                    <button type="button" data-app-acc="${c}" class="w-8 h-8 rounded-full border-2" style="background:${c};border-color:${curAccent === c ? "#ffffff" : "transparent"};"></button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold t-1 mb-1.5">${t("density")}</label>
+                  <select id="app-density" class="w-full input-field px-2.5 py-2 text-xs">
+                    <option value="cozy" ${curDensity === "cozy" ? "selected" : ""}>${t("cozy")}</option>
+                    <option value="compact" ${curDensity === "compact" ? "selected" : ""}>${t("compact")}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold t-1 mb-1.5">${t("font_size")}</label>
+                  <select id="app-font" class="w-full input-field px-2.5 py-2 text-xs">
+                    <option value="13px" ${curFont === "13px" ? "selected" : ""}>Small (13px)</option>
+                    <option value="14.5px" ${curFont === "14.5px" ? "selected" : ""}>Default (14.5px)</option>
+                    <option value="16px" ${curFont === "16px" ? "selected" : ""}>Large (16px)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold t-1 mb-1.5">${t("radius")}</label>
+                  <select id="app-radius" class="w-full input-field px-2.5 py-2 text-xs">
+                    <option value="sharp" ${curRadius === "sharp" ? "selected" : ""}>${t("sharp")}</option>
+                    <option value="standard" ${curRadius === "standard" ? "selected" : ""}>${t("standard")}</option>
+                    <option value="rounded" ${curRadius === "rounded" ? "selected" : ""}>${t("rounded")}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (tab === "privacy") {
+          const blocked = Array.isArray(p.blockedUsers) ? p.blockedUsers : [];
+          body = `
+            <div class="space-y-4 text-xs">
+              <label class="flex items-center justify-between p-3 bg-2 border b-hair rad-md cursor-pointer">
+                <div>
+                  <div class="font-semibold t-1">Require Friends for Direct Messages</div>
+                  <div class="text-[11px] t-3">When enabled, only users on your Friends list can open a new DM with you.</div>
+                </div>
+                <input id="priv-fr-dm" type="checkbox" ${p.requireFriendsForDm ? "checked" : ""} />
+              </label>
+
+              <label class="flex items-center justify-between p-3 bg-2 border b-hair rad-md cursor-pointer">
+                <div>
+                  <div class="font-semibold t-1">Allow Incoming Friend Requests</div>
+                  <div class="text-[11px] t-3">Allow other OmniHub members to send you friend requests.</div>
+                </div>
+                <input id="priv-allow-fr" type="checkbox" ${p.allowFriendRequests !== false ? "checked" : ""} />
+              </label>
+
+              <label class="flex items-center justify-between p-3 bg-2 border b-hair rad-md cursor-pointer">
+                <div>
+                  <div class="font-semibold t-1">Display Current Activity on Profile</div>
+                  <div class="text-[11px] t-3">Show what you're playing, listening to, or building.</div>
+                </div>
+                <input id="priv-show-act" type="checkbox" ${p.showActivity !== false ? "checked" : ""} />
+              </label>
+
+              <div class="space-y-2 pt-2 border-t b-hair">
+                <div class="font-bold t-1">Blocked Users (${blocked.length})</div>
+                ${blocked.length === 0 ? `<div class="t-3">You haven't blocked anyone.</div>` : blocked.map((bUid) => {
+                  const bu = state.usersMap[bUid] || { uid: bUid, displayName: "Blocked User" };
+                  return `
+                    <div class="flex items-center justify-between p-2 bg-2 border b-hair rad-sm">
+                      <span class="t-1">${escapeHtml(bu.displayName || bu.username)}</span>
+                      <button type="button" data-unblk-uid="${bUid}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">Unblock</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        } else if (tab === "media") {
+          const cfg = getActiveCloudinaryConfig();
+          body = `
+            <form id="set-media-form" class="space-y-3 text-xs">
+              <div class="p-3 bg-2 border b-hair rad-md space-y-1">
+                <div class="font-bold t-1">Cloudinary Media Pipeline</div>
+                <div class="t-3">Active Cloud Name: <strong class="t-1">${escapeHtml(cfg.cloudName)}</strong> · Preset: <strong class="t-1">${escapeHtml(cfg.uploadPreset)}</strong> ${cfg.isCustom ? "(Custom Override)" : "(Default)"}</div>
+              </div>
+              <div>
+                <label class="block font-medium t-2 mb-1">Custom Cloud Name (Optional)</label>
+                <input id="med-cn" type="text" value="${escapeHtml(localStorage.getItem("omnihub_custom_cloud_name") || "")}" placeholder="${DEFAULT_MEDIA_CONFIG.cloudName}" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block font-medium t-2 mb-1">Custom Unsigned Upload Preset (Optional)</label>
+                <input id="med-pr" type="text" value="${escapeHtml(localStorage.getItem("omnihub_custom_upload_preset") || "")}" placeholder="${DEFAULT_MEDIA_CONFIG.uploadPreset}" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div class="flex justify-between pt-2">
+                <button id="med-reset" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Reset to Default</button>
+                <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save Media Config</button>
+              </div>
+            </form>
+          `;
+        } else {
+          body = `
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold t-1 mb-1.5">${t("language")}</label>
+                <select id="set-lang-sel" class="w-full input-field px-3 py-2 text-xs">
+                  <option value="en" ${currentLang === "en" ? "selected" : ""}>English</option>
+                  <option value="zh-TW" ${currentLang === "zh-TW" ? "selected" : ""}>繁體中文</option>
+                  <option value="zh-CN" ${currentLang === "zh-CN" ? "selected" : ""}>简体中文</option>
+                  <option value="ja" ${currentLang === "ja" ? "selected" : ""}>日本語</option>
+                  <option value="ko" ${currentLang === "ko" ? "selected" : ""}>한국어</option>
+                  <option value="es" ${currentLang === "es" ? "selected" : ""}>Español</option>
+                </select>
+              </div>
+              <div class="pt-4 border-t b-hair flex items-center justify-between">
+                <div class="text-xs t-3">Signed in as <strong class="t-1">${escapeHtml(state.user?.email || "")}</strong></div>
+                <button id="set-signout-btn" type="button" class="btn-danger px-4 py-2 text-xs font-semibold">${t("sign_out")}</button>
+              </div>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="w-full max-w-2xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+              <h3 class="text-sm font-bold t-1">⚙️ ${t("settings")}</h3>
+              <button id="set-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="px-4 py-2 border-b b-hair bg-0 flex gap-1.5 overflow-x-auto shrink-0">
+              ${tabs.map((tb) => `<button type="button" data-set-tab="${tb.id}" class="px-3 py-1 rad-sm text-xs font-medium whitespace-nowrap ${tab === tb.id ? "btn-accent" : "btn-ghost"}">${tb.label}</button>`).join("")}
+            </div>
+            <div class="p-4 overflow-y-auto flex-1">${body}</div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+
+        document.getElementById("set-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+        root.querySelectorAll("[data-set-tab]").forEach((b) => {
+          b.onclick = () => { tab = b.dataset.setTab; render(); };
+        });
+
+        // Profile tab handlers
+        const profForm = document.getElementById("set-prof-form");
+        if (profForm) {
+          document.getElementById("set-av-file").onchange = async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            try {
+              const r = await uploadMedia(f);
+              document.getElementById("set-av-url").value = r.url;
+              document.getElementById("set-av-prev").src = r.url;
+              showToast("Avatar uploaded!", "success");
+            } catch (err) { showToast(err.message, "error"); }
+          };
+          document.getElementById("set-bn-file").onchange = async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            try {
+              const r = await uploadMedia(f);
+              document.getElementById("set-bn-url").value = r.url;
+              showToast("Banner uploaded!", "success");
+            } catch (err) { showToast(err.message, "error"); }
+          };
+          profForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const dn = document.getElementById("set-dn").value.trim() || "User";
+            const un = document.getElementById("set-un").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "") || "user";
+            await updateDoc(doc(db, "users", state.user.uid), {
+              displayName: dn,
+              username: un,
+              avatarUrl: document.getElementById("set-av-url").value.trim(),
+              bannerUrl: document.getElementById("set-bn-url").value.trim(),
+              bannerColor: document.getElementById("set-bn-color").value,
+              customStatus: document.getElementById("set-cs").value.trim(),
+              bio: document.getElementById("set-bio").value.trim()
+            });
+            showToast("Profile updated!", "success");
+            root.classList.add("hidden");
+          };
+        }
+
+        // Appearance tab handlers
+        root.querySelectorAll("[data-app-th]").forEach((b) => {
+          b.onclick = () => { localStorage.setItem("omnihub_theme", b.dataset.appTh); applyPreferences(); render(); };
+        });
+        root.querySelectorAll("[data-app-acc]").forEach((b) => {
+          b.onclick = () => { localStorage.setItem("omnihub_accent", b.dataset.appAcc); applyPreferences(); render(); };
+        });
+        const appDen = document.getElementById("app-density");
+        if (appDen) appDen.onchange = (e) => { localStorage.setItem("omnihub_density", e.target.value); applyPreferences(); };
+        const appFont = document.getElementById("app-font");
+        if (appFont) appFont.onchange = (e) => { localStorage.setItem("omnihub_fontsize", e.target.value); applyPreferences(); };
+        const appRad = document.getElementById("app-radius");
+        if (appRad) appRad.onchange = (e) => { localStorage.setItem("omnihub_radius", e.target.value); applyPreferences(); };
+
+        // Privacy tab handlers
+        const privFrDm = document.getElementById("priv-fr-dm");
+        if (privFrDm) privFrDm.onchange = (e) => updateDoc(doc(db, "users", state.user.uid), { requireFriendsForDm: e.target.checked });
+        const privAllowFr = document.getElementById("priv-allow-fr");
+        if (privAllowFr) privAllowFr.onchange = (e) => updateDoc(doc(db, "users", state.user.uid), { allowFriendRequests: e.target.checked });
+        const privShowAct = document.getElementById("priv-show-act");
+        if (privShowAct) privShowAct.onchange = (e) => updateDoc(doc(db, "users", state.user.uid), { showActivity: e.target.checked });
+        root.querySelectorAll("[data-unblk-uid]").forEach((b) => {
+          b.onclick = async () => {
+            await updateDoc(doc(db, "users", state.user.uid), { blockedUsers: arrayRemove(b.dataset.unblkUid) });
+            showToast("User unblocked");
+            render();
+          };
+        });
+
+        // Media tab handlers
+        const medForm = document.getElementById("set-media-form");
+        if (medForm) {
+          medForm.onsubmit = (e) => {
+            e.preventDefault();
+            localStorage.setItem("omnihub_custom_cloud_name", document.getElementById("med-cn").value.trim());
+            localStorage.setItem("omnihub_custom_upload_preset", document.getElementById("med-pr").value.trim());
+            showToast("Cloudinary configuration saved!", "success");
+            render();
+          };
+          document.getElementById("med-reset").onclick = () => {
+            localStorage.removeItem("omnihub_custom_cloud_name");
+            localStorage.removeItem("omnihub_custom_upload_preset");
+            showToast("Reset to default Cloudinary preset");
+            render();
+          };
+        }
+
+        // Language & Sign out handlers
+        const langSel = document.getElementById("set-lang-sel");
+        if (langSel) {
+          langSel.onchange = (e) => {
+            currentLang = e.target.value;
+            localStorage.setItem("omnihub_lang", currentLang);
+            applyTranslations();
+            render();
+          };
+        }
+        const soBtn = document.getElementById("set-signout-btn");
+        if (soBtn) {
+          soBtn.onclick = () => {
+            root.classList.add("hidden");
+            markOfflineBestEffort();
+            signOut(auth);
+          };
+        }
+      };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       22. FULL 6-TAB DEVELOPER ADMIN PANEL (WITH IMMUTABLE ROOT GUARDS)
+    ------------------------------------------------------------------------- */
+    function openAdminPanelModal() {
+      if (!state.isAdmin && !state.isRoot) return showToast("Administrator privileges required.", "error");
+      ensureAdminStreams();
+      const root = document.getElementById("modal-root");
+
+      const render = () => {
+        const allUsers = Object.values(state.usersMap);
+        const onlineCount = allUsers.filter((u) => getEffectiveStatus(u, u.uid === state.user.uid) !== "offline").length;
+        const vipCount = allUsers.filter((u) => isUserVip(u)).length;
+        const tab = state.adminTab;
+
+        const tabs = [
+          { id: "overview", label: "📊 Overview & Broadcast" },
+          { id: "users", label: `👥 Users (${allUsers.length})` },
+          { id: "servers", label: `🏰 Servers (${state.allServersAdmin.length})` },
+          { id: "content", label: "🛡️ Content Mod" },
+          { id: "platform", label: "⚙️ Platform Controls" },
+          { id: "logs", label: "📜 Audit Logs" }
+        ];
+
+        let body = "";
+        if (tab === "overview") {
+          body = `
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="p-3 bg-2 border b-hair rad-md"><div class="text-lg font-bold t-1">${allUsers.length}</div><div class="text-[11px] t-3">Total Accounts</div></div>
+                <div class="p-3 bg-2 border b-hair rad-md"><div class="text-lg font-bold" style="color:var(--success);">${onlineCount}</div><div class="text-[11px] t-3">Online Now</div></div>
+                <div class="p-3 bg-2 border b-hair rad-md"><div class="text-lg font-bold" style="color:#fbbf24;">${vipCount}</div><div class="text-[11px] t-3">VIP & Staff</div></div>
+                <div class="p-3 bg-2 border b-hair rad-md"><div class="text-lg font-bold t-1">${state.allServersAdmin.length}</div><div class="text-[11px] t-3">Total Servers</div></div>
+                <div class="p-3 bg-2 border b-hair rad-md"><div class="text-lg font-bold t-1">${state.posts.length}</div><div class="text-[11px] t-3">Feed Posts</div></div>
+                <div class="p-3 bg-2 border b-hair rad-md"><div class="text-lg font-bold t-1">${state.videos.length}</div><div class="text-[11px] t-3">Watch Videos</div></div>
+              </div>
+
+              <form id="adm-ann-form" class="bg-2 border b-hair rad-md p-3.5 space-y-2">
+                <div class="text-xs font-bold t-1">📌 Global Top Announcement Banner</div>
+                <div class="flex gap-2">
+                  <input id="adm-ann-inp" type="text" value="${escapeHtml(state.announcement)}" placeholder="Leave empty to hide banner..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+                  <button type="submit" class="btn-accent px-3.5 py-1.5 text-xs font-semibold">Update</button>
+                </div>
+              </form>
+
+              <form id="adm-bcast-form" class="bg-2 border b-hair rad-md p-3.5 space-y-2">
+                <div class="text-xs font-bold t-1">📢 Send Instant Cross-OS Push Broadcast</div>
+                <input id="adm-bcast-title" type="text" value="OmniHub System Alert" class="w-full input-field px-3 py-1.5 text-xs" />
+                <div class="flex gap-2">
+                  <input id="adm-bcast-msg" type="text" required placeholder="Broadcast message to all online clients..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+                  <button type="submit" class="btn-accent px-3.5 py-1.5 text-xs font-semibold">Send Alert</button>
+                </div>
+              </form>
+            </div>
+          `;
+        } else if (tab === "users") {
+          const filtered = allUsers.filter((u) => {
+            if (state.adminUserFilter === "online" && getEffectiveStatus(u, u.uid === state.user.uid) === "offline") return false;
+            if (state.adminUserFilter === "vip" && !isUserVip(u)) return false;
+            if (state.adminUserFilter === "admins" && !u.isAdmin && !isRootUser(u)) return false;
+            if (state.adminUserFilter === "banned" && !u.banned) return false;
+            if (state.adminUserFilter === "muted" && !u.muted) return false;
+            if (!state.adminUserSearch) return true;
+            const q = state.adminUserSearch.toLowerCase();
+            return (u.displayName || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q);
+          });
+
+          body = `
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="adm-usr-search" type="text" value="${escapeHtml(state.adminUserSearch)}" placeholder="Search by name, username, or email..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+                <select id="adm-usr-filter" class="input-field px-2.5 py-1.5 text-xs">
+                  <option value="all" ${state.adminUserFilter === "all" ? "selected" : ""}>All Users</option>
+                  <option value="online" ${state.adminUserFilter === "online" ? "selected" : ""}>Online</option>
+                  <option value="vip" ${state.adminUserFilter === "vip" ? "selected" : ""}>VIP</option>
+                  <option value="admins" ${state.adminUserFilter === "admins" ? "selected" : ""}>Admins & Root</option>
+                  <option value="muted" ${state.adminUserFilter === "muted" ? "selected" : ""}>Muted</option>
+                  <option value="banned" ${state.adminUserFilter === "banned" ? "selected" : ""}>Banned</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                ${filtered.map((u) => {
+                  const targetRoot = isRootUser(u);
+                  return `
+                    <div class="p-3 bg-2 border b-hair rad-md flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderUserAvatarHtml(u, 36, 10, true, u.uid === state.user.uid)}
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-bold t-1 truncate">${escapeHtml(u.displayName || u.username)}</span>
+                            ${renderUserFlairBadges(u)}
+                            ${u.banned ? `<span class="text-[9px] px-1.5 rounded bg-red-500/20 text-red-400 font-bold">BANNED</span>` : ""}
+                            ${u.muted ? `<span class="text-[9px] px-1.5 rounded bg-amber-500/20 text-amber-300 font-bold">MUTED</span>` : ""}
+                          </div>
+                          <div class="text-[11px] t-3 truncate">${escapeHtml(u.email || "")} · 🪙 ${(Number(u.coins) || 0).toLocaleString()}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1 flex-wrap shrink-0">
+                        <button type="button" data-adm-coins="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]" title="Grant +1,000 Coins">+1k 🪙</button>
+                        ${targetRoot
+                          ? `<span class="text-[10px] px-2 py-1 rad-sm bg-0 border b-hair t-3">🔒 Root Protected</span>`
+                          : `
+                            <button type="button" data-adm-vip="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">${u.isVip ? "Revoke VIP" : "Grant VIP"}</button>
+                            ${state.isRoot ? `<button type="button" data-adm-role="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">${u.isAdmin ? "Demote" : "Make Admin"}</button>` : ""}
+                            <button type="button" data-adm-mute="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">${u.muted ? "Unmute" : "Mute"}</button>
+                            <button type="button" data-adm-ban="${u.uid}" class="px-2 py-1 rad-sm text-[11px] font-semibold ${u.banned ? "btn-accent" : "btn-danger"}">${u.banned ? "Unban" : "Ban"}</button>
+                          `}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        } else if (tab === "servers") {
+          const srvs = state.allServersAdmin.filter((s) =>
+            !state.adminServerSearch || (s.name || "").toLowerCase().includes(state.adminServerSearch.toLowerCase())
+          );
+          body = `
+            <div class="space-y-3">
+              <input id="adm-srv-search" type="text" value="${escapeHtml(state.adminServerSearch)}" placeholder="Search all servers..." class="w-full input-field px-3 py-1.5 text-xs" />
+              <div class="space-y-2">
+                ${srvs.map((s) => `
+                  <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold t-1 truncate">${escapeHtml(s.name)} ${s.isPublic ? `<span class="text-[10px] text-sky-400">🌐 Public</span>` : ""}</div>
+                      <div class="text-[11px] t-3">Members: ${(s.members || []).length} · Code: ${escapeHtml(s.inviteCode || "—")}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" data-adm-srv-pub="${s.id}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">${s.isPublic ? "Unlist" : "Make Public"}</button>
+                      <button type="button" data-adm-srv-del="${s.id}" class="btn-danger px-2.5 py-1 text-[11px] font-semibold">Delete</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else if (tab === "content") {
+          body = `
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <div class="text-xs font-bold t-1">Recent Feed Posts (${state.posts.length})</div>
+                ${state.posts.slice(0, 20).map((p) => {
+                  const au = state.usersMap[p.authorId] || { displayName: "User" };
+                  return `
+                    <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0 flex-1">
+                        <span class="font-semibold t-1">${escapeHtml(au.displayName || au.username)}:</span>
+                        <span class="t-2 truncate">${escapeHtml((p.text || "[Media Post]").slice(0, 90))}</span>
+                      </div>
+                      <button type="button" data-adm-del-post="${p.id}" class="btn-danger px-2 py-1 text-[11px] shrink-0">Delete</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+              <div class="space-y-2 pt-3 border-t b-hair">
+                <div class="text-xs font-bold t-1">Recent Watch Hub Videos (${state.videos.length})</div>
+                ${state.videos.slice(0, 20).map((v) => `
+                  <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0 flex-1">
+                      <span class="font-semibold t-1">${escapeHtml(v.title)}</span>
+                      <span class="text-[11px] t-3 ml-1">(${v.visibility || "public"} · ${v.views || 0} views)</span>
+                    </div>
+                    <button type="button" data-adm-del-vid="${v.id}" class="btn-danger px-2 py-1 text-[11px] shrink-0">Delete</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else if (tab === "platform") {
+          const ps = state.platformSettings;
+          body = `
+            <form id="adm-plat-form" class="space-y-3 text-xs">
+              <label class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm cursor-pointer">
+                <span class="font-semibold t-1">Maintenance Mode (Locks out non-admin users)</span>
+                <input id="ps-maint" type="checkbox" ${ps.maintenanceMode ? "checked" : ""} />
+              </label>
+              <label class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm cursor-pointer">
+                <span class="t-1">Allow New Account Registrations</span>
+                <input id="ps-reg" type="checkbox" ${ps.allowRegistrations ? "checked" : ""} />
+              </label>
+              <label class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm cursor-pointer">
+                <span class="t-1">Allow Public Server Discovery</span>
+                <input id="ps-pubsrv" type="checkbox" ${ps.allowPublicServers ? "checked" : ""} />
+              </label>
+              <label class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm cursor-pointer">
+                <span class="t-1">Allow Watch Hub Video Uploads</span>
+                <input id="ps-vidup" type="checkbox" ${ps.allowVideoUploads ? "checked" : ""} />
+              </label>
+              <div class="grid grid-cols-3 gap-2.5 pt-1">
+                <div>
+                  <label class="block t-2 mb-1">Global Slowmode (sec)</label>
+                  <input id="ps-slow" type="number" min="0" max="120" value="${ps.slowmodeSeconds}" class="w-full input-field px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block t-2 mb-1">Starting OmniCoins</label>
+                  <input id="ps-coins" type="number" min="0" max="100000" value="${ps.startingCoins}" class="w-full input-field px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block t-2 mb-1">Max Message Length</label>
+                  <input id="ps-maxlen" type="number" min="200" max="8000" value="${ps.maxMessageLength}" class="w-full input-field px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+              <div class="flex justify-end pt-2">
+                <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">Save Platform Settings</button>
+              </div>
+            </form>
+          `;
+        } else {
+          body = `
+            <div class="space-y-1.5">
+              ${state.adminLogs.length === 0 ? `<div class="text-xs t-3 text-center py-6">No admin audit logs recorded yet.</div>` : state.adminLogs.map((l) => `
+                <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <span class="font-semibold t-1">${escapeHtml(l.actorName || "Admin")}</span>
+                    <span class="t-2"> ${escapeHtml(l.action)} </span>
+                    ${l.target ? `<span class="font-mono text-[11px] t-3">(${escapeHtml(l.target)})</span>` : ""}
+                  </div>
+                  <span class="text-[10px] t-3 shrink-0">${formatTime(l.createdAt)}</span>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="w-full max-w-3xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold t-1">🛡️ Developer Admin Panel</h3>
+                ${state.isRoot ? `<span class="text-[10px] px-2 py-0.5 rounded font-bold bg-red-500/20 text-red-400">IMMUTABLE ROOT</span>` : ""}
+              </div>
+              <button id="adm-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="px-4 py-2 border-b b-hair bg-0 flex gap-1.5 overflow-x-auto shrink-0">
+              ${tabs.map((tb) => `<button type="button" data-adm-tab="${tb.id}" class="px-3 py-1 rad-sm text-xs font-medium whitespace-nowrap ${tab === tb.id ? "btn-accent" : "btn-ghost"}">${tb.label}</button>`).join("")}
+            </div>
+            <div class="p-4 overflow-y-auto flex-1">${body}</div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+
+        document.getElementById("adm-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+        root.querySelectorAll("[data-adm-tab]").forEach((b) => {
+          b.onclick = () => { state.adminTab = b.dataset.admTab; render(); };
+        });
+
+        // Overview forms
+        const annForm = document.getElementById("adm-ann-form");
+        if (annForm) {
+          annForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const txt = document.getElementById("adm-ann-inp").value.trim();
+            await setDoc(doc(db, "settings", "announcement"), { text: txt, updatedAt: serverTimestamp() }, { merge: true });
+            await writeAdminAuditLog("Updated global announcement banner", txt.slice(0, 40));
+            showToast("Global announcement updated!", "success");
+          };
+        }
+        const bcastForm = document.getElementById("adm-bcast-form");
+        if (bcastForm) {
+          bcastForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const title = document.getElementById("adm-bcast-title").value.trim() || "OmniHub Alert";
+            const message = document.getElementById("adm-bcast-msg").value.trim();
+            if (!message) return;
+            await setDoc(doc(db, "settings", "broadcast"), { id: String(Date.now()), title, message, sentAt: serverTimestamp() });
+            await writeAdminAuditLog("Sent system push broadcast", message.slice(0, 40));
+            document.getElementById("adm-bcast-msg").value = "";
+            showToast("System broadcast dispatched!", "success");
+          };
+        }
+
+        // Users tab handlers
+        const uSearch = document.getElementById("adm-usr-search");
+        if (uSearch) {
+          uSearch.oninput = (e) => {
+            state.adminUserSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const el = document.getElementById("adm-usr-search");
+            if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+          };
+        }
+        const uFilter = document.getElementById("adm-usr-filter");
+        if (uFilter) uFilter.onchange = (e) => { state.adminUserFilter = e.target.value; render(); };
+
+        root.querySelectorAll("[data-adm-coins]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.admCoins;
+            await updateDoc(doc(db, "users", uid), { coins: increment(1000) });
+            await writeAdminAuditLog("Granted +1,000 OmniCoins", state.usersMap[uid]?.email || uid);
+            showToast("+1,000 OmniCoins granted!", "success");
+            render();
+          };
+        });
+        root.querySelectorAll("[data-adm-vip]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.admVip;
+            const target = state.usersMap[uid];
+            if (!target || isRootUser(target)) return showToast("Root accounts are immutable.", "error");
+            const next = !target.isVip;
+            await updateDoc(doc(db, "users", uid), { isVip: next });
+            await writeAdminAuditLog(next ? "Granted VIP" : "Revoked VIP", target.email || uid);
+            render();
+          };
+        });
+        root.querySelectorAll("[data-adm-role]").forEach((b) => {
+          b.onclick = async () => {
+            if (!state.isRoot) return showToast("Only Root accounts can modify Admin privileges.", "error");
+            const uid = b.dataset.admRole;
+            const target = state.usersMap[uid];
+            if (!target || isRootUser(target)) return showToast("Root accounts are immutable.", "error");
+            const next = !target.isAdmin;
+            await updateDoc(doc(db, "users", uid), { isAdmin: next });
+            await writeAdminAuditLog(next ? "Promoted to Admin" : "Demoted Admin", target.email || uid);
+            render();
+          };
+        });
+        root.querySelectorAll("[data-adm-mute]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.admMute;
+            const target = state.usersMap[uid];
+            if (!target || isRootUser(target)) return showToast("Root accounts cannot be muted.", "error");
+            const next = !target.muted;
+            await updateDoc(doc(db, "users", uid), { muted: next });
+            await writeAdminAuditLog(next ? "Muted user" : "Unmuted user", target.email || uid);
+            render();
+          };
+        });
+        root.querySelectorAll("[data-adm-ban]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.admBan;
+            const target = state.usersMap[uid];
+            if (!target || isRootUser(target)) return showToast("Root accounts cannot be banned.", "error");
+            const next = !target.banned;
+            await updateDoc(doc(db, "users", uid), { banned: next });
+            await writeAdminAuditLog(next ? "Banned user" : "Unbanned user", target.email || uid);
+            render();
+          };
+        });
+
+        // Servers tab handlers
+        const sSearch = document.getElementById("adm-srv-search");
+        if (sSearch) {
+          sSearch.oninput = (e) => {
+            state.adminServerSearch = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const el = document.getElementById("adm-srv-search");
+            if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+          };
+        }
+        root.querySelectorAll("[data-adm-srv-pub]").forEach((b) => {
+          b.onclick = async () => {
+            const sid = b.dataset.admSrvPub;
+            const srv = state.allServersAdmin.find((x) => x.id === sid);
+            if (!srv) return;
+            await updateDoc(doc(db, "servers", sid), { isPublic: !srv.isPublic });
+            await writeAdminAuditLog("Toggled server public discovery", srv.name);
+            render();
+          };
+        });
+        root.querySelectorAll("[data-adm-srv-del]").forEach((b) => {
+          b.onclick = async () => {
+            const sid = b.dataset.admSrvDel;
+            const srv = state.allServersAdmin.find((x) => x.id === sid);
+            await deleteDoc(doc(db, "servers", sid));
+            await writeAdminAuditLog("Deleted server", srv?.name || sid);
+            showToast("Server deleted");
+            render();
+          };
+        });
+
+        // Content mod handlers
+        root.querySelectorAll("[data-adm-del-post]").forEach((b) => {
+          b.onclick = async () => {
+            await deleteDoc(doc(db, "posts", b.dataset.admDelPost));
+            await writeAdminAuditLog("Deleted feed post", b.dataset.admDelPost);
+            showToast("Post removed");
+            render();
+          };
+        });
+        root.querySelectorAll("[data-adm-del-vid]").forEach((b) => {
+          b.onclick = async () => {
+            await deleteDoc(doc(db, "videos", b.dataset.admDelVid));
+            await writeAdminAuditLog("Deleted video", b.dataset.admDelVid);
+            showToast("Video removed");
+            render();
+          };
+        });
+
+        // Platform settings form
+        const platForm = document.getElementById("adm-plat-form");
+        if (platForm) {
+          platForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const nextSettings = {
+              maintenanceMode: document.getElementById("ps-maint").checked,
+              allowRegistrations: document.getElementById("ps-reg").checked,
+              allowPublicServers: document.getElementById("ps-pubsrv").checked,
+              allowVideoUploads: document.getElementById("ps-vidup").checked,
+              slowmodeSeconds: Math.max(0, Number(document.getElementById("ps-slow").value) || 0),
+              startingCoins: Math.max(0, Number(document.getElementById("ps-coins").value) || 500),
+              maxMessageLength: Math.max(200, Number(document.getElementById("ps-maxlen").value) || 2000)
+            };
+            await setDoc(doc(db, "settings", "platform"), nextSettings, { merge: true });
+            await writeAdminAuditLog("Updated platform settings", JSON.stringify(nextSettings));
+            showToast("Platform settings saved!", "success");
+          };
+        }
+      };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       23. GLOBAL EVENT WIRING, KEYBOARD SHORTCUTS & SW INITIALIZATION
+    ------------------------------------------------------------------------- */
+    document.getElementById("rail-home-btn").onclick = () => navigate("home", "friends");
+    document.getElementById("rail-feed-btn").onclick = () => navigate("feed");
+    document.getElementById("rail-watch-btn").onclick = () => navigate("watch");
+    document.getElementById("rail-shop-btn").onclick = () => openShopModal("avatar");
+    document.getElementById("rail-discover-btn").onclick = () => navigate("discover");
+    document.getElementById("rail-add-server-btn").onclick = () => openCreateOrJoinServerModal();
+
+    document.getElementById("user-bar-profile").onclick = () => toggleStatusPopover();
+    document.getElementById("open-shop-mini-btn").onclick = () => openShopModal("avatar");
+    document.getElementById("open-admin-btn").onclick = () => openAdminPanelModal();
+    document.getElementById("header-admin-btn").onclick = () => openAdminPanelModal();
+    document.getElementById("open-settings-btn").onclick = () => openSettingsModal("profile");
+
+    document.getElementById("header-quick-switch-btn").onclick = () => openQuickSwitcherModal();
+    document.getElementById("header-notif-btn").onclick = () => openNotificationInboxModal("inbox");
+    document.getElementById("header-vip-btn").onclick = () => openShopModal("vip");
+
+    document.getElementById("toggle-right-panel-btn").onclick = () => {
+      state.rightPanelOpen = !state.rightPanelOpen;
+      renderRightPanel();
+    };
+
+    document.getElementById("mobile-menu-btn").onclick = () => openMobileDrawer();
+    document.getElementById("mobile-drawer-backdrop").onclick = () => closeMobileDrawer();
+    document.getElementById("mob-servers-btn").onclick = () => openMobileDrawer();
+    document.getElementById("mob-profile-btn").onclick = () => {
+      if (state.user) openUserProfileModal(state.user.uid);
+    };
+    document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+      btn.onclick = () => {
+        const dest = btn.dataset.mobNav;
+        if (dest === "friends") navigate("home", "friends");
+        else navigate(dest);
+      };
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (!state.user) return;
+        e.preventDefault();
+        openQuickSwitcherModal();
+      } else if (e.key === "Escape") {
+        document.getElementById("modal-root")?.classList.add("hidden");
+        document.getElementById("confirm-modal-root")?.classList.add("hidden");
+        document.getElementById("lightbox-root")?.classList.add("hidden");
+        document.getElementById("status-switcher-popover")?.classList.add("hidden");
+      }
+    });
+
+    initServiceWorkerAndNotifications();
+  </script>
+</body>
+</html>
