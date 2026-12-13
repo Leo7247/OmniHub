@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="obsidian" data-density="cozy" data-radius="standard">
+<html lang="en" data-theme="ash" data-density="cozy" data-radius="standard">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -22,17 +22,17 @@
 </head>
 <body class="bg-0 t-1 select-none">
 
-  <!-- AUTH SCREEN -->
-  <div id="auth-screen" class="fixed inset-0 z-40 bg-0 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-1 border b-strong rad-lg p-6 shadow-2xl space-y-5">
+  <!-- AUTH SCREEN (Fully Scrollable on Short Screens) -->
+  <div id="auth-screen" class="fixed inset-0 z-40 bg-0 scroll-y flex items-start sm:items-center justify-center p-4">
+    <div class="w-full max-w-md my-auto bg-1 border b-strong rad-lg p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-1.5">
         <div class="w-12 h-12 mx-auto rad-md flex items-center justify-center font-extrabold text-xl text-white shadow-lg" style="background:linear-gradient(135deg,#5865f2,#3b45c7);">O</div>
         <h1 class="text-xl font-extrabold t-1">OmniHub</h1>
-        <p id="auth-subtitle" class="text-xs t-3">Servers, messaging, VIP club, social feed, and video.</p>
+        <p id="auth-subtitle" class="text-xs t-3">Servers, messaging, VIP club, social feed, and Watch Hub.</p>
       </div>
 
       <button id="btn-google-login" type="button" class="w-full py-2.5 px-4 bg-2 hover:bg-3 border b-strong rad-sm text-xs font-semibold t-1 flex items-center justify-center gap-2 transition-colors">
-        <span>G</span>
+        <span class="font-bold">G</span>
         <span data-i18n="continue_google">Continue with Google</span>
       </button>
 
@@ -73,7 +73,7 @@
   </div>
 
   <!-- BANNED SCREEN -->
-  <div id="banned-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4">
+  <div id="banned-screen" class="hidden fixed inset-0 z-50 bg-0 scroll-y flex items-center justify-center p-4">
     <div class="max-w-sm w-full bg-1 border b-strong rad-lg p-6 text-center space-y-3">
       <div class="text-4xl">🚫</div>
       <h2 class="text-lg font-bold t-1" data-i18n="account_suspended">Account Suspended</h2>
@@ -82,69 +82,81 @@
     </div>
   </div>
 
-  <!-- MAIN APP SHELL -->
-  <div id="app-shell" class="hidden h-full w-full flex flex-col overflow-hidden">
+  <!-- MAIN DISCORD-GRADE APP SHELL -->
+  <div id="app-shell" class="hidden h-[100dvh] w-full flex flex-col overflow-hidden">
     <!-- Global Announcement Bar -->
     <div id="global-announcement" class="hidden px-4 py-1.5 text-xs font-medium flex items-center justify-between gap-2 shrink-0" style="background:var(--accent);color:#fff;">
       <span id="announcement-text" class="truncate"></span>
-      <button id="announcement-dismiss" class="text-white/80 hover:text-white text-xs font-bold">✕</button>
+      <button id="announcement-dismiss" class="text-white/80 hover:text-white text-xs font-bold shrink-0">✕</button>
     </div>
 
-    <div class="flex-1 flex min-h-0 overflow-hidden relative">
+    <div class="flex-1 flex min-h-0 min-w-0 overflow-hidden relative">
       <!-- Mobile Drawer Backdrop -->
       <div id="mobile-backdrop" class="hidden fixed inset-0 bg-black/60 z-20 md:hidden"></div>
 
-      <!-- 1. SERVER RAIL -->
-      <aside id="server-rail" class="w-[64px] bg-0 border-r b-hair flex flex-col items-center py-2.5 gap-2 overflow-y-auto shrink-0 z-30">
-        <button id="rail-home" title="Home & DMs" class="rail-pill active">O</button>
-        <button id="rail-vip-lounge" title="VIP Lounge" class="rail-pill vip-rail">👑</button>
-        <div class="w-7 h-px bg-white/10 my-0.5 shrink-0"></div>
-        <div id="rail-servers-list" class="flex flex-col items-center gap-2"></div>
-        <button id="rail-add-server" title="Create / Join Server" class="rail-pill text-lg">+</button>
+      <!-- 1. DISCORD SERVER RAIL -->
+      <aside id="server-rail" class="w-[70px] bg-0 flex flex-col items-center py-3 gap-2 scroll-y no-scrollbar shrink-0 z-30">
+        <div id="rail-home-wrap" class="rail-wrap is-active">
+          <span class="rail-indicator"></span>
+          <button id="rail-home" title="Home, Feed, Watch Hub & DMs" class="rail-pill text-base font-extrabold">O</button>
+        </div>
+        <div id="rail-vip-wrap" class="rail-wrap">
+          <span class="rail-indicator"></span>
+          <button id="rail-vip-lounge" title="VIP Golden Lounge" class="rail-pill vip-rail text-lg">👑</button>
+        </div>
+        <div class="w-8 h-[2px] rounded-full bg-white/10 my-0.5 shrink-0"></div>
+        <div id="rail-servers-list" class="w-full flex flex-col items-center gap-2"></div>
+        <div class="rail-wrap">
+          <span class="rail-indicator"></span>
+          <button id="rail-add-server" title="Create or Join Server" class="rail-pill add-rail text-xl">+</button>
+        </div>
       </aside>
 
-      <!-- 2. CONTEXT SIDEBAR + USER BAR -->
-      <aside id="left-sidebar" class="fixed md:static inset-y-0 left-[64px] w-60 bg-1 border-r b-hair flex flex-col shrink-0 z-30 -translate-x-[130%] md:translate-x-0 transition-transform duration-200">
-        <div id="sidebar-header" class="h-12 px-3.5 border-b b-hair flex items-center justify-between gap-2 shrink-0">
+      <!-- 2. CONTEXT SIDEBAR + USER DOCK -->
+      <aside id="left-sidebar" class="fixed md:static inset-y-0 left-[70px] w-60 bg-1 border-r b-hair flex flex-col min-h-0 shrink-0 z-30 -translate-x-[140%] md:translate-x-0 transition-transform duration-200 shadow-2xl md:shadow-none">
+        <div id="sidebar-header" class="h-12 px-3.5 border-b b-hair flex items-center justify-between gap-2 shrink-0 hover:bg-white/[0.02]">
           <span id="sidebar-title" class="text-sm font-bold t-1 truncate">OmniHub</span>
-          <div id="sidebar-header-actions" class="flex items-center gap-1"></div>
+          <div id="sidebar-header-actions" class="flex items-center gap-1 shrink-0"></div>
         </div>
 
-        <div id="sidebar-body" class="flex-1 overflow-y-auto p-2 space-y-1 select-text"></div>
+        <div id="sidebar-body" class="flex-1 min-h-0 scroll-y p-2 space-y-1 select-text"></div>
 
-        <!-- User Bar -->
-        <div id="user-bar" class="p-2 border-t b-hair bg-0/80 flex items-center justify-between gap-1.5 shrink-0"></div>
+        <!-- Discord-Style User Status Dock -->
+        <div id="user-bar" class="relative p-2 border-t b-hair bg-0/85 flex items-center justify-between gap-1 shrink-0"></div>
       </aside>
 
       <!-- 3. MAIN WORKSPACE -->
-      <main class="flex-1 flex flex-col min-w-0 bg-2">
+      <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-2">
         <!-- Workspace Top Header -->
-        <header class="h-12 px-3.5 border-b b-hair bg-1/70 flex items-center justify-between gap-2 shrink-0">
+        <header class="h-12 px-3.5 border-b b-hair bg-2 flex items-center justify-between gap-2 shrink-0 shadow-[0_1px_0_rgba(0,0,0,0.18)]">
           <div class="flex items-center gap-2 min-w-0">
-            <button id="mobile-menu-btn" class="md:hidden btn-ghost p-1.5 text-sm">☰</button>
-            <span id="main-header-icon" class="text-base shrink-0">#</span>
-            <div class="min-w-0">
+            <button id="mobile-menu-btn" class="md:hidden btn-ghost p-1.5 text-base shrink-0">☰</button>
+            <span id="main-header-icon" class="text-lg t-3 font-semibold shrink-0">#</span>
+            <div class="min-w-0 flex items-center gap-2.5">
               <h2 id="main-header-title" class="text-sm font-bold t-1 truncate">Home</h2>
-              <p id="main-header-sub" class="text-[10px] t-3 truncate hidden"></p>
+              <span id="main-header-div" class="hidden sm:inline w-px h-4 bg-white/15 shrink-0"></span>
+              <p id="main-header-sub" class="text-xs t-3 truncate hidden sm:block"></p>
             </div>
           </div>
           <div id="main-header-actions" class="flex items-center gap-1.5 shrink-0"></div>
         </header>
 
-        <!-- Dynamic Workspace Content -->
-        <div id="workspace-body" class="flex-1 flex flex-col min-h-0 overflow-hidden select-text"></div>
+        <!-- Dynamic Workspace Content (min-h-0 ensures inner scroll areas work on every OS) -->
+        <div id="workspace-body" class="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden select-text"></div>
       </main>
 
-      <!-- 4. RIGHT MEMBERS SIDEBAR (visible on Server/VIP views) -->
-      <aside id="members-sidebar" class="hidden xl:flex w-56 bg-1 border-l b-hair flex-col shrink-0 overflow-hidden">
-        <div class="h-12 px-3.5 border-b b-hair flex items-center text-xs font-bold uppercase tracking-wider t-3">Members</div>
-        <div id="members-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      <!-- 4. RIGHT MEMBERS SIDEBAR (Discord Roster) -->
+      <aside id="members-sidebar" class="hidden w-60 bg-1 border-l b-hair flex-col min-h-0 shrink-0">
+        <div class="h-12 px-3.5 border-b b-hair flex items-center justify-between text-[11px] font-bold uppercase tracking-wider t-3 shrink-0">
+          <span id="members-sidebar-title">Members</span>
+        </div>
+        <div id="members-list" class="flex-1 min-h-0 scroll-y p-2 space-y-0.5"></div>
       </aside>
     </div>
   </div>
 
-  <!-- MODAL OVERLAY -->
-  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3"></div>
+  <!-- SCROLLABLE MODAL OVERLAY (Never Cuts Off on Mobile/Small Screens) -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] scroll-y flex items-start sm:items-center justify-center p-3 sm:p-5"></div>
 
   <!-- TOAST CONTAINER -->
   <div id="toast-root" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
