@@ -1,0 +1,19 @@
+{
+  "name": "OmniHub",
+  "short_name": "OmniHub",
+  "description": "Servers, messaging, VIP lounge, social feed, and Watch Hub.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0c0e",
+  "theme_color": "#5865f2",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
