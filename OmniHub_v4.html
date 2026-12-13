@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian" data-density="cozy" data-radius="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OmniHub" />
+  <meta name="application-name" content="OmniHub" />
+  <meta name="theme-color" content="#0b0c0e" id="meta-theme-color" />
+  <title>OmniHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* =========================================================================
+       OMNIHUB v4 DESIGN SYSTEM — DISCORD x LINEAR x YOUTUBE + VIP LUXE TOKENS
+    ========================================================================= */
+    :root {
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --accent-subtle: rgba(88, 101, 242, 0.14);
+      --danger: #e5484d;
+      --danger-subtle: rgba(229, 72, 77, 0.14);
+      --success: #23a55a;
+      --warning: #f0b232;
+      --vip-gold: #fbbf24;
+      --font-size: 14.5px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --msg-py: 5px;
+      --msg-group-mt: 14px;
+    }
+
+    /* Standard Themes */
+    [data-theme="obsidian"] {
+      --bg-0: #0b0c0e; --bg-1: #111317; --bg-2: #171a20; --bg-3: #1e222a;
+      --bg-hover: #242933; --bg-active: #2b313d;
+      --border: #262a34; --border-strong: #353b48;
+      --text-1: #f2f3f5; --text-2: #a1a7b5; --text-3: #6e7585;
+    }
+    [data-theme="ash"] {
+      --bg-0: #1e1f22; --bg-1: #2b2d31; --bg-2: #313338; --bg-3: #383a40;
+      --bg-hover: #3f4147; --bg-active: #45474f;
+      --border: #3b3d44; --border-strong: #4e5058;
+      --text-1: #f2f3f5; --text-2: #b5bac1; --text-3: #80848e;
+    }
+    [data-theme="oled"] {
+      --bg-0: #000000; --bg-1: #060608; --bg-2: #0a0a0d; --bg-3: #121217;
+      --bg-hover: #18181f; --bg-active: #202029;
+      --border: #1c1c24; --border-strong: #2c2c38;
+      --text-1: #f5f5f7; --text-2: #a1a1aa; --text-3: #71717a;
+    }
+    [data-theme="nord"] {
+      --bg-0: #1d222b; --bg-1: #242933; --bg-2: #2e3440; --bg-3: #3b4252;
+      --bg-hover: #434c5e; --bg-active: #4c566a;
+      --border: #3b4252; --border-strong: #4c566a;
+      --text-1: #eceff4; --text-2: #d8dee9; --text-3: #8892a4;
+    }
+    [data-theme="daylight"] {
+      --bg-0: #e8eaed; --bg-1: #f3f4f6; --bg-2: #ffffff; --bg-3: #f7f8fa;
+      --bg-hover: #eceef2; --bg-active: #e2e5eb;
+      --border: #e1e4e8; --border-strong: #cdd2da;
+      --text-1: #111317; --text-2: #4b5563; --text-3: #6b7280;
+    }
+
+    /* VIP Exclusive Themes */
+    [data-theme="royal-gold"] {
+      --bg-0: #0c0a06; --bg-1: #14110a; --bg-2: #1b170e; --bg-3: #251f13;
+      --bg-hover: #2e2718; --bg-active: #3a311d;
+      --border: #3d321b; --border-strong: #695328;
+      --text-1: #fef9e7; --text-2: #d9c598; --text-3: #968158;
+    }
+    [data-theme="cyber-velvet"] {
+      --bg-0: #0b0714; --bg-1: #120c21; --bg-2: #19112c; --bg-3: #23183d;
+      --bg-hover: #2d1f4f; --bg-active: #382763;
+      --border: #312154; --border-strong: #533a8a;
+      --text-1: #f5f0ff; --text-2: #c4b5e6; --text-3: #8373ad;
+    }
+    [data-theme="rose-luxe"] {
+      --bg-0: #12090d; --bg-1: #1b0e14; --bg-2: #24131b; --bg-3: #301a24;
+      --bg-hover: #3d212e; --bg-active: #4a2838;
+      --border: #422231; --border-strong: #733c56;
+      --text-1: #fff0f5; --text-2: #e0b4c6; --text-3: #9c6e82;
+    }
+
+    /* Density & Corner Radius */
+    [data-density="cozy"] { --msg-py: 5px; --msg-group-mt: 14px; }
+    [data-density="compact"] { --msg-py: 2px; --msg-group-mt: 5px; }
+    [data-radius="sharp"] { --radius-sm: 3px; --radius-md: 5px; --radius-lg: 7px; }
+    [data-radius="standard"] { --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; }
+    [data-radius="rounded"] { --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: var(--font-size);
+      background-color: var(--bg-2);
+      color: var(--text-1);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+    .bg-0 { background-color: var(--bg-0); }
+    .bg-1 { background-color: var(--bg-1); }
+    .bg-2 { background-color: var(--bg-2); }
+    .bg-3 { background-color: var(--bg-3); }
+    .b-hair { border-color: var(--border); }
+    .b-strong { border-color: var(--border-strong); }
+    .t-1 { color: var(--text-1); }
+    .t-2 { color: var(--text-2); }
+    .t-3 { color: var(--text-3); }
+    .rad-sm { border-radius: var(--radius-sm); }
+    .rad-md { border-radius: var(--radius-md); }
+    .rad-lg { border-radius: var(--radius-lg); }
+
+    .btn-accent {
+      background-color: var(--accent); color: #ffffff;
+      border-radius: var(--radius-sm);
+      transition: background-color 150ms ease, opacity 150ms ease;
+    }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+    .btn-accent:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-vip {
+      background: linear-gradient(135deg, #f59e0b 0%, #eab308 45%, #fde047 100%);
+      color: #1a1204; font-weight: 700;
+      border-radius: var(--radius-sm);
+      transition: filter 150ms ease, transform 120ms ease;
+    }
+    .btn-vip:hover { filter: brightness(1.08); }
+
+    .btn-ghost {
+      color: var(--text-2); border-radius: var(--radius-sm);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .btn-ghost:hover { background-color: var(--bg-hover); color: var(--text-1); }
+
+    .btn-danger {
+      background-color: var(--danger); color: #ffffff;
+      border-radius: var(--radius-sm);
+      transition: opacity 150ms ease;
+    }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .input-field {
+      background-color: var(--bg-0); border: 1px solid var(--border);
+      color: var(--text-1); border-radius: var(--radius-sm);
+      outline: none; transition: border-color 150ms ease;
+    }
+    .input-field:focus { border-color: var(--accent); }
+    .input-field::placeholder { color: var(--text-3); }
+
+    .nav-item {
+      color: var(--text-2); border-radius: var(--radius-sm);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    .nav-item:hover { background-color: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active { background-color: var(--bg-active); color: var(--text-1); font-weight: 500; }
+
+    /* Server Rail */
+    .rail-btn {
+      position: relative; width: 44px; height: 44px; border-radius: 50%;
+      background-color: var(--bg-2); color: var(--text-1);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: border-radius 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .rail-btn:hover, .rail-btn.active {
+      border-radius: var(--radius-md); background-color: var(--accent); color: #ffffff;
+    }
+    .rail-pill {
+      position: absolute; left: -12px; width: 4px; height: 0;
+      border-radius: 0 4px 4px 0; background-color: var(--text-1);
+      transition: height 150ms ease;
+    }
+    .rail-btn:hover .rail-pill { height: 18px; }
+    .rail-btn.active .rail-pill { height: 32px; }
+
+    /* Status Dots */
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 2px solid var(--bg-1); display: inline-block;
+    }
+    .st-online { background-color: #23a55a; }
+    .st-idle { background-color: #f0b232; }
+    .st-dnd { background-color: #e5484d; }
+    .st-invisible, .st-offline { background-color: #6e7585; }
+
+    /* Message Rows & Grouping */
+    .msg-row {
+      position: relative; padding: var(--msg-py) 16px;
+      transition: background-color 100ms ease;
+    }
+    .msg-row.msg-group-start { margin-top: var(--msg-group-mt); }
+    .msg-row:hover { background-color: var(--bg-hover); }
+    .msg-row:hover .msg-toolbar { opacity: 1; pointer-events: auto; }
+    .msg-row:hover .msg-compact-time { opacity: 1; }
+    .msg-compact-time { opacity: 0; transition: opacity 100ms ease; }
+    .msg-toolbar {
+      opacity: 0; pointer-events: none; position: absolute;
+      top: -14px; right: 16px; display: flex; align-items: center; gap: 2px;
+      background-color: var(--bg-3); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 2px; z-index: 15;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: opacity 120ms ease;
+    }
+
+    /* Markdown-Lite */
+    .md-inline-code {
+      background-color: var(--bg-0); border: 1px solid var(--border);
+      border-radius: 4px; padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .md-code-block {
+      background-color: var(--bg-0); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px; margin: 6px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em; overflow-x: auto; white-space: pre;
+    }
+
+    .backdrop { background-color: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
+
+    @media (max-width: 767px) {
+      #left-drawer {
+        position: fixed; inset: 0 auto 56px 0; z-index: 40;
+        transform: translateX(-100%); transition: transform 180ms ease;
+      }
+      #left-drawer.open { transform: translateX(0); }
+    }
+
+    .ch-row .ch-gear { opacity: 0; transition: opacity 120ms ease; }
+    .ch-row:hover .ch-gear { opacity: 1; }
+    .voice-speaking { box-shadow: 0 0 0 2px #23a55a; }
+    .poll-bar { transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .role-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500;
+      background-color: var(--bg-3); border: 1px solid var(--border);
+    }
+    .role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* =========================================================================
+       RARITY TIER STYLES
+    ========================================================================= */
+    .rarity-common    { color: #94a3b8; border-color: rgba(148,163,184,0.35); background: rgba(148,163,184,0.10); }
+    .rarity-rare      { color: #38bdf8; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.12); }
+    .rarity-epic      { color: #c084fc; border-color: rgba(192,132,252,0.50); background: rgba(192,132,252,0.14); }
+    .rarity-legendary { color: #fbbf24; border-color: rgba(251,191,36,0.55); background: rgba(251,191,36,0.14); }
+    .rarity-mythic    { color: #fb7185; border-color: rgba(251,113,133,0.65); background: linear-gradient(90deg, rgba(244,63,94,0.18), rgba(168,85,247,0.18), rgba(251,191,36,0.18)); }
+    .rarity-vip       { color: #fde047; border-color: rgba(250,204,21,0.75); background: linear-gradient(90deg, rgba(234,179,8,0.22), rgba(245,158,11,0.16)); }
+
+    /* =========================================================================
+       ANIMATED AVATAR FRAMES, BANNER EFFECTS, NAMEPLATES & CHAT FLAIRS
+    ========================================================================= */
+    @keyframes decoSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes decoSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes decoPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes effectFloat { 0%, 100% { transform: translateY(0px); opacity: 0.78; } 50% { transform: translateY(-6px); opacity: 1; } }
+    @keyframes shimmerMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes emberRise { 0% { background-position: 0 0, 12px 24px; } 100% { background-position: 0 -48px, 12px -24px; } }
+    @keyframes matrixFall { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
+
+    .av-deco-wrap {
+      position: relative; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .av-deco-ring {
+      position: absolute; inset: -4px; border-radius: 9999px;
+      pointer-events: none; z-index: 2;
+    }
+
+    /* 14 Avatar Frame Decorations */
+    .deco-cyber-halo {
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), inset 0 0 6px rgba(56, 189, 248, 0.45);
+    }
+    .deco-frost-crystal {
+      border: 2.5px solid #67e8f9;
+      box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.35), inset 0 0 6px rgba(165, 243, 252, 0.5);
+      animation: decoPulse 3.2s ease-in-out infinite;
+    }
+    .deco-sakura-bloom {
+      border: 2.5px solid #f472b6;
+      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.28);
+      animation: decoPulse 3s ease-in-out infinite;
+    }
+    .deco-emerald-circuit {
+      border: 2.5px double #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+    }
+    .deco-solar-flare {
+      border: 2.5px dashed #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+      animation: decoSpin 14s linear infinite;
+    }
+    .deco-void-eclipse {
+      border: 2.5px solid #a855f7;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.55);
+      animation: decoPulse 2.6s ease-in-out infinite;
+    }
+    .deco-blood-moon {
+      border: 2.5px solid #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.65), inset 0 0 6px rgba(220, 38, 38, 0.5);
+      animation: decoPulse 2.2s ease-in-out infinite;
+    }
+    .deco-nebula-vortex {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #6366f1, #a855f7, #ec4899, #38bdf8, #6366f1) border-box;
+      animation: decoSpin 6s linear infinite;
+    }
+    .deco-royal-crown {
+      border: 2.5px solid #eab308;
+      box-shadow: 0 0 8px rgba(234, 179, 8, 0.55);
+    }
+    .deco-prism-aura {
+      border: 2.5px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #5865f2, #ec4899, #f59e0b, #10b981, #5865f2) border-box;
+      animation: decoSpin 8s linear infinite;
+    }
+    .deco-celestial-dragon {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #fbbf24, #ef4444, #f97316, #fde047, #ef4444, #fbbf24) border-box;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.65);
+      animation: decoSpin 4.5s linear infinite;
+    }
+    .deco-singularity {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #000000, #a855f7, #38bdf8, #000000, #ec4899, #000000) border-box;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.75);
+      animation: decoSpinRev 3.8s linear infinite;
+    }
+    .deco-vip-diamond {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #e0f2fe, #38bdf8, #ffffff, #818cf8, #e0f2fe) border-box;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      animation: decoSpin 5s linear infinite;
+    }
+    .deco-vip-emperor {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #fde047, #f59e0b, #fffbeb, #eab308, #d97706, #fde047) border-box;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+      animation: decoSpin 4s linear infinite;
+    }
+
+    /* 10 Nameplate Styles */
+    .np-cyber    { color: #38bdf8 !important; font-weight: 700; }
+    .np-emerald  { color: #34d399 !important; font-weight: 700; }
+    .np-rose     { color: #fb7185 !important; font-weight: 700; }
+    .np-amethyst { color: #c084fc !important; font-weight: 700; }
+    .np-crimson  { color: #f87171 !important; font-weight: 700; }
+    .np-gold     { color: #fbbf24 !important; font-weight: 700; }
+    .np-sunset-grad {
+      background: linear-gradient(90deg, #f97316, #ec4899, #a855f7);
+      -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 800;
+    }
+    .np-aurora-grad {
+      background: linear-gradient(90deg, #34d399, #38bdf8, #818cf8);
+      -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 800;
+    }
+    .np-mythic-prism {
+      background: linear-gradient(90deg, #f43f5e, #fbbf24, #34d399, #38bdf8, #c084fc, #f43f5e);
+      background-size: 250% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 800;
+      animation: shimmerMove 4s linear infinite;
+    }
+    .np-vip-imperial {
+      background: linear-gradient(90deg, #fef08a, #f59e0b, #ffffff, #eab308, #fef08a);
+      background-size: 240% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent !important; font-weight: 800;
+      animation: shimmerMove 3.2s ease-in-out infinite;
+    }
+    .np-vip-custom {
+      -webkit-background-clip: text; background-clip: text; color: transparent !important;
+      font-weight: 800; background-size: 200% 100%;
+      animation: shimmerMove 4s ease-in-out infinite;
+    }
+
+    /* 10 Profile Banner Effects */
+    .pe-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .pe-starfield {
+      background-image: radial-gradient(rgba(255,255,255,0.72) 1px, transparent 1px),
+                        radial-gradient(rgba(255,255,255,0.42) 1px, transparent 1px);
+      background-size: 26px 26px, 17px 17px;
+      background-position: 0 0, 9px 11px;
+      animation: effectFloat 4s ease-in-out infinite;
+    }
+    .pe-sakura {
+      background-image: radial-gradient(#fbcfe8 2px, transparent 2px),
+                        radial-gradient(#f472b6 1.5px, transparent 1.5px);
+      background-size: 32px 32px, 22px 22px;
+      background-position: 0 0, 14px 10px;
+      animation: emberRise 5s linear infinite reverse;
+    }
+    .pe-confetti {
+      background-image: radial-gradient(#fbbf24 1.6px, transparent 1.6px),
+                        radial-gradient(#ec4899 1.6px, transparent 1.6px),
+                        radial-gradient(#38bdf8 1.6px, transparent 1.6px);
+      background-size: 28px 28px;
+      background-position: 0 0, 12px 14px, 20px 6px;
+      animation: effectFloat 3.4s ease-in-out infinite;
+    }
+    .pe-matrix {
+      background-image: repeating-linear-gradient(180deg, rgba(16,185,129,0.28) 0 2px, transparent 2px 10px),
+                        repeating-linear-gradient(90deg, rgba(16,185,129,0.14) 0 1px, transparent 1px 14px);
+      background-size: 100% 40px, 14px 100%;
+      animation: matrixFall 2.4s linear infinite;
+    }
+    .pe-aurora {
+      background-image: radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.5), transparent 55%),
+                        radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.5), transparent 55%);
+      animation: effectFloat 5s ease-in-out infinite;
+    }
+    .pe-embers {
+      background-image: radial-gradient(#f97316 1.8px, transparent 1.8px),
+                        radial-gradient(#fde047 1.3px, transparent 1.3px);
+      background-size: 28px 48px, 19px 36px;
+      animation: emberRise 3.5s linear infinite;
+    }
+    .pe-gold-shimmer {
+      background: linear-gradient(115deg, transparent 20%, rgba(253,224,71,0.35) 50%, transparent 80%);
+      background-size: 250% 100%;
+      animation: shimmerMove 3.2s ease-in-out infinite;
+    }
+    .pe-supernova {
+      background-image: radial-gradient(circle at 50% 50%, rgba(251,113,133,0.45), rgba(168,85,247,0.35) 40%, transparent 72%),
+                        radial-gradient(rgba(255,255,255,0.8) 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 24px 24px;
+      animation: decoPulse 3.6s ease-in-out infinite;
+    }
+    .pe-vip-diamond-dust {
+      background-image: radial-gradient(#ffffff 1.5px, transparent 1.5px),
+                        radial-gradient(#fde047 1.5px, transparent 1.5px),
+                        linear-gradient(120deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%);
+      background-size: 22px 22px, 31px 31px, 240% 100%;
+      background-position: 0 0, 11px 15px, 0% 50%;
+      animation: shimmerMove 3s linear infinite;
+    }
+
+    /* 6 Chat Message Flairs */
+    .flair-cobalt    { border-left: 3px solid #38bdf8; background: rgba(56, 189, 248, 0.05); }
+    .flair-sakura    { border-left: 3px solid #f472b6; background: rgba(244, 114, 182, 0.05); }
+    .flair-emerald   { border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.05); }
+    .flair-gold      { border-left: 3px solid #fbbf24; background: rgba(251, 191, 36, 0.07); }
+    .flair-mythic    { border-left: 3px solid #f43f5e; background: linear-gradient(90deg, rgba(244,63,94,0.11), rgba(168,85,247,0.06), transparent); }
+    .flair-vip-royal { border-left: 3px solid #fde047; background: linear-gradient(90deg, rgba(250,204,21,0.13), rgba(245,158,11,0.04), transparent); }
+
+    .ch-unread-pill {
+      position: absolute; left: -8px; width: 4px; height: 8px;
+      border-radius: 0 4px 4px 0; background-color: var(--text-1);
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- GLOBAL ANNOUNCEMENT BANNER -->
+  <div id="global-announcement" class="hidden w-full px-4 py-2 text-xs font-medium flex items-center justify-between border-b b-hair shrink-0" style="background-color: var(--accent-subtle); color: var(--text-1);">
+    <div class="flex items-center gap-2 min-w-0">
+      <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span id="global-announcement-text" class="truncate"></span>
+    </div>
+    <button id="dismiss-announcement" class="btn-ghost p-1 shrink-0" aria-label="Dismiss">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="fixed inset-0 z-50 bg-0 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-[420px] bg-1 border b-hair rad-lg p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rad-sm flex items-center justify-center font-bold text-white text-base" style="background-color: var(--accent);">O</div>
+          <div>
+            <h1 class="text-base font-bold t-1 leading-tight">OmniHub</h1>
+            <p class="text-xs t-3" data-i18n="auth_subtitle">Servers, messaging, social feed, and video.</p>
+          </div>
+        </div>
+        <select id="auth-lang-select" class="input-field px-2 py-1 text-xs">
+          <option value="en">English</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+
+      <button id="google-signin-btn" type="button" class="w-full bg-2 hover:bg-[var(--bg-hover)] border b-strong rad-sm py-2.5 px-4 text-sm font-medium t-1 flex items-center justify-center gap-2.5 transition-colors mb-5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg>
+        <span data-i18n="continue_google">Continue with Google</span>
+      </button>
+
+      <div class="flex items-center gap-3 mb-5">
+        <div class="h-px flex-1 bg-[var(--border)]"></div>
+        <span class="text-[11px] uppercase tracking-wider t-3" data-i18n="or_email">or with email</span>
+        <div class="h-px flex-1 bg-[var(--border)]"></div>
+      </div>
+
+      <div class="flex border-b b-hair mb-4">
+        <button id="tab-login" type="button" class="flex-1 pb-2.5 text-sm font-medium border-b-2 transition-colors" style="border-color: var(--accent); color: var(--text-1);" data-i18n="sign_in">Sign In</button>
+        <button id="tab-register" type="button" class="flex-1 pb-2.5 text-sm font-medium border-b-2 border-transparent t-3 transition-colors" data-i18n="create_account">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1" data-i18n="email">Email</label>
+          <input id="auth-email" type="email" required placeholder="name@example.com" class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1" data-i18n="password">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+        <div id="auth-error" class="hidden text-xs px-3 py-2 rad-sm border" style="background-color: var(--danger-subtle); border-color: rgba(229,72,77,0.35); color: #f87171;"></div>
+        <button id="auth-submit" type="submit" class="w-full btn-accent py-2.5 text-sm font-semibold" data-i18n="sign_in">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3-STEP ONBOARDING WIZARD -->
+  <div id="onboarding-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-1 border b-hair rad-lg p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-lg font-bold t-1" data-i18n="welcome_omnihub">Welcome to OmniHub</h2>
+          <p id="ob-step-label" class="text-xs t-3">Step 1 of 3 — Identity</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="ob-dot-1" class="w-6 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+          <span id="ob-dot-2" class="w-6 h-1.5 rounded-full bg-3"></span>
+          <span id="ob-dot-3" class="w-6 h-1.5 rounded-full bg-3"></span>
+        </div>
+      </div>
+
+      <div id="ob-step-1" class="space-y-4">
+        <div class="flex items-center gap-4">
+          <img id="ob-avatar-preview" src="" alt="" class="w-16 h-16 rounded-full object-cover border b-strong bg-3 shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap gap-2">
+              <label class="btn-accent px-3 py-1.5 text-xs font-medium cursor-pointer">
+                Upload Avatar
+                <input id="ob-avatar-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="ob-avatar-url" type="url" placeholder="Or paste image URL..." class="flex-1 min-w-[140px] input-field px-2.5 py-1 text-xs" />
+            </div>
+            <p class="text-[11px] t-3">PNG, JPG, WebP, or GIF.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1" data-i18n="display_name">Display Name</label>
+            <input id="ob-displayname" type="text" placeholder="Alex Mercer" class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1" data-i18n="username">Username</label>
+            <input id="ob-username" type="text" placeholder="alexmercer" class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1.5">Profile Banner Color</label>
+          <div id="ob-banner-colors" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+      </div>
+
+      <div id="ob-step-2" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1">Bio</label>
+          <textarea id="ob-bio" rows="3" placeholder="Tell people a bit about yourself..." class="w-full input-field px-3 py-2 text-sm resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Online Status</label>
+            <select id="ob-status" class="w-full input-field px-3 py-2 text-sm">
+              <option value="online">Online</option>
+              <option value="idle">Idle</option>
+              <option value="dnd">Do Not Disturb</option>
+              <option value="invisible">Invisible</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1" data-i18n="language">Language</label>
+            <select id="ob-lang" class="w-full input-field px-3 py-2 text-sm">
+              <option value="en">English</option>
+              <option value="zh-TW">繁體中文</option>
+              <option value="zh-CN">简体中文</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="es">Español</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1">Custom Status</label>
+          <input id="ob-customstatus" type="text" placeholder="Building something cool..." class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div id="ob-step-3" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-medium t-2 mb-2" data-i18n="theme">Choose Theme</label>
+          <div id="ob-theme-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-2">Interests (Optional)</label>
+          <div id="ob-interests" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-6 pt-4 border-t b-hair">
+        <button id="ob-back-btn" type="button" class="invisible btn-ghost border b-hair px-4 py-2 text-xs font-medium">Back</button>
+        <button id="ob-next-btn" type="button" class="btn-accent px-5 py-2 text-xs font-semibold">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANNED LOCKOUT SCREEN -->
+  <div id="banned-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-1 border b-hair rad-lg p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--danger-subtle); color: var(--danger);">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+      </div>
+      <h2 class="text-lg font-bold t-1" data-i18n="account_suspended">Account Suspended</h2>
+      <p class="text-sm t-2" data-i18n="account_suspended_desc">Your account has been suspended by an OmniHub administrator.</p>
+      <button id="banned-logout-btn" class="btn-ghost border b-hair px-4 py-2 text-xs font-medium" data-i18n="sign_out">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAINTENANCE LOCKOUT SCREEN -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-1 border b-hair rad-lg p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--accent-subtle); color: var(--warning);">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2 class="text-lg font-bold t-1">Scheduled Maintenance</h2>
+      <p class="text-sm t-2">OmniHub is currently in maintenance mode. Please check back shortly.</p>
+      <button id="maint-logout-btn" class="btn-ghost border b-hair px-4 py-2 text-xs font-medium" data-i18n="sign_out">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden h-full w-full flex flex-col min-h-0">
+    <div class="flex-1 flex min-h-0 relative">
+
+      <div id="mobile-drawer-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 md:hidden"></div>
+
+      <!-- LEFT DRAWER: 68px Rail + 248px Secondary Navigation Sidebar -->
+      <div id="left-drawer" class="flex h-full shrink-0">
+        <!-- 1. Left Server/App Rail (68px) -->
+        <aside class="w-[68px] bg-0 border-r b-hair flex flex-col items-center py-3 gap-2 overflow-y-auto shrink-0">
+          <button id="rail-home-btn" class="rail-btn active" title="Home & DMs">
+            <span class="rail-pill"></span>
+            <span class="font-bold text-base">O</span>
+          </button>
+          <button id="rail-feed-btn" class="rail-btn" title="Social Feed">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          </button>
+          <button id="rail-watch-btn" class="rail-btn" title="Watch Hub">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+          </button>
+          <button id="rail-shop-btn" class="rail-btn" title="Rare Cosmetics & Decoration Shop" style="color: #fbbf24;">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </button>
+          <button id="rail-vip-btn" class="rail-btn" title="VIP Club, Quests & Lucky Vault Spin" style="color: #fde047;">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+          </button>
+          <button id="rail-lb-btn" class="rail-btn" title="Global Leaderboard" style="color: #38bdf8;">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </button>
+          <button id="rail-bookmarks-btn" class="rail-btn" title="Saved / Bookmarked Messages" style="color: #c084fc;">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          </button>
+
+          <div class="w-8 h-px bg-[var(--border)] my-0.5 shrink-0"></div>
+
+          <div id="server-rail-list" class="flex flex-col items-center gap-2.5 w-full"></div>
+
+          <button id="rail-add-server-btn" class="rail-btn" title="Create or Join Server" style="color: var(--success);">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </aside>
+
+        <!-- 2. Secondary Navigation Sidebar (248px) -->
+        <aside class="w-[248px] bg-1 border-r b-hair flex flex-col h-full shrink-0">
+          <div id="sidebar-header" class="h-[52px] px-3.5 border-b b-hair flex items-center justify-between gap-2 shrink-0 relative">
+            <span id="sidebar-title" class="font-semibold text-sm t-1 truncate">OmniHub</span>
+            <div id="sidebar-header-actions" class="flex items-center gap-1 shrink-0"></div>
+          </div>
+
+          <div id="sidebar-content" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+
+          <div id="voice-dock" class="hidden border-t b-hair bg-0 px-2.5 py-2 shrink-0"></div>
+
+          <div id="status-switcher-popover" class="hidden mx-2 mb-1.5 p-2.5 bg-2 border b-strong rad-md shadow-2xl space-y-2 z-30"></div>
+
+          <div class="h-[56px] px-2.5 border-t b-hair bg-0 flex items-center justify-between gap-1 shrink-0">
+            <button id="user-bar-profile" class="flex items-center gap-2 min-w-0 flex-1 p-1 rad-sm btn-ghost text-left" title="Set Status, Notifications & Profile">
+              <div id="me-avatar-wrap" class="av-deco-wrap shrink-0">
+                <img id="me-avatar" src="" alt="" class="w-8 h-8 rounded-full object-cover bg-3" />
+                <span id="me-deco-ring" class="av-deco-ring hidden"></span>
+                <span id="me-status-dot" class="status-dot st-online absolute -bottom-0.5 -right-0.5 z-10"></span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <div id="me-displayname" class="text-xs font-semibold t-1 truncate">User</div>
+                  <span id="me-vip-pill" class="hidden text-[9px] px-1 rounded font-extrabold shrink-0" style="background:rgba(250,204,21,0.22);color:#fde047;">VIP</span>
+                </div>
+                <div id="me-customstatus" class="text-[11px] t-3 truncate">Online</div>
+              </div>
+            </button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button id="open-shop-mini-btn" type="button" class="btn-ghost px-1.5 py-1 text-[11px] font-semibold flex items-center gap-1" title="OmniCoins, VIP & Shop" style="color: #fbbf24;">
+                <span>🪙</span>
+                <span id="me-coins-badge">0</span>
+              </button>
+              <button id="open-admin-btn" type="button" class="hidden btn-ghost p-1.5" title="Developer Admin Panel" style="color: var(--warning);">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </button>
+              <button id="open-settings-btn" type="button" class="btn-ghost p-1.5" title="Settings">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 3. MAIN CONTENT AREA -->
+      <main class="flex-1 flex flex-col min-w-0 bg-2 h-full">
+        <header class="h-[52px] px-3 sm:px-4 border-b b-hair flex items-center justify-between gap-2 shrink-0 bg-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="mobile-menu-btn" class="md:hidden btn-ghost p-1.5" aria-label="Menu">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div id="main-header-icon" class="t-3 shrink-0 flex items-center"></div>
+            <h2 id="main-header-title" class="font-semibold text-sm t-1 truncate">Friends</h2>
+            <span id="main-header-subtitle" class="hidden sm:inline text-xs t-3 truncate"></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div id="main-header-actions" class="flex items-center gap-1.5"></div>
+            <button id="header-vip-btn" type="button" class="btn-ghost px-2 py-1 text-xs font-semibold inline-flex items-center gap-1 border b-hair" style="color: #fde047;" title="VIP Club & Quests">
+              <span>👑</span>
+              <span class="hidden sm:inline">VIP</span>
+            </button>
+            <button id="header-admin-btn" type="button" class="hidden btn-ghost px-2 py-1 text-xs font-semibold items-center gap-1 border b-hair" style="color: var(--warning);" title="Developer Admin Panel">
+              <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="hidden sm:inline">Admin</span>
+            </button>
+            <button id="toggle-right-panel-btn" class="hidden lg:inline-flex btn-ghost p-1.5" title="Toggle Right Sidebar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="flex-1 flex min-h-0 relative">
+          <div id="main-view" class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden"></div>
+          <aside id="right-panel" class="hidden lg:flex w-[248px] bg-1 border-l b-hair flex-col shrink-0 overflow-y-auto p-3"></aside>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar -->
+    <nav class="md:hidden h-[56px] bg-0 border-t b-hair flex items-center justify-around px-1 shrink-0 z-30" style="padding-bottom: env(safe-area-inset-bottom);">
+      <button data-mob-nav="friends" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="nav_home">Home</span>
+      </button>
+      <button id="mob-servers-btn" class="flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span data-i18n="servers">Servers</span>
+      </button>
+      <button data-mob-nav="feed" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+        <span data-i18n="nav_feed">Feed</span>
+      </button>
+      <button data-mob-nav="watch" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        <span data-i18n="nav_watch">Watch</span>
+      </button>
+      <button id="mob-vip-btn" class="flex flex-col items-center gap-0.5 text-[10px] p-1.5" style="color:#fde047;">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        <span>VIP</span>
+      </button>
+      <button id="mob-profile-btn" class="flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="profile">Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODALS, LIGHTBOX & TOASTS -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4"></div>
+  <div id="confirm-modal-root" class="hidden fixed inset-0 z-[60] backdrop flex items-center justify-center p-4"></div>
+  <div id="lightbox-root" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <button id="lightbox-close" class="absolute top-4 right-4 text-white/80 hover:text-white p-2 rad-sm bg-white/10">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[90vh] rad-md object-contain" />
+  </div>
+  <div id="toast-root" class="fixed bottom-16 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- PWA MANIFEST & APPLE TOUCH ICON BOOTSTRAP (Enables iOS/iPadOS/macOS/Windows Web Push & Standalone Mode) -->
+  <script>
+    (function bootstrapCrossOsPwa() {
+      try {
+        function makePngIcon(size) {
+          const c = document.createElement("canvas");
+          c.width = size; c.height = size;
+          const ctx = c.getContext("2d");
+          const r = size * 0.22;
+          ctx.fillStyle = "#5865f2";
+          ctx.beginPath();
+          ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r); ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 " + Math.round(size * 0.56) + "px Inter, -apple-system, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("O", size / 2, size / 2 + size * 0.03);
+          return c.toDataURL("image/png");
+        }
+        const icon180 = makePngIcon(180);
+        const icon192 = makePngIcon(192);
+        const icon512 = makePngIcon(512);
+
+        const appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = icon180;
+        document.head.appendChild(appleIcon);
+
+        const manifestObj = {
+          name: "OmniHub",
+          short_name: "OmniHub",
+          description: "Servers, real-time messaging, social feed, watch hub, and VIP club.",
+          start_url: location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#0b0c0e",
+          theme_color: "#5865f2",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- PART 2: MAIN APPLICATION ENGINE -->
+  <script type="module" src="./omnihub_app.js"></script>
+</body>
+</html>
