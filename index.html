@@ -960,3 +960,1699 @@
     <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[90vh] rad-md object-contain" />
   </div>
   <div id="toast-root" class="fixed bottom-16 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- =========================================================================
+       OMNIHUB CORE ENGINE — PART 2 OF 3
+       Firebase, i18n, 44+ Cosmetics & VIP Catalog, Cross-OS Notifications,
+       Auth/Onboarding, Profile Popover + Coin Tipping, & Real-Time Messaging
+  ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
+      collection, query, where, orderBy, limit, onSnapshot,
+      serverTimestamp, increment, arrayUnion, arrayRemove, getDocs, writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    /* -------------------------------------------------------------------------
+       1. FIREBASE CONFIGURATION & INITIALIZATION
+       Replace placeholders with your Firebase project's web config.
+    ------------------------------------------------------------------------- */
+    const FIREBASE_CONFIG = window.__OMNIHUB_FIREBASE_CONFIG__ || {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const ADMIN_EMAILS = ["leolam6367@gmail.com", "ianyfeature@gmail.com"];
+    const VIP_COST = 50000;
+    const DAILY_BASE_COINS = 250;
+
+    /* -------------------------------------------------------------------------
+       2. MULTI-LANGUAGE DICTIONARY (i18n)
+    ------------------------------------------------------------------------- */
+    const I18N = {
+      en: {
+        auth_subtitle: "Servers, messaging, social feed, and video.",
+        continue_google: "Continue with Google",
+        or_email: "or with email",
+        sign_in: "Sign In",
+        create_account: "Create Account",
+        email: "Email",
+        password: "Password",
+        welcome_omnihub: "Welcome to OmniHub",
+        display_name: "Display Name",
+        username: "Username",
+        language: "Language",
+        theme: "Choose Theme",
+        account_suspended: "Account Suspended",
+        account_suspended_desc: "Your account has been suspended by an OmniHub administrator.",
+        sign_out: "Sign Out",
+        nav_home: "Home",
+        servers: "Servers",
+        nav_feed: "Feed",
+        nav_watch: "Watch",
+        profile: "Profile",
+        friends: "Friends",
+        direct_messages: "Direct Messages",
+        shop: "Cosmetics & VIP Shop",
+        settings: "Settings"
+      },
+      "zh-TW": {
+        auth_subtitle: "伺服器、即時通訊、動態牆與影音中心。",
+        continue_google: "使用 Google 繼續",
+        or_email: "或使用電子郵件",
+        sign_in: "登入",
+        create_account: "建立帳號",
+        email: "電子郵件",
+        password: "密碼",
+        welcome_omnihub: "歡迎來到 OmniHub",
+        display_name: "顯示名稱",
+        username: "使用者名稱",
+        language: "語言",
+        theme: "選擇主題",
+        account_suspended: "帳號已被停權",
+        account_suspended_desc: "您的帳號已被 OmniHub 管理員停權。",
+        sign_out: "登出",
+        nav_home: "首頁",
+        servers: "伺服器",
+        nav_feed: "動態",
+        nav_watch: "影音",
+        profile: "個人",
+        friends: "好友",
+        direct_messages: "私人訊息",
+        shop: "造型與 VIP 商店",
+        settings: "設定"
+      },
+      "zh-CN": {
+        auth_subtitle: "服务器、即时通讯、动态流与视频中心。",
+        continue_google: "使用 Google 继续",
+        or_email: "或使用电子邮箱",
+        sign_in: "登录",
+        create_account: "创建账号",
+        email: "电子邮箱",
+        password: "密码",
+        welcome_omnihub: "欢迎来到 OmniHub",
+        display_name: "显示名称",
+        username: "用户名",
+        language: "语言",
+        theme: "选择主题",
+        account_suspended: "账号已封禁",
+        account_suspended_desc: "您的账号已被 OmniHub 管理员封禁。",
+        sign_out: "退出登录",
+        nav_home: "首页",
+        servers: "服务器",
+        nav_feed: "动态",
+        nav_watch: "视频",
+        profile: "我的",
+        friends: "好友",
+        direct_messages: "私信",
+        shop: "装扮与 VIP 商店",
+        settings: "设置"
+      },
+      ja: {
+        auth_subtitle: "サーバー、チャット、フィード、動画ハブ。",
+        continue_google: "Google で続行",
+        or_email: "またはメールで",
+        sign_in: "ログイン",
+        create_account: "アカウント作成",
+        email: "メールアドレス",
+        password: "パスワード",
+        welcome_omnihub: "OmniHub へようこそ",
+        display_name: "表示名",
+        username: "ユーザー名",
+        language: "言語",
+        theme: "テーマ選択",
+        account_suspended: "アカウント停止中",
+        account_suspended_desc: "OmniHub 管理者によりアカウントが停止されました。",
+        sign_out: "ログアウト",
+        nav_home: "ホーム",
+        servers: "サーバー",
+        nav_feed: "フィード",
+        nav_watch: "動画",
+        profile: "プロフィール",
+        friends: "フレンド",
+        direct_messages: "ダイレクトメッセージ",
+        shop: "ショップ & VIP",
+        settings: "設定"
+      },
+      ko: {
+        auth_subtitle: "서버, 실시간 메시지, 피드 및 워치 허브.",
+        continue_google: "Google로 계속하기",
+        or_email: "또는 이메일로",
+        sign_in: "로그인",
+        create_account: "계정 만들기",
+        email: "이메일",
+        password: "비밀번호",
+        welcome_omnihub: "OmniHub에 오신 것을 환영합니다",
+        display_name: "표시 이름",
+        username: "사용자 이름",
+        language: "언어",
+        theme: "테마 선택",
+        account_suspended: "계정이 정지됨",
+        account_suspended_desc: "OmniHub 관리자에 의해 계정이 정지되었습니다.",
+        sign_out: "로그아웃",
+        nav_home: "홈",
+        servers: "서버",
+        nav_feed: "피드",
+        nav_watch: "워치",
+        profile: "프로필",
+        friends: "친구",
+        direct_messages: "다이렉트 메시지",
+        shop: "코스메틱 & VIP 상점",
+        settings: "설정"
+      },
+      es: {
+        auth_subtitle: "Servidores, mensajería, feed social y video.",
+        continue_google: "Continuar con Google",
+        or_email: "o con correo",
+        sign_in: "Iniciar sesión",
+        create_account: "Crear cuenta",
+        email: "Correo electrónico",
+        password: "Contraseña",
+        welcome_omnihub: "Bienvenido a OmniHub",
+        display_name: "Nombre visible",
+        username: "Usuario",
+        language: "Idioma",
+        theme: "Elegir tema",
+        account_suspended: "Cuenta suspendida",
+        account_suspended_desc: "Tu cuenta fue suspendida por un administrador de OmniHub.",
+        sign_out: "Cerrar sesión",
+        nav_home: "Inicio",
+        servers: "Servidores",
+        nav_feed: "Feed",
+        nav_watch: "Videos",
+        profile: "Perfil",
+        friends: "Amigos",
+        direct_messages: "Mensajes directos",
+        shop: "Tienda y VIP",
+        settings: "Ajustes"
+      }
+    };
+
+    function t(key) {
+      const lang = state.lang || "en";
+      return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    }
+
+    function applyI18n() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key) el.textContent = t(key);
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       3. 44-ITEM RARE / MYTHIC / VIP COSMETICS & VIP PERKS CATALOG
+    ------------------------------------------------------------------------- */
+    const RARITY_META = {
+      uncommon:  { label: "Uncommon",  cls: "rarity-uncommon",  order: 1 },
+      rare:      { label: "Rare",      cls: "rarity-rare",      order: 2 },
+      epic:      { label: "Epic",      cls: "rarity-epic",      order: 3 },
+      legendary: { label: "Legendary", cls: "rarity-legendary", order: 4 },
+      mythic:    { label: "Mythic",    cls: "rarity-mythic",    order: 5 },
+      vip:       { label: "VIP Only",  cls: "rarity-vip",       order: 6 }
+    };
+
+    const VIP_PERKS = [
+      { icon: "👑", title: "Exclusive Crown & Gold Highlight", desc: "VIP crown next to your name + subtle golden highlight on your chat messages." },
+      { icon: "🪙", title: "2x Daily OmniCoins & Chat Rewards", desc: "Double daily claim (500+ coins) and 2x coins earned from active chatting & posting." },
+      { icon: "✨", title: "VIP-Exclusive Cosmetics Unlocked", desc: "Instant free access to VIP Sovereign/Aether frames, Imperial/Nebula nameplates, and Cosmos banner effect." },
+      { icon: "🏷️", title: "20% Off All Shop Cosmetics", desc: "Automatic 20% discount across every Uncommon through Mythic item in the Cosmetics Shop." }
+    ];
+
+    const COSMETICS = [
+      // === AVATAR FRAMES (14) ===
+      { id: "deco-cyber-halo",         type: "deco", rarity: "uncommon",  price: 450,   name: "Cyber Halo",         desc: "Crisp cyan optic ring.", css: "deco-cyber-halo" },
+      { id: "deco-emerald-circuit",    type: "deco", rarity: "uncommon",  price: 500,   name: "Emerald Circuit",    desc: "Dual-line emerald trace.", css: "deco-emerald-circuit" },
+      { id: "deco-sakura-bloom",       type: "deco", rarity: "rare",      price: 900,   name: "Sakura Bloom",       desc: "Soft pulsing blossom halo.", css: "deco-sakura-bloom" },
+      { id: "deco-frost-crystal",      type: "deco", rarity: "rare",      price: 1100,  name: "Frost Crystal",      desc: "Glacial pulsing ice ring.", css: "deco-frost-crystal" },
+      { id: "deco-solar-flare",        type: "deco", rarity: "epic",      price: 1800,  name: "Solar Flare",        desc: "Rotating dashed corona.", css: "deco-solar-flare" },
+      { id: "deco-void-eclipse",       type: "deco", rarity: "epic",      price: 2200,  name: "Void Eclipse",       desc: "Amethyst pulse barrier.", css: "deco-void-eclipse" },
+      { id: "deco-celestial-orbit",    type: "deco", rarity: "epic",      price: 2400,  name: "Celestial Orbit",    desc: "Counter-rotating starlight dots.", css: "deco-celestial-orbit" },
+      { id: "deco-royal-crown",        type: "deco", rarity: "legendary", price: 3800,  name: "Royal Gold",         desc: "Regal gilded avatar rim.", css: "deco-royal-crown" },
+      { id: "deco-prism-aura",         type: "deco", rarity: "legendary", price: 4500,  name: "Prism Aura",         desc: "Full-spectrum spinning conic ring.", css: "deco-prism-aura" },
+      { id: "deco-obsidian-phoenix",   type: "deco", rarity: "legendary", price: 5200,  name: "Obsidian Phoenix",   desc: "Molten fire spinning bezel.", css: "deco-obsidian-phoenix" },
+      { id: "deco-dragon-emperor",     type: "deco", rarity: "mythic",    price: 8500,  name: "Dragon Emperor",     desc: "Imperial crimson-gold double aura.", css: "deco-dragon-emperor" },
+      { id: "deco-quantum-singularity",type: "deco", rarity: "mythic",    price: 11000, name: "Quantum Singularity",desc: "High-speed dimensional spectrum ring.", css: "deco-quantum-singularity" },
+      { id: "deco-vip-sovereign",      type: "deco", rarity: "vip",       price: 0,     vipOnly: true, name: "VIP Sovereign", desc: "Liquid gold rotating crown halo.", css: "deco-vip-sovereign" },
+      { id: "deco-vip-aether",         type: "deco", rarity: "vip",       price: 0,     vipOnly: true, name: "VIP Aether",    desc: "Iridescent prismatic royal orbit.", css: "deco-vip-aether" },
+
+      // === NAMEPLATES (11) ===
+      { id: "np-emerald",     type: "nameplate", rarity: "uncommon",  price: 400,   name: "Emerald Ink",    desc: "Sharp mint display name.", css: "np-emerald" },
+      { id: "np-cyber",       type: "nameplate", rarity: "uncommon",  price: 450,   name: "Cyber Sky",      desc: "Electric sky-blue text.", css: "np-cyber" },
+      { id: "np-rose",        type: "nameplate", rarity: "rare",      price: 800,   name: "Rose Quartz",    desc: "Warm rose nameplate.", css: "np-rose" },
+      { id: "np-crimson",     type: "nameplate", rarity: "rare",      price: 850,   name: "Crimson Pulse",  desc: "Bold ruby lettering.", css: "np-crimson" },
+      { id: "np-amethyst",    type: "nameplate", rarity: "epic",      price: 1400,  name: "Amethyst Glow",  desc: "Deep violet styling.", css: "np-amethyst" },
+      { id: "np-platinum",    type: "nameplate", rarity: "epic",      price: 1650,  name: "Platinum Chrome",desc: "Crisp spaced silver finish.", css: "np-platinum" },
+      { id: "np-gold",        type: "nameplate", rarity: "legendary", price: 2800,  name: "Bullion Gold",   desc: "Rich solid gold nameplate.", css: "np-gold" },
+      { id: "np-amber-flame", type: "nameplate", rarity: "mythic",    price: 6800,  name: "Amber Flame",    desc: "Animated molten gradient text.", css: "np-amber-flame" },
+      { id: "np-aurora-prism",type: "nameplate", rarity: "mythic",    price: 7500,  name: "Aurora Prism",   desc: "Animated sky-to-magenta shimmer.", css: "np-aurora-prism" },
+      { id: "np-vip-imperial",type: "nameplate", rarity: "vip",       price: 0,     vipOnly: true, name: "VIP Imperial Gold", desc: "Animated gleaming gold shimmer.", css: "np-vip-imperial" },
+      { id: "np-vip-nebula",  type: "nameplate", rarity: "vip",       price: 0,     vipOnly: true, name: "VIP Nebula Shift",  desc: "Animated cosmic rainbow shimmer.", css: "np-vip-nebula" },
+
+      // === PROFILE BANNER EFFECTS (9) ===
+      { id: "pe-grid",       type: "effect", rarity: "uncommon",  price: 550,  name: "Blueprint Grid",  desc: "Minimalist technical grid overlay.", css: "pe-grid" },
+      { id: "pe-starfield",  type: "effect", rarity: "rare",      price: 1000, name: "Deep Starfield",  desc: "Floating parallax starlight.", css: "pe-starfield" },
+      { id: "pe-sakura",     type: "effect", rarity: "rare",      price: 1200, name: "Sakura Petals",   desc: "Drifting pink blossom particles.", css: "pe-sakura" },
+      { id: "pe-confetti",   type: "effect", rarity: "epic",      price: 1750, name: "Festival Sparks", desc: "Lively multicolored sparks.", css: "pe-confetti" },
+      { id: "pe-matrix",     type: "effect", rarity: "epic",      price: 2100, name: "Emerald Code",    desc: "Digital rain vertical matrix.", css: "pe-matrix" },
+      { id: "pe-aurora",     type: "effect", rarity: "legendary", price: 3400, name: "Polar Aurora",    desc: "Drifting sky & violet aurora clouds.", css: "pe-aurora" },
+      { id: "pe-embers",     type: "effect", rarity: "legendary", price: 3900, name: "Phoenix Embers",  desc: "Rising volcanic ember sparks.", css: "pe-embers" },
+      { id: "pe-gold-dust",  type: "effect", rarity: "mythic",    price: 7200, name: "Imperial Stardust",desc: "Radiant golden constellation mist.", css: "pe-gold-dust" },
+      { id: "pe-vip-cosmos", type: "effect", rarity: "vip",       price: 0,    vipOnly: true, name: "VIP Infinite Cosmos", desc: "Deep-space nebula + gold starlight.", css: "pe-vip-cosmos" },
+
+      // === PROFILE BADGES (10) ===
+      { id: "badge-pioneer",  type: "badge", rarity: "uncommon",  price: 300,  name: "Early Pioneer",  desc: "Displayed next to your name.", icon: "🧭" },
+      { id: "badge-coder",    type: "badge", rarity: "uncommon",  price: 350,  name: "Code Architect", desc: "For builders & hackers.", icon: "⚡" },
+      { id: "badge-flame",    type: "badge", rarity: "rare",      price: 750,  name: "Streak Flame",   desc: "Always bringing the heat.", icon: "🔥" },
+      { id: "badge-crystal",  type: "badge", rarity: "rare",      price: 900,  name: "Prism Shard",    desc: "Crystalline collector crest.", icon: "💎" },
+      { id: "badge-katana",   type: "badge", rarity: "epic",      price: 1500, name: "Ronin Blade",    desc: "Sharp precision badge.", icon: "⚔️" },
+      { id: "badge-phoenix",  type: "badge", rarity: "epic",      price: 1850, name: "Solar Wing",     desc: "Reborn from the ashes.", icon: "🪶" },
+      { id: "badge-dragon",   type: "badge", rarity: "legendary", price: 3500, name: "Dragon Crest",   desc: "Ancient sovereign emblem.", icon: "🐉" },
+      { id: "badge-galaxy",   type: "badge", rarity: "mythic",    price: 6500, name: "Singularity",    desc: "Cosmic anomaly emblem.", icon: "🌌" },
+      { id: "badge-infinity", type: "badge", rarity: "mythic",    price: 8000, name: "Omniscient",     desc: "Ultra-rare collector icon.", icon: "♾️" },
+      { id: "badge-vip-star", type: "badge", rarity: "vip",       price: 0,    vipOnly: true, name: "VIP Luminary", desc: "Exclusive radiant VIP insignia.", icon: "🌟" }
+    ];
+
+    const BANNER_COLORS = ["#5865f2", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#8b5cf6", "#06b6d4", "#1f2937"];
+    const ACCENT_PRESETS = [
+      { name: "Blurple", hex: "#5865f2", hover: "#4752c4" },
+      { name: "Emerald", hex: "#10b981", hover: "#059669" },
+      { name: "Sky",     hex: "#0ea5e9", hover: "#0284c7" },
+      { name: "Amber",   hex: "#f59e0b", hover: "#d97706" },
+      { name: "Rose",    hex: "#f43f5e", hover: "#e11d48" },
+      { name: "Violet",  hex: "#8b5cf6", hover: "#7c3aed" }
+    ];
+    const INTEREST_TAGS = ["Gaming", "Coding", "Design", "Music", "Anime", "Tech", "Film", "Sports", "AI", "Photography"];
+
+    function getCosmeticById(id) {
+      return COSMETICS.find((c) => c.id === id) || null;
+    }
+
+    function getEffectivePrice(item, userObj = state.me) {
+      if (!item) return 0;
+      if (item.vipOnly) return 0;
+      return userObj?.isVip ? Math.floor(item.price * 0.8) : item.price;
+    }
+
+    function ownsCosmetic(item, userObj = state.me) {
+      if (!item || !userObj) return false;
+      if (item.vipOnly) return Boolean(userObj.isVip);
+      return Array.isArray(userObj.ownedCosmetics) && userObj.ownedCosmetics.includes(item.id);
+    }
+
+    function getRarityBadgeHtml(rarity) {
+      const m = RARITY_META[rarity] || RARITY_META.uncommon;
+      return `<span class="inline-flex items-center px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider border rounded ${m.cls}">${m.label}</span>`;
+    }
+
+    function defaultAvatar(name = "U") {
+      const ch = encodeURIComponent((name || "U").trim().charAt(0).toUpperCase() || "U");
+      return `https://placehold.co/128x128/2b313d/f2f3f5.png?text=${ch}`;
+    }
+
+    function renderAvatarHtml(userObj, sizeClass = "w-9 h-9", showStatus = true) {
+      const src = userObj?.avatar || defaultAvatar(userObj?.displayName || userObj?.username);
+      const deco = getCosmeticById(userObj?.equippedDeco);
+      const decoCls = deco ? deco.css : "";
+      const st = userObj?.status || "offline";
+      const stHtml = showStatus
+        ? `<span class="status-dot st-${esc(st)} absolute -bottom-0.5 -right-0.5 z-10"></span>`
+        : "";
+      return `
+        <div class="av-deco-wrap">
+          <img src="${esc(src)}" alt="" class="${sizeClass} rounded-full object-cover bg-3 shrink-0" />
+          ${decoCls ? `<span class="av-deco-ring ${decoCls}"></span>` : ""}
+          ${stHtml}
+        </div>
+      `;
+    }
+
+    function renderUsernameHtml(userObj, extraClass = "") {
+      const name = esc(userObj?.displayName || userObj?.username || "User");
+      const np = getCosmeticById(userObj?.equippedNameplate);
+      const badge = getCosmeticById(userObj?.equippedBadge);
+      const npCls = np ? np.css : "";
+      const vipHtml = userObj?.isVip ? `<span class="vip-pill ml-1">👑 VIP</span>` : "";
+      const adminHtml = userObj?.isAdmin ? `<span class="inline-flex items-center px-1 py-0.5 text-[9px] font-bold rounded ml-1" style="background:rgba(240,178,50,0.16);color:#f0b232;">ADMIN</span>` : "";
+      const badgeHtml = badge ? `<span class="ml-1 text-xs" title="${esc(badge.name)}">${badge.icon}</span>` : "";
+      return `<span class="inline-flex items-center flex-wrap gap-0.5 ${extraClass}"><span class="${npCls}">${name}</span>${badgeHtml}${vipHtml}${adminHtml}</span>`;
+    }
+
+    /* -------------------------------------------------------------------------
+       4. GLOBAL APPLICATION STATE & CORE UTILITIES
+    ------------------------------------------------------------------------- */
+    const state = {
+      authUser: null,
+      me: null,
+      usersMap: {},        // uid -> user doc
+      servers: [],         // all servers user joined or public
+      channelsByServer: {},// serverId -> channel[]
+      dms: [],             // user's DM threads
+      posts: [],
+      videos: [],
+      announcement: null,
+      maintenanceMode: false,
+
+      // Navigation
+      view: "friends",     // 'friends' | 'dm' | 'server' | 'feed' | 'watch' | 'shop'
+      friendsTab: "all",   // 'online' | 'all' | 'pending' | 'add'
+      activeServerId: null,
+      activeChannelId: null,
+      activeDmId: null,
+      shopCategory: "all", // 'all' | 'vip' | 'deco' | 'nameplate' | 'effect' | 'badge'
+      shopRarity: "all",
+      feedSort: "latest",
+      watchCategory: "All",
+      rightPanelOpen: true,
+      lang: localStorage.getItem("omnihub_lang") || "en",
+
+      // Messaging state
+      messages: [],
+      typingUsers: [],
+      replyingTo: null,
+      editingMsgId: null,
+      pendingAttachment: null,
+      showPinnedOnly: false,
+      msgSearchQuery: "",
+      unreadByTarget: {},  // targetKey -> count
+      lastCoinRewardAt: 0,
+
+      // Voice lounge state
+      voiceState: {
+        connected: false,
+        serverId: null,
+        channelId: null,
+        channelName: "",
+        muted: false,
+        deafened: false,
+        speaking: false,
+        stream: null,
+        meterTimer: null
+      },
+
+      // Notifications
+      swReg: null,
+      notifications: JSON.parse(localStorage.getItem("omnihub_notifs") || "[]"),
+      unreadNotifCount: 0,
+      notifPrefs: JSON.parse(localStorage.getItem("omnihub_notif_prefs") || JSON.stringify({
+        desktop: true,
+        sound: true,
+        dms: true,
+        mentions: true,
+        friends: true,
+        announcements: true
+      })),
+
+      // Firestore unsubscribers
+      unsubs: [],
+      msgUnsub: null,
+      typingUnsub: null,
+      dmWatchUnsubs: {},
+      initialLoadDone: {}
+    };
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (sameDay) return `Today at ${timeStr}`;
+      return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${timeStr}`;
+    }
+
+    function fmtShortTime(ts) {
+      if (!ts) return "";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function fmtNumber(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function renderMarkdown(raw = "") {
+      let s = esc(raw);
+      // Fenced code blocks
+      s = s.replace(/```([\s\S]*?)```/g, (_, code) => `<pre class="md-code-block">${code.trim()}</pre>`);
+      // Inline code
+      s = s.replace(/`([^`]+)`/g, `<code class="md-inline-code">$1</code>`);
+      // Bold, italic, strikethrough
+      s = s.replace(/\*\*(.+?)\*\*/g, `<strong>$1</strong>`);
+      s = s.replace(/\*(.+?)\*/g, `<em>$1</em>`);
+      s = s.replace(/~~(.+?)~~/g, `<del class="t-3">$1</del>`);
+      // Links
+      s = s.replace(/(https?:\/\/[^\s<]+)/g, `<a href="$1" target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--accent);">$1</a>`);
+      // @mentions
+      s = s.replace(/(^|\s)(@[a-zA-Z0-9_.-]+)/g, `$1<span class="md-mention">$2</span>`);
+      // Line breaks
+      return s.replace(/\n/g, "<br>");
+    }
+
+    function showToast(msg, type = "info") {
+      const root = $("#toast-root");
+      if (!root) return;
+      const el = document.createElement("div");
+      const border = type === "error" ? "border-red-500/50" : type === "success" ? "border-emerald-500/50" : "b-strong";
+      const icon = type === "error" ? "⚠️" : type === "success" ? "✅" : "💬";
+      el.className = `pointer-events-auto bg-3 border ${border} rad-md px-3.5 py-2.5 text-xs font-medium t-1 shadow-xl flex items-center gap-2 max-w-xs`;
+      el.innerHTML = `<span>${icon}</span><span class="leading-snug">${esc(msg)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 200ms ease";
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function openModal(html, maxWidth = "max-w-lg") {
+      const root = $("#modal-root");
+      root.innerHTML = `
+        <div class="w-full ${maxWidth} bg-1 border b-strong rad-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          ${html}
+        </div>
+      `;
+      root.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      const root = $("#modal-root");
+      root.classList.add("hidden");
+      root.innerHTML = "";
+    }
+
+    function openConfirmModal({ title, message, confirmText = "Confirm", danger = false, onConfirm }) {
+      const root = $("#confirm-modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg p-5 shadow-2xl space-y-4">
+          <div>
+            <h3 class="text-sm font-bold t-1">${esc(title)}</h3>
+            <p class="text-xs t-2 mt-1 leading-relaxed">${esc(message)}</p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="cfm-cancel" class="btn-ghost border b-hair px-3.5 py-1.5 text-xs font-medium">Cancel</button>
+            <button id="cfm-ok" class="${danger ? "btn-danger" : "btn-accent"} px-3.5 py-1.5 text-xs font-semibold">${esc(confirmText)}</button>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      $("#cfm-cancel", root).onclick = () => { root.classList.add("hidden"); root.innerHTML = ""; };
+      $("#cfm-ok", root).onclick = async () => {
+        root.classList.add("hidden");
+        root.innerHTML = "";
+        if (onConfirm) await onConfirm();
+      };
+    }
+
+    function openLightbox(url) {
+      if (!url) return;
+      $("#lightbox-img").src = url;
+      $("#lightbox-root").classList.remove("hidden");
+    }
+
+    async function compressImageFile(file, maxDim = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyAppearance(userObj = state.me) {
+      const root = document.documentElement;
+      const theme = userObj?.theme || localStorage.getItem("omnihub_theme") || "obsidian";
+      const density = userObj?.density || localStorage.getItem("omnihub_density") || "cozy";
+      const radius = userObj?.radius || localStorage.getItem("omnihub_radius") || "standard";
+      const fontSize = userObj?.fontSize || localStorage.getItem("omnihub_fontsize") || "14.5px";
+      const accentHex = userObj?.accentColor || localStorage.getItem("omnihub_accent") || "#5865f2";
+      const preset = ACCENT_PRESETS.find((p) => p.hex === accentHex) || ACCENT_PRESETS[0];
+
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-density", density);
+      root.setAttribute("data-radius", radius);
+      root.style.setProperty("--font-size", fontSize);
+      root.style.setProperty("--accent", preset.hex);
+      root.style.setProperty("--accent-hover", preset.hover);
+    }
+
+    /* -------------------------------------------------------------------------
+       5. CROSS-OS BACKGROUND NOTIFICATION ENGINE (macOS, Windows, iOS/iPadOS, Android)
+    ------------------------------------------------------------------------- */
+    function detectPlatformInfo() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const isMac = /Macintosh|Mac OS X/.test(ua) && !isIOS;
+      const isWin = /Windows/.test(ua);
+      const isAndroid = /Android/.test(ua);
+      const osName = isIOS ? "iOS / iPadOS" : isMac ? "macOS" : isWin ? "Windows" : isAndroid ? "Android" : "Desktop / Linux";
+      const notifSupported = "Notification" in window;
+      const swSupported = "serviceWorker" in navigator;
+      const needsIOSInstall = isIOS && !isStandalone;
+      return { osName, isIOS, isStandalone, notifSupported, swSupported, needsIOSInstall };
+    }
+
+    async function registerNotificationServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        state.swReg = reg;
+        navigator.serviceWorker.addEventListener("message", (event) => {
+          const msg = event.data;
+          if (msg?.type === "NOTIFICATION_CLICK" && msg.payload) {
+            handleNotificationNavigation(msg.payload);
+          }
+        });
+      } catch (err) {
+        console.warn("SW registration skipped (serve over HTTPS or localhost for background OS notifications):", err.message);
+      }
+    }
+
+    function playNotificationChime() {
+      if (!state.notifPrefs.sound || state.me?.status === "dnd") return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(988, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch {}
+    }
+
+    function updateAppBadge() {
+      const unread = state.notifications.filter((n) => !n.read).length;
+      state.unreadNotifCount = unread;
+      const badge = $("#header-notif-badge");
+      if (badge) {
+        badge.textContent = unread > 99 ? "99+" : String(unread);
+        badge.classList.toggle("hidden", unread === 0);
+      }
+      document.title = unread > 0 ? `(${unread}) OmniHub` : "OmniHub";
+      if ("setAppBadge" in navigator) {
+        (unread > 0 ? navigator.setAppBadge(unread) : navigator.clearAppBadge()).catch(() => {});
+      }
+      if (state.swReg?.active) {
+        state.swReg.active.postMessage({ type: "SET_BADGE", count: unread });
+      }
+    }
+
+    async function requestNotificationPermission() {
+      const info = detectPlatformInfo();
+      if (info.needsIOSInstall) {
+        showToast("On iPhone/iPad: tap Share → Add to Home Screen first to enable OS notifications.", "info");
+        return "ios-install-required";
+      }
+      if (!info.notifSupported) {
+        showToast("This browser does not support OS desktop notifications.", "error");
+        return "unsupported";
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        showToast(`Background notifications enabled for ${info.osName}!`, "success");
+        await sendCrossOsNotification({
+          title: "OmniHub Notifications Active",
+          body: `You'll now receive DM, @mention, and friend alerts on ${info.osName}.`,
+          tag: "omnihub-welcome",
+          forceOS: true,
+          skipInbox: true
+        });
+      } else {
+        showToast("Notification permission was denied in browser settings.", "error");
+      }
+      return perm;
+    }
+
+    async function sendCrossOsNotification({ title, body, icon, tag, data = {}, type = "general", forceOS = false, skipInbox = false }) {
+      if (state.me?.status === "dnd" && !forceOS) return;
+
+      // Save to in-app notification inbox
+      if (!skipInbox) {
+        const entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          body,
+          type,
+          data,
+          read: false,
+          at: Date.now()
+        };
+        state.notifications.unshift(entry);
+        state.notifications = state.notifications.slice(0, 40);
+        localStorage.setItem("omnihub_notifs", JSON.stringify(state.notifications));
+        updateAppBadge();
+      }
+
+      playNotificationChime();
+
+      // OS / Background Notification (when tab is backgrounded or forceOS)
+      const shouldFireOS = state.notifPrefs.desktop && ("Notification" in window) && Notification.permission === "granted" && (document.hidden || forceOS);
+      if (shouldFireOS) {
+        const payload = {
+          title: title || "OmniHub",
+          body: body || "",
+          icon: icon || "https://placehold.co/192x192/5865f2/ffffff.png?text=O",
+          tag: tag || `omnihub-${type}`,
+          silent: !state.notifPrefs.sound,
+          data
+        };
+        if (state.swReg?.active) {
+          state.swReg.active.postMessage({ type: "SHOW_NOTIFICATION", payload });
+        } else if (state.swReg?.showNotification) {
+          state.swReg.showNotification(payload.title, payload).catch(() => {});
+        } else {
+          try {
+            const n = new Notification(payload.title, payload);
+            n.onclick = () => { window.focus(); handleNotificationNavigation(data); n.close(); };
+          } catch {}
+        }
+      } else if (!document.hidden && !skipInbox) {
+        showToast(`${title}: ${body}`, "info");
+      }
+    }
+
+    function handleNotificationNavigation(data = {}) {
+      if (data.view === "dm" && data.dmId) openDm(data.dmId);
+      else if (data.view === "server" && data.serverId) selectServer(data.serverId, data.channelId);
+      else if (data.view === "friends") { state.view = "friends"; state.friendsTab = "pending"; renderApp(); }
+      else if (data.view === "feed") { state.view = "feed"; renderApp(); }
+      else if (data.view === "watch") { state.view = "watch"; renderApp(); }
+    }
+
+    function openNotificationCenter() {
+      const info = detectPlatformInfo();
+      const perm = info.notifSupported ? Notification.permission : "unsupported";
+      const permBadge = perm === "granted"
+        ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded" style="background:rgba(35,165,90,0.16);color:#23a55a;">OS Alerts ON (${info.osName})</span>`
+        : info.needsIOSInstall
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded" style="background:rgba(240,178,50,0.16);color:#f0b232;">Add to Home Screen for iOS Push</span>`
+          : `<button id="nc-enable-os" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Enable OS Alerts</button>`;
+
+      const listHtml = state.notifications.length === 0
+        ? `<div class="py-10 text-center text-xs t-3">You're all caught up! No notifications yet.</div>`
+        : state.notifications.map((n) => `
+            <button data-notif-id="${esc(n.id)}" class="w-full text-left p-3 rad-sm border ${n.read ? "b-hair bg-2/50" : "b-strong bg-3"} hover:bg-[var(--bg-hover)] transition-colors flex items-start gap-2.5">
+              <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${n.read ? "transparent" : "var(--accent)"};"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold t-1 truncate">${esc(n.title)}</span>
+                  <span class="text-[10px] t-3 shrink-0">${fmtShortTime(n.at)}</span>
+                </div>
+                <p class="text-xs t-2 mt-0.5 line-clamp-2">${esc(n.body)}</p>
+              </div>
+            </button>
+          `).join("");
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold t-1">Notifications</h3>
+            ${permBadge}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="nc-mark-all" class="btn-ghost px-2 py-1 text-[11px]">Mark all read</button>
+            <button id="nc-clear" class="btn-ghost px-2 py-1 text-[11px]">Clear</button>
+            <button id="nc-close" class="btn-ghost p-1">✕</button>
+          </div>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-2 flex-1">
+          ${listHtml}
+        </div>
+        <div class="px-5 py-3 border-t b-hair bg-0 flex items-center justify-between text-[11px] t-3">
+          <span>Works on macOS, Windows, iOS/iPadOS (PWA), Android</span>
+          <button id="nc-test" class="btn-ghost px-2.5 py-1 text-[11px] font-medium">Send Test Alert</button>
+        </div>
+      `, "max-w-md");
+
+      $("#nc-close").onclick = closeModal;
+      const enableBtn = $("#nc-enable-os");
+      if (enableBtn) enableBtn.onclick = async () => { await requestNotificationPermission(); openNotificationCenter(); };
+      $("#nc-mark-all").onclick = () => {
+        state.notifications.forEach((n) => (n.read = true));
+        localStorage.setItem("omnihub_notifs", JSON.stringify(state.notifications));
+        updateAppBadge();
+        openNotificationCenter();
+      };
+      $("#nc-clear").onclick = () => {
+        state.notifications = [];
+        localStorage.setItem("omnihub_notifs", "[]");
+        updateAppBadge();
+        openNotificationCenter();
+      };
+      $("#nc-test").onclick = () => {
+        sendCrossOsNotification({
+          title: "OmniHub Test Notification",
+          body: "Cross-OS background alerts and badge counters are ready!",
+          tag: "omnihub-test",
+          forceOS: true
+        });
+      };
+      $$("[data-notif-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = state.notifications.find((n) => n.id === btn.dataset.notifId);
+          if (item) {
+            item.read = true;
+            localStorage.setItem("omnihub_notifs", JSON.stringify(state.notifications));
+            updateAppBadge();
+            closeModal();
+            handleNotificationNavigation(item.data);
+          }
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       6. AUTHENTICATION, 3-STEP ONBOARDING, PRESENCE & PROFILE POPOVER
+    ------------------------------------------------------------------------- */
+    let authMode = "login";
+
+    function initAuthUI() {
+      const langSel = $("#auth-lang-select");
+      langSel.value = state.lang;
+      langSel.onchange = () => {
+        state.lang = langSel.value;
+        localStorage.setItem("omnihub_lang", state.lang);
+        applyI18n();
+      };
+
+      const setTab = (mode) => {
+        authMode = mode;
+        $("#tab-login").style.borderColor = mode === "login" ? "var(--accent)" : "transparent";
+        $("#tab-login").style.color = mode === "login" ? "var(--text-1)" : "var(--text-3)";
+        $("#tab-register").style.borderColor = mode === "register" ? "var(--accent)" : "transparent";
+        $("#tab-register").style.color = mode === "register" ? "var(--text-1)" : "var(--text-3)";
+        $("#auth-submit").textContent = t(mode === "login" ? "sign_in" : "create_account");
+        $("#auth-error").classList.add("hidden");
+      };
+
+      $("#tab-login").onclick = () => setTab("login");
+      $("#tab-register").onclick = () => setTab("register");
+
+      $("#google-signin-btn").onclick = async () => {
+        $("#auth-error").classList.add("hidden");
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          $("#auth-error").textContent = err.message;
+          $("#auth-error").classList.remove("hidden");
+        }
+      };
+
+      $("#auth-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const email = $("#auth-email").value.trim();
+        const pw = $("#auth-password").value;
+        $("#auth-error").classList.add("hidden");
+        $("#auth-submit").disabled = true;
+        try {
+          if (authMode === "login") await signInWithEmailAndPassword(auth, email, pw);
+          else await createUserWithEmailAndPassword(auth, email, pw);
+        } catch (err) {
+          $("#auth-error").textContent = err.message;
+          $("#auth-error").classList.remove("hidden");
+        } finally {
+          $("#auth-submit").disabled = false;
+        }
+      };
+
+      $("#banned-logout-btn").onclick = () => signOut(auth);
+      $("#maint-logout-btn").onclick = () => signOut(auth);
+    }
+
+    function openOnboardingWizard(userDoc) {
+      $("#auth-screen").classList.add("hidden");
+      $("#app-shell").classList.add("hidden");
+      $("#onboarding-screen").classList.remove("hidden");
+
+      let step = 1;
+      let obBannerColor = userDoc.bannerColor || BANNER_COLORS[0];
+      let obTheme = userDoc.theme || "obsidian";
+      let obAvatar = userDoc.avatar || defaultAvatar(userDoc.displayName);
+      let obInterests = new Set(userDoc.interests || []);
+
+      $("#ob-avatar-preview").src = obAvatar;
+      $("#ob-displayname").value = userDoc.displayName || "";
+      $("#ob-username").value = userDoc.username || "";
+      $("#ob-bio").value = userDoc.bio || "";
+      $("#ob-status").value = userDoc.status || "online";
+      $("#ob-lang").value = state.lang;
+      $("#ob-customstatus").value = userDoc.customStatus || "";
+
+      $("#ob-avatar-url").oninput = (e) => {
+        if (e.target.value.trim()) {
+          obAvatar = e.target.value.trim();
+          $("#ob-avatar-preview").src = obAvatar;
+        }
+      };
+      $("#ob-avatar-file").onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        obAvatar = await compressImageFile(file, 256, 0.8);
+        $("#ob-avatar-preview").src = obAvatar;
+      };
+
+      const renderColors = () => {
+        $("#ob-banner-colors").innerHTML = BANNER_COLORS.map((c) => `
+          <button type="button" data-bc="${c}" class="w-7 h-7 rounded-full border-2 ${obBannerColor === c ? "border-white scale-110" : "border-transparent"}" style="background:${c};"></button>
+        `).join("");
+        $$("[data-bc]").forEach((b) => { b.onclick = () => { obBannerColor = b.dataset.bc; renderColors(); }; });
+      };
+      renderColors();
+
+      const themes = [
+        { id: "obsidian", name: "Obsidian", bg: "#171a20" },
+        { id: "ash",      name: "Ash",      bg: "#313338" },
+        { id: "oled",     name: "OLED",     bg: "#000000" },
+        { id: "nord",     name: "Nord",     bg: "#2e3440" },
+        { id: "daylight", name: "Daylight", bg: "#ffffff" }
+      ];
+      const renderThemes = () => {
+        $("#ob-theme-grid").innerHTML = themes.map((th) => `
+          <button type="button" data-th="${th.id}" class="p-2 rad-sm border text-center ${obTheme === th.id ? "border-[var(--accent)]" : "b-hair"}">
+            <div class="w-full h-8 rounded mb-1 border b-hair" style="background:${th.bg};"></div>
+            <div class="text-[10px] font-medium t-1">${th.name}</div>
+          </button>
+        `).join("");
+        $$("[data-th]").forEach((b) => {
+          b.onclick = () => {
+            obTheme = b.dataset.th;
+            document.documentElement.setAttribute("data-theme", obTheme);
+            renderThemes();
+          };
+        });
+      };
+      renderThemes();
+
+      const renderInterests = () => {
+        $("#ob-interests").innerHTML = INTEREST_TAGS.map((tag) => {
+          const active = obInterests.has(tag);
+          return `<button type="button" data-int="${tag}" class="px-2.5 py-1 text-xs rad-sm border ${active ? "btn-accent border-transparent" : "b-hair bg-2 t-2"}">${tag}</button>`;
+        }).join("");
+        $$("[data-int]").forEach((b) => {
+          b.onclick = () => {
+            if (obInterests.has(b.dataset.int)) obInterests.delete(b.dataset.int);
+            else obInterests.add(b.dataset.int);
+            renderInterests();
+          };
+        });
+      };
+      renderInterests();
+
+      const syncStep = () => {
+        $("#ob-step-1").classList.toggle("hidden", step !== 1);
+        $("#ob-step-2").classList.toggle("hidden", step !== 2);
+        $("#ob-step-3").classList.toggle("hidden", step !== 3);
+        $("#ob-back-btn").classList.toggle("invisible", step === 1);
+        $("#ob-next-btn").textContent = step === 3 ? "Enter OmniHub" : "Continue";
+        const labels = ["Step 1 of 3 — Identity", "Step 2 of 3 — Status & Bio", "Step 3 of 3 — Theme & Interests"];
+        $("#ob-step-label").textContent = labels[step - 1];
+        [1, 2, 3].forEach((n) => {
+          $(`#ob-dot-${n}`).style.backgroundColor = n <= step ? "var(--accent)" : "var(--bg-3)";
+        });
+      };
+      syncStep();
+
+      $("#ob-back-btn").onclick = () => { if (step > 1) { step--; syncStep(); } };
+      $("#ob-next-btn").onclick = async () => {
+        if (step < 3) { step++; syncStep(); return; }
+        const displayName = $("#ob-displayname").value.trim() || userDoc.displayName || "OmniUser";
+        const username = ($("#ob-username").value.trim() || displayName).toLowerCase().replace(/[^a-z0-9_.-]/g, "") || `user_${state.authUser.uid.slice(0, 6)}`;
+        state.lang = $("#ob-lang").value;
+        localStorage.setItem("omnihub_lang", state.lang);
+        localStorage.setItem("omnihub_theme", obTheme);
+
+        await updateDoc(doc(db, "users", state.authUser.uid), {
+          displayName,
+          username,
+          avatar: obAvatar,
+          bannerColor: obBannerColor,
+          bio: $("#ob-bio").value.trim(),
+          status: $("#ob-status").value,
+          customStatus: $("#ob-customstatus").value.trim(),
+          lang: state.lang,
+          theme: obTheme,
+          interests: Array.from(obInterests),
+          onboarded: true,
+          lastSeen: serverTimestamp()
+        });
+        $("#onboarding-screen").classList.add("hidden");
+        $("#app-shell").classList.remove("hidden");
+        applyI18n();
+        renderApp();
+      };
+    }
+
+    function renderUserMiniBar() {
+      if (!state.me) return;
+      $("#me-avatar").src = state.me.avatar || defaultAvatar(state.me.displayName);
+      const ring = $("#me-deco-ring");
+      const deco = getCosmeticById(state.me.equippedDeco);
+      ring.className = deco ? `av-deco-ring ${deco.css}` : "av-deco-ring hidden";
+      $("#me-status-dot").className = `status-dot st-${state.me.status || "online"} absolute -bottom-0.5 -right-0.5 z-10`;
+      const np = getCosmeticById(state.me.equippedNameplate);
+      const nameEl = $("#me-displayname");
+      nameEl.textContent = state.me.displayName || state.me.username || "User";
+      nameEl.className = `text-xs font-semibold truncate ${np ? np.css : "t-1"}`;
+      $("#me-vip-crown").classList.toggle("hidden", !state.me.isVip);
+      $("#me-customstatus").textContent = state.me.customStatus || (state.me.status === "dnd" ? "Do Not Disturb" : state.me.status === "idle" ? "Idle" : state.me.status === "invisible" ? "Invisible" : "Online");
+      $("#me-coins-badge").textContent = fmtNumber(state.me.coins || 0);
+
+      const isAdmin = Boolean(state.me.isAdmin || ADMIN_EMAILS.includes((state.me.email || "").toLowerCase()));
+      $("#open-admin-btn").classList.toggle("hidden", !isAdmin);
+      $("#header-admin-btn").classList.toggle("hidden", !isAdmin);
+      if (isAdmin) $("#header-admin-btn").classList.add("inline-flex");
+    }
+
+    function toggleStatusSwitcherPopover() {
+      const pop = $("#status-switcher-popover");
+      if (!pop.classList.contains("hidden")) { pop.classList.add("hidden"); return; }
+
+      const statuses = [
+        { id: "online",    label: "Online",         dot: "st-online" },
+        { id: "idle",      label: "Idle",           dot: "st-idle" },
+        { id: "dnd",       label: "Do Not Disturb", dot: "st-dnd" },
+        { id: "invisible", label: "Invisible",      dot: "st-invisible" }
+      ];
+      pop.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider t-3">Presence</span>
+          <button id="pop-view-me" class="text-[11px] font-medium hover:underline" style="color:var(--accent);">View Profile</button>
+        </div>
+        <div class="space-y-1">
+          ${statuses.map((s) => `
+            <button data-set-st="${s.id}" class="w-full flex items-center gap-2 px-2 py-1.5 rad-sm text-xs ${state.me?.status === s.id ? "bg-active t-1 font-semibold" : "btn-ghost"}">
+              <span class="status-dot ${s.dot}" style="border:none;"></span>
+              <span>${s.label}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="pt-1.5 border-t b-hair flex gap-1.5">
+          <input id="pop-custom-st" type="text" value="${esc(state.me?.customStatus || "")}" placeholder="Set custom status..." class="flex-1 input-field px-2 py-1 text-xs" />
+          <button id="pop-save-st" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Save</button>
+        </div>
+      `;
+      pop.classList.remove("hidden");
+
+      $("#pop-view-me").onclick = () => { pop.classList.add("hidden"); openUserProfileModal(state.me.uid); };
+      $$("[data-set-st]", pop).forEach((btn) => {
+        btn.onclick = async () => {
+          await updateDoc(doc(db, "users", state.me.uid), { status: btn.dataset.setSt, lastSeen: serverTimestamp() });
+          pop.classList.add("hidden");
+        };
+      });
+      $("#pop-save-st").onclick = async () => {
+        await updateDoc(doc(db, "users", state.me.uid), { customStatus: $("#pop-custom-st").value.trim() });
+        pop.classList.add("hidden");
+        showToast("Status updated", "success");
+      };
+    }
+
+    async function tipUserCoins(recipientUid, amount) {
+      const amt = Math.floor(Number(amount));
+      if (!amt || amt <= 0 || amt > 100000) return showToast("Tip amount must be between 1 and 100,000 coins.", "error");
+      if (recipientUid === state.me.uid) return showToast("You can't tip yourself.", "error");
+      if ((state.me.coins || 0) < amt) return showToast("Not enough OmniCoins!", "error");
+
+      const target = state.usersMap[recipientUid];
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.me.uid), { coins: increment(-amt) });
+        batch.update(doc(db, "users", recipientUid), { coins: increment(amt) });
+        await batch.commit();
+        showToast(`Sent 🪙 ${fmtNumber(amt)} OmniCoins to ${target?.displayName || "user"}!`, "success");
+      } catch (err) {
+        showToast("Tip failed: " + err.message, "error");
+      }
+    }
+
+    function openUserProfileModal(uid) {
+      const u = state.usersMap[uid] || (uid === state.me?.uid ? state.me : null);
+      if (!u) return;
+      const isMe = u.uid === state.me?.uid;
+      const isFriend = (state.me?.friends || []).includes(uid);
+      const isPendingOut = (state.me?.outgoingRequests || []).includes(uid);
+      const isPendingIn = (state.me?.incomingRequests || []).includes(uid);
+      const effect = getCosmeticById(u.equippedEffect);
+      const badge = getCosmeticById(u.equippedBadge);
+
+      const friendBtnHtml = isMe ? "" : isFriend
+        ? `<button id="prof-dm-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold">Message</button>
+           <button id="prof-unfriend-btn" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Remove Friend</button>`
+        : isPendingIn
+          ? `<button id="prof-accept-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold">Accept Request</button>`
+          : isPendingOut
+            ? `<button disabled class="btn-ghost border b-hair px-3 py-1.5 text-xs opacity-60">Request Sent</button>`
+            : `<button id="prof-add-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold">Add Friend</button>
+               <button id="prof-dm-btn" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Message</button>`;
+
+      openModal(`
+        <div class="relative h-24 shrink-0 overflow-hidden" style="background-color:${esc(u.bannerColor || "#5865f2")};">
+          ${effect ? `<div class="absolute inset-0 ${effect.css}"></div>` : ""}
+          <button id="prof-close" class="absolute top-2.5 right-2.5 bg-black/50 hover:bg-black/70 text-white w-7 h-7 rounded-full text-xs">✕</button>
+        </div>
+        <div class="px-5 pb-5 -mt-10 relative space-y-4 overflow-y-auto">
+          <div class="flex items-end justify-between gap-3">
+            <div class="p-1 rounded-full bg-1">
+              ${renderAvatarHtml(u, "w-16 h-16", true)}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap pt-10">
+              ${friendBtnHtml}
+              ${isMe ? `<button id="prof-edit-btn" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">Edit Profile</button>` : ""}
+            </div>
+          </div>
+
+          <div>
+            <div class="text-base font-bold">${renderUsernameHtml(u)}</div>
+            <div class="text-xs t-3">@${esc(u.username || "user")} · 🪙 ${fmtNumber(u.coins || 0)} OmniCoins</div>
+            ${u.customStatus ? `<div class="mt-1.5 text-xs t-2 bg-2 border b-hair rad-sm px-2.5 py-1.5 inline-block">${esc(u.customStatus)}</div>` : ""}
+          </div>
+
+          <div class="bg-2 border b-hair rad-md p-3 space-y-2.5 text-xs">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1">About Me</div>
+              <p class="t-2 leading-relaxed">${esc(u.bio || "No bio set yet.")}</p>
+            </div>
+            ${badge || u.isVip ? `
+              <div class="pt-2 border-t b-hair flex flex-wrap gap-1.5">
+                ${u.isVip ? `<span class="vip-pill">👑 OmniHub VIP</span>` : ""}
+                ${badge ? `<span class="role-pill">${badge.icon} ${esc(badge.name)}</span>` : ""}
+              </div>
+            ` : ""}
+            ${(u.interests || []).length ? `
+              <div class="pt-2 border-t b-hair flex flex-wrap gap-1">
+                ${u.interests.map((tag) => `<span class="px-2 py-0.5 text-[10px] bg-3 rad-sm t-2">${esc(tag)}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+
+          ${!isMe ? `
+            <div class="bg-2 border b-hair rad-md p-3 flex items-center justify-between gap-2">
+              <div class="text-xs">
+                <div class="font-semibold t-1">🪙 Tip OmniCoins</div>
+                <div class="text-[11px] t-3">Reward this member directly</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="prof-tip-amt" type="number" min="1" max="100000" value="100" class="w-20 input-field px-2 py-1 text-xs" />
+                <button id="prof-tip-btn" class="btn-accent px-3 py-1 text-xs font-semibold">Tip</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `, "max-w-md");
+
+      $("#prof-close").onclick = closeModal;
+      if ($("#prof-edit-btn")) $("#prof-edit-btn").onclick = () => { closeModal(); openSettingsModal("profile"); };
+      if ($("#prof-dm-btn")) $("#prof-dm-btn").onclick = () => { closeModal(); startOrOpenDmWith(uid); };
+      if ($("#prof-add-btn")) $("#prof-add-btn").onclick = async () => { await sendFriendRequest(uid); closeModal(); };
+      if ($("#prof-accept-btn")) $("#prof-accept-btn").onclick = async () => { await acceptFriendRequest(uid); closeModal(); };
+      if ($("#prof-unfriend-btn")) $("#prof-unfriend-btn").onclick = async () => { await removeFriend(uid); closeModal(); };
+      if ($("#prof-tip-btn")) $("#prof-tip-btn").onclick = async () => {
+        await tipUserCoins(uid, $("#prof-tip-amt").value);
+        closeModal();
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       7. REAL-TIME MESSAGING ENGINE (SERVERS & DMs)
+       Grouping, @mentions, Slash Commands, Polls, Reactions, Pins, Replies, Typing
+    ------------------------------------------------------------------------- */
+    function getActiveMessagePath() {
+      if (state.view === "server" && state.activeServerId && state.activeChannelId) {
+        return {
+          colRef: collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages"),
+          typingColRef: collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "typing"),
+          targetKey: `srv_${state.activeServerId}_${state.activeChannelId}`
+        };
+      }
+      if (state.view === "dm" && state.activeDmId) {
+        return {
+          colRef: collection(db, "dms", state.activeDmId, "messages"),
+          typingColRef: collection(db, "dms", state.activeDmId, "typing"),
+          targetKey: `dm_${state.activeDmId}`
+        };
+      }
+      return null;
+    }
+
+    function subscribeActiveMessages() {
+      if (state.msgUnsub) { state.msgUnsub(); state.msgUnsub = null; }
+      if (state.typingUnsub) { state.typingUnsub(); state.typingUnsub = null; }
+      state.messages = [];
+      state.typingUsers = [];
+      state.replyingTo = null;
+      state.editingMsgId = null;
+
+      const path = getActiveMessagePath();
+      if (!path) return;
+
+      const q = query(path.colRef, orderBy("createdAt", "asc"), limit(120));
+      let initialized = false;
+
+      state.msgUnsub = onSnapshot(q, (snap) => {
+        const prevCount = state.messages.length;
+        state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        // Trigger @mention or DM notification on newly arrived messages
+        if (initialized && state.messages.length > prevCount) {
+          const newest = state.messages[state.messages.length - 1];
+          if (newest && newest.authorId !== state.me?.uid) {
+            const myUsername = (state.me?.username || "").toLowerCase();
+            const textLower = (newest.text || "").toLowerCase();
+            const mentioned = myUsername && (textLower.includes(`@${myUsername}`) || textLower.includes("@everyone"));
+            if (state.view === "dm" && state.notifPrefs.dms) {
+              sendCrossOsNotification({
+                title: newest.authorName || "New Direct Message",
+                body: newest.text || "Sent an attachment",
+                icon: state.usersMap[newest.authorId]?.avatar,
+                type: "dm",
+                data: { view: "dm", dmId: state.activeDmId }
+              });
+            } else if (mentioned && state.notifPrefs.mentions) {
+              sendCrossOsNotification({
+                title: `${newest.authorName || "Someone"} mentioned you`,
+                body: newest.text || "",
+                icon: state.usersMap[newest.authorId]?.avatar,
+                type: "mention",
+                data: { view: "server", serverId: state.activeServerId, channelId: state.activeChannelId }
+              });
+            }
+          }
+        }
+        initialized = true;
+        renderMessagesList();
+      });
+
+      state.typingUnsub = onSnapshot(path.typingColRef, (snap) => {
+        const now = Date.now();
+        state.typingUsers = snap.docs
+          .map((d) => ({ uid: d.id, ...d.data() }))
+          .filter((t) => t.uid !== state.me?.uid && t.updatedAt && now - t.updatedAt < 6500);
+        renderTypingBar();
+      });
+    }
+
+    let typingDebounce = null;
+    function broadcastTyping() {
+      const path = getActiveMessagePath();
+      if (!path || !state.me) return;
+      if (typingDebounce) return;
+      typingDebounce = setTimeout(() => { typingDebounce = null; }, 2500);
+      setDoc(doc(path.typingColRef, state.me.uid), {
+        displayName: state.me.displayName || state.me.username,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    async function handleSlashCommand(rawText) {
+      const parts = rawText.trim().split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+      const args = rawText.trim().slice(cmd.length).trim();
+
+      if (cmd === "/help") {
+        showToast("Commands: /poll Q | A | B, /tip @user 100, /roll, /flip, /shrug, /me action, /vip", "info");
+        return { handled: true };
+      }
+      if (cmd === "/shrug") {
+        return { handled: false, overrideText: `${args ? args + " " : ""}¯\\_(ツ)_/¯` };
+      }
+      if (cmd === "/me") {
+        return { handled: false, overrideText: `*${args || "waves"}*` };
+      }
+      if (cmd === "/roll") {
+        const max = Math.max(2, Math.min(1000, parseInt(args, 10) || 100));
+        const val = Math.floor(Math.random() * max) + 1;
+        return { handled: false, overrideText: `🎲 rolled **${val}** (1–${max})` };
+      }
+      if (cmd === "/flip") {
+        const side = Math.random() < 0.5 ? "Heads" : "Tails";
+        return { handled: false, overrideText: `🪙 flipped a coin: **${side}**!` };
+      }
+      if (cmd === "/vip") {
+        openShopView("vip");
+        return { handled: true };
+      }
+      if (cmd === "/tip") {
+        const match = args.match(/^@?([a-zA-Z0-9_.-]+)\s+(\d+)$/);
+        if (!match) { showToast("Usage: /tip @username 100", "error"); return { handled: true }; }
+        const uname = match[1].toLowerCase();
+        const amt = parseInt(match[2], 10);
+        const target = Object.values(state.usersMap).find((u) => (u.username || "").toLowerCase() === uname);
+        if (!target) { showToast(`User @${uname} not found.`, "error"); return { handled: true }; }
+        await tipUserCoins(target.uid, amt);
+        return { handled: false, overrideText: `🪙 tipped **${fmtNumber(amt)} OmniCoins** to @${target.username}!` };
+      }
+      if (cmd === "/poll") {
+        const segs = args.split("|").map((s) => s.trim()).filter(Boolean);
+        if (segs.length < 3) { showToast("Usage: /poll Question | Option 1 | Option 2", "error"); return { handled: true }; }
+        return {
+          handled: false,
+          overrideText: "",
+          poll: {
+            question: segs[0],
+            options: segs.slice(1, 6).map((label) => ({ label, votes: [] }))
+          }
+        };
+      }
+      return { handled: false };
+    }
+
+    async function sendMessage(rawText) {
+      if (!state.me) return;
+      if (state.me.muted) return showToast("You are currently muted by an administrator.", "error");
+      const path = getActiveMessagePath();
+      if (!path) return;
+
+      let text = (rawText || "").trim();
+      let poll = null;
+      if (!text && !state.pendingAttachment) return;
+
+      if (text.startsWith("/")) {
+        const res = await handleSlashCommand(text);
+        if (res.handled) return;
+        if (res.overrideText !== undefined) text = res.overrideText;
+        if (res.poll) poll = res.poll;
+      }
+
+      // Edit mode
+      if (state.editingMsgId) {
+        await updateDoc(doc(path.colRef, state.editingMsgId), { text, edited: true });
+        state.editingMsgId = null;
+        renderComposerBar();
+        return;
+      }
+
+      const payload = {
+        authorId: state.me.uid,
+        authorName: state.me.displayName || state.me.username,
+        text,
+        attachment: state.pendingAttachment || null,
+        poll: poll || null,
+        replyTo: state.replyingTo ? {
+          id: state.replyingTo.id,
+          authorName: state.replyingTo.authorName,
+          text: (state.replyingTo.text || "Attachment").slice(0, 80)
+        } : null,
+        reactions: {},
+        pinned: false,
+        createdAt: serverTimestamp()
+      };
+
+      state.pendingAttachment = null;
+      state.replyingTo = null;
+      renderComposerBar();
+
+      await addDoc(path.colRef, payload);
+
+      // Update DM preview timestamp
+      if (state.view === "dm" && state.activeDmId) {
+        updateDoc(doc(db, "dms", state.activeDmId), {
+          lastMessage: text || (poll ? `📊 ${poll.question}` : "📷 Image"),
+          lastSenderId: state.me.uid,
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
+
+      // Award OmniCoins for active chatting (15s cooldown, 2x for VIP!)
+      const now = Date.now();
+      if (now - state.lastCoinRewardAt > 15000) {
+        state.lastCoinRewardAt = now;
+        const reward = state.me.isVip ? 20 : 10;
+        updateDoc(doc(db, "users", state.me.uid), { coins: increment(reward) }).catch(() => {});
+      }
+    }
+
+    async function toggleReaction(msgId, emoji) {
+      const path = getActiveMessagePath();
+      if (!path) return;
+      const msg = state.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+      const reactions = { ...(msg.reactions || {}) };
+      const list = new Set(reactions[emoji] || []);
+      if (list.has(state.me.uid)) list.delete(state.me.uid);
+      else list.add(state.me.uid);
+      if (list.size === 0) delete reactions[emoji];
+      else reactions[emoji] = Array.from(list);
+      await updateDoc(doc(path.colRef, msgId), { reactions });
+    }
+
+    async function votePoll(msgId, optIdx) {
+      const path = getActiveMessagePath();
+      if (!path) return;
+      const msg = state.messages.find((m) => m.id === msgId);
+      if (!msg?.poll) return;
+      const options = msg.poll.options.map((o, idx) => {
+        const votes = new Set(o.votes || []);
+        if (idx === optIdx) {
+          if (votes.has(state.me.uid)) votes.delete(state.me.uid);
+          else votes.add(state.me.uid);
+        } else {
+          votes.delete(state.me.uid);
+        }
+        return { ...o, votes: Array.from(votes) };
+      });
+      await updateDoc(doc(path.colRef, msgId), { poll: { ...msg.poll, options } });
+    }
+
+    function renderChatStageHtml(placeholder) {
+      return `
+        <div class="flex-1 flex flex-col min-h-0">
+          <!-- Optional Search / Pinned Filter Strip -->
+          <div id="chat-filter-bar" class="${state.showPinnedOnly || state.msgSearchQuery ? "" : "hidden"} px-4 py-2 border-b b-hair bg-1 flex items-center justify-between gap-2 text-xs">
+            <span class="t-2 font-medium">${state.showPinnedOnly ? "📌 Showing Pinned Messages" : `🔍 Search: "${esc(state.msgSearchQuery)}"`}</span>
+            <button id="chat-clear-filter" class="btn-ghost px-2 py-0.5 text-[11px]">Clear</button>
+          </div>
+
+          <!-- Messages Feed -->
+          <div id="messages-scroll" class="flex-1 overflow-y-auto py-3 select-text"></div>
+
+          <!-- Typing Indicator -->
+          <div id="typing-indicator" class="h-5 px-4 text-[11px] t-3 flex items-center"></div>
+
+          <!-- Reply / Edit / Attachment Preview -->
+          <div id="composer-context" class="px-4"></div>
+
+          <!-- Composer Input Bar -->
+          <div class="px-3 sm:px-4 pb-3 pt-1 shrink-0">
+            <div class="bg-3 border b-hair rad-md px-2.5 py-2 flex items-end gap-2">
+              <label class="btn-ghost p-1.5 cursor-pointer shrink-0" title="Upload Image">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <input id="chat-file-input" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="chat-poll-btn" type="button" class="btn-ghost p-1.5 shrink-0" title="Insert Poll (/poll)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              </button>
+              <textarea id="chat-input" rows="1" placeholder="${esc(placeholder)}" class="flex-1 bg-transparent outline-none text-sm t-1 placeholder:text-[var(--text-3)] resize-none max-h-32 py-1"></textarea>
+              <button id="chat-send-btn" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold shrink-0">Send</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function wireChatComposer() {
+      const input = $("#chat-input");
+      if (!input) return;
+
+      const doSend = async () => {
+        const val = input.value;
+        input.value = "";
+        input.style.height = "auto";
+        await sendMessage(val);
+      };
+
+      input.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          doSend();
+        } else {
+          broadcastTyping();
+        }
+      };
+      input.oninput = () => {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 128) + "px";
+      };
+
+      $("#chat-send-btn").onclick = doSend;
+      $("#chat-poll-btn").onclick = () => {
+        input.value = "/poll Favorite theme? | Obsidian | OLED | Daylight";
+        input.focus();
+      };
+      $("#chat-file-input").onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        state.pendingAttachment = await compressImageFile(file, 900, 0.8);
+        renderComposerBar();
+        e.target.value = "";
+      };
+      if ($("#chat-clear-filter")) {
+        $("#chat-clear-filter").onclick = () => {
+          state.showPinnedOnly = false;
+          state.msgSearchQuery = "";
+          $("#chat-filter-bar").classList.add("hidden");
+          renderMessagesList();
+        };
+      }
+      renderComposerBar();
+    }
+
+    function renderComposerBar() {
+      const box = $("#composer-context");
+      if (!box) return;
+      const parts = [];
+      if (state.replyingTo) {
+        parts.push(`
+          <div class="mb-1.5 px-3 py-1.5 bg-1 border b-hair rad-sm flex items-center justify-between text-xs">
+            <span class="t-2 truncate">Replying to <strong class="t-1">${esc(state.replyingTo.authorName)}</strong>: ${esc(state.replyingTo.text || "Attachment")}</span>
+            <button id="cancel-reply" class="btn-ghost px-1.5 text-[11px]">✕</button>
+          </div>
+        `);
+      }
+      if (state.editingMsgId) {
+        parts.push(`
+          <div class="mb-1.5 px-3 py-1.5 bg-1 border b-strong rad-sm flex items-center justify-between text-xs">
+            <span class="t-1 font-medium">✏️ Editing message</span>
+            <button id="cancel-edit" class="btn-ghost px-1.5 text-[11px]">Cancel</button>
+          </div>
+        `);
+      }
+      if (state.pendingAttachment) {
+        parts.push(`
+          <div class="mb-1.5 p-2 bg-1 border b-hair rad-sm inline-flex items-center gap-2">
+            <img src="${state.pendingAttachment}" class="w-12 h-12 rounded object-cover" />
+            <button id="cancel-attach" class="btn-ghost px-2 py-1 text-xs">Remove</button>
+          </div>
+        `);
+      }
+      box.innerHTML = parts.join("");
+      if ($("#cancel-reply")) $("#cancel-reply").onclick = () => { state.replyingTo = null; renderComposerBar(); };
+      if ($("#cancel-edit")) $("#cancel-edit").onclick = () => { state.editingMsgId = null; $("#chat-input").value = ""; renderComposerBar(); };
+      if ($("#cancel-attach")) $("#cancel-attach").onclick = () => { state.pendingAttachment = null; renderComposerBar(); };
+    }
+
+    function renderTypingBar() {
+      const el = $("#typing-indicator");
+      if (!el) return;
+      if (state.typingUsers.length === 0) { el.innerHTML = ""; return; }
+      const names = state.typingUsers.map((u) => esc(u.displayName)).slice(0, 3).join(", ");
+      el.innerHTML = `<span>${names} ${state.typingUsers.length > 1 ? "are" : "is"} typing...</span>`;
+    }
+
+    function renderMessagesList() {
+      const container = $("#messages-scroll");
+      if (!container) return;
+
+      let list = state.messages;
+      if (state.showPinnedOnly) list = list.filter((m) => m.pinned);
+      if (state.msgSearchQuery) {
+        const q = state.msgSearchQuery.toLowerCase();
+        list = list.filter((m) => (m.text || "").toLowerCase().includes(q) || (m.authorName || "").toLowerCase().includes(q));
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-8 t-3 space-y-2">
+            <div class="text-3xl">💬</div>
+            <div class="text-sm font-semibold t-2">No messages yet</div>
+            <div class="text-xs">Start the conversation or try <code class="md-inline-code">/help</code> for slash commands & polls.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const myUname = (state.me?.username || "").toLowerCase();
+      const quickEmojis = ["👍", "🔥", "❤️", "😂", "👑"];
+
+      container.innerHTML = list.map((m, idx) => {
+        const prev = list[idx - 1];
+        const author = state.usersMap[m.authorId] || { uid: m.authorId, displayName: m.authorName || "User" };
+        const sameAuthor = prev && prev.authorId === m.authorId && !m.replyTo;
+        const mTime = m.createdAt?.toMillis ? m.createdAt.toMillis() : 0;
+        const pTime = prev?.createdAt?.toMillis ? prev.createdAt.toMillis() : 0;
+        const grouped = sameAuthor && Math.abs(mTime - pTime) < 300000;
+        const isMentioned = myUname && ((m.text || "").toLowerCase().includes(`@${myUname}`) || (m.text || "").toLowerCase().includes("@everyone"));
+        const isVipMsg = Boolean(author.isVip);
+        const canModify = m.authorId === state.me?.uid || state.me?.isAdmin;
+
+        // Poll block
+        let pollHtml = "";
+        if (m.poll?.options) {
+          const totalVotes = m.poll.options.reduce((sum, o) => sum + (o.votes?.length || 0), 0);
+          pollHtml = `
+            <div class="mt-2 max-w-md bg-1 border b-hair rad-md p-3 space-y-2">
+              <div class="text-xs font-bold t-1">📊 ${esc(m.poll.question)}</div>
+              <div class="space-y-1.5">
+                ${m.poll.options.map((opt, oi) => {
+                  const cnt = opt.votes?.length || 0;
+                  const pct = totalVotes ? Math.round((cnt / totalVotes) * 100) : 0;
+                  const voted = (opt.votes || []).includes(state.me?.uid);
+                  return `
+                    <button data-vote-msg="${m.id}" data-vote-idx="${oi}" class="w-full relative overflow-hidden text-left px-2.5 py-1.5 rad-sm border ${voted ? "border-[var(--accent)]" : "b-hair"} bg-2">
+                      <div class="poll-bar absolute inset-y-0 left-0 opacity-20" style="width:${pct}%;background:var(--accent);"></div>
+                      <div class="relative flex items-center justify-between text-xs">
+                        <span class="t-1 font-medium">${voted ? "✓ " : ""}${esc(opt.label)}</span>
+                        <span class="t-3 text-[11px]">${cnt} (${pct}%)</span>
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="text-[10px] t-3">${totalVotes} total vote${totalVotes === 1 ? "" : "s"}</div>
+            </div>
+          `;
+        }
+
+        // Reactions block
+        const reactEntries = Object.entries(m.reactions || {});
+        const reactionsHtml = reactEntries.length ? `
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            ${reactEntries.map(([em, uids]) => {
+              const mine = uids.includes(state.me?.uid);
+              return `<button data-react-msg="${m.id}" data-react-em="${esc(em)}" class="px-1.5 py-0.5 text-xs rad-sm border ${mine ? "border-[var(--accent)] bg-[var(--accent-subtle)]" : "b-hair bg-1"} flex items-center gap-1">
+                <span>${em}</span><span class="text-[11px] t-2">${uids.length}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <div class="msg-row ${grouped ? "" : "msg-group-start"} ${isMentioned ? "msg-mention-highlight" : isVipMsg ? "msg-vip-highlight" : ""}" data-msg-id="${m.id}">
+            <!-- Hover Toolbar -->
+            <div class="msg-toolbar">
+              ${quickEmojis.map((em) => `<button data-react-msg="${m.id}" data-react-em="${em}" class="btn-ghost px-1.5 py-0.5 text-xs">${em}</button>`).join("")}
+              <button data-reply-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-[11px]" title="Reply">↩️</button>
+              <button data-pin-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-[11px]" title="${m.pinned ? "Unpin" : "Pin"}">📌</button>
+              ${canModify ? `
+                <button data-edit-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-[11px]" title="Edit">✏️</button>
+                <button data-del-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-[11px]" title="Delete">🗑️</button>
+              ` : ""}
+            </div>
+
+            ${m.replyTo ? `
+              <div class="flex items-center gap-1.5 text-[11px] t-3 mb-1 ml-12 truncate">
+                <span>↳</span>
+                <strong class="t-2">${esc(m.replyTo.authorName)}</strong>
+                <span class="truncate">${esc(m.replyTo.text)}</span>
+              </div>
+            ` : ""}
+
+            <div class="flex items-start gap-3">
+              ${grouped
+                ? `<div class="w-9 shrink-0 text-right pt-0.5 text-[10px] t-3 msg-compact-time">${fmtShortTime(m.createdAt)}</div>`
+                : `<button data-open-prof="${m.authorId}" class="shrink-0 mt-0.5">${renderAvatarHtml(author, "w-9 h-9", false)}</button>`
+              }
+              <div class="min-w-0 flex-1">
+                ${!grouped ? `
+                  <div class="flex items-baseline gap-2 flex-wrap">
+                    <button data-open-prof="${m.authorId}" class="text-sm font-semibold hover:underline">${renderUsernameHtml(author)}</button>
+                    <span class="text-[10px] t-3">${fmtTime(m.createdAt)}</span>
+                    ${m.pinned ? `<span class="text-[10px] t-3">📌 Pinned</span>` : ""}
+                  </div>
+                ` : ""}
+                ${m.text ? `<div class="text-sm t-1 leading-relaxed break-words">${renderMarkdown(m.text)}${m.edited ? ` <span class="text-[10px] t-3">(edited)</span>` : ""}</div>` : ""}
+                ${m.attachment ? `<img src="${m.attachment}" data-lightbox="${m.attachment}" class="mt-2 max-w-xs sm:max-w-sm max-h-72 rad-md border b-hair cursor-pointer object-cover" />` : ""}
+                ${pollHtml}
+                ${reactionsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Bind interactive message actions
+      $$("[data-open-prof]", container).forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.openProf); });
+      $$("[data-lightbox]", container).forEach((img) => { img.onclick = () => openLightbox(img.dataset.lightbox); });
+      $$("[data-react-msg]", container).forEach((b) => { b.onclick = () => toggleReaction(b.dataset.reactMsg, b.dataset.reactEm); });
+      $$("[data-vote-msg]", container).forEach((b) => { b.onclick = () => votePoll(b.dataset.voteMsg, Number(b.dataset.voteIdx)); });
+      $$("[data-reply-msg]", container).forEach((b) => {
+        b.onclick = () => {
+          state.replyingTo = state.messages.find((m) => m.id === b.dataset.replyMsg) || null;
+          renderComposerBar();
+          $("#chat-input")?.focus();
+        };
+      });
+      $$("[data-pin-msg]", container).forEach((b) => {
+        b.onclick = async () => {
+          const path = getActiveMessagePath();
+          const m = state.messages.find((x) => x.id === b.dataset.pinMsg);
+          if (path && m) await updateDoc(doc(path.colRef, m.id), { pinned: !m.pinned });
+        };
+      });
+      $$("[data-edit-msg]", container).forEach((b) => {
+        b.onclick = () => {
+          const m = state.messages.find((x) => x.id === b.dataset.editMsg);
+          if (!m) return;
+          state.editingMsgId = m.id;
+          $("#chat-input").value = m.text || "";
+          $("#chat-input").focus();
+          renderComposerBar();
+        };
+      });
+      $$("[data-del-msg]", container).forEach((b) => {
+        b.onclick = () => openConfirmModal({
+          title: "Delete Message",
+          message: "Are you sure you want to permanently delete this message?",
+          confirmText: "Delete",
+          danger: true,
+          onConfirm: async () => {
+            const path = getActiveMessagePath();
+            if (path) await deleteDoc(doc(path.colRef, b.dataset.delMsg));
+          }
+        });
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
