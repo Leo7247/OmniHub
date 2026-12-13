@@ -4642,3 +4642,2726 @@
               const count = opt.voters?.length || 0;
               const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
               const voted = (opt.voters ||
+    /* =========================================================================
+       PART 3 OF 4: DISCOVERY, SERVER TEMPLATES & SETTINGS, CHANNEL EDITOR,
+       SCHEDULED EVENTS, FORUM CHANNELS & THREADS, VOICE STAGE & SOUNDBOARD,
+       SOCIAL FEED, AND WATCH HUB
+    ========================================================================= */
+
+    if (typeof globalThis.getChannelIcon !== "function") {
+      globalThis.getChannelIcon = function (type, readOnly) {
+        if (type === "voice") return "🔊";
+        if (type === "forum") return "💬";
+        if (readOnly || type === "announcement") return "📢";
+        return "#";
+      };
+    }
+
+    const SERVER_PRESET_TEMPLATES = [
+      {
+        id: "community",
+        name: "Community Lounge",
+        icon: "🌐",
+        desc: "General chat, announcements, forum & voice hangout",
+        channels: [
+          { name: "announcements", type: "text", readOnly: true, category: "INFORMATION", topic: "Official server news and updates" },
+          { name: "general", type: "text", category: "TEXT CHANNELS", topic: "General hangout and chat" },
+          { name: "discussions", type: "forum", category: "COMMUNITY", topic: "Threaded discussions, Q&A and ideas" },
+          { name: "Lounge Voice", type: "voice", category: "VOICE CHANNELS" }
+        ]
+      },
+      {
+        id: "gaming",
+        name: "Gaming Squad",
+        icon: "🎮",
+        desc: "Squad lobby, clips, LFG threads & dual voice rooms",
+        channels: [
+          { name: "announcements", type: "text", readOnly: true, category: "HQ", topic: "Tournament schedules & patch notes" },
+          { name: "lobby-chat", type: "text", category: "TEXT CHANNELS", topic: "Drop your tags and queue up" },
+          { name: "lfg-and-guides", type: "forum", category: "COMMUNITY", topic: "Looking for group & strategy threads" },
+          { name: "Squad Alpha", type: "voice", category: "VOICE CHANNELS" },
+          { name: "Chill Lobby", type: "voice", category: "VOICE CHANNELS" }
+        ]
+      },
+      {
+        id: "study",
+        name: "Study & Tech Hub",
+        icon: "💻",
+        desc: "Resources, help forum, code chat & focus voice",
+        channels: [
+          { name: "resources", type: "text", readOnly: true, category: "START HERE", topic: "Curated links, docs and guides" },
+          { name: "general", type: "text", category: "TEXT CHANNELS", topic: "Daily standups and tech chat" },
+          { name: "help-forum", type: "forum", category: "Q&A FORUM", topic: "Ask questions and solve problems in threads" },
+          { name: "Focus Room", type: "voice", category: "VOICE CHANNELS" }
+        ]
+      },
+      {
+        id: "creator",
+        name: "Creator Studio",
+        icon: "🎬",
+        desc: "Uploads feed, fan chat, showcase forum & stage",
+        channels: [
+          { name: "updates", type: "text", readOnly: true, category: "BROADCAST", topic: "New videos, streams & drops" },
+          { name: "fan-chat", type: "text", category: "COMMUNITY", topic: "Hang out with the community" },
+          { name: "showcase", type: "forum", category: "CREATIONS", topic: "Share fan art, edits and feedback" },
+          { name: "Live Stage", type: "voice", category: "VOICE CHANNELS" }
+        ]
+      }
+    ];
+
+    const FORUM_POST_TAGS = [
+      { id: "Discussion", icon: "💬", color: "#5865f2" },
+      { id: "Question", icon: "❓", color: "#f0b232" },
+      { id: "Showcase", icon: "✨", color: "#ec4899" },
+      { id: "Guide", icon: "📘", color: "#23a55a" },
+      { id: "Feedback", icon: "💡", color: "#38bdf8" },
+      { id: "Bug", icon: "🐛", color: "#e5484d" }
+    ];
+
+    /* -------------------------------------------------------------------------
+       14. PUBLIC SERVER DISCOVERY VIEW
+    ------------------------------------------------------------------------- */
+    function renderDiscoverView() {
+      const iconEl = document.getElementById("main-header-icon");
+      const titleEl = document.getElementById("main-header-title");
+      const subEl = document.getElementById("main-header-subtitle");
+      const actEl = document.getElementById("main-header-actions");
+      const view = document.getElementById("main-view");
+      if (!view) return;
+
+      const sortMode = state.discoverSort || "popular";
+      iconEl.innerHTML = `<span>🧭</span>`;
+      titleEl.textContent = "Explore Public Servers";
+      subEl.textContent = "Find active communities on OmniHub";
+      actEl.innerHTML = `
+        <select id="disc-sort-sel" class="input-field px-2 py-1 text-xs">
+          <option value="popular" ${sortMode === "popular" ? "selected" : ""}>Most Members</option>
+          <option value="boosted" ${sortMode === "boosted" ? "selected" : ""}>Most Boosted</option>
+          <option value="newest" ${sortMode === "newest" ? "selected" : ""}>Newest</option>
+        </select>
+        <button id="disc-create-btn" type="button" class="btn-accent px-3 py-1 text-xs font-semibold">+ Create Server</button>
+      `;
+      document.getElementById("disc-create-btn").onclick = () => openCreateOrJoinServerModal();
+      document.getElementById("disc-sort-sel").onchange = (e) => {
+        state.discoverSort = e.target.value;
+        renderDiscoverView();
+      };
+
+      const list = state.publicServers
+        .filter((srv) => {
+          if ((srv.bannedUsers || []).includes(state.user?.uid)) return false;
+          if (state.discoverCategory !== "All" && (srv.category || "General") !== state.discoverCategory) return false;
+          if (!state.discoverSearch) return true;
+          const q = state.discoverSearch.toLowerCase();
+          return (srv.name || "").toLowerCase().includes(q)
+            || (srv.description || "").toLowerCase().includes(q)
+            || (srv.category || "").toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          if (sortMode === "boosted") return (Number(b.boostCount) || 0) - (Number(a.boostCount) || 0);
+          if (sortMode === "newest") {
+            const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+            const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          }
+          return (b.members || []).length - (a.members || []).length;
+        });
+
+      view.innerHTML = `
+        <div class="p-4 border-b b-hair bg-1 flex flex-col sm:flex-row gap-2 shrink-0">
+          <input id="disc-search-inp" type="text" value="${escapeHtml(state.discoverSearch)}" placeholder="Search communities by name, category, or topic..." class="flex-1 input-field px-3 py-2 text-xs" />
+          <div class="flex gap-1.5 overflow-x-auto">
+            ${SERVER_CATEGORIES.slice(0, 7).map((c) => `
+              <button type="button" data-dcat="${c}" class="px-2.5 py-1.5 rad-sm text-xs whitespace-nowrap ${state.discoverCategory === c ? "btn-accent" : "btn-ghost border b-hair"}">${c}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4">
+          ${list.length === 0
+            ? `<div class="max-w-md mx-auto text-center py-12 space-y-2"><div class="text-2xl">🧭</div><div class="text-sm font-semibold t-1">No public servers found</div><p class="text-xs t-3">Create a server and toggle "Public Discovery" in Server Settings to list it here!</p></div>`
+            : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              ${list.map((srv) => {
+                const isMember = (srv.members || []).includes(state.user.uid);
+                const boosts = Number(srv.boostCount) || 0;
+                const upcomingEvents = (Array.isArray(srv.events) ? srv.events : []).filter((ev) => Number(ev.startTime) > Date.now()).length;
+                return `
+                  <div class="bg-1 border b-hair rad-lg overflow-hidden flex flex-col justify-between hover:border-[var(--border-strong)] transition-colors">
+                    <div>
+                      <div class="h-20 relative bg-3 overflow-hidden" style="${srv.bannerUrl ? "" : "background:linear-gradient(135deg,var(--accent-subtle),var(--bg-3));"}">
+                        ${srv.bannerUrl ? `<img src="${escapeHtml(srv.bannerUrl)}" class="w-full h-full object-cover" />` : ""}
+                        ${boosts > 0 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/65 text-amber-300">🚀 ${boosts}</span>` : ""}
+                      </div>
+                      <div class="p-4 pt-0 space-y-2">
+                        <div class="flex items-end gap-3 -mt-5 relative z-10">
+                          ${srv.iconUrl
+                            ? `<img src="${escapeHtml(srv.iconUrl)}" class="w-12 h-12 rad-md object-cover bg-3 border-2 border-[var(--bg-1)] shrink-0" />`
+                            : `<div class="w-12 h-12 rad-md bg-3 border-2 border-[var(--bg-1)] flex items-center justify-center font-bold text-base shrink-0" style="color:var(--accent);">${escapeHtml((srv.name || "S")[0].toUpperCase())}</div>`}
+                          <div class="min-w-0 flex-1 pb-0.5">
+                            <div class="text-sm font-bold t-1 truncate">${escapeHtml(srv.name)}</div>
+                            <div class="flex items-center gap-1.5 text-[11px] t-3 flex-wrap">
+                              <span>${escapeHtml(srv.category || "General")}</span>
+                              <span>•</span>
+                              <span>👥 ${(srv.members || []).length}</span>
+                              ${upcomingEvents > 0 ? `<span>• 📅 ${upcomingEvents}</span>` : ""}
+                            </div>
+                          </div>
+                        </div>
+                        <p class="text-xs t-2 line-clamp-2 min-h-[2rem]">${escapeHtml(srv.description || "A public OmniHub community server.")}</p>
+                      </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                      <button type="button" data-disc-join="${srv.id}" class="w-full py-1.5 text-xs font-semibold ${isMember ? "btn-ghost border b-hair" : "btn-accent"}">
+                        ${isMember ? "Open Server" : "Join Community"}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`}
+        </div>
+      `;
+
+      const inp = document.getElementById("disc-search-inp");
+      if (inp) {
+        inp.oninput = (e) => {
+          state.discoverSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderDiscoverView();
+          const el = document.getElementById("disc-search-inp");
+          if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+        };
+      }
+      view.querySelectorAll("[data-dcat]").forEach((b) => {
+        b.onclick = () => { state.discoverCategory = b.dataset.dcat; renderSidebar(); renderDiscoverView(); };
+      });
+      view.querySelectorAll("[data-disc-join]").forEach((b) => {
+        b.onclick = async () => {
+          const sid = b.dataset.discJoin;
+          const srv = state.publicServers.find((s) => s.id === sid);
+          if (!srv) return;
+          if ((srv.bannedUsers || []).includes(state.user.uid)) {
+            return showToast("You are banned from this server.", "error");
+          }
+          if ((srv.members || []).includes(state.user.uid)) return openServer(sid);
+          try {
+            await updateDoc(doc(db, "servers", sid), { members: arrayUnion(state.user.uid) });
+            showToast(`Joined ${srv.name}!`, "success");
+            openServer(sid);
+          } catch (err) {
+            showToast("Join failed: " + err.message, "error");
+          }
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       15. SERVER CREATION (WITH TEMPLATES), JOINING, BOOSTING, CHANNEL EDITOR
+           & FULL SERVER SETTINGS (OVERVIEW, CHANNELS, ROLES, MEMBERS, BANS)
+    ------------------------------------------------------------------------- */
+    function openCreateOrJoinServerModal() {
+      const root = document.getElementById("modal-root");
+      let selectedTpl = "community";
+
+      const renderModal = () => {
+        root.innerHTML = `
+          <div class="w-full max-w-lg bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+              <h3 class="text-sm font-semibold t-1">Create or Join a Server</h3>
+              <button id="srv-cj-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="p-4 space-y-5 overflow-y-auto">
+              <form id="create-srv-form" class="space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider t-3">Choose a Starter Template</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${SERVER_PRESET_TEMPLATES.map((tpl) => `
+                    <button type="button" data-srv-tpl="${tpl.id}" class="p-2.5 rad-md border text-left transition-colors ${selectedTpl === tpl.id ? "border-[var(--accent)] bg-[var(--accent-subtle)]" : "b-hair bg-2 hover:border-[var(--border-strong)]"}">
+                      <div class="text-xs font-bold t-1 flex items-center gap-1.5"><span>${tpl.icon}</span><span>${escapeHtml(tpl.name)}</span></div>
+                      <div class="text-[10px] t-3 mt-0.5 line-clamp-2">${escapeHtml(tpl.desc)}</div>
+                    </button>
+                  `).join("")}
+                </div>
+
+                <div class="text-xs font-bold uppercase tracking-wider t-3 pt-1">Server Details</div>
+                <input id="new-srv-name" type="text" required maxlength="48" placeholder="Server Name (e.g. Cyber Lounge)" class="w-full input-field px-3 py-2 text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="new-srv-cat" class="input-field px-2.5 py-2 text-xs">
+                    ${SERVER_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}">${c}</option>`).join("")}
+                  </select>
+                  <label class="flex items-center gap-2 px-2.5 py-2 bg-0 border b-hair rad-sm text-xs t-2 cursor-pointer">
+                    <input id="new-srv-public" type="checkbox" checked />
+                    <span>Public Discovery</span>
+                  </label>
+                </div>
+                <button type="submit" class="w-full btn-accent py-2 text-xs font-semibold">${t("create_server")}</button>
+              </form>
+
+              <div class="border-t b-hair pt-4 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider t-3">Join with Invite Code</div>
+                <form id="join-srv-form" class="flex gap-2">
+                  <input id="join-srv-code" type="text" required maxlength="10" placeholder="Enter 6-char invite code..." class="flex-1 input-field px-3 py-2 text-xs uppercase" />
+                  <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">Join</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+        const hide = () => root.classList.add("hidden");
+        document.getElementById("srv-cj-close").onclick = hide;
+        root.onclick = (e) => { if (e.target === root) hide(); };
+
+        root.querySelectorAll("[data-srv-tpl]").forEach((b) => {
+          b.onclick = () => {
+            const savedName = document.getElementById("new-srv-name")?.value || "";
+            selectedTpl = b.dataset.srvTpl;
+            renderModal();
+            const nEl = document.getElementById("new-srv-name");
+            if (nEl) nEl.value = savedName;
+          };
+        });
+
+        document.getElementById("create-srv-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const name = document.getElementById("new-srv-name").value.trim();
+          const category = document.getElementById("new-srv-cat").value;
+          const isPublic = document.getElementById("new-srv-public").checked && state.platformSettings.allowPublicServers;
+          if (!name) return;
+          const tpl = SERVER_PRESET_TEMPLATES.find((x) => x.id === selectedTpl) || SERVER_PRESET_TEMPLATES[0];
+          hide();
+          try {
+            const inviteCode = genInviteCode();
+            const srvRef = await addDoc(collection(db, "servers"), {
+              name,
+              description: tpl.desc,
+              iconUrl: "",
+              bannerUrl: "",
+              category,
+              isPublic,
+              ownerId: state.user.uid,
+              members: [state.user.uid],
+              bannedUsers: [],
+              events: [],
+              inviteCode,
+              boostCount: 0,
+              roles: [
+                { id: "role_mod", name: "Moderator", color: "#23a55a", manageChannels: true, manageMessages: true, manageServer: false, manageEvents: true }
+              ],
+              memberRoles: {},
+              createdAt: serverTimestamp()
+            });
+
+            let firstTextChannelId = null;
+            for (let i = 0; i < tpl.channels.length; i++) {
+              const chCfg = tpl.channels[i];
+              const ref = await addDoc(collection(db, "servers", srvRef.id, "channels"), {
+                name: chCfg.name,
+                type: chCfg.type || "text",
+                readOnly: Boolean(chCfg.readOnly),
+                slowmodeSeconds: 0,
+                category: chCfg.category || (chCfg.type === "voice" ? "VOICE CHANNELS" : "TEXT CHANNELS"),
+                topic: chCfg.topic || "",
+                position: i,
+                createdAt: serverTimestamp()
+              });
+              if (!firstTextChannelId && chCfg.type === "text" && !chCfg.readOnly) {
+                firstTextChannelId = ref.id;
+              }
+            }
+            await trackUserAction("serversCreated");
+            showToast(`Server "${name}" created with ${tpl.name} template!`, "success");
+            openServer(srvRef.id, firstTextChannelId);
+          } catch (err) {
+            showToast("Create server failed: " + err.message, "error");
+          }
+        };
+
+        document.getElementById("join-srv-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const code = document.getElementById("join-srv-code").value.trim().toUpperCase();
+          if (!code) return;
+          hide();
+          await joinServerByCode(code);
+        };
+      };
+
+      renderModal();
+    }
+
+    async function joinServerByCode(code) {
+      try {
+        const q = query(collection(db, "servers"), where("inviteCode", "==", code));
+        const snap = await getDocs(q);
+        if (snap.empty) return showToast("Invalid or expired invite code.", "error");
+        const srvDoc = snap.docs[0];
+        const srv = srvDoc.data();
+        if ((srv.bannedUsers || []).includes(state.user.uid)) {
+          return showToast("You are banned from joining this server.", "error");
+        }
+        if ((srv.members || []).includes(state.user.uid)) {
+          openServer(srvDoc.id);
+          return showToast("You are already in this server!", "info");
+        }
+        await updateDoc(doc(db, "servers", srvDoc.id), { members: arrayUnion(state.user.uid) });
+        showToast(`Joined ${srv.name}!`, "success");
+        openServer(srvDoc.id);
+      } catch (err) {
+        showToast("Join failed: " + err.message, "error");
+      }
+    }
+
+    async function boostServerAction(srv) {
+      const canFreeVipBoost = isUserVip(state.profile);
+      const boostCost = canFreeVipBoost ? 0 : 1000;
+      const coins = Number(state.profile?.coins) || 0;
+      if (coins < boostCost) return showToast(`Server Boost costs ${boostCost} 🪙 (Free for VIPs!).`, "error");
+
+      openConfirmModal({
+        title: `🚀 Boost ${srv.name}`,
+        message: canFreeVipBoost
+          ? `Use your VIP Boost perk to boost "${srv.name}" for FREE and earn +50 OmniCoins?`
+          : `Spend ${boostCost.toLocaleString()} OmniCoins to boost "${srv.name}"? (VIP members boost servers for free!)`,
+        confirmLabel: canFreeVipBoost ? "Boost Free (VIP)" : `Boost (${boostCost} 🪙)`,
+        accent: true,
+        onConfirm: async () => {
+          try {
+            await updateDoc(doc(db, "servers", srv.id), { boostCount: increment(1) });
+            if (boostCost > 0) {
+              await updateDoc(doc(db, "users", state.user.uid), { coins: increment(-boostCost) });
+            } else {
+              await updateDoc(doc(db, "users", state.user.uid), { coins: increment(50) });
+            }
+            await trackUserAction("serversBoosted");
+            showToast(`🚀 Boosted ${srv.name}!`, "success");
+          } catch (err) {
+            showToast("Boost failed: " + err.message, "error");
+          }
+        }
+      });
+    }
+
+    async function leaveServerAction(srv) {
+      openConfirmModal({
+        title: "Leave Server",
+        message: `Are you sure you want to leave "${srv.name}"?`,
+        confirmLabel: "Leave Server",
+        onConfirm: async () => {
+          if (state.activeVoice?.serverId === srv.id) await leaveVoiceChannel();
+          await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(state.user.uid) }).catch(() => {});
+          showToast(`Left ${srv.name}`);
+          navigate("home", "friends");
+        }
+      });
+    }
+
+    function openServerInviteModal(srv) {
+      const root = document.getElementById("modal-root");
+      const code = srv.inviteCode || genInviteCode();
+      if (!srv.inviteCode) updateDoc(doc(db, "servers", srv.id), { inviteCode: code }).catch(() => {});
+      const link = `${location.origin}${location.pathname}#invite-${code}`;
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">Invite Friends to ${escapeHtml(srv.name)}</h3>
+            <button id="inv-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-4 space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider t-3 mb-1">Invite Code</label>
+              <div class="flex gap-2">
+                <input type="text" readonly value="${escapeHtml(code)}" class="flex-1 input-field px-3 py-2 text-sm font-mono font-bold" />
+                <button id="inv-copy-code" type="button" class="btn-accent px-3 py-2 text-xs font-semibold">Copy Code</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider t-3 mb-1">Direct Invite Link</label>
+              <div class="flex gap-2">
+                <input type="text" readonly value="${escapeHtml(link)}" class="flex-1 input-field px-3 py-2 text-xs" />
+                <button id="inv-copy-link" type="button" class="btn-ghost border b-hair px-3 py-2 text-xs font-semibold">Copy Link</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("inv-close").onclick = () => root.classList.add("hidden");
+      root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+      document.getElementById("inv-copy-code").onclick = () => copyText(code);
+      document.getElementById("inv-copy-link").onclick = () => copyText(link);
+    }
+
+    function openEditChannelModal(srv, ch) {
+      if (!srv || !ch || !hasServerPerm(srv, state.user.uid, "manageChannels")) {
+        return showToast("You don't have permission to edit channels.", "error");
+      }
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">Edit Channel — ${getChannelIcon(ch.type, ch.readOnly)} ${escapeHtml(ch.name)}</h3>
+            <button id="ec-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="ec-form" class="p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Channel Name</label>
+              <input id="ec-name" type="text" required maxlength="36" value="${escapeHtml(ch.name || "")}" class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Category</label>
+                <input id="ec-cat" type="text" maxlength="28" value="${escapeHtml(ch.category || "TEXT CHANNELS")}" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Slowmode</label>
+                <select id="ec-slow" class="w-full input-field px-2.5 py-2 text-xs" ${ch.type === "voice" ? "disabled" : ""}>
+                  ${[0, 5, 10, 15, 30, 60].map((s) => `<option value="${s}" ${(Number(ch.slowmodeSeconds) || 0) === s ? "selected" : ""}>${s === 0 ? "Off" : `${s} seconds`}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Channel Topic</label>
+              <textarea id="ec-topic" rows="2" maxlength="180" placeholder="Describe what this channel is for..." class="w-full input-field px-3 py-2 text-xs resize-none">${escapeHtml(ch.topic || "")}</textarea>
+            </div>
+            ${ch.type === "text" ? `
+              <label class="flex items-center gap-2 text-xs t-2 cursor-pointer p-2 bg-2 border b-hair rad-sm">
+                <input id="ec-readonly" type="checkbox" ${ch.readOnly ? "checked" : ""} />
+                <span>📢 Announcement / Read-Only Mode (only moderators can post)</span>
+              </label>
+            ` : ""}
+            <div class="flex items-center justify-between pt-2 border-t b-hair">
+              <button id="ec-del-btn" type="button" class="btn-danger px-3 py-1.5 text-xs font-semibold">Delete Channel</button>
+              <div class="flex gap-2">
+                <button id="ec-cancel" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+                <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save Changes</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const hide = () => root.classList.add("hidden");
+      document.getElementById("ec-close").onclick = hide;
+      document.getElementById("ec-cancel").onclick = hide;
+      root.onclick = (e) => { if (e.target === root) hide(); };
+
+      document.getElementById("ec-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById("ec-name").value.trim();
+        const name = ch.type === "voice" ? rawName : rawName.toLowerCase().replace(/\s+/g, "-");
+        const category = (document.getElementById("ec-cat").value.trim() || "TEXT CHANNELS").toUpperCase();
+        const topic = document.getElementById("ec-topic").value.trim();
+        const slowmodeSeconds = ch.type === "voice" ? 0 : Number(document.getElementById("ec-slow").value) || 0;
+        const readOnly = ch.type === "text" ? Boolean(document.getElementById("ec-readonly")?.checked) : false;
+        if (!name) return;
+        try {
+          await updateDoc(doc(db, "servers", srv.id, "channels", ch.id), {
+            name, category, topic, slowmodeSeconds, readOnly
+          });
+          showToast("Channel updated!", "success");
+          hide();
+        } catch (err) {
+          showToast("Update failed: " + err.message, "error");
+        }
+      };
+
+      document.getElementById("ec-del-btn").onclick = () => {
+        if (state.channels.length <= 1) return showToast("A server must keep at least 1 channel.", "error");
+        openConfirmModal({
+          title: "Delete Channel",
+          message: `Permanently delete "${ch.name}" and its message history?`,
+          confirmLabel: "Delete",
+          onConfirm: async () => {
+            await deleteDoc(doc(db, "servers", srv.id, "channels", ch.id));
+            showToast("Channel deleted");
+            hide();
+            const fallback = state.channels.find((c) => c.id !== ch.id);
+            if (fallback) openChannel(fallback.id);
+          }
+        });
+      };
+    }
+
+    function openServerSettingsModal(srv, initialTab = "overview") {
+      state.serverSettingsTab = initialTab;
+      const root = document.getElementById("modal-root");
+      const isOwner = srv.ownerId === state.user.uid || state.isAdmin;
+      const canManage = hasServerPerm(srv, state.user.uid, "manageServer");
+      const canChannels = hasServerPerm(srv, state.user.uid, "manageChannels");
+
+      const render = () => {
+        const freshSrv = state.servers.find((s) => s.id === srv.id) || srv;
+        const roles = Array.isArray(freshSrv.roles) ? freshSrv.roles : [];
+        const bannedIds = Array.isArray(freshSrv.bannedUsers) ? freshSrv.bannedUsers : [];
+        const tab = state.serverSettingsTab;
+
+        let body = "";
+        if (tab === "overview" && canManage) {
+          body = `
+            <form id="ss-ov-form" class="space-y-3">
+              <div class="flex items-center gap-3">
+                <img id="ss-icon-prev" src="${escapeHtml(freshSrv.iconUrl || `https://placehold.co/96x96/5865f2/ffffff?text=${encodeURIComponent((freshSrv.name || "S")[0])}`)}" class="w-14 h-14 rad-md object-cover bg-3 border b-strong" />
+                <div class="flex-1 space-y-1">
+                  <div class="flex flex-wrap gap-2">
+                    <label class="btn-accent px-3 py-1.5 text-xs font-semibold cursor-pointer inline-block">
+                      Upload Icon
+                      <input id="ss-icon-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <label class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold cursor-pointer inline-block">
+                      Upload Banner
+                      <input id="ss-banner-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                  <div id="ss-up-prog" class="hidden w-full h-1.5 bg-0 rounded overflow-hidden"><div id="ss-up-bar" class="upload-bar h-full" style="width:0%;background:var(--accent);"></div></div>
+                  <input id="ss-icon-url" type="url" value="${escapeHtml(freshSrv.iconUrl || "")}" placeholder="Server icon URL..." class="w-full input-field px-2.5 py-1 text-xs" />
+                  <input id="ss-banner-url" type="url" value="${escapeHtml(freshSrv.bannerUrl || "")}" placeholder="Server banner URL (shown in Discovery & header)..." class="w-full input-field px-2.5 py-1 text-xs" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-medium t-2 mb-1">Server Name</label>
+                  <input id="ss-name" type="text" required maxlength="48" value="${escapeHtml(freshSrv.name || "")}" class="w-full input-field px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium t-2 mb-1">Category</label>
+                  <select id="ss-cat" class="w-full input-field px-3 py-2 text-xs">
+                    ${SERVER_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}" ${(freshSrv.category || "General") === c ? "selected" : ""}>${c}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Description</label>
+                <textarea id="ss-desc" rows="2" maxlength="200" class="w-full input-field px-3 py-2 text-xs resize-none">${escapeHtml(freshSrv.description || "")}</textarea>
+              </div>
+              <label class="flex items-center gap-2 text-xs t-2 cursor-pointer">
+                <input id="ss-public" type="checkbox" ${freshSrv.isPublic ? "checked" : ""} />
+                <span>List in Public Server Discovery</span>
+              </label>
+              <div class="flex items-center justify-between pt-2">
+                ${isOwner ? `<button id="ss-del-srv" type="button" class="btn-danger px-3 py-1.5 text-xs font-semibold">Delete Server</button>` : `<span></span>`}
+                <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save Overview</button>
+              </div>
+            </form>
+          `;
+        } else if (tab === "channels" && canChannels) {
+          body = `
+            <div class="space-y-4">
+              <form id="ss-add-ch-form" class="bg-2 border b-hair rad-md p-3 space-y-2.5">
+                <div class="text-xs font-bold t-1">Create New Channel</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input id="ss-ch-name" type="text" required maxlength="32" placeholder="channel-name" class="input-field px-2.5 py-1.5 text-xs" />
+                  <select id="ss-ch-type" class="input-field px-2.5 py-1.5 text-xs">
+                    <option value="text"># Text Channel</option>
+                    <option value="announcement">📢 Announcement (Read-Only)</option>
+                    <option value="forum">💬 Forum Channel</option>
+                    <option value="voice">🔊 Voice Channel</option>
+                  </select>
+                  <input id="ss-ch-cat" type="text" value="TEXT CHANNELS" placeholder="Category" class="input-field px-2.5 py-1.5 text-xs" />
+                </div>
+                <input id="ss-ch-topic" type="text" maxlength="140" placeholder="Optional topic or description..." class="w-full input-field px-2.5 py-1.5 text-xs" />
+                <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-semibold">+ Add Channel</button>
+              </form>
+              <div class="space-y-1.5">
+                ${state.channels.map((c) => `
+                  <div class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm text-xs gap-2">
+                    <div class="min-w-0">
+                      <span class="font-semibold t-1">${getChannelIcon(c.type, c.readOnly)} ${escapeHtml(c.name)}</span>
+                      <span class="text-[10px] t-3 ml-2">${escapeHtml(c.category || "TEXT CHANNELS")}</span>
+                      ${Number(c.slowmodeSeconds) > 0 ? `<span class="text-[10px] ml-1.5 px-1.5 py-0.5 rounded bg-3 t-2">⏱️ ${c.slowmodeSeconds}s</span>` : ""}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-ss-edit-ch="${c.id}" class="btn-ghost px-2 py-1 text-xs">Edit</button>
+                      <button type="button" data-ss-del-ch="${c.id}" class="btn-ghost px-2 py-1 text-xs" style="color:var(--danger);">Delete</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else if (tab === "roles" && isOwner) {
+          body = `
+            <div class="space-y-4">
+              <form id="ss-add-role-form" class="bg-2 border b-hair rad-md p-3 space-y-2.5">
+                <div class="text-xs font-bold t-1">Create Custom Role</div>
+                <div class="flex gap-2">
+                  <input id="ss-role-name" type="text" required maxlength="24" placeholder="Role Name (e.g. VIP, Admin)" class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+                  <select id="ss-role-color" class="input-field px-2 py-1.5 text-xs">
+                    ${ROLE_COLORS.map((hex) => `<option value="${hex}" style="color:${hex};">${hex}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="flex flex-wrap gap-3 text-xs t-2">
+                  <label class="flex items-center gap-1.5"><input id="ss-rp-msg" type="checkbox" checked /> Manage Messages</label>
+                  <label class="flex items-center gap-1.5"><input id="ss-rp-ch" type="checkbox" /> Manage Channels</label>
+                  <label class="flex items-center gap-1.5"><input id="ss-rp-ev" type="checkbox" /> Manage Events</label>
+                  <label class="flex items-center gap-1.5"><input id="ss-rp-srv" type="checkbox" /> Manage Server</label>
+                </div>
+                <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-semibold">+ Create Role</button>
+              </form>
+              <div class="space-y-1.5">
+                ${roles.length === 0 ? `<div class="text-xs t-3">No custom roles yet.</div>` : roles.map((r) => `
+                  <div class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm text-xs">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="role-dot" style="background:${r.color};"></span>
+                      <span class="font-semibold t-1">${escapeHtml(r.name)}</span>
+                      <span class="text-[10px] t-3">
+                        ${[
+                          r.manageMessages ? "Messages" : "",
+                          r.manageChannels ? "Channels" : "",
+                          r.manageEvents ? "Events" : "",
+                          r.manageServer ? "Server" : ""
+                        ].filter(Boolean).join(" · ") || "Cosmetic"}
+                      </span>
+                    </div>
+                    <button type="button" data-ss-del-role="${r.id}" class="btn-ghost px-2 py-1 text-xs" style="color:var(--danger);">Remove</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        } else if (tab === "members" && canManage) {
+          const members = (freshSrv.members || []).map((uid) => state.usersMap[uid] || { uid, displayName: "Member" });
+          body = `
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider t-3">Members (${members.length})</div>
+                ${members.map((m) => {
+                  const assigned = Array.isArray(freshSrv.memberRoles?.[m.uid]) ? freshSrv.memberRoles[m.uid] : [];
+                  const isTargetRoot = isRootUser(m);
+                  return `
+                    <div class="p-2.5 bg-2 border b-hair rad-md flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img src="${getAvatar(m)}" class="w-7 h-7 rounded-full object-cover" />
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold t-1 truncate">${escapeHtml(m.displayName || m.username)} ${freshSrv.ownerId === m.uid ? "👑" : ""}</div>
+                          <div class="flex flex-wrap gap-1 mt-0.5">
+                            ${roles.map((r) => {
+                              const has = assigned.includes(r.id);
+                              return `<button type="button" data-tog-mrole="${m.uid}:${r.id}" class="px-1.5 py-0.2 rounded text-[10px] border ${has ? "border-[var(--accent)] bg-[var(--accent-subtle)] t-1" : "b-hair t-3"}">${has ? "✓ " : "+ "}${escapeHtml(r.name)}</button>`;
+                            }).join("")}
+                          </div>
+                        </div>
+                      </div>
+                      ${m.uid !== freshSrv.ownerId && m.uid !== state.user.uid && !isTargetRoot
+                        ? `<div class="flex items-center gap-1 self-end sm:self-center">
+                            <button type="button" data-kick-uid="${m.uid}" class="btn-ghost px-2 py-1 text-xs" style="color:var(--warn);">Kick</button>
+                            <button type="button" data-ban-uid="${m.uid}" class="btn-ghost px-2 py-1 text-xs" style="color:var(--danger);">Ban</button>
+                          </div>`
+                        : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              ${bannedIds.length > 0 ? `
+                <div class="border-t b-hair pt-3 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--danger);">Banned Users (${bannedIds.length})</div>
+                  ${bannedIds.map((buid) => {
+                    const bu = state.usersMap[buid] || { uid: buid, displayName: "Banned User" };
+                    return `
+                      <div class="p-2 bg-2 border b-hair rad-sm flex items-center justify-between text-xs">
+                        <span class="t-2">${escapeHtml(bu.displayName || bu.username || buid)}</span>
+                        <button type="button" data-unban-uid="${buid}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">Unban</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        } else {
+          const code = freshSrv.inviteCode || genInviteCode();
+          body = `
+            <div class="space-y-3">
+              <div class="text-xs t-2">Share this invite code with friends to join <strong>${escapeHtml(freshSrv.name)}</strong>:</div>
+              <div class="flex gap-2">
+                <input type="text" readonly value="${escapeHtml(code)}" class="flex-1 input-field px-3 py-2 text-sm font-mono font-bold" />
+                <button id="ss-copy-inv" type="button" class="btn-accent px-3 py-2 text-xs font-semibold">Copy</button>
+                ${canManage ? `<button id="ss-regen-inv" type="button" class="btn-ghost border b-hair px-3 py-2 text-xs">Regenerate</button>` : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        const tabs = [
+          ...(canManage ? [{ id: "overview", label: "Overview" }] : []),
+          ...(canChannels ? [{ id: "channels", label: "Channels" }] : []),
+          ...(isOwner ? [{ id: "roles", label: "Roles" }] : []),
+          ...(canManage ? [{ id: "members", label: "Members & Bans" }] : []),
+          { id: "invites", label: "Invites" }
+        ];
+
+        root.innerHTML = `
+          <div class="w-full max-w-2xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+              <h3 class="text-sm font-semibold t-1">Server Settings — ${escapeHtml(freshSrv.name)}</h3>
+              <button id="ss-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="px-4 py-2 border-b b-hair bg-0 flex gap-1.5 overflow-x-auto shrink-0">
+              ${tabs.map((tb) => `<button type="button" data-ss-tab="${tb.id}" class="px-3 py-1 rad-sm text-xs font-medium whitespace-nowrap ${tab === tb.id ? "btn-accent" : "btn-ghost"}">${tb.label}</button>`).join("")}
+            </div>
+            <div class="p-4 overflow-y-auto flex-1">${body}</div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+
+        document.getElementById("ss-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+        root.querySelectorAll("[data-ss-tab]").forEach((b) => {
+          b.onclick = () => { state.serverSettingsTab = b.dataset.ssTab; render(); };
+        });
+
+        // Overview handlers
+        const ovForm = document.getElementById("ss-ov-form");
+        if (ovForm) {
+          const uploadTarget = async (file, inputId, previewId) => {
+            if (!file) return;
+            const prog = document.getElementById("ss-up-prog");
+            const bar = document.getElementById("ss-up-bar");
+            prog.classList.remove("hidden");
+            try {
+              const r = await uploadMedia(file, (pct) => { bar.style.width = `${pct}%`; });
+              document.getElementById(inputId).value = r.url;
+              if (previewId && document.getElementById(previewId)) document.getElementById(previewId).src = r.url;
+              showToast("Image uploaded!", "success");
+            } catch (err) {
+              showToast(err.message, "error");
+            } finally {
+              prog.classList.add("hidden");
+            }
+          };
+          document.getElementById("ss-icon-file").onchange = (e) => uploadTarget(e.target.files[0], "ss-icon-url", "ss-icon-prev");
+          document.getElementById("ss-banner-file").onchange = (e) => uploadTarget(e.target.files[0], "ss-banner-url", null);
+
+          ovForm.onsubmit = async (e) => {
+            e.preventDefault();
+            await updateDoc(doc(db, "servers", freshSrv.id), {
+              name: document.getElementById("ss-name").value.trim(),
+              category: document.getElementById("ss-cat").value,
+              description: document.getElementById("ss-desc").value.trim(),
+              iconUrl: document.getElementById("ss-icon-url").value.trim(),
+              bannerUrl: document.getElementById("ss-banner-url").value.trim(),
+              isPublic: document.getElementById("ss-public").checked
+            });
+            showToast("Server settings saved!", "success");
+            root.classList.add("hidden");
+          };
+          const delSrvBtn = document.getElementById("ss-del-srv");
+          if (delSrvBtn) {
+            delSrvBtn.onclick = () => {
+              openConfirmModal({
+                title: "Delete Server",
+                message: `Permanently delete "${freshSrv.name}" and all its channels?`,
+                confirmLabel: "Delete Server",
+                onConfirm: async () => {
+                  root.classList.add("hidden");
+                  await deleteDoc(doc(db, "servers", freshSrv.id));
+                  showToast("Server deleted");
+                  navigate("home", "friends");
+                }
+              });
+            };
+          }
+        }
+
+        // Channels handlers
+        const addChForm = document.getElementById("ss-add-ch-form");
+        if (addChForm) {
+          addChForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const rawName = document.getElementById("ss-ch-name").value.trim();
+            const rawType = document.getElementById("ss-ch-type").value;
+            const isAnn = rawType === "announcement";
+            const type = isAnn ? "text" : rawType;
+            const defaultCat = type === "voice" ? "VOICE CHANNELS" : type === "forum" ? "FORUMS" : "TEXT CHANNELS";
+            const category = (document.getElementById("ss-ch-cat").value.trim() || defaultCat).toUpperCase();
+            const topic = document.getElementById("ss-ch-topic").value.trim();
+            const name = type === "voice" ? rawName : rawName.toLowerCase().replace(/\s+/g, "-");
+            if (!name) return;
+            await addDoc(collection(db, "servers", freshSrv.id, "channels"), {
+              name,
+              type,
+              readOnly: isAnn,
+              slowmodeSeconds: 0,
+              category,
+              topic,
+              position: state.channels.length,
+              createdAt: serverTimestamp()
+            });
+            showToast("Channel created!", "success");
+            render();
+          };
+          root.querySelectorAll("[data-ss-edit-ch]").forEach((b) => {
+            b.onclick = () => {
+              const targetCh = state.channels.find((c) => c.id === b.dataset.ssEditCh);
+              if (targetCh) openEditChannelModal(freshSrv, targetCh);
+            };
+          });
+          root.querySelectorAll("[data-ss-del-ch]").forEach((b) => {
+            b.onclick = async () => {
+              if (state.channels.length <= 1) return showToast("A server must keep at least 1 channel.", "error");
+              await deleteDoc(doc(db, "servers", freshSrv.id, "channels", b.dataset.ssDelCh));
+              showToast("Channel deleted");
+              render();
+            };
+          });
+        }
+
+        // Roles handlers
+        const addRoleForm = document.getElementById("ss-add-role-form");
+        if (addRoleForm) {
+          addRoleForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const rName = document.getElementById("ss-role-name").value.trim();
+            if (!rName) return;
+            const newRole = {
+              id: `role_${Date.now()}`,
+              name: rName,
+              color: document.getElementById("ss-role-color").value,
+              manageMessages: document.getElementById("ss-rp-msg").checked,
+              manageChannels: document.getElementById("ss-rp-ch").checked,
+              manageEvents: document.getElementById("ss-rp-ev").checked,
+              manageServer: document.getElementById("ss-rp-srv").checked
+            };
+            await updateDoc(doc(db, "servers", freshSrv.id), { roles: [...roles, newRole] });
+            showToast("Role created!", "success");
+            render();
+          };
+          root.querySelectorAll("[data-ss-del-role]").forEach((b) => {
+            b.onclick = async () => {
+              const rid = b.dataset.ssDelRole;
+              await updateDoc(doc(db, "servers", freshSrv.id), { roles: roles.filter((r) => r.id !== rid) });
+              showToast("Role removed");
+              render();
+            };
+          });
+        }
+
+        // Members & Bans handlers
+        root.querySelectorAll("[data-tog-mrole]").forEach((b) => {
+          b.onclick = async () => {
+            const [uid, rid] = b.dataset.togMrole.split(":");
+            const cur = Array.isArray(freshSrv.memberRoles?.[uid]) ? freshSrv.memberRoles[uid] : [];
+            const next = cur.includes(rid) ? cur.filter((x) => x !== rid) : [...cur, rid];
+            await updateDoc(doc(db, "servers", freshSrv.id), { [`memberRoles.${uid}`]: next });
+            render();
+          };
+        });
+        root.querySelectorAll("[data-kick-uid]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.kickUid;
+            if (isRootUser(state.usersMap[uid])) return showToast("Root accounts are protected.", "error");
+            await updateDoc(doc(db, "servers", freshSrv.id), { members: arrayRemove(uid) });
+            showToast("Member kicked");
+            render();
+          };
+        });
+        root.querySelectorAll("[data-ban-uid]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.banUid;
+            if (isRootUser(state.usersMap[uid])) return showToast("Root accounts are protected.", "error");
+            await updateDoc(doc(db, "servers", freshSrv.id), {
+              members: arrayRemove(uid),
+              bannedUsers: arrayUnion(uid)
+            });
+            showToast("Member banned from server", "info");
+            render();
+          };
+        });
+        root.querySelectorAll("[data-unban-uid]").forEach((b) => {
+          b.onclick = async () => {
+            await updateDoc(doc(db, "servers", freshSrv.id), { bannedUsers: arrayRemove(b.dataset.unbanUid) });
+            showToast("User unbanned", "success");
+            render();
+          };
+        });
+
+        // Invites handlers
+        const copyInv = document.getElementById("ss-copy-inv");
+        if (copyInv) copyInv.onclick = () => copyText(freshSrv.inviteCode || "");
+        const regenInv = document.getElementById("ss-regen-inv");
+        if (regenInv) {
+          regenInv.onclick = async () => {
+            const nc = genInviteCode();
+            await updateDoc(doc(db, "servers", freshSrv.id), { inviteCode: nc });
+            showToast("New invite code generated!", "success");
+            render();
+          };
+        }
+      };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       15B. SCHEDULED SERVER EVENTS & RSVP SYSTEM
+    ------------------------------------------------------------------------- */
+    function openServerEventsModal(srv) {
+      if (!srv) return;
+      const root = document.getElementById("modal-root");
+      const canCreate = hasServerPerm(srv, state.user.uid, "manageServer")
+        || hasServerPerm(srv, state.user.uid, "manageEvents")
+        || hasServerPerm(srv, state.user.uid, "manageChannels");
+      let showCreateForm = false;
+
+      const render = () => {
+        const freshSrv = state.servers.find((s) => s.id === srv.id) || srv;
+        const events = (Array.isArray(freshSrv.events) ? freshSrv.events : [])
+          .slice()
+          .sort((a, b) => (Number(a.startTime) || 0) - (Number(b.startTime) || 0));
+        const now = Date.now();
+        const upcoming = events.filter((ev) => (Number(ev.startTime) || 0) >= now - 3600000);
+        const past = events.filter((ev) => (Number(ev.startTime) || 0) < now - 3600000).reverse();
+
+        const defaultDt = new Date(Date.now() + 3600000);
+        defaultDt.setMinutes(0, 0, 0);
+        const dtLocalVal = new Date(defaultDt.getTime() - defaultDt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+        const renderEventCard = (ev, isPast = false) => {
+          const interested = Array.isArray(ev.interested) ? ev.interested : [];
+          const isGoing = interested.includes(state.user.uid);
+          const host = state.usersMap[ev.creatorId] || { uid: ev.creatorId, displayName: "Host" };
+          const isLive = !isPast && Number(ev.startTime) <= now;
+          const dateStr = ev.startTime
+            ? new Date(Number(ev.startTime)).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+            : "TBD";
+
+          return `
+            <div class="bg-2 border ${isLive ? "border-[var(--success)]" : "b-hair"} rad-md p-3.5 space-y-2 ${isPast ? "opacity-70" : ""}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${isLive ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400">● LIVE NOW</span>` : ""}
+                    <span class="text-[11px] font-semibold" style="color:var(--accent);">📅 ${escapeHtml(dateStr)}</span>
+                    ${ev.location ? `<span class="text-[11px] t-3">· 📍 ${escapeHtml(ev.location)}</span>` : ""}
+                  </div>
+                  <div class="text-sm font-bold t-1 mt-1">${escapeHtml(ev.title)}</div>
+                </div>
+                ${(canCreate || ev.creatorId === state.user.uid) ? `
+                  <button type="button" data-ev-del="${ev.id}" class="btn-ghost px-2 py-1 text-xs shrink-0" style="color:var(--danger);" title="Cancel Event">✕</button>
+                ` : ""}
+              </div>
+              ${ev.description ? `<p class="text-xs t-2 whitespace-pre-wrap">${escapeHtml(ev.description)}</p>` : ""}
+              <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair">
+                <div class="flex items-center gap-1.5 text-[11px] t-3">
+                  <img src="${getAvatar(host)}" class="w-4 h-4 rounded-full object-cover" />
+                  <span>Hosted by ${escapeHtml(host.displayName || host.username)}</span>
+                  <span>·</span>
+                  <span>👥 ${interested.length} interested</span>
+                </div>
+                ${!isPast ? `
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-ev-copy="${ev.id}" class="btn-ghost border b-hair px-2 py-1 text-[11px]" title="Copy Event Details">📋</button>
+                    <button type="button" data-ev-rsvp="${ev.id}" class="px-3 py-1 rad-sm text-xs font-semibold ${isGoing ? "btn-accent" : "btn-ghost border b-hair"}">
+                      ${isGoing ? "✓ Interested" : "☆ Interested"}
+                    </button>
+                  </div>
+                ` : `<span class="text-[10px] t-3">Ended</span>`}
+              </div>
+            </div>
+          `;
+        };
+
+        root.innerHTML = `
+          <div class="w-full max-w-xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base">📅</span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-semibold t-1 truncate">Server Events — ${escapeHtml(freshSrv.name)}</h3>
+                  <div class="text-[11px] t-3">${upcoming.length} upcoming event${upcoming.length === 1 ? "" : "s"}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${canCreate ? `<button id="ev-toggle-create" type="button" class="btn-accent px-3 py-1 text-xs font-semibold">${showCreateForm ? "Cancel" : "+ Create Event"}</button>` : ""}
+                <button id="ev-close" class="btn-ghost p-1">✕</button>
+              </div>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+              ${showCreateForm ? `
+                <form id="ev-create-form" class="bg-2 border b-strong rad-md p-3.5 space-y-2.5">
+                  <div class="text-xs font-bold t-1">Schedule a New Event</div>
+                  <input id="ev-title" type="text" required maxlength="80" placeholder="Event title (e.g. Friday Game Night)" class="w-full input-field px-3 py-2 text-xs" />
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] t-3 mb-0.5">Date & Time</label>
+                      <input id="ev-time" type="datetime-local" required value="${dtLocalVal}" class="w-full input-field px-2.5 py-1.5 text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] t-3 mb-0.5">Channel / Location</label>
+                      <input id="ev-loc" type="text" maxlength="60" placeholder="e.g. 🔊 Lounge Voice or External Link" class="w-full input-field px-2.5 py-1.5 text-xs" />
+                    </div>
+                  </div>
+                  <textarea id="ev-desc" rows="2" maxlength="300" placeholder="What's happening at this event?" class="w-full input-field px-3 py-2 text-xs resize-none"></textarea>
+                  <div class="flex justify-end gap-2">
+                    <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Publish Event</button>
+                  </div>
+                </form>
+              ` : ""}
+
+              ${upcoming.length === 0
+                ? `<div class="text-center py-8 space-y-1.5"><div class="text-2xl">🗓️</div><div class="text-xs font-semibold t-1">No upcoming events scheduled</div><p class="text-[11px] t-3">${canCreate ? 'Click "+ Create Event" to schedule a hangout, stream, or tournament.' : "Check back later for community events!"}</p></div>`
+                : `<div class="space-y-2.5">${upcoming.map((ev) => renderEventCard(ev, false)).join("")}</div>`}
+
+              ${past.length > 0 ? `
+                <div class="border-t b-hair pt-3 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider t-3">Past Events</div>
+                  ${past.slice(0, 5).map((ev) => renderEventCard(ev, true)).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+        root.classList.remove("hidden");
+
+        document.getElementById("ev-close").onclick = () => root.classList.add("hidden");
+        root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+
+        const togBtn = document.getElementById("ev-toggle-create");
+        if (togBtn) togBtn.onclick = () => { showCreateForm = !showCreateForm; render(); };
+
+        const cForm = document.getElementById("ev-create-form");
+        if (cForm) {
+          cForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const title = document.getElementById("ev-title").value.trim();
+            const rawDt = document.getElementById("ev-time").value;
+            const location = document.getElementById("ev-loc").value.trim();
+            const description = document.getElementById("ev-desc").value.trim();
+            const startTime = new Date(rawDt).getTime();
+            if (!title || isNaN(startTime)) return showToast("Please provide a valid title and date.", "error");
+            const newEv = {
+              id: `ev_${Date.now()}`,
+              title,
+              startTime,
+              location,
+              description,
+              creatorId: state.user.uid,
+              interested: [state.user.uid],
+              createdAt: Date.now()
+            };
+            const nextEvents = [...(Array.isArray(freshSrv.events) ? freshSrv.events : []), newEv];
+            await updateDoc(doc(db, "servers", freshSrv.id), { events: nextEvents });
+            showToast(`Event "${title}" scheduled!`, "success");
+            showCreateForm = false;
+            render();
+          };
+        }
+
+        root.querySelectorAll("[data-ev-rsvp]").forEach((b) => {
+          b.onclick = async () => {
+            const eid = b.dataset.evRsvp;
+            const nextEvents = (Array.isArray(freshSrv.events) ? freshSrv.events : []).map((ev) => {
+              if (ev.id !== eid) return ev;
+              const list = Array.isArray(ev.interested) ? ev.interested : [];
+              const has = list.includes(state.user.uid);
+              return { ...ev, interested: has ? list.filter((u) => u !== state.user.uid) : [...list, state.user.uid] };
+            });
+            await updateDoc(doc(db, "servers", freshSrv.id), { events: nextEvents });
+            render();
+          };
+        });
+
+        root.querySelectorAll("[data-ev-copy]").forEach((b) => {
+          b.onclick = () => {
+            const ev = events.find((x) => x.id === b.dataset.evCopy);
+            if (!ev) return;
+            const when = new Date(Number(ev.startTime)).toLocaleString();
+            copyText(`📅 ${ev.title} (${freshSrv.name})\n🕒 ${when}${ev.location ? `\n📍 ${ev.location}` : ""}${ev.description ? `\n${ev.description}` : ""}`);
+          };
+        });
+
+        root.querySelectorAll("[data-ev-del]").forEach((b) => {
+          b.onclick = async () => {
+            const eid = b.dataset.evDel;
+            const nextEvents = (Array.isArray(freshSrv.events) ? freshSrv.events : []).filter((ev) => ev.id !== eid);
+            await updateDoc(doc(db, "servers", freshSrv.id), { events: nextEvents });
+            showToast("Event removed");
+            render();
+          };
+        });
+      };
+
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       15C. FORUM CHANNELS & THREADED DISCUSSIONS
+    ------------------------------------------------------------------------- */
+    function renderForumChannelView(ch) {
+      const srv = state.servers.find((s) => s.id === state.activeServerId);
+      const iconEl = document.getElementById("main-header-icon");
+      const titleEl = document.getElementById("main-header-title");
+      const subEl = document.getElementById("main-header-subtitle");
+      const actEl = document.getElementById("main-header-actions");
+      const view = document.getElementById("main-view");
+      if (!srv || !ch || !view) return;
+
+      const canMod = hasServerPerm(srv, state.user.uid, "manageMessages");
+      const canEditCh = hasServerPerm(srv, state.user.uid, "manageChannels");
+      const posts = state.messages.slice();
+      const activePostId = state.activeForumPostId && posts.some((p) => p.id === state.activeForumPostId)
+        ? state.activeForumPostId
+        : null;
+
+      iconEl.innerHTML = `<span>💬</span>`;
+      titleEl.textContent = ch.name;
+      subEl.textContent = ch.topic || "Forum discussions & threads";
+      actEl.innerHTML = `
+        ${activePostId ? `<button id="fm-back-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">← All Threads</button>` : ""}
+        <button id="fm-new-post-btn" type="button" class="btn-accent px-3 py-1 text-xs font-semibold">+ New Post</button>
+        ${canEditCh ? `<button id="fm-edit-ch-btn" type="button" class="btn-ghost px-2 py-1 text-xs" title="Edit Forum Channel">⚙️</button>` : ""}
+      `;
+
+      const backBtn = document.getElementById("fm-back-btn");
+      if (backBtn) backBtn.onclick = () => { state.activeForumPostId = null; renderForumChannelView(ch); };
+      const editChBtn = document.getElementById("fm-edit-ch-btn");
+      if (editChBtn) editChBtn.onclick = () => openEditChannelModal(srv, ch);
+      document.getElementById("fm-new-post-btn").onclick = () => openCreateForumPostModal(srv, ch);
+
+      // Thread Detail View
+      if (activePostId) {
+        const post = posts.find((p) => p.id === activePostId);
+        const author = state.usersMap[post.authorId] || { uid: post.authorId, displayName: "Member" };
+        const upvotes = Array.isArray(post.upvotes) ? post.upvotes : [];
+        const upvoted = upvotes.includes(state.user.uid);
+        const replies = Array.isArray(post.replies) ? post.replies : [];
+        const tagMeta = FORUM_POST_TAGS.find((tObj) => tObj.id === post.tag) || FORUM_POST_TAGS[0];
+        const isOp = post.authorId === state.user.uid;
+
+        view.innerHTML = `
+          <div class="flex-1 overflow-y-auto p-4">
+            <div class="max-w-3xl mx-auto space-y-4">
+              <div class="bg-1 border b-hair rad-lg p-4 space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1.5 min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      ${post.pinned ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">📌 Pinned</span>` : ""}
+                      ${post.locked ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-400">🔒 Locked</span>` : ""}
+                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold" style="background:${tagMeta.color}22;color:${tagMeta.color};">${tagMeta.icon} ${escapeHtml(tagMeta.id)}</span>
+                    </div>
+                    <h2 class="text-base font-bold t-1 break-words">${escapeHtml(post.title || "Untitled Thread")}</h2>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="ft-upvote-btn" type="button" class="px-2.5 py-1 rad-sm text-xs font-semibold flex items-center gap-1 ${upvoted ? "btn-accent" : "btn-ghost border b-hair"}">
+                      <span>▲</span><span>${upvotes.length}</span>
+                    </button>
+                    ${canMod ? `<button id="ft-pin-btn" type="button" class="btn-ghost border b-hair px-2 py-1 text-xs" title="Pin/Unpin">${post.pinned ? "Unpin" : "📌"}</button>` : ""}
+                    ${canMod ? `<button id="ft-lock-btn" type="button" class="btn-ghost border b-hair px-2 py-1 text-xs" title="Lock/Unlock">${post.locked ? "🔓" : "🔒"}</button>` : ""}
+                    ${(isOp || canMod) ? `<button id="ft-del-btn" type="button" class="btn-ghost px-2 py-1 text-xs" style="color:var(--danger);" title="Delete Thread">🗑️</button>` : ""}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 cursor-pointer" data-prof-uid="${post.authorId}">
+                  ${renderUserAvatarHtml(author, 28, 8, false, isOp)}
+                  <span class="text-xs font-semibold ${getNameplateClass(author) || "t-1"}">${escapeHtml(author.displayName || author.username)}</span>
+                  <span class="text-[11px] t-3">· ${formatTime(post.createdAt)}</span>
+                </div>
+
+                ${post.text ? `<div class="text-sm t-1 leading-relaxed break-words select-text pt-1">${renderMarkdown(post.text)}</div>` : ""}
+                ${post.mediaUrl ? `<img src="${escapeHtml(post.mediaUrl)}" data-lb-url="${escapeHtml(post.mediaUrl)}" class="max-h-96 rad-md border b-hair object-contain cursor-zoom-in" />` : ""}
+              </div>
+
+              <!-- Replies List -->
+              <div class="bg-1 border b-hair rad-lg p-4 space-y-3">
+                <div class="text-xs font-bold t-1">${replies.length} Repl${replies.length === 1 ? "y" : "ies"}</div>
+                <div class="space-y-2">
+                  ${replies.length === 0
+                    ? `<div class="text-xs t-3 py-3 text-center">No replies yet. Be the first to chime in!</div>`
+                    : replies.map((rep, idx) => {
+                      const ru = state.usersMap[rep.authorId] || { uid: rep.authorId, displayName: rep.authorName || "Member" };
+                      return `
+                        <div class="p-3 bg-2 border b-hair rad-md flex items-start justify-between gap-2.5">
+                          <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <img src="${getAvatar(ru)}" data-prof-uid="${rep.authorId}" class="w-7 h-7 rounded-full object-cover shrink-0 cursor-pointer" />
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-semibold t-1 cursor-pointer" data-prof-uid="${rep.authorId}">${escapeHtml(ru.displayName || ru.username)}</span>
+                                ${rep.authorId === post.authorId ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-[var(--accent-subtle)]" style="color:var(--accent);">OP</span>` : ""}
+                                <span class="text-[10px] t-3">${formatTime(rep.createdAt)}</span>
+                              </div>
+                              <div class="text-xs t-2 break-words mt-1 leading-relaxed select-text">${renderMarkdown(rep.text || "")}</div>
+                            </div>
+                          </div>
+                          ${(rep.authorId === state.user.uid || canMod) ? `<button type="button" data-ft-del-rep="${idx}" class="text-xs t-3 hover:t-1 px-1">✕</button>` : ""}
+                        </div>
+                      `;
+                    }).join("")}
+                </div>
+
+                ${post.locked && !canMod
+                  ? `<div class="text-xs t-3 bg-2 border b-hair rad-sm p-2.5 text-center">🔒 This thread is locked. Only moderators can reply.</div>`
+                  : `<form id="ft-reply-form" class="flex gap-2 pt-2 border-t b-hair">
+                      <input id="ft-reply-inp" type="text" required maxlength="1000" placeholder="Write a reply to this thread (Markdown supported)..." class="flex-1 input-field px-3 py-2 text-xs" />
+                      <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">Reply</button>
+                    </form>`}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const postRef = doc(db, "servers", srv.id, "channels", ch.id, "messages", post.id);
+        view.querySelectorAll("[data-prof-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.profUid); });
+        view.querySelectorAll("[data-lb-url]").forEach((img) => { img.onclick = () => openLightbox(img.dataset.lbUrl); });
+
+        document.getElementById("ft-upvote-btn").onclick = async () => {
+          await updateDoc(postRef, { upvotes: upvoted ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) }).catch(() => {});
+        };
+        const pinBtn = document.getElementById("ft-pin-btn");
+        if (pinBtn) pinBtn.onclick = async () => { await updateDoc(postRef, { pinned: !post.pinned }).catch(() => {}); };
+        const lockBtn = document.getElementById("ft-lock-btn");
+        if (lockBtn) lockBtn.onclick = async () => { await updateDoc(postRef, { locked: !post.locked }).catch(() => {}); };
+        const delBtn = document.getElementById("ft-del-btn");
+        if (delBtn) {
+          delBtn.onclick = () => {
+            openConfirmModal({
+              title: "Delete Thread",
+              message: `Permanently delete "${post.title || "this thread"}"?`,
+              confirmLabel: "Delete",
+              onConfirm: async () => {
+                state.activeForumPostId = null;
+                await deleteDoc(postRef).catch(() => {});
+                showToast("Thread deleted");
+              }
+            });
+          };
+        }
+        const repForm = document.getElementById("ft-reply-form");
+        if (repForm) {
+          repForm.onsubmit = async (e) => {
+            e.preventDefault();
+            if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+            const inp = document.getElementById("ft-reply-inp");
+            const txt = inp.value.trim();
+            if (!txt) return;
+            inp.value = "";
+            await updateDoc(postRef, {
+              replies: arrayUnion({
+                authorId: state.user.uid,
+                authorName: state.profile?.displayName || "Member",
+                text: txt,
+                createdAt: Date.now()
+              }),
+              lastActivityAt: Date.now()
+            }).catch((err) => showToast("Reply failed: " + err.message, "error"));
+          };
+        }
+        view.querySelectorAll("[data-ft-del-rep]").forEach((b) => {
+          b.onclick = async () => {
+            const idx = Number(b.dataset.ftDelRep);
+            const next = replies.filter((_, i) => i !== idx);
+            await updateDoc(postRef, { replies: next }).catch(() => {});
+          };
+        });
+        return;
+      }
+
+      // Forum Thread List View
+      const tagFilter = state.forumTagFilter || "All";
+      const searchQ = state.forumSearch || "";
+      const sortBy = state.forumSort || "recent";
+
+      const filtered = posts
+        .filter((p) => {
+          if (tagFilter !== "All" && (p.tag || "Discussion") !== tagFilter) return false;
+          if (!searchQ) return true;
+          const q = searchQ.toLowerCase();
+          return (p.title || "").toLowerCase().includes(q) || (p.text || "").toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          if (sortBy === "upvotes") return (b.upvotes || []).length - (a.upvotes || []).length;
+          if (sortBy === "replies") return (b.replies || []).length - (a.replies || []).length;
+          const ta = Number(a.lastActivityAt) || (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0);
+          const tb = Number(b.lastActivityAt) || (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0);
+          return tb - ta;
+        });
+
+      view.innerHTML = `
+        <div class="p-3 sm:p-4 border-b b-hair bg-1 space-y-2.5 shrink-0">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="fm-search-inp" type="text" value="${escapeHtml(searchQ)}" placeholder="Search threads in #${escapeHtml(ch.name)}..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+            <select id="fm-sort-sel" class="input-field px-2.5 py-1.5 text-xs">
+              <option value="recent" ${sortBy === "recent" ? "selected" : ""}>Recent Activity</option>
+              <option value="upvotes" ${sortBy === "upvotes" ? "selected" : ""}>Most Upvoted</option>
+              <option value="replies" ${sortBy === "replies" ? "selected" : ""}>Most Discussed</option>
+            </select>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto">
+            <button type="button" data-fm-tag="All" class="px-2.5 py-1 rad-sm text-xs whitespace-nowrap ${tagFilter === "All" ? "btn-accent" : "btn-ghost border b-hair"}">All Tags</button>
+            ${FORUM_POST_TAGS.map((tg) => `
+              <button type="button" data-fm-tag="${tg.id}" class="px-2.5 py-1 rad-sm text-xs whitespace-nowrap ${tagFilter === tg.id ? "btn-accent" : "btn-ghost border b-hair"}">${tg.icon} ${tg.id}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4">
+          <div class="max-w-4xl mx-auto space-y-2.5">
+            ${filtered.length === 0
+              ? `<div class="bg-1 border b-hair rad-lg p-10 text-center space-y-2"><div class="text-2xl">💬</div><div class="text-sm font-semibold t-1">No threads yet</div><p class="text-xs t-3">Click "+ New Post" above to start a structured discussion in this forum.</p></div>`
+              : filtered.map((p) => {
+                const au = state.usersMap[p.authorId] || { uid: p.authorId, displayName: "Member" };
+                const tg = FORUM_POST_TAGS.find((x) => x.id === p.tag) || FORUM_POST_TAGS[0];
+                const ups = (p.upvotes || []).length;
+                const reps = (p.replies || []).length;
+                return `
+                  <div data-open-fpost="${p.id}" class="bg-1 border b-hair hover:border-[var(--border-strong)] rad-lg p-3.5 cursor-pointer transition-colors flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${p.pinned ? `<span class="text-[10px] font-bold text-amber-400">📌</span>` : ""}
+                        ${p.locked ? `<span class="text-[10px] font-bold text-red-400">🔒</span>` : ""}
+                        <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold" style="background:${tg.color}22;color:${tg.color};">${tg.icon} ${tg.id}</span>
+                        <span class="text-sm font-bold t-1 truncate">${escapeHtml(p.title || (p.text || "").slice(0, 60) || "Untitled Thread")}</span>
+                      </div>
+                      ${p.text ? `<p class="text-xs t-2 line-clamp-2">${escapeHtml(p.text)}</p>` : ""}
+                      <div class="flex items-center gap-2 text-[11px] t-3 pt-0.5">
+                        <img src="${getAvatar(au)}" class="w-4 h-4 rounded-full object-cover" />
+                        <span>${escapeHtml(au.displayName || au.username)}</span>
+                        <span>·</span>
+                        <span>${formatTime(p.createdAt)}</span>
+                        <span>·</span>
+                        <span>▲ ${ups}</span>
+                        <span>·</span>
+                        <span>💬 ${reps}</span>
+                      </div>
+                    </div>
+                    ${p.mediaUrl ? `<img src="${escapeHtml(p.mediaUrl)}" class="w-16 h-16 rad-md object-cover border b-hair shrink-0" />` : ""}
+                  </div>
+                `;
+              }).join("")}
+          </div>
+        </div>
+      `;
+
+      const sInp = document.getElementById("fm-search-inp");
+      if (sInp) {
+        sInp.oninput = (e) => {
+          state.forumSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderForumChannelView(ch);
+          const el = document.getElementById("fm-search-inp");
+          if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+        };
+      }
+      document.getElementById("fm-sort-sel").onchange = (e) => { state.forumSort = e.target.value; renderForumChannelView(ch); };
+      view.querySelectorAll("[data-fm-tag]").forEach((b) => {
+        b.onclick = () => { state.forumTagFilter = b.dataset.fmTag; renderForumChannelView(ch); };
+      });
+      view.querySelectorAll("[data-open-fpost]").forEach((card) => {
+        card.onclick = () => { state.activeForumPostId = card.dataset.openFpost; renderForumChannelView(ch); };
+      });
+    }
+
+    function openCreateForumPostModal(srv, ch) {
+      if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+      const root = document.getElementById("modal-root");
+      let attachedImgUrl = "";
+
+      root.innerHTML = `
+        <div class="w-full max-w-lg bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">New Forum Post in 💬 ${escapeHtml(ch.name)}</h3>
+            <button id="cfp-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="cfp-form" class="p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Post Title</label>
+              <input id="cfp-title" type="text" required maxlength="100" placeholder="Give your thread a clear title..." class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Tag</label>
+              <select id="cfp-tag" class="w-full input-field px-2.5 py-2 text-xs">
+                ${FORUM_POST_TAGS.map((tg) => `<option value="${tg.id}">${tg.icon} ${tg.id}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Body (Markdown Supported)</label>
+              <textarea id="cfp-body" rows="4" required maxlength="2000" placeholder="Explain your topic, question, or showcase..." class="w-full input-field px-3 py-2 text-xs resize-y"></textarea>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="btn-ghost border b-hair px-2.5 py-1.5 text-xs cursor-pointer">
+                🖼️ Attach Image
+                <input id="cfp-img-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <span id="cfp-img-status" class="text-[11px] t-3 truncate flex-1"></span>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t b-hair">
+              <button type="button" id="cfp-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+              <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Publish Thread</button>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const hide = () => root.classList.add("hidden");
+      document.getElementById("cfp-close").onclick = hide;
+      document.getElementById("cfp-cancel").onclick = hide;
+      root.onclick = (e) => { if (e.target === root) hide(); };
+
+      document.getElementById("cfp-img-file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const st = document.getElementById("cfp-img-status");
+        st.textContent = "Uploading...";
+        try {
+          const res = await uploadMedia(f);
+          attachedImgUrl = res.url;
+          st.textContent = `✓ Attached: ${f.name}`;
+        } catch (err) {
+          st.textContent = "";
+          showToast(err.message, "error");
+        }
+      };
+
+      document.getElementById("cfp-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("cfp-title").value.trim();
+        const tag = document.getElementById("cfp-tag").value;
+        const text = document.getElementById("cfp-body").value.trim();
+        if (!title || !text) return;
+        hide();
+        try {
+          const ref = await addDoc(collection(db, "servers", srv.id, "channels", ch.id, "messages"), {
+            isForumPost: true,
+            title,
+            tag,
+            text,
+            mediaUrl: attachedImgUrl,
+            authorId: state.user.uid,
+            upvotes: [state.user.uid],
+            replies: [],
+            pinned: false,
+            locked: false,
+            lastActivityAt: Date.now(),
+            createdAt: serverTimestamp()
+          });
+          state.activeForumPostId = ref.id;
+          const reward = 5 * getCoinMultiplier(state.profile);
+          await updateDoc(doc(db, "users", state.user.uid), { coins: increment(reward) }).catch(() => {});
+          showToast(`Thread published! (+${reward} 🪙)`, "success");
+        } catch (err) {
+          showToast("Create thread failed: " + err.message, "error");
+        }
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       16. REAL-TIME WEBRTC VOICE CHANNEL, SPEAKING DETECTOR & SOUNDBOARD ENGINE
+    ------------------------------------------------------------------------- */
+    let voiceMeterCtx = null;
+    let voiceMeterRaf = null;
+    let voiceLastSpeaking = false;
+
+    function stopVoiceMeter() {
+      if (voiceMeterRaf) { cancelAnimationFrame(voiceMeterRaf); voiceMeterRaf = null; }
+      if (voiceMeterCtx) { try { voiceMeterCtx.close(); } catch {} voiceMeterCtx = null; }
+      voiceLastSpeaking = false;
+    }
+
+    function startVoiceMeter(stream) {
+      stopVoiceMeter();
+      if (!stream) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        voiceMeterCtx = new AudioCtx();
+        const src = voiceMeterCtx.createMediaStreamSource(stream);
+        const analyser = voiceMeterCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        let lastSync = 0;
+
+        const tick = () => {
+          if (!state.activeVoice) return stopVoiceMeter();
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const avg = sum / data.length;
+          const speakingNow = !state.activeVoice.muted && !state.activeVoice.deafened && avg > 18;
+          const now = Date.now();
+          if (speakingNow !== voiceLastSpeaking && now - lastSync > 350) {
+            voiceLastSpeaking = speakingNow;
+            lastSync = now;
+            updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+              [`voiceStates.${state.user.uid}.speaking`]: speakingNow
+            }).catch(() => {});
+          }
+          voiceMeterRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch {
+        stopVoiceMeter();
+      }
+    }
+
+    async function joinVoiceChannel(serverId, channelId) {
+      if (state.activeVoice) await leaveVoiceChannel();
+      const srv = state.servers.find((s) => s.id === serverId);
+      const ch = state.channels.find((c) => c.id === channelId);
+      if (!srv || !ch) return;
+
+      try {
+        state.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch {
+        state.localStream = null;
+        showToast("Joined voice in listen-only mode (microphone unavailable).", "info");
+      }
+
+      state.activeVoice = {
+        serverId,
+        serverName: srv.name,
+        channelId,
+        channelName: ch.name,
+        muted: !state.localStream,
+        deafened: false,
+        screenSharing: false,
+        cameraOn: false
+      };
+
+      await updateDoc(doc(db, "servers", serverId), {
+        [`voiceStates.${state.user.uid}`]: {
+          channelId,
+          muted: state.activeVoice.muted,
+          deafened: false,
+          screenSharing: false,
+          cameraOn: false,
+          speaking: false,
+          joinedAt: Date.now()
+        }
+      }).catch(() => {});
+
+      if (state.localStream) startVoiceMeter(state.localStream);
+      playSoundboardClip("chime");
+      renderVoiceDock();
+      renderSidebar();
+      if (state.scope === "server" && state.activeChannelId === channelId) renderVoiceStageView(ch);
+    }
+
+    async function leaveVoiceChannel() {
+      const av = state.activeVoice;
+      if (!av) return;
+      stopVoiceMeter();
+      if (state.localStream) { state.localStream.getTracks().forEach((t) => t.stop()); state.localStream = null; }
+      if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
+      if (state.camStream) { state.camStream.getTracks().forEach((t) => t.stop()); state.camStream = null; }
+      Object.values(state.peerConnections).forEach((pc) => { try { pc.close(); } catch {} });
+      state.peerConnections = {};
+      state.remoteStreams = {};
+      state.activeVoice = null;
+
+      await updateDoc(doc(db, "servers", av.serverId), {
+        [`voiceStates.${state.user.uid}`]: null
+      }).catch(() => {});
+
+      renderVoiceDock();
+      renderSidebar();
+      if (state.scope === "server" && state.activeChannelId === av.channelId) {
+        const ch = state.channels.find((c) => c.id === av.channelId);
+        if (ch) renderVoiceStageView(ch);
+      }
+    }
+
+    async function toggleVoiceMute() {
+      if (!state.activeVoice) return;
+      state.activeVoice.muted = !state.activeVoice.muted;
+      if (state.localStream) {
+        state.localStream.getAudioTracks().forEach((t) => { t.enabled = !state.activeVoice.muted; });
+      }
+      await updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+        [`voiceStates.${state.user.uid}.muted`]: state.activeVoice.muted,
+        [`voiceStates.${state.user.uid}.speaking`]: false
+      }).catch(() => {});
+      renderVoiceDock();
+    }
+
+    async function toggleVoiceDeafen() {
+      if (!state.activeVoice) return;
+      state.activeVoice.deafened = !state.activeVoice.deafened;
+      if (state.activeVoice.deafened) state.activeVoice.muted = true;
+      if (state.localStream) {
+        state.localStream.getAudioTracks().forEach((t) => { t.enabled = !state.activeVoice.muted; });
+      }
+      await updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+        [`voiceStates.${state.user.uid}.deafened`]: state.activeVoice.deafened,
+        [`voiceStates.${state.user.uid}.muted`]: state.activeVoice.muted,
+        [`voiceStates.${state.user.uid}.speaking`]: false
+      }).catch(() => {});
+      renderVoiceDock();
+    }
+
+    async function toggleVoiceScreenShare() {
+      if (!state.activeVoice) return;
+      if (state.activeVoice.screenSharing) {
+        if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
+        state.activeVoice.screenSharing = false;
+      } else {
+        try {
+          state.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          state.activeVoice.screenSharing = true;
+          state.screenStream.getVideoTracks()[0].onended = () => {
+            state.screenStream = null;
+            if (state.activeVoice) {
+              state.activeVoice.screenSharing = false;
+              updateDoc(doc(db, "servers", state.activeVoice.serverId), { [`voiceStates.${state.user.uid}.screenSharing`]: false }).catch(() => {});
+              renderVoiceDock();
+              const ch = state.channels.find((c) => c.id === state.activeChannelId);
+              if (ch && ch.type === "voice") renderVoiceStageView(ch);
+            }
+          };
+        } catch {
+          return showToast("Screen share canceled or unavailable.", "info");
+        }
+      }
+      await updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+        [`voiceStates.${state.user.uid}.screenSharing`]: state.activeVoice.screenSharing
+      }).catch(() => {});
+      renderVoiceDock();
+      const ch = state.channels.find((c) => c.id === state.activeChannelId);
+      if (ch && ch.type === "voice") renderVoiceStageView(ch);
+    }
+
+    async function toggleVoiceCamera() {
+      if (!state.activeVoice) return;
+      if (state.activeVoice.cameraOn) {
+        if (state.camStream) { state.camStream.getTracks().forEach((t) => t.stop()); state.camStream = null; }
+        state.activeVoice.cameraOn = false;
+      } else {
+        try {
+          state.camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          state.activeVoice.cameraOn = true;
+        } catch {
+          return showToast("Camera unavailable or permission denied.", "error");
+        }
+      }
+      await updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+        [`voiceStates.${state.user.uid}.cameraOn`]: state.activeVoice.cameraOn
+      }).catch(() => {});
+      renderVoiceDock();
+      const ch = state.channels.find((c) => c.id === state.activeChannelId);
+      if (ch && ch.type === "voice") renderVoiceStageView(ch);
+    }
+
+    function renderVoiceDock() {
+      const dock = document.getElementById("voice-dock");
+      if (!dock) return;
+      const av = state.activeVoice;
+      if (!av) {
+        dock.classList.add("hidden");
+        dock.innerHTML = "";
+        return;
+      }
+      dock.classList.remove("hidden");
+      dock.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="min-w-0 cursor-pointer" id="vd-jump-stage">
+            <div class="text-[11px] font-bold flex items-center gap-1" style="color:var(--success);">
+              <span>●</span><span>Voice Connected</span>
+            </div>
+            <div class="text-[10px] t-3 truncate">${escapeHtml(av.channelName)} · ${escapeHtml(av.serverName)}</div>
+          </div>
+          <button id="vd-disconnect" type="button" class="btn-danger px-2 py-1 text-[10px] font-semibold" title="Disconnect">Leave</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button id="vd-mute" type="button" class="py-1 rad-sm text-xs ${av.muted ? "bg-red-500/20 text-red-400" : "btn-ghost bg-2"}">${av.muted ? "Unmute" : "Mute"}</button>
+          <button id="vd-deafen" type="button" class="py-1 rad-sm text-xs ${av.deafened ? "bg-red-500/20 text-red-400" : "btn-ghost bg-2"}">${av.deafened ? "Undeaf" : "Deafen"}</button>
+          <button id="vd-cam" type="button" class="py-1 rad-sm text-xs ${av.cameraOn ? "btn-accent" : "btn-ghost bg-2"}">Cam</button>
+          <button id="vd-screen" type="button" class="py-1 rad-sm text-xs ${av.screenSharing ? "btn-accent" : "btn-ghost bg-2"}">Screen</button>
+        </div>
+      `;
+      document.getElementById("vd-jump-stage").onclick = () => openServer(av.serverId, av.channelId);
+      document.getElementById("vd-disconnect").onclick = () => leaveVoiceChannel();
+      document.getElementById("vd-mute").onclick = () => toggleVoiceMute();
+      document.getElementById("vd-deafen").onclick = () => toggleVoiceDeafen();
+      document.getElementById("vd-cam").onclick = () => toggleVoiceCamera();
+      document.getElementById("vd-screen").onclick = () => toggleVoiceScreenShare();
+    }
+
+    function renderVoiceStageView(ch) {
+      const iconEl = document.getElementById("main-header-icon");
+      const titleEl = document.getElementById("main-header-title");
+      const subEl = document.getElementById("main-header-subtitle");
+      const actEl = document.getElementById("main-header-actions");
+      const view = document.getElementById("main-view");
+      if (!view) return;
+
+      const srv = state.servers.find((s) => s.id === state.activeServerId);
+      const canEditCh = srv && hasServerPerm(srv, state.user.uid, "manageChannels");
+      iconEl.innerHTML = `<span>🔊</span>`;
+      titleEl.textContent = ch.name;
+      subEl.textContent = ch.topic || "Voice & Screen Share Stage";
+      actEl.innerHTML = canEditCh ? `<button id="vs-edit-ch" type="button" class="btn-ghost px-2 py-1 text-xs" title="Edit Voice Channel">⚙️</button>` : "";
+      const editBtn = document.getElementById("vs-edit-ch");
+      if (editBtn) editBtn.onclick = () => openEditChannelModal(srv, ch);
+
+      const connectedHere = state.activeVoice?.channelId === ch.id;
+      const vsMap = srv?.voiceStates || {};
+      const occupants = Object.entries(vsMap)
+        .filter(([, v]) => v && v.channelId === ch.id)
+        .map(([uid, v]) => ({ uid, ...v, user: state.usersMap[uid] || { uid, displayName: "Member" } }));
+
+      view.innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            ${connectedHere && (state.screenStream || state.camStream) ? `
+              <div class="bg-black border b-strong rad-lg overflow-hidden max-w-3xl mx-auto">
+                <video id="voice-local-stage-video" autoplay muted playsinline class="w-full max-h-[52vh] object-contain"></video>
+              </div>
+            ` : ""}
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
+              ${occupants.length === 0
+                ? `<div class="col-span-full text-center py-12 space-y-2"><div class="text-3xl">🎙️</div><div class="text-sm font-semibold t-1">Voice stage is quiet</div><div class="text-xs t-3">Jump in below to start talking, turn on video, or share your screen.</div></div>`
+                : occupants.map((o) => `
+                  <div class="bg-1 border ${o.speaking ? "border-[var(--success)] shadow-[0_0_0_2px_rgba(35,165,90,0.35)]" : "b-hair"} rad-lg p-4 flex flex-col items-center gap-2 text-center transition-all">
+                    <div class="cursor-pointer" data-prof-uid="${o.uid}">
+                      ${renderUserAvatarHtml(o.user, 56, 12, true, o.uid === state.user.uid)}
+                    </div>
+                    <div class="text-xs font-semibold t-1 truncate w-full">${escapeHtml(o.user.displayName || o.user.username)}</div>
+                    <div class="text-[11px] ${o.speaking ? "text-emerald-400 font-semibold" : "t-3"}">
+                      ${o.screenSharing ? "🖥️ Sharing " : ""}
+                      ${o.cameraOn ? "📹 Cam " : ""}
+                      ${o.deafened ? "🔇 Deafened" : o.muted ? "🎙️ Muted" : o.speaking ? "🟢 Speaking" : "🎙️ Active"}
+                    </div>
+                  </div>
+                `).join("")}
+            </div>
+          </div>
+
+          <div class="max-w-2xl mx-auto w-full bg-1 border b-hair rad-lg p-3 flex flex-wrap items-center justify-center gap-2">
+            ${!connectedHere ? `
+              <button id="vs-join-btn" type="button" class="btn-accent px-5 py-2 text-xs font-semibold">Join Voice Channel</button>
+            ` : `
+              <button id="vs-mute-btn" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">${state.activeVoice.muted ? "Unmute" : "Mute"}</button>
+              <button id="vs-deaf-btn" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">${state.activeVoice.deafened ? "Undeafen" : "Deafen"}</button>
+              <button id="vs-cam-btn" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">${state.activeVoice.cameraOn ? "Stop Camera" : "Camera"}</button>
+              <button id="vs-scr-btn" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">${state.activeVoice.screenSharing ? "Stop Share" : "Share Screen"}</button>
+              <div class="w-px h-5 bg-[var(--border-hair)] mx-0.5 hidden sm:block"></div>
+              ${SOUNDBOARD_CLIPS.map((c) => `<button type="button" data-sb-clip="${c.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs" title="${c.label}">${c.icon}</button>`).join("")}
+              <button id="vs-leave-btn" type="button" class="btn-danger px-4 py-1.5 text-xs font-semibold">Disconnect</button>
+            `}
+          </div>
+        </div>
+      `;
+
+      const vidEl = document.getElementById("voice-local-stage-video");
+      if (vidEl) vidEl.srcObject = state.screenStream || state.camStream;
+
+      view.querySelectorAll("[data-prof-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.profUid); });
+      const joinBtn = document.getElementById("vs-join-btn");
+      if (joinBtn) joinBtn.onclick = () => joinVoiceChannel(srv.id, ch.id);
+      const muteBtn = document.getElementById("vs-mute-btn");
+      if (muteBtn) muteBtn.onclick = async () => { await toggleVoiceMute(); renderVoiceStageView(ch); };
+      const deafBtn = document.getElementById("vs-deaf-btn");
+      if (deafBtn) deafBtn.onclick = async () => { await toggleVoiceDeafen(); renderVoiceStageView(ch); };
+      const camBtn = document.getElementById("vs-cam-btn");
+      if (camBtn) camBtn.onclick = () => toggleVoiceCamera();
+      const scrBtn = document.getElementById("vs-scr-btn");
+      if (scrBtn) scrBtn.onclick = () => toggleVoiceScreenShare();
+      const leaveBtn = document.getElementById("vs-leave-btn");
+      if (leaveBtn) leaveBtn.onclick = () => leaveVoiceChannel();
+      view.querySelectorAll("[data-sb-clip]").forEach((b) => {
+        b.onclick = () => playSoundboardClip(b.dataset.sbClip);
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       17. SOCIAL FEED (POSTS, CLOUDINARY MEDIA, BOOKMARKS, REPOSTS & COMMENTS)
+    ------------------------------------------------------------------------- */
+    function ensureFeedListener() {
+      if (state.unsubs.postsGlobal || state.unsubs.postsFeed) return;
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(80));
+      state.unsubs.postsFeed = onSnapshot(q, (snap) => {
+        state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "feed") renderFeedView();
+      }, () => {});
+    }
+
+    function renderFeedView() {
+      ensureFeedListener();
+      const iconEl = document.getElementById("main-header-icon");
+      const titleEl = document.getElementById("main-header-title");
+      const subEl = document.getElementById("main-header-subtitle");
+      const actEl = document.getElementById("main-header-actions");
+      const view = document.getElementById("main-view");
+      if (!view) return;
+
+      iconEl.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>`;
+      titleEl.textContent = t("nav_feed");
+      subEl.textContent = "Community updates, photos & clips";
+      actEl.innerHTML = "";
+
+      const following = Array.isArray(state.profile?.following) ? state.profile.following : [];
+      const friends = Array.isArray(state.profile?.friends) ? state.profile.friends : [];
+      const savedIds = Array.isArray(state.profile?.savedPosts) ? state.profile.savedPosts : [];
+
+      const visiblePosts = state.posts.filter((p) => {
+        if (isUserBlockedByMe(p.authorId)) return false;
+        if (state.feedFilter === "mine") return p.authorId === state.user.uid;
+        if (state.feedFilter === "saved") return savedIds.includes(p.id);
+        if (state.feedFilter === "following") return p.authorId === state.user.uid || following.includes(p.authorId) || friends.includes(p.authorId);
+        return true;
+      });
+
+      view.innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4">
+          <div class="max-w-2xl mx-auto space-y-4">
+            <!-- Quick Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto">
+              ${[
+                { id: "all", label: "For You" },
+                { id: "following", label: "Following" },
+                { id: "saved", label: `🔖 Saved (${savedIds.length})` },
+                { id: "mine", label: "My Posts" }
+              ].map((f) => `
+                <button type="button" data-ff-pill="${f.id}" class="px-3 py-1 rad-sm text-xs font-medium whitespace-nowrap ${state.feedFilter === f.id ? "btn-accent" : "btn-ghost border b-hair"}">${f.label}</button>
+              `).join("")}
+            </div>
+
+            <!-- Post Composer -->
+            <form id="feed-composer-form" class="bg-1 border b-hair rad-lg p-4 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="shrink-0">${renderUserAvatarHtml(state.profile, 38, 10, false, true)}</div>
+                <textarea id="feed-post-text" rows="2" maxlength="1000" placeholder="Share what's on your mind..." class="flex-1 input-field px-3 py-2 text-sm resize-none"></textarea>
+              </div>
+              <div id="feed-media-preview" class="hidden relative bg-0 border b-hair rad-md p-2"></div>
+              <div id="feed-up-prog" class="hidden space-y-1">
+                <div class="flex justify-between text-[11px] t-2"><span>Uploading media via Cloudinary...</span><span id="feed-up-pct">0%</span></div>
+                <div class="w-full h-1.5 bg-0 rounded overflow-hidden"><div id="feed-up-bar" class="upload-bar h-full" style="width:0%;background:var(--accent);"></div></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1 border-t b-hair">
+                <div class="flex items-center gap-2">
+                  <label class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-medium cursor-pointer flex items-center gap-1.5">
+                    <span>🖼️</span><span>Photo / Video</span>
+                    <input id="feed-media-file" type="file" accept="image/*,video/*" class="hidden" />
+                  </label>
+                </div>
+                <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">${t("create_post")}</button>
+              </div>
+            </form>
+
+            <!-- Posts Stream -->
+            <div class="space-y-3">
+              ${visiblePosts.length === 0
+                ? `<div class="bg-1 border b-hair rad-lg p-8 text-center text-xs t-3">No posts in this feed yet. Be the first to publish!</div>`
+                : visiblePosts.map((post) => {
+                  const au = state.usersMap[post.authorId] || { uid: post.authorId, displayName: "User" };
+                  const likes = Array.isArray(post.likes) ? post.likes : [];
+                  const liked = likes.includes(state.user.uid);
+                  const saved = savedIds.includes(post.id);
+                  const comments = Array.isArray(post.comments) ? post.comments : [];
+                  const isMine = post.authorId === state.user.uid;
+                  const isFollowing = isFollowingUser(post.authorId);
+                  const expanded = Boolean(state.expandedPostComments[post.id]);
+
+                  return `
+                    <article class="bg-1 border b-hair rad-lg p-4 space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" data-prof-uid="${post.authorId}">
+                          ${renderUserAvatarHtml(au, 38, 10, true, isMine)}
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="text-xs font-bold truncate ${getNameplateClass(au) || "t-1"}">${escapeHtml(au.displayName || au.username)}</span>
+                              ${renderUserFlairBadges(au)}
+                            </div>
+                            <div class="text-[11px] t-3">@${escapeHtml(au.username || "user")} · ${formatTime(post.createdAt)}</div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${!isMine ? `<button type="button" data-follow-uid="${post.authorId}" class="px-2.5 py-1 rad-sm text-[11px] font-semibold ${isFollowing ? "btn-ghost border b-hair" : "btn-accent"}">${isFollowing ? "Following" : "Follow"}</button>` : ""}
+                          ${isMine || state.isAdmin ? `<button type="button" data-del-post="${post.id}" class="btn-ghost p-1.5 text-xs" style="color:var(--danger);" title="Delete Post">🗑️</button>` : ""}
+                        </div>
+                      </div>
+
+                      ${post.repostOf ? `
+                        <div class="p-2.5 bg-2 border-l-2 border-[var(--accent)] rad-sm text-xs space-y-1">
+                          <div class="text-[10px] font-semibold t-3">🔁 Reposted from @${escapeHtml(post.repostOf.authorName || "user")}</div>
+                          <div class="t-2 break-words">${renderMarkdown(post.repostOf.text || "")}</div>
+                        </div>
+                      ` : ""}
+
+                      ${post.text ? `<div class="text-sm t-1 break-words leading-relaxed select-text">${renderMarkdown(post.text)}</div>` : ""}
+
+                      ${post.mediaUrl ? (post.mediaType === "video"
+                        ? `<video src="${escapeHtml(post.mediaUrl)}" controls playsinline class="w-full max-h-[420px] rad-md border b-hair bg-black"></video>`
+                        : `<img src="${escapeHtml(post.mediaUrl)}" data-lb-url="${escapeHtml(post.mediaUrl)}" class="w-full max-h-[420px] rad-md border b-hair object-cover cursor-zoom-in" />`
+                      ) : ""}
+
+                      <div class="flex items-center justify-between gap-2 pt-2 border-t b-hair text-xs">
+                        <div class="flex items-center gap-2 sm:gap-3">
+                          <button type="button" data-like-post="${post.id}" class="flex items-center gap-1.5 px-2 py-1 rad-sm ${liked ? "bg-rose-500/15 text-rose-400 font-semibold" : "btn-ghost"}">
+                            <span>${liked ? "❤️" : "🤍"}</span>
+                            <span>${likes.length}</span>
+                          </button>
+                          <button type="button" data-tog-pcmt="${post.id}" class="flex items-center gap-1.5 px-2 py-1 rad-sm btn-ghost">
+                            <span>💬</span>
+                            <span>${comments.length}</span>
+                          </button>
+                          <button type="button" data-repost-id="${post.id}" class="flex items-center gap-1 px-2 py-1 rad-sm btn-ghost" title="Repost to Feed">
+                            <span>🔁</span><span class="hidden sm:inline">Repost</span>
+                          </button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-save-post="${post.id}" class="px-2 py-1 rad-sm ${saved ? "bg-[var(--accent-subtle)] font-semibold" : "btn-ghost"}" style="${saved ? "color:var(--accent);" : ""}" title="${saved ? "Remove Bookmark" : "Save Post"}">
+                            ${saved ? "🔖 Saved" : "🔖"}
+                          </button>
+                        </div>
+                      </div>
+
+                      ${expanded ? `
+                        <div class="pt-2 border-t b-hair space-y-2.5">
+                          <form data-pcmt-form="${post.id}" class="flex gap-2">
+                            <input type="text" required maxlength="400" placeholder="Write a comment..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+                            <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-semibold">Reply</button>
+                          </form>
+                          <div class="space-y-1.5 max-h-56 overflow-y-auto">
+                            ${comments.length === 0 ? `<div class="text-[11px] t-3">No comments yet.</div>` : comments.map((c, cIdx) => {
+                              const cu = state.usersMap[c.authorId] || { uid: c.authorId, displayName: c.authorName || "User" };
+                              return `
+                                <div class="p-2 bg-2 border b-hair rad-sm flex items-start justify-between gap-2 text-xs">
+                                  <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                      <span class="font-semibold t-1">${escapeHtml(cu.displayName || cu.username)}</span>
+                                      <span class="text-[10px] t-3">${formatTime(c.createdAt)}</span>
+                                    </div>
+                                    <div class="t-2 break-words mt-0.5">${renderMarkdown(c.text || "")}</div>
+                                  </div>
+                                  ${c.authorId === state.user.uid || isMine || state.isAdmin ? `<button type="button" data-del-pcmt="${post.id}:${cIdx}" class="text-[11px] t-3 hover:t-1">✕</button>` : ""}
+                                </div>
+                              `;
+                            }).join("")}
+                          </div>
+                        </div>
+                      ` : ""}
+                    </article>
+                  `;
+                }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      let pendingFeedMedia = null;
+      view.querySelectorAll("[data-ff-pill]").forEach((b) => {
+        b.onclick = () => { state.feedFilter = b.dataset.ffPill; renderSidebar(); renderFeedView(); };
+      });
+      view.querySelectorAll("[data-prof-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.profUid); });
+      view.querySelectorAll("[data-lb-url]").forEach((img) => { img.onclick = () => openLightbox(img.dataset.lbUrl); });
+      view.querySelectorAll("[data-follow-uid]").forEach((b) => { b.onclick = () => toggleFollowUser(b.dataset.followUid); });
+
+      const fFile = document.getElementById("feed-media-file");
+      const fPrev = document.getElementById("feed-media-preview");
+      if (fFile) {
+        fFile.onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const prog = document.getElementById("feed-up-prog");
+          const bar = document.getElementById("feed-up-bar");
+          const pct = document.getElementById("feed-up-pct");
+          prog.classList.remove("hidden");
+          try {
+            const res = await uploadMedia(f, (p) => {
+              bar.style.width = `${p}%`;
+              pct.textContent = `${p}%`;
+            });
+            pendingFeedMedia = res;
+            fPrev.innerHTML = `
+              <div class="flex items-center justify-between text-xs t-2 px-1">
+                <span>📎 Attached ${res.mediaType}: <strong>${escapeHtml(f.name)}</strong></span>
+                <button type="button" id="feed-rem-media" class="text-red-400 hover:underline">Remove</button>
+              </div>
+            `;
+            fPrev.classList.remove("hidden");
+            document.getElementById("feed-rem-media").onclick = () => {
+              pendingFeedMedia = null;
+              fPrev.classList.add("hidden");
+              fPrev.innerHTML = "";
+            };
+          } catch (err) {
+            showToast(err.message, "error");
+          } finally {
+            prog.classList.add("hidden");
+            bar.style.width = "0%";
+            fFile.value = "";
+          }
+        };
+      }
+
+      document.getElementById("feed-composer-form").onsubmit = async (e) => {
+        e.preventDefault();
+        if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+        const text = document.getElementById("feed-post-text").value.trim();
+        if (!text && !pendingFeedMedia) return showToast("Write something or attach media first.", "error");
+        try {
+          await addDoc(collection(db, "posts"), {
+            authorId: state.user.uid,
+            text,
+            mediaUrl: pendingFeedMedia?.url || "",
+            mediaType: pendingFeedMedia?.mediaType || "",
+            likes: [],
+            comments: [],
+            createdAt: serverTimestamp()
+          });
+          const reward = 10 * getCoinMultiplier(state.profile);
+          await updateDoc(doc(db, "users", state.user.uid), { coins: increment(reward) }).catch(() => {});
+          await trackUserAction("postsCreated");
+          showToast(`Post published! (+${reward} 🪙)`, "success");
+        } catch (err) {
+          showToast("Post failed: " + err.message, "error");
+        }
+      };
+
+      view.querySelectorAll("[data-like-post]").forEach((b) => {
+        b.onclick = async () => {
+          const pid = b.dataset.likePost;
+          const post = state.posts.find((x) => x.id === pid);
+          if (!post) return;
+          const liked = (post.likes || []).includes(state.user.uid);
+          await updateDoc(doc(db, "posts", pid), {
+            likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+          }).catch(() => {});
+        };
+      });
+
+      view.querySelectorAll("[data-save-post]").forEach((b) => {
+        b.onclick = async () => {
+          const pid = b.dataset.savePost;
+          const isSaved = savedIds.includes(pid);
+          await updateDoc(doc(db, "users", state.user.uid), {
+            savedPosts: isSaved ? arrayRemove(pid) : arrayUnion(pid)
+          }).catch(() => {});
+          showToast(isSaved ? "Removed from saved posts" : "Post bookmarked!", "info");
+        };
+      });
+
+      view.querySelectorAll("[data-repost-id]").forEach((b) => {
+        b.onclick = () => {
+          if (state.profile?.muted && !state.isAdmin) return showToast(t("muted_notice"), "error");
+          const orig = state.posts.find((x) => x.id === b.dataset.repostId);
+          if (!orig) return;
+          const origAuthor = state.usersMap[orig.authorId] || {};
+          openConfirmModal({
+            title: "🔁 Repost to Feed",
+            message: `Repost this post by @${origAuthor.username || "user"} to your followers?`,
+            confirmLabel: "Repost",
+            accent: true,
+            onConfirm: async () => {
+              await addDoc(collection(db, "posts"), {
+                authorId: state.user.uid,
+                text: "",
+                mediaUrl: orig.mediaUrl || "",
+                mediaType: orig.mediaType || "",
+                repostOf: {
+                  postId: orig.id,
+                  authorId: orig.authorId,
+                  authorName: origAuthor.username || origAuthor.displayName || "user",
+                  text: (orig.text || "").slice(0, 300)
+                },
+                likes: [],
+                comments: [],
+                createdAt: serverTimestamp()
+              });
+              showToast("Reposted to your feed!", "success");
+            }
+          });
+        };
+      });
+
+      view.querySelectorAll("[data-tog-pcmt]").forEach((b) => {
+        b.onclick = () => {
+          const pid = b.dataset.togPcmt;
+          state.expandedPostComments[pid] = !state.expandedPostComments[pid];
+          renderFeedView();
+        };
+      });
+
+      view.querySelectorAll("[data-pcmt-form]").forEach((f) => {
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          const pid = f.dataset.pcmtForm;
+          const inp = f.querySelector("input");
+          const txt = inp.value.trim();
+          if (!txt) return;
+          inp.value = "";
+          const newCmt = {
+            authorId: state.user.uid,
+            authorName: state.profile?.displayName || "User",
+            text: txt,
+            createdAt: Date.now()
+          };
+          await updateDoc(doc(db, "posts", pid), { comments: arrayUnion(newCmt) }).catch(() => {});
+        };
+      });
+
+      view.querySelectorAll("[data-del-pcmt]").forEach((b) => {
+        b.onclick = async () => {
+          const [pid, idxStr] = b.dataset.delPcmt.split(":");
+          const post = state.posts.find((x) => x.id === pid);
+          if (!post) return;
+          const next = (post.comments || []).filter((_, i) => i !== Number(idxStr));
+          await updateDoc(doc(db, "posts", pid), { comments: next }).catch(() => {});
+        };
+      });
+
+      view.querySelectorAll("[data-del-post]").forEach((b) => {
+        b.onclick = () => {
+          openConfirmModal({
+            title: "Delete Post",
+            message: "Delete this post permanently?",
+            confirmLabel: "Delete",
+            onConfirm: async () => {
+              await deleteDoc(doc(db, "posts", b.dataset.delPost)).catch(() => {});
+              showToast("Post deleted");
+            }
+          });
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       18. WATCH HUB (VIDEO STREAMING, WATCH LATER, THEATER MODE, VISIBILITY,
+           CREATOR EDITING, LIKES & COMMENTS)
+    ------------------------------------------------------------------------- */
+    const watchedVideosSession = new Set();
+
+    function ensureWatchListener() {
+      if (state.unsubs.videosGlobal || state.unsubs.videosWatch) return;
+      const q = query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(80));
+      state.unsubs.videosWatch = onSnapshot(q, (snap) => {
+        state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "watch") renderWatchView();
+      }, () => {});
+    }
+
+    function renderWatchView() {
+      ensureWatchListener();
+      const iconEl = document.getElementById("main-header-icon");
+      const titleEl = document.getElementById("main-header-title");
+      const subEl = document.getElementById("main-header-subtitle");
+      const actEl = document.getElementById("main-header-actions");
+      const view = document.getElementById("main-view");
+      if (!view) return;
+
+      const watchLaterIds = Array.isArray(state.profile?.watchLater) ? state.profile.watchLater : [];
+
+      iconEl.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>`;
+      titleEl.textContent = t("nav_watch");
+      subEl.textContent = "Videos, streams & creator clips";
+      actEl.innerHTML = `
+        ${state.activeVideoId ? `<button id="watch-back-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">← All Videos</button>` : ""}
+        <button id="watch-upload-btn" type="button" class="btn-accent px-3 py-1 text-xs font-semibold">+ ${t("upload_video")}</button>
+      `;
+
+      const backBtn = document.getElementById("watch-back-btn");
+      if (backBtn) {
+        backBtn.onclick = () => {
+          state.activeVideoId = null;
+          if (location.hash.startsWith("#video-")) history.replaceState(null, "", location.pathname);
+          renderWatchView();
+        };
+      }
+      document.getElementById("watch-upload-btn").onclick = () => {
+        if (!state.platformSettings.allowVideoUploads && !state.isAdmin) {
+          return showToast("Video uploads are currently paused by an administrator.", "error");
+        }
+        openUploadVideoModal();
+      };
+
+      // Single Video Player View
+      if (state.activeVideoId) {
+        const vid = state.videos.find((v) => v.id === state.activeVideoId);
+        if (!vid || !canViewVideo(vid, true)) {
+          view.innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-2">
+              <div class="text-2xl">🔒</div>
+              <div class="text-sm font-semibold t-1">Video Unavailable or Private</div>
+              <p class="text-xs t-3">This video may be private, restricted to specific users, or removed.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (!watchedVideosSession.has(vid.id)) {
+          watchedVideosSession.add(vid.id);
+          updateDoc(doc(db, "videos", vid.id), { views: increment(1) }).catch(() => {});
+          trackUserAction("videosWatched");
+        }
+
+        const au = state.usersMap[vid.authorId] || { uid: vid.authorId, displayName: "Creator" };
+        const likes = Array.isArray(vid.likes) ? vid.likes : [];
+        const liked = likes.includes(state.user.uid);
+        const inWatchLater = watchLaterIds.includes(vid.id);
+        const comments = Array.isArray(vid.comments) ? vid.comments : [];
+        const isMine = vid.authorId === state.user.uid;
+        const visMeta = VIDEO_VISIBILITY[vid.visibility || "public"] || VIDEO_VISIBILITY.public;
+        const ytId = getYoutubeId(vid.videoUrl);
+        const shareLink = `${location.origin}${location.pathname}#video-${vid.id}`;
+        const theater = Boolean(state.watchTheater);
+
+        view.innerHTML = `
+          <div class="flex-1 overflow-y-auto p-4">
+            <div class="${theater ? "max-w-6xl" : "max-w-4xl"} mx-auto space-y-4 transition-all">
+              <div class="bg-black border b-strong rad-lg overflow-hidden aspect-video">
+                ${ytId
+                  ? `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" class="w-full h-full" allowfullscreen></iframe>`
+                  : `<video id="wv-player-el" src="${escapeHtml(vid.videoUrl)}" controls autoplay playsinline class="w-full h-full object-contain"></video>`}
+              </div>
+
+              <div class="bg-1 border b-hair rad-lg p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-[11px] px-2 py-0.5 rad-sm bg-3 t-2 font-medium">${escapeHtml(vid.category || "Other")}</span>
+                      <span class="text-[11px] px-2 py-0.5 rad-sm bg-2 border b-hair t-3">${visMeta.icon} ${visMeta.label}</span>
+                    </div>
+                    <h2 class="text-base font-bold t-1">${escapeHtml(vid.title)}</h2>
+                    <div class="text-xs t-3">${(Number(vid.views) || 0).toLocaleString()} views · Published ${formatTime(vid.createdAt)}</div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                    <button id="wv-like-btn" type="button" class="px-3 py-1.5 rad-sm text-xs font-semibold flex items-center gap-1.5 ${liked ? "btn-accent" : "btn-ghost border b-hair"}">
+                      <span>${liked ? "👍" : "👍🏻"}</span>
+                      <span>${likes.length}</span>
+                    </button>
+                    <button id="wv-wl-btn" type="button" class="px-2.5 py-1.5 rad-sm text-xs font-medium ${inWatchLater ? "btn-accent" : "btn-ghost border b-hair"}">${inWatchLater ? "✓ Saved" : "🕒 Watch Later"}</button>
+                    ${!ytId ? `
+                      <select id="wv-speed-sel" class="input-field px-2 py-1.5 text-xs" title="Playback Speed">
+                        <option value="0.75">0.75x</option>
+                        <option value="1" selected>1x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.5x</option>
+                        <option value="2">2x</option>
+                      </select>
+                    ` : ""}
+                    <button id="wv-theater-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs" title="Toggle Theater Mode">${theater ? "⊟ Standard" : "⊞ Theater"}</button>
+                    <button id="wv-share-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-medium">🔗 Share</button>
+                    ${isMine || state.isAdmin ? `<button id="wv-edit-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-medium">✏️ Edit</button>` : ""}
+                    ${isMine || state.isAdmin ? `<button id="wv-del-btn" type="button" class="btn-danger px-2.5 py-1.5 text-xs font-semibold">Delete</button>` : ""}
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3 border-t b-hair">
+                  <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" data-prof-uid="${vid.authorId}">
+                    ${renderUserAvatarHtml(au, 40, 10, true, isMine)}
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold truncate ${getNameplateClass(au) || "t-1"}">${escapeHtml(au.displayName || au.username)}</span>
+                        ${renderUserFlairBadges(au)}
+                      </div>
+                      <div class="text-[11px] t-3">@${escapeHtml(au.username || "creator")}</div>
+                    </div>
+                  </div>
+                  ${!isMine ? `<button id="wv-follow-btn" type="button" class="px-3.5 py-1.5 rad-sm text-xs font-semibold ${isFollowingUser(vid.authorId) ? "btn-ghost border b-hair" : "btn-accent"}">${isFollowingUser(vid.authorId) ? "Following" : "Follow Creator"}</button>` : ""}
+                </div>
+
+                ${vid.description ? `<p class="text-xs t-2 whitespace-pre-wrap bg-2 p-3 rad-md border b-hair">${escapeHtml(vid.description)}</p>` : ""}
+              </div>
+
+              <!-- Video Comments -->
+              <div class="bg-1 border b-hair rad-lg p-4 space-y-3">
+                <div class="text-xs font-bold t-1">Comments (${comments.length})</div>
+                <form id="wv-cmt-form" class="flex gap-2">
+                  <input id="wv-cmt-inp" type="text" required maxlength="400" placeholder="Add a public comment..." class="flex-1 input-field px-3 py-2 text-xs" />
+                  <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">Comment</button>
+                </form>
+                <div class="space-y-2">
+                  ${comments.length === 0 ? `<div class="text-xs t-3 py-2">No comments yet. Start the discussion!</div>` : comments.map((c, idx) => {
+                    const cu = state.usersMap[c.authorId] || { uid: c.authorId, displayName: c.authorName || "Viewer" };
+                    return `
+                      <div class="p-2.5 bg-2 border b-hair rad-md flex items-start justify-between gap-2 text-xs">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                          <img src="${getAvatar(cu)}" class="w-7 h-7 rounded-full object-cover shrink-0" />
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                              <span class="font-semibold t-1">${escapeHtml(cu.displayName || cu.username)}</span>
+                              <span class="text-[10px] t-3">${formatTime(c.createdAt)}</span>
+                            </div>
+                            <div class="t-2 break-words mt-0.5">${renderMarkdown(c.text || "")}</div>
+                          </div>
+                        </div>
+                        ${c.authorId === state.user.uid || isMine || state.isAdmin ? `<button type="button" data-del-vcmt="${idx}" class="text-[11px] t-3 hover:t-1">✕</button>` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        view.querySelectorAll("[data-prof-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.profUid); });
+        document.getElementById("wv-like-btn").onclick = async () => {
+          await updateDoc(doc(db, "videos", vid.id), {
+            likes: liked ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+          }).catch(() => {});
+        };
+        document.getElementById("wv-wl-btn").onclick = async () => {
+          await updateDoc(doc(db, "users", state.user.uid), {
+            watchLater: inWatchLater ? arrayRemove(vid.id) : arrayUnion(vid.id)
+          }).catch(() => {});
+          showToast(inWatchLater ? "Removed from Watch Later" : "Added to Watch Later!", "info");
+        };
+        const speedSel = document.getElementById("wv-speed-sel");
+        if (speedSel) {
+          speedSel.onchange = () => {
+            const pl = document.getElementById("wv-player-el");
+            if (pl) pl.playbackRate = Number(speedSel.value) || 1;
+          };
+        }
+        document.getElementById("wv-theater-btn").onclick = () => {
+          state.watchTheater = !state.watchTheater;
+          renderWatchView();
+        };
+        document.getElementById("wv-share-btn").onclick = () => copyText(shareLink);
+        const editVidBtn = document.getElementById("wv-edit-btn");
+        if (editVidBtn) editVidBtn.onclick = () => openEditVideoModal(vid);
+        const folBtn = document.getElementById("wv-follow-btn");
+        if (folBtn) folBtn.onclick = () => toggleFollowUser(vid.authorId);
+        const delBtn = document.getElementById("wv-del-btn");
+        if (delBtn) {
+          delBtn.onclick = () => {
+            openConfirmModal({
+              title: "Delete Video",
+              message: `Permanently delete "${vid.title}"?`,
+              confirmLabel: "Delete Video",
+              onConfirm: async () => {
+                await deleteDoc(doc(db, "videos", vid.id)).catch(() => {});
+                state.activeVideoId = null;
+                showToast("Video deleted");
+                renderWatchView();
+              }
+            });
+          };
+        }
+        document.getElementById("wv-cmt-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("wv-cmt-inp");
+          const txt = inp.value.trim();
+          if (!txt) return;
+          inp.value = "";
+          await updateDoc(doc(db, "videos", vid.id), {
+            comments: arrayUnion({
+              authorId: state.user.uid,
+              authorName: state.profile?.displayName || "Viewer",
+              text: txt,
+              createdAt: Date.now()
+            })
+          }).catch(() => {});
+        };
+        view.querySelectorAll("[data-del-vcmt]").forEach((b) => {
+          b.onclick = async () => {
+            const idx = Number(b.dataset.delVcmt);
+            const next = comments.filter((_, i) => i !== idx);
+            await updateDoc(doc(db, "videos", vid.id), { comments: next }).catch(() => {});
+          };
+        });
+        return;
+      }
+
+      // Watch Hub Video Grid
+      const list = state.videos.filter((v) => {
+        if (!canViewVideo(v, false)) return false;
+        if (state.watchCategory === "Watch Later") {
+          if (!watchLaterIds.includes(v.id)) return false;
+        } else if (state.watchCategory !== "All" && (v.category || "Other") !== state.watchCategory) {
+          return false;
+        }
+        if (!state.watchSearch) return true;
+        const q = state.watchSearch.toLowerCase();
+        return (v.title || "").toLowerCase().includes(q) || (v.description || "").toLowerCase().includes(q);
+      });
+
+      const catOptions = [...WATCH_CATEGORIES, "Watch Later"];
+
+      view.innerHTML = `
+        <div class="p-4 border-b b-hair bg-1 flex flex-col sm:flex-row gap-2 shrink-0">
+          <input id="watch-search-inp" type="text" value="${escapeHtml(state.watchSearch)}" placeholder="Search videos..." class="flex-1 input-field px-3 py-2 text-xs" />
+          <div class="flex gap-1.5 overflow-x-auto">
+            ${catOptions.map((c) => `
+              <button type="button" data-wcat="${c}" class="px-2.5 py-1.5 rad-sm text-xs whitespace-nowrap ${state.watchCategory === c ? "btn-accent" : "btn-ghost border b-hair"}">${c === "Watch Later" ? `🕒 Watch Later (${watchLaterIds.length})` : c}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4">
+          ${list.length === 0
+            ? `<div class="max-w-md mx-auto text-center py-12 space-y-2"><div class="text-2xl">🎬</div><div class="text-sm font-semibold t-1">No videos found</div><p class="text-xs t-3">Click "+ Upload Video" to publish a video to OmniHub Watch Hub!</p></div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list.map((v) => {
+                const au = state.usersMap[v.authorId] || { uid: v.authorId, displayName: "Creator" };
+                const vis = v.visibility || "public";
+                const visMeta = VIDEO_VISIBILITY[vis] || VIDEO_VISIBILITY.public;
+                const ytId = getYoutubeId(v.videoUrl);
+                const thumb = v.thumbnailUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "");
+                return `
+                  <div data-open-vid="${v.id}" class="bg-1 border b-hair rad-lg overflow-hidden cursor-pointer hover:border-[var(--border-strong)] transition-colors flex flex-col">
+                    <div class="aspect-video bg-0 relative overflow-hidden flex items-center justify-center">
+                      ${thumb
+                        ? `<img src="${escapeHtml(thumb)}" class="w-full h-full object-cover" />`
+                        : `<video src="${escapeHtml(v.videoUrl)}" muted preload="metadata" class="w-full h-full object-cover"></video>`}
+                      <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-semibold">${escapeHtml(v.category || "Video")}</span>
+                      ${vis !== "public" ? `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/75 text-amber-300 text-[10px] font-semibold">${visMeta.icon} ${visMeta.label}</span>` : ""}
+                    </div>
+                    <div class="p-3 flex items-start gap-2.5 flex-1">
+                      <img src="${getAvatar(au)}" class="w-8 h-8 rounded-full object-cover shrink-0 bg-3" />
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold t-1 line-clamp-2">${escapeHtml(v.title)}</div>
+                        <div class="text-[11px] t-3 truncate mt-0.5">${escapeHtml(au.displayName || au.username)}</div>
+                        <div class="text-[10px] t-3 mt-0.5">${(Number(v.views) || 0).toLocaleString()} views · ${(v.likes || []).length} likes</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>`}
+        </div>
+      `;
+
+      const sInp = document.getElementById("watch-search-inp");
+      if (sInp) {
+        sInp.oninput = (e) => {
+          state.watchSearch = e.target.value;
+          const pos = e.target.selectionStart;
+          renderWatchView();
+          const el = document.getElementById("watch-search-inp");
+          if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+        };
+      }
+      view.querySelectorAll("[data-wcat]").forEach((b) => {
+        b.onclick = () => { state.watchCategory = b.dataset.wcat; renderSidebar(); renderWatchView(); };
+      });
+      view.querySelectorAll("[data-open-vid]").forEach((card) => {
+        card.onclick = () => {
+          state.activeVideoId = card.dataset.openVid;
+          renderWatchView();
+        };
+      });
+    }
+
+    function openEditVideoModal(vid) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">Edit Video Details</h3>
+            <button id="evid-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="evid-form" class="p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Title</label>
+              <input id="evid-title" type="text" required maxlength="90" value="${escapeHtml(vid.title || "")}" class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Category</label>
+                <select id="evid-cat" class="w-full input-field px-2.5 py-2 text-xs">
+                  ${WATCH_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}" ${(vid.category || "Other") === c ? "selected" : ""}>${c}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Visibility</label>
+                <select id="evid-vis" class="w-full input-field px-2.5 py-2 text-xs">
+                  ${Object.entries(VIDEO_VISIBILITY).map(([k, v]) => `<option value="${k}" ${(vid.visibility || "public") === k ? "selected" : ""}>${v.icon} ${v.label}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Description</label>
+              <textarea id="evid-desc" rows="3" maxlength="600" class="w-full input-field px-3 py-2 text-xs resize-none">${escapeHtml(vid.description || "")}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="evid-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+              <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const hide = () => root.classList.add("hidden");
+      document.getElementById("evid-close").onclick = hide;
+      document.getElementById("evid-cancel").onclick = hide;
+      root.onclick = (e) => { if (e.target === root) hide(); };
+
+      document.getElementById("evid-form").onsubmit = async (e) => {
+        e.preventDefault();
+        await updateDoc(doc(db, "videos", vid.id), {
+          title: document.getElementById("evid-title").value.trim(),
+          category: document.getElementById("evid-cat").value,
+          visibility: document.getElementById("evid-vis").value,
+          description: document.getElementById("evid-desc").value.trim()
+        });
+        showToast("Video updated!", "success");
+        hide();
+      };
+    }
+
+    function openUploadVideoModal() {
+      const root = document.getElementById("modal-root");
+      let uploadedVideoUrl = "";
+      let uploadedThumbUrl = "";
+      const allowedSet = new Set();
+
+      const allOtherUsers = Object.values(state.usersMap).filter((u) => u.uid !== state.user.uid && !u.banned);
+
+      root.innerHTML = `
+        <div class="w-full max-w-lg bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">Upload Video to Watch Hub</h3>
+            <button id="uv-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="uv-form" class="p-4 space-y-3 overflow-y-auto flex-1">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Title</label>
+              <input id="uv-title" type="text" required maxlength="90" placeholder="Give your video a catchy title..." class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+
+            <div class="bg-2 border b-hair rad-md p-3 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="btn-accent px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                  Choose Video File
+                  <input id="uv-vid-file" type="file" accept="video/*" class="hidden" />
+                </label>
+                <span class="text-[11px] t-3">or paste direct MP4 / YouTube URL below</span>
+              </div>
+              <div id="uv-vid-prog" class="hidden space-y-1">
+                <div class="flex justify-between text-[11px] t-2"><span>Uploading video to Cloudinary...</span><span id="uv-vid-pct">0%</span></div>
+                <div class="w-full h-1.5 bg-0 rounded overflow-hidden"><div id="uv-vid-bar" class="upload-bar h-full" style="width:0%;background:var(--accent);"></div></div>
+              </div>
+              <input id="uv-vid-url" type="url" required placeholder="https://... (Cloudinary video or YouTube link)" class="w-full input-field px-2.5 py-1.5 text-xs" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Category</label>
+                <select id="uv-cat" class="w-full input-field px-2.5 py-2 text-xs">
+                  ${WATCH_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}">${c}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Visibility</label>
+                <select id="uv-vis" class="w-full input-field px-2.5 py-2 text-xs">
+                  ${Object.entries(VIDEO_VISIBILITY).map(([k, v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div id="uv-specific-box" class="hidden bg-2 border b-hair rad-md p-2.5 space-y-1.5">
+              <div class="text-[11px] font-semibold t-2">Select Users Who Can Watch:</div>
+              <div class="max-h-32 overflow-y-auto space-y-1">
+                ${allOtherUsers.map((u) => `
+                  <label class="flex items-center gap-2 text-xs t-1 cursor-pointer p-1 rad-sm hover:bg-[var(--bg-hover)]">
+                    <input type="checkbox" data-uv-allow="${u.uid}" />
+                    <span>${escapeHtml(u.displayName || u.username)} (@${escapeHtml(u.username || "user")})</span>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Custom Thumbnail (Optional)</label>
+              <div class="flex gap-2">
+                <label class="btn-ghost border b-hair px-2.5 py-1.5 text-xs cursor-pointer shrink-0">
+                  Upload Image
+                  <input id="uv-thumb-file" type="file" accept="image/*" class="hidden" />
+                </label>
+                <input id="uv-thumb-url" type="url" placeholder="Auto-generated if left blank..." class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Description</label>
+              <textarea id="uv-desc" rows="2" maxlength="600" placeholder="Tell viewers about your video..." class="w-full input-field px-3 py-2 text-xs resize-none"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="uv-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+              <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Publish Video</button>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const hide = () => root.classList.add("hidden");
+      document.getElementById("uv-close").onclick = hide;
+      document.getElementById("uv-cancel").onclick = hide;
+
+      const visSel = document.getElementById("uv-vis");
+      const specBox = document.getElementById("uv-specific-box");
+      visSel.onchange = () => specBox.classList.toggle("hidden", visSel.value !== "specific");
+      root.querySelectorAll("[data-uv-allow]").forEach((cb) => {
+        cb.onchange = () => {
+          if (cb.checked) allowedSet.add(cb.dataset.uvAllow);
+          else allowedSet.delete(cb.dataset.uvAllow);
+        };
+      });
+
+      document.getElementById("uv-vid-file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const prog = document.getElementById("uv-vid-prog");
+        const bar = document.getElementById("uv-vid-bar");
+        const pct = document.getElementById("uv-vid-pct");
+        prog.classList.remove("hidden");
+        try {
+          const r = await uploadMedia(f, (p) => { bar.style.width = `${p}%`; pct.textContent = `${p}%`; });
+          uploadedVideoUrl = r.url;
+          uploadedThumbUrl = r.thumbnailUrl || "";
+          document.getElementById("uv-vid-url").value = uploadedVideoUrl;
+          if (!document.getElementById("uv-thumb-url").value && uploadedThumbUrl) {
+            document.getElementById("uv-thumb-url").value = uploadedThumbUrl;
+          }
+          showToast("Video uploaded to Cloudinary!", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          prog.classList.add("hidden");
+          bar.style.width = "0%";
+        }
+      };
+
+      document.getElementById("uv-thumb-file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          const r = await uploadMedia(f);
+          document.getElementById("uv-thumb-url").value = r.url;
+          showToast("Thumbnail uploaded!", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+
+      document.getElementById("uv-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("uv-title").value.trim();
+        const videoUrl = document.getElementById("uv-vid-url").value.trim();
+        const thumbnailUrl = document.getElementById("uv-thumb-url").value.trim();
+        const category = document.getElementById("uv-cat").value;
+        const visibility = document.getElementById("uv-vis").value;
+        const description = document.getElementById("uv-desc").value.trim();
+        if (!title || !videoUrl) return;
+        hide();
+        try {
+          const ref = await addDoc(collection(db, "videos"), {
+            authorId: state.user.uid,
+            title,
+            description,
+            videoUrl,
+            thumbnailUrl,
+            category,
+            visibility,
+            allowedUsers: visibility === "specific" ? Array.from(allowedSet) : [],
+            views: 0,
+            likes: [],
+            comments: [],
+            createdAt: serverTimestamp()
+          });
+          const reward = 25 * getCoinMultiplier(state.profile);
+          await updateDoc(doc(db, "users", state.user.uid), { coins: increment(reward) }).catch(() => {});
+          await trackUserAction("videosCreated");
+          showToast(`Video published! (+${reward} 🪙)`, "success");
+          state.activeVideoId = ref.id;
+          renderWatchView();
+        } catch (err) {
+          showToast("Publish failed: " + err.message, "error");
+        }
+      };
+    }
+
+    /* ===== END OF PART 3 OF 4 — PASTE PART 4 DIRECTLY BELOW THIS LINE ===== */
