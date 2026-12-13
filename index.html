@@ -2656,3 +2656,2021 @@
 
       container.scrollTop = container.scrollHeight;
     }
+    /* -------------------------------------------------------------------------
+       8. FRIENDS & DIRECT MESSAGES ENGINE
+    ------------------------------------------------------------------------- */
+    function getDmPairId(uidA, uidB) {
+      return [uidA, uidB].sort().join("__");
+    }
+
+    function getDmOtherUser(dmDoc) {
+      const otherId = (dmDoc.participants || []).find((id) => id !== state.me?.uid);
+      return state.usersMap[otherId] || { uid: otherId, displayName: "Unknown User", username: "user" };
+    }
+
+    async function sendFriendRequest(targetUid) {
+      if (!state.me || !targetUid || targetUid === state.me.uid) return;
+      if ((state.me.friends || []).includes(targetUid)) return showToast("Already friends!", "info");
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.me.uid), { outgoingRequests: arrayUnion(targetUid) });
+        batch.update(doc(db, "users", targetUid), { incomingRequests: arrayUnion(state.me.uid) });
+        await batch.commit();
+        showToast("Friend request sent!", "success");
+      } catch (err) {
+        showToast("Could not send request: " + err.message, "error");
+      }
+    }
+
+    async function acceptFriendRequest(fromUid) {
+      if (!state.me || !fromUid) return;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.me.uid), {
+          incomingRequests: arrayRemove(fromUid),
+          friends: arrayUnion(fromUid)
+        });
+        batch.update(doc(db, "users", fromUid), {
+          outgoingRequests: arrayRemove(state.me.uid),
+          friends: arrayUnion(state.me.uid)
+        });
+        await batch.commit();
+        showToast("Friend request accepted!", "success");
+      } catch (err) {
+        showToast("Failed to accept: " + err.message, "error");
+      }
+    }
+
+    async function declineFriendRequest(fromUid) {
+      if (!state.me || !fromUid) return;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.me.uid), { incomingRequests: arrayRemove(fromUid) });
+        batch.update(doc(db, "users", fromUid), { outgoingRequests: arrayRemove(state.me.uid) });
+        await batch.commit();
+        showToast("Request declined.", "info");
+      } catch (err) {
+        showToast("Error: " + err.message, "error");
+      }
+    }
+
+    async function removeFriend(otherUid) {
+      if (!state.me || !otherUid) return;
+      try {
+        const batch = writeBatch(db);
+        batch.update(doc(db, "users", state.me.uid), { friends: arrayRemove(otherUid) });
+        batch.update(doc(db, "users", otherUid), { friends: arrayRemove(state.me.uid) });
+        await batch.commit();
+        showToast("Removed from friends.", "info");
+      } catch (err) {
+        showToast("Error: " + err.message, "error");
+      }
+    }
+
+    async function startOrOpenDmWith(otherUid) {
+      if (!state.me || !otherUid || otherUid === state.me.uid) return;
+      const dmId = getDmPairId(state.me.uid, otherUid);
+      const ref = doc(db, "dms", dmId);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          participants: [state.me.uid, otherUid],
+          lastMessage: "",
+          lastSenderId: "",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      openDm(dmId);
+    }
+
+    function openDm(dmId) {
+      state.view = "dm";
+      state.activeDmId = dmId;
+      state.activeServerId = null;
+      state.activeChannelId = null;
+      state.showPinnedOnly = false;
+      state.msgSearchQuery = "";
+      closeMobileDrawer();
+      renderApp();
+      subscribeActiveMessages();
+    }
+
+    function renderFriendsView() {
+      const friendIds = state.me?.friends || [];
+      const incomingIds = state.me?.incomingRequests || [];
+      const outgoingIds = state.me?.outgoingRequests || [];
+      const friendsList = friendIds.map((id) => state.usersMap[id]).filter(Boolean);
+      const onlineFriends = friendsList.filter((u) => u.status && u.status !== "offline" && u.status !== "invisible");
+
+      const tabs = [
+        { id: "online",  label: `Online (${onlineFriends.length})` },
+        { id: "all",     label: `All (${friendsList.length})` },
+        { id: "pending", label: `Pending (${incomingIds.length + outgoingIds.length})` },
+        { id: "add",     label: "Add Friend" }
+      ];
+
+      let bodyHtml = "";
+      if (state.friendsTab === "add") {
+        const suggestions = Object.values(state.usersMap)
+          .filter((u) => u.uid !== state.me?.uid && !friendIds.includes(u.uid) && !outgoingIds.includes(u.uid))
+          .slice(0, 12);
+        bodyHtml = `
+          <div class="max-w-xl space-y-5">
+            <div class="bg-1 border b-hair rad-md p-4 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold t-1">Add Friend by Username</h3>
+                <p class="text-xs t-3 mt-0.5">Enter an exact OmniHub @username to send a friend request.</p>
+              </div>
+              <form id="add-friend-form" class="flex gap-2">
+                <input id="add-friend-input" type="text" placeholder="e.g. alexmercer" class="flex-1 input-field px-3 py-2 text-sm" required />
+                <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">Send Request</button>
+              </form>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3">Discover Members</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${suggestions.map((u) => `
+                  <div class="bg-1 border b-hair rad-md p-3 flex items-center justify-between gap-2">
+                    <button data-open-prof="${u.uid}" class="flex items-center gap-2.5 min-w-0 text-left">
+                      ${renderAvatarHtml(u, "w-9 h-9", true)}
+                      <div class="min-w-0">
+                        <div class="text-xs font-semibold truncate">${renderUsernameHtml(u)}</div>
+                        <div class="text-[11px] t-3 truncate">@${esc(u.username || "user")}</div>
+                      </div>
+                    </button>
+                    <button data-add-uid="${u.uid}" class="btn-accent px-2.5 py-1 text-[11px] font-semibold shrink-0">Add</button>
+                  </div>
+                `).join("") || `<div class="text-xs t-3">No new members to discover right now.</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.friendsTab === "pending") {
+        const incRows = incomingIds.map((uid) => {
+          const u = state.usersMap[uid] || { uid, displayName: "User" };
+          return `
+            <div class="bg-1 border b-hair rad-md p-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderAvatarHtml(u, "w-9 h-9", true)}
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${renderUsernameHtml(u)}</div>
+                  <div class="text-[11px] t-3">Incoming Friend Request</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-accept-uid="${uid}" class="btn-accent px-3 py-1 text-xs font-semibold">Accept</button>
+                <button data-decline-uid="${uid}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">Decline</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        const outRows = outgoingIds.map((uid) => {
+          const u = state.usersMap[uid] || { uid, displayName: "User" };
+          return `
+            <div class="bg-1 border b-hair rad-md p-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderAvatarHtml(u, "w-9 h-9", true)}
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${renderUsernameHtml(u)}</div>
+                  <div class="text-[11px] t-3">Outgoing Request · Pending</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+        bodyHtml = `
+          <div class="max-w-2xl space-y-2.5">
+            ${incRows}${outRows}
+            ${!incRows && !outRows ? `<div class="py-12 text-center text-xs t-3">No pending friend requests.</div>` : ""}
+          </div>
+        `;
+      } else {
+        const shown = state.friendsTab === "online" ? onlineFriends : friendsList;
+        bodyHtml = `
+          <div class="max-w-2xl space-y-2">
+            ${shown.map((u) => `
+              <div class="bg-1 border b-hair rad-md p-3 flex items-center justify-between gap-3 hover:bg-[var(--bg-hover)] transition-colors">
+                <button data-open-prof="${u.uid}" class="flex items-center gap-3 min-w-0 text-left flex-1">
+                  ${renderAvatarHtml(u, "w-9 h-9", true)}
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">${renderUsernameHtml(u)}</div>
+                    <div class="text-[11px] t-3 truncate">${esc(u.customStatus || u.status || "offline")}</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-dm-uid="${u.uid}" class="btn-ghost border b-hair px-2.5 py-1 text-xs font-medium">Message</button>
+                  <button data-unfriend-uid="${u.uid}" class="btn-ghost p-1.5 text-xs t-3" title="Remove Friend">✕</button>
+                </div>
+              </div>
+            `).join("") || `
+              <div class="py-12 text-center space-y-2">
+                <div class="text-3xl">👋</div>
+                <div class="text-sm font-semibold t-2">No friends here yet</div>
+                <div class="text-xs t-3">Switch to "Add Friend" to find members and start chatting.</div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      $("#main-view").innerHTML = `
+        <div class="px-4 py-2.5 border-b b-hair bg-1 flex items-center gap-2 overflow-x-auto shrink-0">
+          ${tabs.map((tb) => `
+            <button data-ftab="${tb.id}" class="px-3 py-1.5 text-xs font-medium rad-sm shrink-0 ${state.friendsTab === tb.id ? "btn-accent" : "btn-ghost"}">${tb.label}</button>
+          `).join("")}
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">${bodyHtml}</div>
+      `;
+
+      $$("[data-ftab]").forEach((b) => { b.onclick = () => { state.friendsTab = b.dataset.ftab; renderFriendsView(); }; });
+      $$("[data-open-prof]").forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.openProf); });
+      $$("[data-dm-uid]").forEach((b) => { b.onclick = () => startOrOpenDmWith(b.dataset.dmUid); });
+      $$("[data-add-uid]").forEach((b) => { b.onclick = () => sendFriendRequest(b.dataset.addUid); });
+      $$("[data-accept-uid]").forEach((b) => { b.onclick = () => acceptFriendRequest(b.dataset.acceptUid); });
+      $$("[data-decline-uid]").forEach((b) => { b.onclick = () => declineFriendRequest(b.dataset.declineUid); });
+      $$("[data-unfriend-uid]").forEach((b) => {
+        b.onclick = () => openConfirmModal({
+          title: "Remove Friend",
+          message: "Remove this user from your friends list?",
+          confirmText: "Remove",
+          danger: true,
+          onConfirm: () => removeFriend(b.dataset.unfriendUid)
+        });
+      });
+
+      const addForm = $("#add-friend-form");
+      if (addForm) {
+        addForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const uname = $("#add-friend-input").value.trim().replace(/^@/, "").toLowerCase();
+          const match = Object.values(state.usersMap).find((u) => (u.username || "").toLowerCase() === uname);
+          if (!match) return showToast(`No user found with username @${uname}`, "error");
+          await sendFriendRequest(match.uid);
+          $("#add-friend-input").value = "";
+        };
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       9. SERVERS, CHANNELS, INVITES & VOICE LOUNGE
+    ------------------------------------------------------------------------- */
+    function generateInviteCode() {
+      return Math.random().toString(36).substring(2, 8).toUpperCase();
+    }
+
+    function openCreateOrJoinServerModal() {
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between">
+          <h3 class="text-sm font-bold t-1">Create or Join a Server</h3>
+          <button id="srv-m-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="p-5 space-y-5 overflow-y-auto">
+          <form id="create-srv-form" class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider t-3">Create New Server</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="new-srv-name" type="text" required placeholder="Server name (e.g. Design Lab)" class="sm:col-span-2 input-field px-3 py-2 text-sm" />
+              <input id="new-srv-icon" type="text" maxlength="2" placeholder="Emoji 🚀" class="input-field px-3 py-2 text-sm text-center" />
+            </div>
+            <input id="new-srv-desc" type="text" placeholder="Short description (optional)" class="w-full input-field px-3 py-2 text-xs" />
+            <button type="submit" class="w-full btn-accent py-2 text-xs font-semibold">Create Server</button>
+          </form>
+
+          <div class="h-px bg-[var(--border)]"></div>
+
+          <form id="join-srv-form" class="space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider t-3">Join via Invite Code</div>
+            <div class="flex gap-2">
+              <input id="join-srv-code" type="text" required placeholder="e.g. AB12CD" class="flex-1 input-field px-3 py-2 text-sm uppercase" />
+              <button type="submit" class="btn-ghost border b-strong px-4 py-2 text-xs font-semibold">Join</button>
+            </div>
+          </form>
+        </div>
+      `, "max-w-md");
+
+      $("#srv-m-close").onclick = closeModal;
+      $("#create-srv-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const name = $("#new-srv-name").value.trim();
+        const icon = $("#new-srv-icon").value.trim() || name.charAt(0).toUpperCase();
+        const desc = $("#new-srv-desc").value.trim();
+        const srvRef = await addDoc(collection(db, "servers"), {
+          name,
+          icon,
+          description: desc,
+          ownerId: state.me.uid,
+          members: [state.me.uid],
+          inviteCode: generateInviteCode(),
+          roles: [
+            { name: "Owner", color: "#f0b232" },
+            { name: "Member", color: "#5865f2" }
+          ],
+          createdAt: serverTimestamp()
+        });
+        const chRef = await addDoc(collection(db, "servers", srvRef.id, "channels"), {
+          name: "general",
+          type: "text",
+          topic: `Welcome to ${name}!`,
+          createdAt: serverTimestamp()
+        });
+        await addDoc(collection(db, "servers", srvRef.id, "channels"), {
+          name: "Lounge Voice",
+          type: "voice",
+          topic: "Drop-in voice channel",
+          createdAt: serverTimestamp()
+        });
+        closeModal();
+        showToast(`Created server "${name}"`, "success");
+        selectServer(srvRef.id, chRef.id);
+      };
+
+      $("#join-srv-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const code = $("#join-srv-code").value.trim().toUpperCase();
+        const q = query(collection(db, "servers"), where("inviteCode", "==", code));
+        const snap = await getDocs(q);
+        if (snap.empty) return showToast("Invalid invite code.", "error");
+        const srvDoc = snap.docs[0];
+        await updateDoc(doc(db, "servers", srvDoc.id), { members: arrayUnion(state.me.uid) });
+        closeModal();
+        showToast(`Joined "${srvDoc.data().name}"!`, "success");
+        selectServer(srvDoc.id);
+      };
+    }
+
+    function openCreateChannelModal(serverId) {
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between">
+          <h3 class="text-sm font-bold t-1">Create Channel</h3>
+          <button id="ch-m-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <form id="create-ch-form" class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Channel Type</label>
+            <select id="new-ch-type" class="w-full input-field px-3 py-2 text-sm">
+              <option value="text"># Text Channel</option>
+              <option value="voice">🔊 Voice Lounge</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Channel Name</label>
+            <input id="new-ch-name" type="text" required placeholder="e.g. announcements" class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Topic (Optional)</label>
+            <input id="new-ch-topic" type="text" placeholder="What is this channel about?" class="w-full input-field px-3 py-2 text-xs" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="ch-m-cancel" class="btn-ghost border b-hair px-3.5 py-1.5 text-xs">Cancel</button>
+            <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Create</button>
+          </div>
+        </form>
+      `, "max-w-sm");
+      $("#ch-m-close").onclick = closeModal;
+      $("#ch-m-cancel").onclick = closeModal;
+      $("#create-ch-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const type = $("#new-ch-type").value;
+        let name = $("#new-ch-name").value.trim();
+        if (type === "text") name = name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-_]/g, "") || "channel";
+        const ref = await addDoc(collection(db, "servers", serverId, "channels"), {
+          name,
+          type,
+          topic: $("#new-ch-topic").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        closeModal();
+        showToast(`Created #${name}`, "success");
+        if (type === "text") selectServer(serverId, ref.id);
+      };
+    }
+
+    function openServerSettingsModal(srv) {
+      const isOwner = srv.ownerId === state.me?.uid || state.me?.isAdmin;
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between">
+          <h3 class="text-sm font-bold t-1">${esc(srv.name)} — Server Settings</h3>
+          <button id="ss-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="p-5 space-y-4 overflow-y-auto text-xs">
+          <div class="bg-2 border b-hair rad-md p-3 flex items-center justify-between">
+            <div>
+              <div class="font-semibold t-1">Invite Code</div>
+              <div class="text-[11px] t-3">Share this code so friends can join immediately</div>
+            </div>
+            <button id="ss-copy-inv" class="btn-accent px-3 py-1.5 font-mono font-bold tracking-wider">${esc(srv.inviteCode || "NONE")}</button>
+          </div>
+
+          ${isOwner ? `
+            <form id="ss-edit-form" class="space-y-3">
+              <div>
+                <label class="block t-2 mb-1 font-medium">Server Name</label>
+                <input id="ss-name" type="text" value="${esc(srv.name)}" class="w-full input-field px-3 py-2 text-sm" required />
+              </div>
+              <div>
+                <label class="block t-2 mb-1 font-medium">Description</label>
+                <input id="ss-desc" type="text" value="${esc(srv.description || "")}" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div class="flex justify-between pt-2">
+                <button type="button" id="ss-del-srv" class="btn-danger px-3 py-1.5 font-semibold">Delete Server</button>
+                <button type="submit" class="btn-accent px-4 py-1.5 font-semibold">Save Changes</button>
+              </div>
+            </form>
+          ` : `
+            <button id="ss-leave-srv" class="w-full btn-danger py-2 font-semibold">Leave Server</button>
+          `}
+        </div>
+      `, "max-w-md");
+
+      $("#ss-close").onclick = closeModal;
+      $("#ss-copy-inv").onclick = () => {
+        navigator.clipboard?.writeText(srv.inviteCode || "");
+        showToast("Invite code copied!", "success");
+      };
+      if ($("#ss-edit-form")) {
+        $("#ss-edit-form").onsubmit = async (e) => {
+          e.preventDefault();
+          await updateDoc(doc(db, "servers", srv.id), {
+            name: $("#ss-name").value.trim(),
+            description: $("#ss-desc").value.trim()
+          });
+          closeModal();
+          showToast("Server updated", "success");
+        };
+      }
+      if ($("#ss-del-srv")) {
+        $("#ss-del-srv").onclick = () => openConfirmModal({
+          title: "Delete Server",
+          message: `Permanently delete "${srv.name}"?`,
+          confirmText: "Delete",
+          danger: true,
+          onConfirm: async () => {
+            await deleteDoc(doc(db, "servers", srv.id));
+            closeModal();
+            state.view = "friends";
+            state.activeServerId = null;
+            renderApp();
+          }
+        });
+      }
+      if ($("#ss-leave-srv")) {
+        $("#ss-leave-srv").onclick = async () => {
+          await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(state.me.uid) });
+          closeModal();
+          state.view = "friends";
+          state.activeServerId = null;
+          renderApp();
+          showToast("Left server", "info");
+        };
+      }
+    }
+
+    async function joinVoiceChannel(serverId, channel) {
+      leaveVoiceChannel();
+      state.voiceState.connected = true;
+      state.voiceState.serverId = serverId;
+      state.voiceState.channelId = channel.id;
+      state.voiceState.channelName = channel.name;
+      state.voiceState.muted = false;
+      state.voiceState.deafened = false;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.voiceState.stream = stream;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          const ctx = new Ctx();
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          state.voiceState.meterTimer = setInterval(() => {
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a, b) => a + b, 0) / data.length;
+            state.voiceState.speaking = !state.voiceState.muted && avg > 18;
+            renderVoiceDock();
+          }, 180);
+        }
+      } catch {
+        showToast("Joined voice lounge (microphone unavailable — listen-only mode).", "info");
+      }
+      renderVoiceDock();
+    }
+
+    function leaveVoiceChannel() {
+      if (state.voiceState.meterTimer) clearInterval(state.voiceState.meterTimer);
+      if (state.voiceState.stream) state.voiceState.stream.getTracks().forEach((tr) => tr.stop());
+      state.voiceState = { connected: false, serverId: null, channelId: null, channelName: "", muted: false, deafened: false, speaking: false, stream: null, meterTimer: null };
+      renderVoiceDock();
+    }
+
+    function renderVoiceDock() {
+      const dock = $("#voice-dock");
+      if (!dock) return;
+      if (!state.voiceState.connected) {
+        dock.classList.add("hidden");
+        dock.innerHTML = "";
+        return;
+      }
+      dock.classList.remove("hidden");
+      dock.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold flex items-center gap-1.5" style="color:var(--success);">
+              <span class="w-2 h-2 rounded-full ${state.voiceState.speaking ? "animate-pulse" : ""}" style="background:var(--success);"></span>
+              Voice Connected
+            </div>
+            <div class="text-[11px] t-3 truncate">🔊 ${esc(state.voiceState.channelName)}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="vc-mute" class="btn-ghost p-1.5 text-xs ${state.voiceState.muted ? "text-red-400" : ""}" title="Toggle Mute">${state.voiceState.muted ? "🔇" : "🎙️"}</button>
+            <button id="vc-leave" class="btn-ghost p-1.5 text-xs text-red-400" title="Disconnect">📞</button>
+          </div>
+        </div>
+      `;
+      $("#vc-mute").onclick = () => {
+        state.voiceState.muted = !state.voiceState.muted;
+        if (state.voiceState.stream) state.voiceState.stream.getAudioTracks().forEach((tr) => (tr.enabled = !state.voiceState.muted));
+        renderVoiceDock();
+      };
+      $("#vc-leave").onclick = leaveVoiceChannel;
+    }
+
+    function ensureServerChannelsSubscribed(serverId) {
+      if (state.channelsByServer[serverId]) return;
+      state.channelsByServer[serverId] = [];
+      const q = query(collection(db, "servers", serverId, "channels"), orderBy("createdAt", "asc"));
+      const unsub = onSnapshot(q, (snap) => {
+        state.channelsByServer[serverId] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.view === "server" && state.activeServerId === serverId) {
+          if (!state.activeChannelId) {
+            const firstText = state.channelsByServer[serverId].find((c) => c.type !== "voice");
+            if (firstText) {
+              state.activeChannelId = firstText.id;
+              subscribeActiveMessages();
+            }
+          }
+          renderSidebar();
+          renderHeader();
+        }
+      });
+      state.unsubs.push(unsub);
+    }
+
+    function selectServer(serverId, channelId = null) {
+      state.view = "server";
+      state.activeServerId = serverId;
+      state.activeDmId = null;
+      state.showPinnedOnly = false;
+      state.msgSearchQuery = "";
+      ensureServerChannelsSubscribed(serverId);
+      const list = state.channelsByServer[serverId] || [];
+      const targetCh = channelId || list.find((c) => c.type !== "voice")?.id || null;
+      state.activeChannelId = targetCh;
+      closeMobileDrawer();
+      renderApp();
+      if (targetCh) subscribeActiveMessages();
+    }
+
+    /* -------------------------------------------------------------------------
+       10. COSMETICS, RARITY TIERS & 50,000-COIN VIP SHOP
+    ------------------------------------------------------------------------- */
+    function openShopView(cat = "all") {
+      state.view = "shop";
+      state.shopCategory = cat;
+      state.activeServerId = null;
+      state.activeDmId = null;
+      closeMobileDrawer();
+      renderApp();
+    }
+
+    function canClaimDaily() {
+      const last = state.me?.lastDailyClaim || 0;
+      return Date.now() - last >= 86400000;
+    }
+
+    async function claimDailyCoins() {
+      if (!canClaimDaily()) return showToast("You already claimed today's OmniCoins! Come back in 24h.", "info");
+      const bonus = state.me?.isVip ? DAILY_BASE_COINS * 2 : DAILY_BASE_COINS;
+      await updateDoc(doc(db, "users", state.me.uid), {
+        coins: increment(bonus),
+        lastDailyClaim: Date.now()
+      });
+      showToast(`Claimed 🪙 ${fmtNumber(bonus)} OmniCoins${state.me?.isVip ? " (2x VIP Bonus!)" : ""}!`, "success");
+    }
+
+    async function purchaseVipMembership() {
+      if (state.me?.isVip) return showToast("You are already an OmniHub VIP!", "info");
+      if ((state.me?.coins || 0) < VIP_COST) {
+        return showToast(`You need 🪙 ${fmtNumber(VIP_COST - (state.me?.coins || 0))} more OmniCoins to unlock VIP.`, "error");
+      }
+      openConfirmModal({
+        title: "Unlock OmniHub VIP 👑",
+        message: `Spend 🪙 ${fmtNumber(VIP_COST)} OmniCoins to permanently unlock VIP status, 2x daily & chat coins, 20% off all cosmetics, gold chat highlights, and all VIP-exclusive items?`,
+        confirmText: `Unlock for 🪙 ${fmtNumber(VIP_COST)}`,
+        onConfirm: async () => {
+          try {
+            const freshSnap = await getDoc(doc(db, "users", state.me.uid));
+            const curCoins = freshSnap.data()?.coins || 0;
+            if (curCoins < VIP_COST) return showToast("Insufficient OmniCoins.", "error");
+            await updateDoc(doc(db, "users", state.me.uid), {
+              isVip: true,
+              coins: curCoins - VIP_COST
+            });
+            showToast("👑 Welcome to OmniHub VIP! All VIP cosmetics are now unlocked!", "success");
+            renderShopView();
+          } catch (err) {
+            showToast("VIP purchase failed: " + err.message, "error");
+          }
+        }
+      });
+    }
+
+    async function buyOrEquipCosmetic(itemId) {
+      const item = getCosmeticById(itemId);
+      if (!item || !state.me) return;
+      const fieldMap = { deco: "equippedDeco", nameplate: "equippedNameplate", effect: "equippedEffect", badge: "equippedBadge" };
+      const equipField = fieldMap[item.type];
+
+      if (ownsCosmetic(item)) {
+        const isEquipped = state.me[equipField] === item.id;
+        await updateDoc(doc(db, "users", state.me.uid), { [equipField]: isEquipped ? "" : item.id });
+        showToast(isEquipped ? `Unequipped ${item.name}` : `Equipped ${item.name}!`, "success");
+        return;
+      }
+
+      if (item.vipOnly) {
+        return showToast("Unlock OmniHub VIP (50,000 coins) to equip VIP-exclusive cosmetics!", "info");
+      }
+
+      const cost = getEffectivePrice(item);
+      if ((state.me.coins || 0) < cost) {
+        return showToast(`Need 🪙 ${fmtNumber(cost - (state.me.coins || 0))} more OmniCoins.`, "error");
+      }
+
+      openConfirmModal({
+        title: `Purchase ${item.name}`,
+        message: `Buy "${item.name}" (${RARITY_META[item.rarity].label}) for 🪙 ${fmtNumber(cost)} OmniCoins and equip immediately?`,
+        confirmText: `Buy · 🪙 ${fmtNumber(cost)}`,
+        onConfirm: async () => {
+          await updateDoc(doc(db, "users", state.me.uid), {
+            coins: increment(-cost),
+            ownedCosmetics: arrayUnion(item.id),
+            [equipField]: item.id
+          });
+          showToast(`Purchased & equipped ${item.name}!`, "success");
+        }
+      });
+    }
+
+    function renderShopView() {
+      const isVip = Boolean(state.me?.isVip);
+      const cats = [
+        { id: "all",       label: "All Items (44)" },
+        { id: "vip",       label: "👑 VIP Lounge" },
+        { id: "deco",      label: "Avatar Frames" },
+        { id: "nameplate", label: "Nameplates" },
+        { id: "effect",    label: "Banner Effects" },
+        { id: "badge",     label: "Badges" }
+      ];
+      const rarities = ["all", "uncommon", "rare", "epic", "legendary", "mythic", "vip"];
+
+      const filtered = COSMETICS.filter((c) => {
+        if (state.shopCategory === "vip") return c.vipOnly;
+        if (state.shopCategory !== "all" && c.type !== state.shopCategory) return false;
+        if (state.shopRarity !== "all" && c.rarity !== state.shopRarity) return false;
+        return true;
+      });
+
+      const dailyReady = canClaimDaily();
+      const dailyAmt = isVip ? DAILY_BASE_COINS * 2 : DAILY_BASE_COINS;
+
+      $("#main-view").innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          <!-- VIP & Daily OmniCoins Hero Banner -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="xl:col-span-2 bg-1 border ${isVip ? "border-amber-400/50" : "b-strong"} rad-lg p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-lg">👑</span>
+                    <h3 class="text-base font-bold t-1">OmniHub VIP Membership</h3>
+                    ${isVip ? `<span class="vip-pill">ACTIVE</span>` : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-3 text-amber-400">🪙 ${fmtNumber(VIP_COST)} Coins</span>`}
+                  </div>
+                  <p class="text-xs t-2 mt-1">Permanent VIP upgrade with 2x coin rewards, 20% off shop items, and exclusive mythic-tier VIP cosmetics.</p>
+                </div>
+                ${isVip
+                  ? `<div class="px-3 py-1.5 rad-sm text-xs font-semibold border border-amber-400/40 text-amber-300 bg-amber-500/10">✓ VIP Unlocked</div>`
+                  : `<button id="shop-buy-vip" class="btn-accent px-4 py-2 text-xs font-bold shrink-0" style="background:#d97706;">Unlock VIP · 🪙 ${fmtNumber(VIP_COST)}</button>`
+                }
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${VIP_PERKS.map((p) => `
+                  <div class="bg-2 border b-hair rad-sm p-2.5 flex items-start gap-2.5">
+                    <span class="text-base shrink-0">${p.icon}</span>
+                    <div>
+                      <div class="text-xs font-semibold t-1">${p.title}</div>
+                      <div class="text-[11px] t-3 leading-snug">${p.desc}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="bg-1 border b-hair rad-lg p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider t-3">Your Wallet</div>
+                <div class="text-2xl font-bold mt-1 flex items-center gap-2" style="color:#fbbf24;">
+                  <span>🪙</span><span>${fmtNumber(state.me?.coins || 0)}</span>
+                </div>
+                <p class="text-xs t-3 mt-1.5">Earn OmniCoins automatically by chatting (+${isVip ? 20 : 10}), posting in the Feed (+${isVip ? 50 : 25}), or receiving tips from friends.</p>
+              </div>
+              <button id="shop-daily-btn" ${dailyReady ? "" : "disabled"} class="w-full btn-accent py-2.5 text-xs font-semibold">
+                ${dailyReady ? `🎁 Claim Daily 🪙 ${fmtNumber(dailyAmt)}` : "✓ Daily Reward Claimed"}
+              </button>
+            </div>
+          </div>
+
+          <!-- Category & Rarity Filter Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b b-hair pb-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map((c) => `
+                <button data-shop-cat="${c.id}" class="px-3 py-1.5 text-xs font-medium rad-sm ${state.shopCategory === c.id ? "btn-accent" : "btn-ghost bg-1 border b-hair"}">${c.label}</button>
+              `).join("")}
+            </div>
+            <select id="shop-rarity-sel" class="input-field px-2.5 py-1.5 text-xs">
+              ${rarities.map((r) => `<option value="${r}" ${state.shopRarity === r ? "selected" : ""}>${r === "all" ? "All Rarities" : RARITY_META[r].label}</option>`).join("")}
+            </select>
+          </div>
+
+          <!-- Cosmetics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            ${filtered.map((item) => {
+              const owned = ownsCosmetic(item);
+              const fieldMap = { deco: "equippedDeco", nameplate: "equippedNameplate", effect: "equippedEffect", badge: "equippedBadge" };
+              const equipped = state.me?.[fieldMap[item.type]] === item.id;
+              const price = getEffectivePrice(item);
+
+              let previewHtml = "";
+              if (item.type === "deco") {
+                previewHtml = `
+                  <div class="av-deco-wrap">
+                    <img src="${esc(state.me?.avatar || defaultAvatar(state.me?.displayName))}" class="w-12 h-12 rounded-full object-cover bg-3" />
+                    <span class="av-deco-ring ${item.css}"></span>
+                  </div>
+                `;
+              } else if (item.type === "nameplate") {
+                previewHtml = `<div class="text-sm ${item.css}">${esc(state.me?.displayName || "OmniUser")}</div>`;
+              } else if (item.type === "effect") {
+                previewHtml = `<div class="w-full h-12 rounded relative overflow-hidden" style="background:${esc(state.me?.bannerColor || "#5865f2")};"><div class="absolute inset-0 ${item.css}"></div></div>`;
+              } else {
+                previewHtml = `<div class="text-3xl">${item.icon}</div>`;
+              }
+
+              const btnLabel = equipped
+                ? "Equipped (Click to Unequip)"
+                : owned
+                  ? "Equip"
+                  : item.vipOnly
+                    ? "👑 VIP Exclusive"
+                    : `Buy · 🪙 ${fmtNumber(price)}`;
+
+              return `
+                <div class="bg-1 border ${equipped ? "border-[var(--accent)]" : "b-hair"} rad-md p-4 flex flex-col justify-between gap-3">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      ${getRarityBadgeHtml(item.rarity)}
+                      ${isVip && !item.vipOnly && !owned ? `<span class="text-[10px] font-semibold text-amber-400">-20% VIP</span>` : ""}
+                    </div>
+                    <div class="h-16 bg-2 border b-hair rad-sm flex items-center justify-center px-3 overflow-hidden">
+                      ${previewHtml}
+                    </div>
+                    <div>
+                      <div class="text-xs font-bold t-1">${esc(item.name)}</div>
+                      <div class="text-[11px] t-3 mt-0.5">${esc(item.desc)}</div>
+                    </div>
+                  </div>
+                  <button data-buy-cos="${item.id}" class="w-full py-1.5 text-xs font-semibold rad-sm ${equipped ? "bg-3 border b-strong t-1" : owned ? "btn-accent" : item.vipOnly ? "bg-2 border border-amber-400/35 text-amber-300" : "btn-ghost bg-2 border b-hair hover:border-[var(--accent)]"}">
+                    ${btnLabel}
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      if ($("#shop-buy-vip")) $("#shop-buy-vip").onclick = purchaseVipMembership;
+      if ($("#shop-daily-btn")) $("#shop-daily-btn").onclick = claimDailyCoins;
+      $$("[data-shop-cat]").forEach((b) => { b.onclick = () => { state.shopCategory = b.dataset.shopCat; renderShopView(); }; });
+      $("#shop-rarity-sel").onchange = (e) => { state.shopRarity = e.target.value; renderShopView(); };
+      $$("[data-buy-cos]").forEach((b) => { b.onclick = () => buyOrEquipCosmetic(b.dataset.buyCos); });
+    }
+
+    /* -------------------------------------------------------------------------
+       11. SOCIAL FEED (POSTS, IMAGES, LIKES, COMMENTS)
+    ------------------------------------------------------------------------- */
+    function renderFeedView() {
+      let postImgData = null;
+      const sorted = [...state.posts].sort((a, b) => {
+        if (state.feedSort === "top") return (b.likes?.length || 0) - (a.likes?.length || 0);
+        return (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0);
+      });
+
+      $("#main-view").innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div class="max-w-2xl mx-auto space-y-5">
+            <!-- Composer -->
+            <form id="feed-compose-form" class="bg-1 border b-hair rad-lg p-4 space-y-3">
+              <div class="flex items-start gap-3">
+                ${renderAvatarHtml(state.me, "w-9 h-9", false)}
+                <textarea id="feed-text" rows="2" placeholder="Share an update with OmniHub..." class="flex-1 bg-transparent outline-none text-sm t-1 placeholder:text-[var(--text-3)] resize-none"></textarea>
+              </div>
+              <div id="feed-img-preview" class="hidden"></div>
+              <div class="flex items-center justify-between pt-2 border-t b-hair">
+                <label class="btn-ghost px-2.5 py-1.5 text-xs cursor-pointer flex items-center gap-1.5">
+                  <span>📷 Photo</span>
+                  <input id="feed-img-input" type="file" accept="image/*" class="hidden" />
+                </label>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] t-3">+🪙 ${state.me?.isVip ? 50 : 25}</span>
+                  <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Post</button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Sort Bar -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider t-3">Community Feed</span>
+              <div class="flex gap-1">
+                <button data-fsort="latest" class="px-2.5 py-1 text-xs rad-sm ${state.feedSort === "latest" ? "btn-accent" : "btn-ghost"}">Latest</button>
+                <button data-fsort="top" class="px-2.5 py-1 text-xs rad-sm ${state.feedSort === "top" ? "btn-accent" : "btn-ghost"}">Top</button>
+              </div>
+            </div>
+
+            <!-- Posts List -->
+            <div class="space-y-4">
+              ${sorted.map((p) => {
+                const author = state.usersMap[p.authorId] || { uid: p.authorId, displayName: p.authorName || "User" };
+                const liked = (p.likes || []).includes(state.me?.uid);
+                const canDel = p.authorId === state.me?.uid || state.me?.isAdmin;
+                const comments = p.comments || [];
+                return `
+                  <article class="bg-1 border b-hair rad-lg p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <button data-open-prof="${p.authorId}" class="flex items-center gap-2.5 text-left">
+                        ${renderAvatarHtml(author, "w-9 h-9", true)}
+                        <div>
+                          <div class="text-xs font-semibold">${renderUsernameHtml(author)}</div>
+                          <div class="text-[11px] t-3">${fmtTime(p.createdAt)}</div>
+                        </div>
+                      </button>
+                      ${canDel ? `<button data-del-post="${p.id}" class="btn-ghost p-1 text-xs t-3">🗑️</button>` : ""}
+                    </div>
+                    ${p.text ? `<div class="text-sm t-1 leading-relaxed break-words select-text">${renderMarkdown(p.text)}</div>` : ""}
+                    ${p.image ? `<img src="${p.image}" data-lightbox="${p.image}" class="w-full max-h-[420px] object-cover rad-md border b-hair cursor-pointer" />` : ""}
+                    <div class="flex items-center gap-4 pt-2 border-t b-hair text-xs">
+                      <button data-like-post="${p.id}" class="btn-ghost px-2 py-1 flex items-center gap-1.5 ${liked ? "text-rose-400 font-semibold" : ""}">
+                        <span>${liked ? "❤️" : "🤍"}</span><span>${(p.likes || []).length}</span>
+                      </button>
+                      <span class="t-3">💬 ${comments.length} comment${comments.length === 1 ? "" : "s"}</span>
+                    </div>
+                    ${comments.length ? `
+                      <div class="space-y-2 pt-2 border-t b-hair">
+                        ${comments.slice(-5).map((c) => `
+                          <div class="text-xs bg-2 rad-sm px-3 py-2">
+                            <span class="font-semibold t-1">${esc(c.authorName)}</span>
+                            <span class="t-2 ml-1.5">${esc(c.text)}</span>
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : ""}
+                    <form data-comment-post="${p.id}" class="flex gap-2 pt-1">
+                      <input type="text" required placeholder="Write a comment..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+                      <button type="submit" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">Reply</button>
+                    </form>
+                  </article>
+                `;
+              }).join("") || `<div class="py-12 text-center text-xs t-3">No posts yet. Be the first to share something!</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("#feed-img-input").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        postImgData = await compressImageFile(f, 1000, 0.8);
+        $("#feed-img-preview").innerHTML = `<img src="${postImgData}" class="max-h-48 rad-sm border b-hair" />`;
+        $("#feed-img-preview").classList.remove("hidden");
+      };
+
+      $("#feed-compose-form").onsubmit = async (e) => {
+        e.preventDefault();
+        if (state.me?.muted) return showToast("You are muted.", "error");
+        const text = $("#feed-text").value.trim();
+        if (!text && !postImgData) return;
+        await addDoc(collection(db, "posts"), {
+          authorId: state.me.uid,
+          authorName: state.me.displayName || state.me.username,
+          text,
+          image: postImgData || null,
+          likes: [],
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+        const reward = state.me?.isVip ? 50 : 25;
+        updateDoc(doc(db, "users", state.me.uid), { coins: increment(reward) }).catch(() => {});
+        showToast(`Published! +🪙 ${reward} OmniCoins`, "success");
+      };
+
+      $$("[data-fsort]").forEach((b) => { b.onclick = () => { state.feedSort = b.dataset.fsort; renderFeedView(); }; });
+      $$("[data-open-prof]").forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.openProf); });
+      $$("[data-lightbox]").forEach((img) => { img.onclick = () => openLightbox(img.dataset.lightbox); });
+      $$("[data-like-post]").forEach((b) => {
+        b.onclick = async () => {
+          const p = state.posts.find((x) => x.id === b.dataset.likePost);
+          if (!p) return;
+          const has = (p.likes || []).includes(state.me.uid);
+          await updateDoc(doc(db, "posts", p.id), { likes: has ? arrayRemove(state.me.uid) : arrayUnion(state.me.uid) });
+        };
+      });
+      $$("[data-del-post]").forEach((b) => {
+        b.onclick = () => openConfirmModal({
+          title: "Delete Post",
+          message: "Permanently remove this post?",
+          confirmText: "Delete",
+          danger: true,
+          onConfirm: () => deleteDoc(doc(db, "posts", b.dataset.delPost))
+        });
+      });
+      $$("[data-comment-post]").forEach((form) => {
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const inp = $("input", form);
+          const text = inp.value.trim();
+          if (!text) return;
+          await updateDoc(doc(db, "posts", form.dataset.commentPost), {
+            comments: arrayUnion({
+              authorId: state.me.uid,
+              authorName: state.me.displayName || state.me.username,
+              text,
+              at: Date.now()
+            })
+          });
+          inp.value = "";
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       12. WATCH HUB (YOUTUBE-STYLE VIDEO THEATER & UPLOAD)
+    ------------------------------------------------------------------------- */
+    function toEmbedUrl(rawUrl) {
+      const url = (rawUrl || "").trim();
+      const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (yt) return { kind: "iframe", src: `https://www.youtube.com/embed/${yt[1]}?autoplay=1`, thumb: `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg` };
+      const vimeo = url.match(/vimeo\.com\/(\d+)/);
+      if (vimeo) return { kind: "iframe", src: `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1`, thumb: null };
+      return { kind: "video", src: url, thumb: null };
+    }
+
+    function openAddVideoModal() {
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between">
+          <h3 class="text-sm font-bold t-1">Share Video to Watch Hub</h3>
+          <button id="vid-m-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <form id="add-vid-form" class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Video Title</label>
+            <input id="vid-title" type="text" required placeholder="e.g. Building a Realtime App" class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Video URL (YouTube, Vimeo, or Direct MP4)</label>
+            <input id="vid-url" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Category</label>
+              <select id="vid-cat" class="w-full input-field px-3 py-2 text-xs">
+                <option value="Tech">Tech</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Music">Music</option>
+                <option value="Design">Design</option>
+                <option value="Entertainment">Entertainment</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Thumbnail URL (Optional)</label>
+              <input id="vid-thumb" type="url" placeholder="Auto for YouTube" class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <button type="submit" class="w-full btn-accent py-2 text-xs font-semibold">Publish Video</button>
+        </form>
+      `, "max-w-md");
+
+      $("#vid-m-close").onclick = closeModal;
+      $("#add-vid-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const url = $("#vid-url").value.trim();
+        const parsed = toEmbedUrl(url);
+        await addDoc(collection(db, "videos"), {
+          title: $("#vid-title").value.trim(),
+          url,
+          category: $("#vid-cat").value,
+          thumbnail: $("#vid-thumb").value.trim() || parsed.thumb || "https://placehold.co/640x360/171a20/a1a7b5.png?text=OmniHub+Watch",
+          authorId: state.me.uid,
+          authorName: state.me.displayName || state.me.username,
+          views: 0,
+          likes: [],
+          createdAt: serverTimestamp()
+        });
+        closeModal();
+        showToast("Video published to Watch Hub!", "success");
+      };
+    }
+
+    function openVideoPlayerModal(v) {
+      updateDoc(doc(db, "videos", v.id), { views: increment(1) }).catch(() => {});
+      const embed = toEmbedUrl(v.url);
+      const liked = (v.likes || []).includes(state.me?.uid);
+      const canDel = v.authorId === state.me?.uid || state.me?.isAdmin;
+
+      openModal(`
+        <div class="px-5 py-3 border-b b-hair flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold t-1 truncate">${esc(v.title)}</h3>
+          <button id="vp-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="bg-black aspect-video w-full">
+          ${embed.kind === "iframe"
+            ? `<iframe src="${esc(embed.src)}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`
+            : `<video src="${esc(embed.src)}" controls autoplay class="w-full h-full"></video>`
+          }
+        </div>
+        <div class="px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap text-xs">
+          <div>
+            <div class="font-semibold t-1">${esc(v.authorName)} · <span class="t-3">${esc(v.category || "General")}</span></div>
+            <div class="text-[11px] t-3">${fmtNumber((v.views || 0) + 1)} views · ${fmtTime(v.createdAt)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="vp-like" class="btn-ghost border b-hair px-3 py-1.5 font-medium">${liked ? "❤️" : "🤍"} ${(v.likes || []).length}</button>
+            ${canDel ? `<button id="vp-del" class="btn-danger px-3 py-1.5 font-medium">Delete</button>` : ""}
+          </div>
+        </div>
+      `, "max-w-3xl");
+
+      $("#vp-close").onclick = closeModal;
+      $("#vp-like").onclick = async () => {
+        await updateDoc(doc(db, "videos", v.id), { likes: liked ? arrayRemove(state.me.uid) : arrayUnion(state.me.uid) });
+        closeModal();
+      };
+      if ($("#vp-del")) {
+        $("#vp-del").onclick = async () => {
+          await deleteDoc(doc(db, "videos", v.id));
+          closeModal();
+          showToast("Video deleted", "info");
+        };
+      }
+    }
+
+    function renderWatchView() {
+      const cats = ["All", "Tech", "Gaming", "Music", "Design", "Entertainment"];
+      const list = state.videos.filter((v) => state.watchCategory === "All" || v.category === state.watchCategory);
+
+      $("#main-view").innerHTML = `
+        <div class="px-4 py-2.5 border-b b-hair bg-1 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+          <div class="flex items-center gap-1.5">
+            ${cats.map((c) => `
+              <button data-wcat="${c}" class="px-3 py-1.5 text-xs font-medium rad-sm shrink-0 ${state.watchCategory === c ? "btn-accent" : "btn-ghost"}">${c}</button>
+            `).join("")}
+          </div>
+          <button id="watch-add-btn" class="btn-accent px-3 py-1.5 text-xs font-semibold shrink-0">+ Share Video</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${list.map((v) => `
+              <button data-play-vid="${v.id}" class="text-left bg-1 border b-hair rad-md overflow-hidden hover:border-[var(--border-strong)] transition-colors flex flex-col">
+                <div class="aspect-video w-full bg-0 relative overflow-hidden">
+                  <img src="${esc(v.thumbnail)}" alt="" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-2 right-2 px-1.5 py-0.5 text-[10px] font-semibold bg-black/75 text-white rounded">${esc(v.category || "Video")}</span>
+                </div>
+                <div class="p-3 space-y-1">
+                  <div class="text-xs font-bold t-1 line-clamp-2">${esc(v.title)}</div>
+                  <div class="text-[11px] t-3">${esc(v.authorName)} · ${fmtNumber(v.views || 0)} views · ❤️ ${(v.likes || []).length}</div>
+                </div>
+              </button>
+            `).join("") || `
+              <div class="col-span-full py-16 text-center space-y-2">
+                <div class="text-3xl">🎬</div>
+                <div class="text-sm font-semibold t-2">Watch Hub is empty</div>
+                <div class="text-xs t-3">Click "+ Share Video" to embed a YouTube, Vimeo, or MP4 link.</div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      $("#watch-add-btn").onclick = openAddVideoModal;
+      $$("[data-wcat]").forEach((b) => { b.onclick = () => { state.watchCategory = b.dataset.wcat; renderWatchView(); }; });
+      $$("[data-play-vid]").forEach((b) => {
+        b.onclick = () => {
+          const v = state.videos.find((x) => x.id === b.dataset.playVid);
+          if (v) openVideoPlayerModal(v);
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       13. SETTINGS MODAL (PROFILE, APPEARANCE, NOTIFICATIONS, ACCOUNT)
+    ------------------------------------------------------------------------- */
+    function openSettingsModal(activeTab = "profile") {
+      const info = detectPlatformInfo();
+      const perm = info.notifSupported ? Notification.permission : "unsupported";
+
+      const tabs = [
+        { id: "profile",       label: "Profile" },
+        { id: "appearance",    label: "Appearance" },
+        { id: "notifications", label: "Notifications" },
+        { id: "account",       label: "Account" }
+      ];
+
+      let contentHtml = "";
+      if (activeTab === "profile") {
+        contentHtml = `
+          <form id="set-profile-form" class="space-y-3.5 text-xs">
+            <div class="flex items-center gap-3">
+              <img id="set-av-preview" src="${esc(state.me?.avatar || defaultAvatar(state.me?.displayName))}" class="w-14 h-14 rounded-full object-cover bg-3 border b-strong" />
+              <div class="space-y-1.5 flex-1">
+                <div class="flex gap-2">
+                  <label class="btn-accent px-3 py-1.5 font-medium cursor-pointer">
+                    Upload Avatar
+                    <input id="set-av-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <input id="set-av-url" type="url" value="${esc(state.me?.avatar || "")}" placeholder="Or image URL" class="flex-1 input-field px-2.5 py-1" />
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block t-2 mb-1 font-medium">Display Name</label>
+                <input id="set-dname" type="text" value="${esc(state.me?.displayName || "")}" class="w-full input-field px-3 py-2 text-sm" required />
+              </div>
+              <div>
+                <label class="block t-2 mb-1 font-medium">Username</label>
+                <input id="set-uname" type="text" value="${esc(state.me?.username || "")}" class="w-full input-field px-3 py-2 text-sm" required />
+              </div>
+            </div>
+            <div>
+              <label class="block t-2 mb-1 font-medium">Bio</label>
+              <textarea id="set-bio" rows="3" class="w-full input-field px-3 py-2 text-sm resize-none">${esc(state.me?.bio || "")}</textarea>
+            </div>
+            <div>
+              <label class="block t-2 mb-1.5 font-medium">Banner Color</label>
+              <div class="flex gap-2 flex-wrap">
+                ${BANNER_COLORS.map((c) => `
+                  <button type="button" data-set-bc="${c}" class="w-6 h-6 rounded-full border-2 ${state.me?.bannerColor === c ? "border-white scale-110" : "border-transparent"}" style="background:${c};"></button>
+                `).join("")}
+              </div>
+            </div>
+            <button type="submit" class="btn-accent px-4 py-2 font-semibold">Save Profile</button>
+          </form>
+        `;
+      } else if (activeTab === "appearance") {
+        const curTheme = state.me?.theme || "obsidian";
+        const curAccent = state.me?.accentColor || "#5865f2";
+        const curDensity = state.me?.density || "cozy";
+        const curRadius = state.me?.radius || "standard";
+        contentHtml = `
+          <div class="space-y-4 text-xs">
+            <div>
+              <label class="block t-2 mb-1.5 font-semibold">Theme</label>
+              <div class="grid grid-cols-5 gap-2">
+                ${["obsidian", "ash", "oled", "nord", "daylight"].map((th) => `
+                  <button data-app-theme="${th}" class="p-2 rad-sm border capitalize ${curTheme === th ? "border-[var(--accent)] bg-3 font-semibold" : "b-hair bg-2"}">${th}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="block t-2 mb-1.5 font-semibold">Accent Color</label>
+              <div class="flex gap-2 flex-wrap">
+                ${ACCENT_PRESETS.map((p) => `
+                  <button data-app-accent="${p.hex}" class="px-2.5 py-1.5 rad-sm border flex items-center gap-1.5 ${curAccent === p.hex ? "border-white" : "b-hair"}">
+                    <span class="w-3 h-3 rounded-full" style="background:${p.hex};"></span>
+                    <span>${p.name}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block t-2 mb-1 font-semibold">Message Density</label>
+                <select id="app-density" class="w-full input-field px-2.5 py-1.5">
+                  <option value="cozy" ${curDensity === "cozy" ? "selected" : ""}>Cozy</option>
+                  <option value="compact" ${curDensity === "compact" ? "selected" : ""}>Compact</option>
+                </select>
+              </div>
+              <div>
+                <label class="block t-2 mb-1 font-semibold">Corner Radius</label>
+                <select id="app-radius" class="w-full input-field px-2.5 py-1.5">
+                  <option value="sharp" ${curRadius === "sharp" ? "selected" : ""}>Sharp</option>
+                  <option value="standard" ${curRadius === "standard" ? "selected" : ""}>Standard</option>
+                  <option value="rounded" ${curRadius === "rounded" ? "selected" : ""}>Rounded</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block t-2 mb-1 font-semibold">Language</label>
+              <select id="app-lang" class="w-full input-field px-2.5 py-1.5">
+                <option value="en" ${state.lang === "en" ? "selected" : ""}>English</option>
+                <option value="zh-TW" ${state.lang === "zh-TW" ? "selected" : ""}>繁體中文</option>
+                <option value="zh-CN" ${state.lang === "zh-CN" ? "selected" : ""}>简体中文</option>
+                <option value="ja" ${state.lang === "ja" ? "selected" : ""}>日本語</option>
+                <option value="ko" ${state.lang === "ko" ? "selected" : ""}>한국어</option>
+                <option value="es" ${state.lang === "es" ? "selected" : ""}>Español</option>
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (activeTab === "notifications") {
+        const prefRow = (key, title, sub) => `
+          <label class="flex items-center justify-between gap-3 p-2.5 bg-2 border b-hair rad-sm cursor-pointer">
+            <div>
+              <div class="font-semibold t-1">${title}</div>
+              <div class="text-[11px] t-3">${sub}</div>
+            </div>
+            <input type="checkbox" data-npref="${key}" ${state.notifPrefs[key] ? "checked" : ""} class="w-4 h-4 accent-[var(--accent)]" />
+          </label>
+        `;
+        contentHtml = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold t-1">OS Background Alerts (${info.osName})</div>
+                <div class="text-[11px] t-3">Permission: <strong>${perm}</strong>${info.needsIOSInstall ? " · Add to Home Screen on iOS/iPadOS" : ""}</div>
+              </div>
+              <button id="set-req-notif" class="btn-accent px-3 py-1.5 font-semibold shrink-0">${perm === "granted" ? "Test Alert" : "Enable"}</button>
+            </div>
+            ${prefRow("desktop", "Desktop & Mobile OS Popups", "Show system notifications when OmniHub is in the background")}
+            ${prefRow("sound", "Notification Chime", "Play subtle audio tone on incoming alerts")}
+            ${prefRow("dms", "Direct Messages", "Alert when you receive a new DM")}
+            ${prefRow("mentions", "@Mentions & @everyone", "Alert when someone tags you in a server channel")}
+            ${prefRow("friends", "Friend Requests", "Alert when someone sends you a friend request")}
+          </div>
+        `;
+      } else {
+        contentHtml = `
+          <div class="space-y-4 text-xs">
+            <div class="bg-2 border b-hair rad-md p-3.5 space-y-1">
+              <div class="font-semibold t-1">Signed in as ${esc(state.me?.email || "")}</div>
+              <div class="t-3">UID: <span class="font-mono">${esc(state.me?.uid || "")}</span></div>
+              <div class="t-3">Status: ${state.me?.isVip ? "👑 VIP Member" : "Standard Member"}</div>
+            </div>
+            <button id="set-signout" class="btn-danger px-4 py-2 font-semibold">Sign Out</button>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between">
+          <h3 class="text-sm font-bold t-1">Settings</h3>
+          <button id="set-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="flex border-b b-hair px-4 gap-1 bg-0">
+          ${tabs.map((tb) => `
+            <button data-set-tab="${tb.id}" class="px-3 py-2 text-xs font-medium border-b-2 ${activeTab === tb.id ? "border-[var(--accent)] t-1" : "border-transparent t-3"}">${tb.label}</button>
+          `).join("")}
+        </div>
+        <div class="p-5 overflow-y-auto flex-1">${contentHtml}</div>
+      `, "max-w-lg");
+
+      $("#set-close").onclick = closeModal;
+      $$("[data-set-tab]").forEach((b) => { b.onclick = () => openSettingsModal(b.dataset.setTab); });
+
+      if (activeTab === "profile") {
+        let chosenBanner = state.me?.bannerColor || "#5865f2";
+        let chosenAvatar = state.me?.avatar || "";
+        $("#set-av-file").onchange = async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          chosenAvatar = await compressImageFile(f, 256, 0.8);
+          $("#set-av-preview").src = chosenAvatar;
+          $("#set-av-url").value = "";
+        };
+        $("#set-av-url").oninput = (e) => {
+          if (e.target.value.trim()) {
+            chosenAvatar = e.target.value.trim();
+            $("#set-av-preview").src = chosenAvatar;
+          }
+        };
+        $$("[data-set-bc]").forEach((b) => {
+          b.onclick = () => {
+            chosenBanner = b.dataset.setBc;
+            $$("[data-set-bc]").forEach((x) => x.classList.toggle("border-white", x === b));
+          };
+        });
+        $("#set-profile-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const uname = $("#set-uname").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+          await updateDoc(doc(db, "users", state.me.uid), {
+            displayName: $("#set-dname").value.trim(),
+            username: uname || state.me.username,
+            bio: $("#set-bio").value.trim(),
+            avatar: chosenAvatar || state.me.avatar,
+            bannerColor: chosenBanner
+          });
+          showToast("Profile saved!", "success");
+          closeModal();
+        };
+      } else if (activeTab === "appearance") {
+        $$("[data-app-theme]").forEach((b) => {
+          b.onclick = async () => {
+            localStorage.setItem("omnihub_theme", b.dataset.appTheme);
+            await updateDoc(doc(db, "users", state.me.uid), { theme: b.dataset.appTheme });
+            applyAppearance({ ...state.me, theme: b.dataset.appTheme });
+            openSettingsModal("appearance");
+          };
+        });
+        $$("[data-app-accent]").forEach((b) => {
+          b.onclick = async () => {
+            localStorage.setItem("omnihub_accent", b.dataset.appAccent);
+            await updateDoc(doc(db, "users", state.me.uid), { accentColor: b.dataset.appAccent });
+            applyAppearance({ ...state.me, accentColor: b.dataset.appAccent });
+            openSettingsModal("appearance");
+          };
+        });
+        $("#app-density").onchange = async (e) => {
+          localStorage.setItem("omnihub_density", e.target.value);
+          await updateDoc(doc(db, "users", state.me.uid), { density: e.target.value });
+          applyAppearance({ ...state.me, density: e.target.value });
+        };
+        $("#app-radius").onchange = async (e) => {
+          localStorage.setItem("omnihub_radius", e.target.value);
+          await updateDoc(doc(db, "users", state.me.uid), { radius: e.target.value });
+          applyAppearance({ ...state.me, radius: e.target.value });
+        };
+        $("#app-lang").onchange = async (e) => {
+          state.lang = e.target.value;
+          localStorage.setItem("omnihub_lang", state.lang);
+          await updateDoc(doc(db, "users", state.me.uid), { lang: state.lang });
+          applyI18n();
+        };
+      } else if (activeTab === "notifications") {
+        $("#set-req-notif").onclick = async () => {
+          if (perm === "granted") {
+            sendCrossOsNotification({ title: "OmniHub Alert Test", body: "Background notifications are working!", forceOS: true });
+          } else {
+            await requestNotificationPermission();
+            openSettingsModal("notifications");
+          }
+        };
+        $$("[data-npref]").forEach((chk) => {
+          chk.onchange = () => {
+            state.notifPrefs[chk.dataset.npref] = chk.checked;
+            localStorage.setItem("omnihub_notif_prefs", JSON.stringify(state.notifPrefs));
+          };
+        });
+      } else if (activeTab === "account") {
+        $("#set-signout").onclick = async () => {
+          closeModal();
+          leaveVoiceChannel();
+          await signOut(auth);
+        };
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       14. DEVELOPER ADMIN PANEL
+    ------------------------------------------------------------------------- */
+    function isCurrentUserAdmin() {
+      return Boolean(state.me?.isAdmin || ADMIN_EMAILS.includes((state.me?.email || "").toLowerCase()));
+    }
+
+    function openAdminPanelModal(searchQuery = "") {
+      if (!isCurrentUserAdmin()) return showToast("Admin access required.", "error");
+      const allUsers = Object.values(state.usersMap).filter((u) => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (u.displayName || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q);
+      });
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between bg-0">
+          <div class="flex items-center gap-2">
+            <span style="color:var(--warning);">🛡️</span>
+            <h3 class="text-sm font-bold t-1">Developer Admin Panel</h3>
+          </div>
+          <button id="adm-close" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="p-5 overflow-y-auto space-y-5 text-xs flex-1">
+          <!-- KPI Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-2 border b-hair rad-sm p-3"><div class="t-3 text-[10px] uppercase">Users</div><div class="text-lg font-bold t-1">${Object.keys(state.usersMap).length}</div></div>
+            <div class="bg-2 border b-hair rad-sm p-3"><div class="t-3 text-[10px] uppercase">Servers</div><div class="text-lg font-bold t-1">${state.servers.length}</div></div>
+            <div class="bg-2 border b-hair rad-sm p-3"><div class="t-3 text-[10px] uppercase">Posts</div><div class="text-lg font-bold t-1">${state.posts.length}</div></div>
+            <div class="bg-2 border b-hair rad-sm p-3"><div class="t-3 text-[10px] uppercase">Videos</div><div class="text-lg font-bold t-1">${state.videos.length}</div></div>
+          </div>
+
+          <!-- Global Controls -->
+          <div class="bg-2 border b-hair rad-md p-3.5 space-y-3">
+            <div class="font-bold t-1">Global Controls</div>
+            <form id="adm-ann-form" class="flex gap-2">
+              <input id="adm-ann-text" type="text" value="${esc(state.announcement || "")}" placeholder="Global announcement banner text (empty to clear)" class="flex-1 input-field px-3 py-1.5" />
+              <button type="submit" class="btn-accent px-3 py-1.5 font-semibold">Broadcast</button>
+            </form>
+            <div class="flex items-center justify-between pt-2 border-t b-hair">
+              <div>
+                <div class="font-semibold t-1">Maintenance Mode</div>
+                <div class="text-[11px] t-3">Locks non-admin users out with a maintenance screen</div>
+              </div>
+              <button id="adm-maint-toggle" class="${state.maintenanceMode ? "btn-danger" : "btn-ghost border b-strong"} px-3 py-1.5 font-semibold">
+                ${state.maintenanceMode ? "ON — Turn Off" : "OFF — Turn On"}
+              </button>
+            </div>
+          </div>
+
+          <!-- User Moderation & VIP / Coin Grants -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold t-1">User Management (${allUsers.length})</div>
+              <input id="adm-user-search" type="text" value="${esc(searchQuery)}" placeholder="Search user..." class="input-field px-2.5 py-1 text-xs w-44" />
+            </div>
+            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              ${allUsers.map((u) => `
+                <div class="bg-2 border b-hair rad-sm p-2.5 flex items-center justify-between gap-2 flex-wrap">
+                  <div class="min-w-0">
+                    <div class="font-semibold">${renderUsernameHtml(u)}</div>
+                    <div class="text-[10px] t-3">@${esc(u.username)} · 🪙 ${fmtNumber(u.coins || 0)} · ${u.banned ? "🚫 BANNED" : u.muted ? "🔇 MUTED" : "Active"}</div>
+                  </div>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button data-adm-act="coins" data-uid="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[10px]">+10k 🪙</button>
+                    <button data-adm-act="vip" data-uid="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[10px]">${u.isVip ? "Revoke VIP" : "Grant VIP"}</button>
+                    <button data-adm-act="mute" data-uid="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[10px]">${u.muted ? "Unmute" : "Mute"}</button>
+                    <button data-adm-act="ban" data-uid="${u.uid}" class="${u.banned ? "btn-accent" : "btn-danger"} px-2 py-1 text-[10px]">${u.banned ? "Unban" : "Ban"}</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `, "max-w-2xl");
+
+      $("#adm-close").onclick = closeModal;
+      $("#adm-ann-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const text = $("#adm-ann-text").value.trim();
+        await setDoc(doc(db, "announcements", "global"), { text, updatedAt: serverTimestamp() });
+        showToast(text ? "Announcement broadcast live!" : "Announcement cleared.", "success");
+      };
+      $("#adm-maint-toggle").onclick = async () => {
+        await setDoc(doc(db, "settings", "global"), { maintenanceMode: !state.maintenanceMode, updatedAt: serverTimestamp() }, { merge: true });
+        showToast(`Maintenance mode ${!state.maintenanceMode ? "enabled" : "disabled"}.`, "info");
+        setTimeout(() => openAdminPanelModal($("#adm-user-search")?.value || ""), 250);
+      };
+      $("#adm-user-search").oninput = (e) => openAdminPanelModal(e.target.value);
+
+      $$("[data-adm-act]").forEach((btn) => {
+        btn.onclick = async () => {
+          const uid = btn.dataset.uid;
+          const act = btn.dataset.admAct;
+          const u = state.usersMap[uid];
+          if (!u) return;
+          if (act === "coins") await updateDoc(doc(db, "users", uid), { coins: increment(10000) });
+          else if (act === "vip") await updateDoc(doc(db, "users", uid), { isVip: !u.isVip });
+          else if (act === "mute") await updateDoc(doc(db, "users", uid), { muted: !u.muted });
+          else if (act === "ban") await updateDoc(doc(db, "users", uid), { banned: !u.banned });
+          showToast(`Updated ${u.displayName || u.username}`, "success");
+          setTimeout(() => openAdminPanelModal($("#adm-user-search")?.value || ""), 200);
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       15. SHELL RENDERING (RAIL, SIDEBAR, HEADER, MAIN VIEW, RIGHT PANEL)
+    ------------------------------------------------------------------------- */
+    function renderRail() {
+      $("#rail-home-btn").classList.toggle("active", state.view === "friends" || state.view === "dm");
+      $("#rail-feed-btn").classList.toggle("active", state.view === "feed");
+      $("#rail-watch-btn").classList.toggle("active", state.view === "watch");
+      $("#rail-shop-btn").classList.toggle("active", state.view === "shop");
+
+      const myServers = state.servers.filter((s) => (s.members || []).includes(state.me?.uid) || s.ownerId === state.me?.uid);
+      $("#server-rail-list").innerHTML = myServers.map((s) => `
+        <button data-rail-srv="${s.id}" class="rail-btn ${state.view === "server" && state.activeServerId === s.id ? "active" : ""}" title="${esc(s.name)}">
+          <span class="rail-pill"></span>
+          <span class="font-bold text-sm">${esc((s.icon || s.name || "S").slice(0, 2))}</span>
+        </button>
+      `).join("");
+
+      $$("[data-rail-srv]").forEach((b) => { b.onclick = () => selectServer(b.dataset.railSrv); });
+    }
+
+    function renderSidebar() {
+      const titleEl = $("#sidebar-title");
+      const actionsEl = $("#sidebar-header-actions");
+      const contentEl = $("#sidebar-content");
+
+      if (state.view === "server" && state.activeServerId) {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        if (!srv) return;
+        const channels = state.channelsByServer[srv.id] || [];
+        const textChs = channels.filter((c) => c.type !== "voice");
+        const voiceChs = channels.filter((c) => c.type === "voice");
+        const isOwner = srv.ownerId === state.me?.uid || state.me?.isAdmin;
+
+        titleEl.textContent = srv.name;
+        actionsEl.innerHTML = `
+          ${isOwner ? `<button id="sb-add-ch" class="btn-ghost p-1 text-xs" title="Create Channel">＋</button>` : ""}
+          <button id="sb-srv-set" class="btn-ghost p-1 text-xs" title="Server Settings & Invite">⚙️</button>
+        `;
+        contentEl.innerHTML = `
+          <div class="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider t-3">Text Channels</div>
+          ${textChs.map((c) => `
+            <button data-sel-ch="${c.id}" class="ch-row relative w-full nav-item px-2.5 py-1.5 text-xs flex items-center justify-between ${state.activeChannelId === c.id ? "active" : ""}">
+              <span class="truncate"><span class="t-3 mr-1">#</span>${esc(c.name)}</span>
+            </button>
+          `).join("")}
+          <div class="px-2 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider t-3">Voice Lounges</div>
+          ${voiceChs.map((c) => `
+            <button data-join-vc="${c.id}" class="w-full nav-item px-2.5 py-1.5 text-xs flex items-center justify-between ${state.voiceState.channelId === c.id ? "active" : ""}">
+              <span class="truncate">🔊 ${esc(c.name)}</span>
+              ${state.voiceState.channelId === c.id ? `<span class="w-2 h-2 rounded-full" style="background:var(--success);"></span>` : ""}
+            </button>
+          `).join("")}
+        `;
+        if ($("#sb-add-ch")) $("#sb-add-ch").onclick = () => openCreateChannelModal(srv.id);
+        $("#sb-srv-set").onclick = () => openServerSettingsModal(srv);
+        $$("[data-sel-ch]").forEach((b) => { b.onclick = () => selectServer(srv.id, b.dataset.selCh); });
+        $$("[data-join-vc]").forEach((b) => {
+          b.onclick = () => {
+            const ch = voiceChs.find((x) => x.id === b.dataset.joinVc);
+            if (ch) joinVoiceChannel(srv.id, ch);
+          };
+        });
+        return;
+      }
+
+      // Home / Feed / Watch / Shop Sidebar
+      titleEl.textContent = "OmniHub";
+      actionsEl.innerHTML = "";
+      const myDms = state.dms.filter((d) => (d.participants || []).includes(state.me?.uid));
+      const pendingCount = (state.me?.incomingRequests || []).length;
+
+      contentEl.innerHTML = `
+        <div class="space-y-0.5">
+          <button data-sb-nav="friends" class="w-full nav-item px-2.5 py-2 text-xs flex items-center justify-between ${state.view === "friends" ? "active" : ""}">
+            <span>👥 ${t("friends")}</span>
+            ${pendingCount ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full text-white font-bold" style="background:var(--danger);">${pendingCount}</span>` : ""}
+          </button>
+          <button data-sb-nav="feed" class="w-full nav-item px-2.5 py-2 text-xs flex items-center gap-2 ${state.view === "feed" ? "active" : ""}">
+            <span>📰 ${t("nav_feed")}</span>
+          </button>
+          <button data-sb-nav="watch" class="w-full nav-item px-2.5 py-2 text-xs flex items-center gap-2 ${state.view === "watch" ? "active" : ""}">
+            <span>🎬 ${t("nav_watch")}</span>
+          </button>
+          <button data-sb-nav="shop" class="w-full nav-item px-2.5 py-2 text-xs flex items-center justify-between ${state.view === "shop" ? "active" : ""}">
+            <span>🛍️ ${t("shop")}</span>
+            <span class="text-[10px] font-bold text-amber-400">VIP</span>
+          </button>
+        </div>
+
+        <div class="px-2 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider t-3">${t("direct_messages")}</div>
+        <div class="space-y-0.5">
+          ${myDms.map((dm) => {
+            const other = getDmOtherUser(dm);
+            return `
+              <button data-open-dm="${dm.id}" class="w-full nav-item px-2 py-1.5 text-xs flex items-center gap-2.5 ${state.view === "dm" && state.activeDmId === dm.id ? "active" : ""}">
+                ${renderAvatarHtml(other, "w-7 h-7", true)}
+                <div class="min-w-0 flex-1 text-left">
+                  <div class="font-medium t-1 truncate">${esc(other.displayName || other.username)}</div>
+                  <div class="text-[10px] t-3 truncate">${esc(dm.lastMessage || "Start chatting")}</div>
+                </div>
+              </button>
+            `;
+          }).join("") || `<div class="px-2.5 py-2 text-[11px] t-3">No direct messages yet.</div>`}
+        </div>
+      `;
+
+      $$("[data-sb-nav]").forEach((b) => {
+        b.onclick = () => {
+          state.view = b.dataset.sbNav;
+          state.activeServerId = null;
+          state.activeDmId = null;
+          closeMobileDrawer();
+          renderApp();
+        };
+      });
+      $$("[data-open-dm]").forEach((b) => { b.onclick = () => openDm(b.dataset.openDm); });
+    }
+
+    function renderHeader() {
+      const iconEl = $("#main-header-icon");
+      const titleEl = $("#main-header-title");
+      const subEl = $("#main-header-subtitle");
+      const actEl = $("#main-header-actions");
+      actEl.innerHTML = "";
+
+      if (state.view === "friends") {
+        iconEl.textContent = "👥";
+        titleEl.textContent = t("friends");
+        subEl.textContent = "Manage connections & friend requests";
+      } else if (state.view === "feed") {
+        iconEl.textContent = "📰";
+        titleEl.textContent = "Social Feed";
+        subEl.textContent = "Community posts & updates";
+      } else if (state.view === "watch") {
+        iconEl.textContent = "🎬";
+        titleEl.textContent = "Watch Hub";
+        subEl.textContent = "Videos, streams & community picks";
+      } else if (state.view === "shop") {
+        iconEl.textContent = "🛍️";
+        titleEl.textContent = "Cosmetics & VIP Shop";
+        subEl.textContent = "44 items · Rare, Mythic & VIP exclusives";
+      } else if (state.view === "dm") {
+        const dm = state.dms.find((d) => d.id === state.activeDmId);
+        const other = dm ? getDmOtherUser(dm) : { displayName: "Direct Message" };
+        iconEl.textContent = "@";
+        titleEl.textContent = other.displayName || other.username;
+        subEl.textContent = other.customStatus || `@${other.username || "user"}`;
+        actEl.innerHTML = `
+          <button id="hdr-pins-btn" class="btn-ghost px-2 py-1 text-xs" title="Pinned Messages">📌</button>
+          <input id="hdr-search-msg" type="text" value="${esc(state.msgSearchQuery)}" placeholder="Search..." class="hidden sm:block input-field px-2 py-1 text-xs w-32" />
+        `;
+      } else if (state.view === "server") {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        const ch = (state.channelsByServer[state.activeServerId] || []).find((c) => c.id === state.activeChannelId);
+        iconEl.textContent = "#";
+        titleEl.textContent = ch?.name || srv?.name || "Server";
+        subEl.textContent = ch?.topic || srv?.description || "";
+        actEl.innerHTML = `
+          <button id="hdr-pins-btn" class="btn-ghost px-2 py-1 text-xs" title="Pinned Messages">📌</button>
+          <input id="hdr-search-msg" type="text" value="${esc(state.msgSearchQuery)}" placeholder="Search..." class="hidden sm:block input-field px-2 py-1 text-xs w-32" />
+        `;
+      }
+
+      if ($("#hdr-pins-btn")) {
+        $("#hdr-pins-btn").onclick = () => {
+          state.showPinnedOnly = !state.showPinnedOnly;
+          $("#chat-filter-bar")?.classList.toggle("hidden", !state.showPinnedOnly && !state.msgSearchQuery);
+          renderMessagesList();
+        };
+      }
+      if ($("#hdr-search-msg")) {
+        $("#hdr-search-msg").oninput = (e) => {
+          state.msgSearchQuery = e.target.value.trim();
+          $("#chat-filter-bar")?.classList.toggle("hidden", !state.showPinnedOnly && !state.msgSearchQuery);
+          renderMessagesList();
+        };
+      }
+    }
+
+    function renderRightPanel() {
+      const panel = $("#right-panel");
+      if (!panel) return;
+      panel.classList.toggle("lg:flex", state.rightPanelOpen);
+      panel.classList.toggle("lg:hidden", !state.rightPanelOpen);
+      if (!state.rightPanelOpen) return;
+
+      if (state.view === "server" && state.activeServerId) {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        const members = (srv?.members || []).map((id) => state.usersMap[id]).filter(Boolean);
+        const online = members.filter((u) => u.status && u.status !== "offline" && u.status !== "invisible");
+        const offline = members.filter((u) => !u.status || u.status === "offline" || u.status === "invisible");
+
+        const renderGroup = (label, arr) => arr.length ? `
+          <div class="text-[10px] font-bold uppercase tracking-wider t-3 mt-3 mb-1.5">${label} — ${arr.length}</div>
+          <div class="space-y-1">
+            ${arr.map((u) => `
+              <button data-rp-prof="${u.uid}" class="w-full nav-item px-2 py-1.5 flex items-center gap-2.5 text-left">
+                ${renderAvatarHtml(u, "w-7 h-7", true)}
+                <div class="min-w-0">
+                  <div class="text-xs font-medium truncate">${renderUsernameHtml(u)}</div>
+                  ${u.customStatus ? `<div class="text-[10px] t-3 truncate">${esc(u.customStatus)}</div>` : ""}
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        ` : "";
+
+        panel.innerHTML = `
+          <div class="text-xs font-bold t-1 mb-1">Server Members</div>
+          ${renderGroup("Online", online)}
+          ${renderGroup("Offline", offline)}
+        `;
+      } else {
+        const allUsers = Object.values(state.usersMap);
+        const onlineNow = allUsers.filter((u) => u.status && u.status !== "offline" && u.status !== "invisible").slice(0, 12);
+        const topRich = [...allUsers].sort((a, b) => (b.coins || 0) - (a.coins || 0)).slice(0, 5);
+
+        panel.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-2">Active Now — ${onlineNow.length}</div>
+              <div class="space-y-1">
+                ${onlineNow.map((u) => `
+                  <button data-rp-prof="${u.uid}" class="w-full nav-item px-2 py-1.5 flex items-center gap-2.5 text-left">
+                    ${renderAvatarHtml(u, "w-7 h-7", true)}
+                    <div class="min-w-0">
+                      <div class="text-xs font-medium truncate">${renderUsernameHtml(u)}</div>
+                      <div class="text-[10px] t-3 truncate">${esc(u.customStatus || "Online")}</div>
+                    </div>
+                  </button>
+                `).join("") || `<div class="text-xs t-3">Quiet right now.</div>`}
+              </div>
+            </div>
+            <div class="pt-3 border-t b-hair">
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-2">🪙 OmniCoin Leaderboard</div>
+              <div class="space-y-1.5">
+                ${topRich.map((u, idx) => `
+                  <button data-rp-prof="${u.uid}" class="w-full nav-item px-2 py-1 flex items-center justify-between gap-2 text-xs">
+                    <span class="truncate"><span class="t-3 mr-1">#${idx + 1}</span>${esc(u.displayName || u.username)}</span>
+                    <span class="font-semibold text-amber-400 shrink-0">${fmtNumber(u.coins || 0)}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      $$("[data-rp-prof]", panel).forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.rpProf); });
+    }
+
+    function renderMainStage() {
+      if (state.view === "friends") renderFriendsView();
+      else if (state.view === "feed") renderFeedView();
+      else if (state.view === "watch") renderWatchView();
+      else if (state.view === "shop") renderShopView();
+      else if (state.view === "dm") {
+        const dm = state.dms.find((d) => d.id === state.activeDmId);
+        const other = dm ? getDmOtherUser(dm) : { displayName: "User" };
+        $("#main-view").innerHTML = renderChatStageHtml(`Message @${other.username || other.displayName} (try /help)`);
+        wireChatComposer();
+        renderMessagesList();
+      } else if (state.view === "server") {
+        const ch = (state.channelsByServer[state.activeServerId] || []).find((c) => c.id === state.activeChannelId);
+        $("#main-view").innerHTML = renderChatStageHtml(`Message #${ch?.name || "channel"} (try /poll or /tip)`);
+        wireChatComposer();
+        renderMessagesList();
+      }
+    }
+
+    function renderApp() {
+      if (!state.me) return;
+      renderRail();
+      renderSidebar();
+      renderHeader();
+      renderMainStage();
+      renderRightPanel();
+      renderUserMiniBar();
+      renderVoiceDock();
+    }
+
+    /* -------------------------------------------------------------------------
+       16. REALTIME FIRESTORE LISTENERS & BOOTSTRAP
+    ------------------------------------------------------------------------- */
+    function cleanupListeners() {
+      state.unsubs.forEach((u) => { try { u(); } catch {} });
+      state.unsubs = [];
+      if (state.msgUnsub) { state.msgUnsub(); state.msgUnsub = null; }
+      if (state.typingUnsub) { state.typingUnsub(); state.typingUnsub = null; }
+    }
+
+    function startRealtimeListeners(uid) {
+      cleanupListeners();
+
+      // 1. All Users directory + own profile sync
+      let prevIncomingCount = null;
+      state.unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+        const map = {};
+        snap.docs.forEach((d) => { map[d.id] = { uid: d.id, ...d.data() }; });
+        state.usersMap = map;
+        const meDoc = map[uid];
+        if (!meDoc) return;
+
+        // Detect new incoming friend request for Cross-OS alert
+        const curIncoming = (meDoc.incomingRequests || []).length;
+        if (prevIncomingCount !== null && curIncoming > prevIncomingCount && state.notifPrefs.friends) {
+          sendCrossOsNotification({
+            title: "New Friend Request",
+            body: "Someone wants to connect with you on OmniHub!",
+            type: "friend",
+            data: { view: "friends" }
+          });
+        }
+        prevIncomingCount = curIncoming;
+
+        state.me = meDoc;
+        applyAppearance(meDoc);
+
+        // Lockout checks
+        if (meDoc.banned) {
+          $("#app-shell").classList.add("hidden");
+          $("#onboarding-screen").classList.add("hidden");
+          $("#banned-screen").classList.remove("hidden");
+          return;
+        }
+        $("#banned-screen").classList.add("hidden");
+
+        if (state.maintenanceMode && !isCurrentUserAdmin()) {
+          $("#app-shell").classList.add("hidden");
+          $("#maintenance-screen").classList.remove("hidden");
+          return;
+        }
+        $("#maintenance-screen").classList.add("hidden");
+
+        if (!meDoc.onboarded) {
+          openOnboardingWizard(meDoc);
+          return;
+        }
+
+        $("#auth-screen").classList.add("hidden");
+        $("#onboarding-screen").classList.add("hidden");
+        $("#app-shell").classList.remove("hidden");
+
+        renderUserMiniBar();
+        renderRightPanel();
+        if (state.view === "friends") renderFriendsView();
+        if (state.view === "shop") renderShopView();
+      }));
+
+      // 2. Servers
+      state.unsubs.push(onSnapshot(collection(db, "servers"), (snap) => {
+        state.servers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderRail();
+        if (state.view === "server") { renderSidebar(); renderRightPanel(); }
+      }));
+
+      // 3. Direct Messages
+      state.unsubs.push(onSnapshot(query(collection(db, "dms"), orderBy("updatedAt", "desc")), (snap) => {
+        state.dms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.view !== "server") renderSidebar();
+      }));
+
+      // 4. Social Feed Posts
+      state.unsubs.push(onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
+        state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.view === "feed") renderFeedView();
+      }));
+
+      // 5. Watch Hub Videos
+      state.unsubs.push(onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
+        state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.view === "watch") renderWatchView();
+      }));
+
+      // 6. Global Announcement
+      state.unsubs.push(onSnapshot(doc(db, "announcements", "global"), (snap) => {
+        const text = snap.exists() ? (snap.data().text || "").trim() : "";
+        state.announcement = text;
+        const bar = $("#global-announcement");
+        if (text) {
+          $("#global-announcement-text").textContent = text;
+          bar.classList.remove("hidden");
+        } else {
+          bar.classList.add("hidden");
+        }
+      }));
+
+      // 7. Global Maintenance Mode
+      state.unsubs.push(onSnapshot(doc(db, "settings", "global"), (snap) => {
+        state.maintenanceMode = snap.exists() ? Boolean(snap.data().maintenanceMode) : false;
+        if (state.me && state.maintenanceMode && !isCurrentUserAdmin()) {
+          $("#app-shell").classList.add("hidden");
+          $("#maintenance-screen").classList.remove("hidden");
+        } else if (state.me && !state.me.banned && state.me.onboarded) {
+          $("#maintenance-screen").classList.add("hidden");
+          $("#app-shell").classList.remove("hidden");
+        }
+      }));
+    }
+
+    function openMobileDrawer() {
+      $("#left-drawer").classList.add("open");
+      $("#mobile-drawer-backdrop").classList.remove("hidden");
+    }
+
+    function closeMobileDrawer() {
+      $("#left-drawer").classList.remove("open");
+      $("#mobile-drawer-backdrop").classList.add("hidden");
+    }
+
+    function bindGlobalShellEvents() {
+      $("#rail-home-btn").onclick = () => { state.view = "friends"; state.activeServerId = null; state.activeDmId = null; closeMobileDrawer(); renderApp(); };
+      $("#rail-feed-btn").onclick = () => { state.view = "feed"; state.activeServerId = null; closeMobileDrawer(); renderApp(); };
+      $("#rail-watch-btn").onclick = () => { state.view = "watch"; state.activeServerId = null; closeMobileDrawer(); renderApp(); };
+      $("#rail-shop-btn").onclick = () => openShopView("all");
+      $("#rail-add-server-btn").onclick = openCreateOrJoinServerModal;
+
+      $("#user-bar-profile").onclick = toggleStatusSwitcherPopover;
+      $("#open-shop-mini-btn").onclick = () => openShopView("all");
+      $("#open-settings-btn").onclick = () => openSettingsModal("profile");
+      $("#open-admin-btn").onclick = () => openAdminPanelModal();
+      $("#header-admin-btn").onclick = () => openAdminPanelModal();
+      $("#header-notif-btn").onclick = openNotificationCenter;
+      $("#toggle-right-panel-btn").onclick = () => { state.rightPanelOpen = !state.rightPanelOpen; renderRightPanel(); };
+      $("#dismiss-announcement").onclick = () => $("#global-announcement").classList.add("hidden");
+
+      $("#mobile-menu-btn").onclick = openMobileDrawer;
+      $("#mob-servers-btn").onclick = openMobileDrawer;
+      $("#mobile-drawer-backdrop").onclick = closeMobileDrawer;
+      $("#mob-profile-btn").onclick = () => openSettingsModal("profile");
+      $$(".mob-nav-btn").forEach((b) => {
+        b.onclick = () => {
+          state.view = b.dataset.mobNav;
+          state.activeServerId = null;
+          closeMobileDrawer();
+          renderApp();
+        };
+      });
+
+      $("#lightbox-close").onclick = () => $("#lightbox-root").classList.add("hidden");
+      $("#lightbox-root").onclick = (e) => { if (e.target.id === "lightbox-root") $("#lightbox-root").classList.add("hidden"); };
+      $("#modal-root").onclick = (e) => { if (e.target.id === "modal-root") closeModal(); };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal();
+          $("#lightbox-root").classList.add("hidden");
+          $("#status-switcher-popover").classList.add("hidden");
+        }
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       17. INITIALIZATION & AUTH STATE OBSERVER
+    ------------------------------------------------------------------------- */
+    applyAppearance();
+    applyI18n();
+    initAuthUI();
+    bindGlobalShellEvents();
+    registerNotificationServiceWorker();
+    updateAppBadge();
+
+    onAuthStateChanged(auth, async (user) => {
+      state.authUser = user;
+      if (!user) {
+        cleanupListeners();
+        leaveVoiceChannel();
+        state.me = null;
+        $("#app-shell").classList.add("hidden");
+        $("#onboarding-screen").classList.add("hidden");
+        $("#banned-screen").classList.add("hidden");
+        $("#maintenance-screen").classList.add("hidden");
+        $("#auth-screen").classList.remove("hidden");
+        return;
+      }
+
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      const isDefaultAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+
+      if (!snap.exists()) {
+        const baseName = user.displayName || (user.email ? user.email.split("@")[0] : "OmniUser");
+        const baseUname = baseName.toLowerCase().replace(/[^a-z0-9_.-]/g, "") + "_" + user.uid.slice(0, 4);
+        await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email || "",
+          displayName: baseName,
+          username: baseUname,
+          avatar: user.photoURL || defaultAvatar(baseName),
+          bannerColor: "#5865f2",
+          bio: "",
+          status: "online",
+          customStatus: "",
+          theme: "obsidian",
+          density: "cozy",
+          radius: "standard",
+          accentColor: "#5865f2",
+          lang: state.lang,
+          coins: 1000,
+          isVip: false,
+          isAdmin: isDefaultAdmin,
+          banned: false,
+          muted: false,
+          onboarded: false,
+          ownedCosmetics: [],
+          equippedDeco: "",
+          equippedNameplate: "",
+          equippedEffect: "",
+          equippedBadge: "",
+          friends: [],
+          incomingRequests: [],
+          outgoingRequests: [],
+          interests: [],
+          lastDailyClaim: 0,
+          createdAt: serverTimestamp(),
+          lastSeen: serverTimestamp()
+        });
+      } else {
+        await updateDoc(userRef, {
+          status: snap.data().status === "offline" ? "online" : (snap.data().status || "online"),
+          lastSeen: serverTimestamp()
+        }).catch(() => {});
+      }
+
+      startRealtimeListeners(user.uid);
+    });
+  </script>
+</body>
+</html>
