@@ -2876,3 +2876,3112 @@
     };
 
     /* ===== END OF PART 1 — PASTE PART 2 DIRECTLY BELOW THIS LINE ===== */
+/* -------------------------------------------------------------------------
+       9. NAVIGATION, RAIL, SIDEBAR & USER STATUS BAR
+    ------------------------------------------------------------------------- */
+    function closeMobileDrawer() {
+      document.getElementById("left-drawer")?.classList.remove("open");
+      document.getElementById("mobile-drawer-backdrop")?.classList.add("hidden");
+    }
+
+    function openMobileDrawer() {
+      document.getElementById("left-drawer")?.classList.add("open");
+      document.getElementById("mobile-drawer-backdrop")?.classList.remove("hidden");
+    }
+
+    document.getElementById("mobile-menu-btn").onclick = openMobileDrawer;
+    document.getElementById("mobile-drawer-backdrop").onclick = closeMobileDrawer;
+    document.getElementById("mob-servers-btn").onclick = openMobileDrawer;
+    document.getElementById("mob-profile-btn").onclick = () => openUserProfileModal(state.user?.uid);
+
+    document.querySelectorAll(".mob-nav-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.mobNav;
+        if (target === "friends") navigate("home", "friends");
+        else navigate(target);
+      };
+    });
+
+    document.getElementById("toggle-right-panel-btn").onclick = () => {
+      state.rightPanelOpen = !state.rightPanelOpen;
+      const rp = document.getElementById("right-panel");
+      if (rp) rp.classList.toggle("lg:flex", state.rightPanelOpen);
+    };
+
+    document.getElementById("rail-home-btn").onclick = () => navigate("home", state.activeDmId && state.homeSub === "dm" ? "dm" : "friends");
+    document.getElementById("rail-feed-btn").onclick = () => navigate("feed");
+    document.getElementById("rail-watch-btn").onclick = () => navigate("watch");
+    document.getElementById("rail-shop-btn").onclick = () => openShopModal("avatar");
+    document.getElementById("rail-discover-btn").onclick = () => navigate("discover");
+    document.getElementById("rail-add-server-btn").onclick = () => openServerCreateOrJoinModal();
+
+    document.getElementById("open-shop-mini-btn").onclick = () => openShopModal("avatar");
+    document.getElementById("header-vip-btn").onclick = () => openShopModal("vip");
+    document.getElementById("open-admin-btn").onclick = () => openAdminModal();
+    document.getElementById("header-admin-btn").onclick = () => openAdminModal();
+    document.getElementById("open-settings-btn").onclick = () => openSettingsModal("profile");
+    document.getElementById("header-notif-btn").onclick = () => openNotificationsModal();
+    document.getElementById("header-quick-switch-btn").onclick = () => openQuickSwitcherModal();
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (state.user) openQuickSwitcherModal();
+      }
+    });
+
+    function navigate(scope, sub = null) {
+      if (state.unsubs.messages) { state.unsubs.messages(); delete state.unsubs.messages; }
+      if (state.scope !== "server" && scope !== "server" && state.unsubs.channels) {
+        state.unsubs.channels(); delete state.unsubs.channels;
+      }
+      state.scope = scope;
+      if (sub) state.homeSub = sub;
+      state.replyTo = null;
+      state.editingMsgId = null;
+      state.pendingAttachment = null;
+      state.searchQuery = "";
+      state.emojiPickerOpen = false;
+      closeMobileDrawer();
+
+      renderRail();
+      renderSidebar();
+      renderMainArea();
+      renderRightPanel();
+    }
+
+    function openServer(serverId, preferredChannelId = null) {
+      if (!serverId) return;
+      if (state.unsubs.channels) { state.unsubs.channels(); delete state.unsubs.channels; }
+      if (state.unsubs.messages) { state.unsubs.messages(); delete state.unsubs.messages; }
+      state.scope = "server";
+      state.activeServerId = serverId;
+      state.activeChannelId = preferredChannelId;
+      delete state.unreadServers[serverId];
+      closeMobileDrawer();
+
+      renderRail();
+      state.unsubs.channels = onSnapshot(collection(db, "servers", serverId, "channels"), (snap) => {
+        state.channels = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || getTsMillis(a.createdAt) - getTsMillis(b.createdAt));
+
+        const textChannels = state.channels.filter((c) => (c.type || "text") === "text");
+        if (!state.activeChannelId || !state.channels.find((c) => c.id === state.activeChannelId)) {
+          state.activeChannelId = textChannels[0]?.id || state.channels[0]?.id || null;
+        }
+        if (state.activeChannelId) {
+          delete state.unreadChannels[state.activeChannelId];
+        }
+        renderSidebar();
+        renderMainArea();
+        renderRightPanel();
+      });
+    }
+
+    function selectChannel(channelId) {
+      if (!channelId) return;
+      state.activeChannelId = channelId;
+      delete state.unreadChannels[channelId];
+      state.replyTo = null;
+      state.editingMsgId = null;
+      state.pendingAttachment = null;
+      state.searchQuery = "";
+      state.emojiPickerOpen = false;
+      closeMobileDrawer();
+      renderSidebar();
+      renderMainArea();
+    }
+
+    function renderUserBar() {
+      const p = state.profile;
+      if (!p) return;
+      const eff = getEffectiveStatus(p, true);
+      document.getElementById("me-avatar").src = getAvatar(p);
+      const ring = document.getElementById("me-deco-ring");
+      const deco = getEquippedCosmetic(p, "avatar");
+      if (deco) {
+        ring.className = `av-deco-ring ${deco.cssClass}`;
+        ring.classList.remove("hidden");
+      } else {
+        ring.classList.add("hidden");
+      }
+      const dot = document.getElementById("me-status-dot");
+      dot.className = `status-dot st-${eff} absolute -bottom-0.5 -right-0.5 z-10`;
+      const dnEl = document.getElementById("me-displayname");
+      dnEl.textContent = p.displayName || p.username || "User";
+      dnEl.className = `text-xs font-semibold t-1 truncate ${getNameplateClass(p)}`;
+      document.getElementById("me-customstatus").textContent = p.customStatus || getStatusLabel(eff);
+      document.getElementById("me-coins-badge").textContent = (Number(p.coins) || 0).toLocaleString();
+      const vipLbl = document.getElementById("header-vip-label");
+      if (vipLbl) vipLbl.textContent = isUserVip(p) ? (p.vipTag || "VIP") : "VIP";
+    }
+
+    document.getElementById("user-bar-profile").onclick = (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("status-switcher-popover");
+      if (!pop.classList.contains("hidden")) {
+        pop.classList.add("hidden");
+        return;
+      }
+      const curPref = state.profile?.preferredStatus || state.profile?.status || "online";
+      pop.innerHTML = `
+        <div class="flex items-center justify-between pb-1.5 border-b b-hair">
+          <span class="text-[11px] font-bold uppercase tracking-wider t-3">Set Status</span>
+          <button id="pop-open-prof" class="text-[11px] font-medium hover:underline" style="color:var(--accent);">View Profile</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1">
+          ${[
+            { id: "online", label: "Online", cls: "st-online" },
+            { id: "idle", label: "Idle", cls: "st-idle" },
+            { id: "dnd", label: "Do Not Disturb", cls: "st-dnd" },
+            { id: "invisible", label: "Invisible", cls: "st-invisible" }
+          ].map((s) => `
+            <button data-set-st="${s.id}" class="flex items-center gap-2 px-2 py-1.5 rad-sm text-xs ${curPref === s.id ? "bg-3 font-semibold t-1" : "btn-ghost"}">
+              <span class="status-dot ${s.cls} border-0"></span>
+              <span class="truncate">${s.label}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="pt-1 border-t b-hair space-y-1.5">
+          <input id="pop-custom-st" type="text" maxlength="60" value="${escapeHtml(state.profile?.customStatus || "")}" placeholder="Set a custom status..." class="w-full input-field px-2 py-1 text-xs" />
+          <div class="flex gap-1.5">
+            <select id="pop-act-type" class="input-field px-1.5 py-1 text-[11px]">
+              ${ACTIVITY_TYPES.map((a) => `<option value="${a.id}" ${(state.profile?.activityType || "") === a.id ? "selected" : ""}>${a.label}</option>`).join("")}
+            </select>
+            <input id="pop-act-text" type="text" maxlength="50" value="${escapeHtml(state.profile?.activityText || "")}" placeholder="Activity..." class="flex-1 min-w-0 input-field px-2 py-1 text-[11px]" />
+          </div>
+          <button id="pop-save-st" class="w-full btn-accent py-1 text-xs font-semibold">Save Status</button>
+        </div>
+      `;
+      pop.classList.remove("hidden");
+      document.getElementById("pop-open-prof").onclick = () => {
+        pop.classList.add("hidden");
+        openUserProfileModal(state.user.uid);
+      };
+      pop.querySelectorAll("[data-set-st]").forEach((btn) => {
+        btn.onclick = async () => {
+          const st = btn.dataset.setSt;
+          state.autoIdleActive = false;
+          await updateDoc(doc(db, "users", state.user.uid), {
+            preferredStatus: st,
+            status: st === "invisible" ? "offline" : st,
+            isOnline: true,
+            lastSeen: Date.now()
+          });
+          pop.classList.add("hidden");
+        };
+      });
+      document.getElementById("pop-save-st").onclick = async () => {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          customStatus: document.getElementById("pop-custom-st").value.trim(),
+          activityType: document.getElementById("pop-act-type").value,
+          activityText: document.getElementById("pop-act-text").value.trim()
+        });
+        pop.classList.add("hidden");
+        showToast("Status updated", "success");
+      };
+    };
+
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("status-switcher-popover");
+      if (pop && !pop.classList.contains("hidden") && !pop.contains(e.target)) {
+        pop.classList.add("hidden");
+      }
+    });
+
+    function renderRail() {
+      document.getElementById("rail-home-btn")?.classList.toggle("active", state.scope === "home");
+      document.getElementById("rail-feed-btn")?.classList.toggle("active", state.scope === "feed");
+      document.getElementById("rail-watch-btn")?.classList.toggle("active", state.scope === "watch");
+      document.getElementById("rail-discover-btn")?.classList.toggle("active", state.scope === "discover");
+
+      const list = document.getElementById("server-rail-list");
+      if (!list) return;
+      list.innerHTML = state.servers.map((srv) => {
+        const active = state.scope === "server" && state.activeServerId === srv.id;
+        const unread = (state.unreadServers[srv.id] || 0) > 0;
+        const abbr = (srv.name || "S").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+        return `
+          <button data-srv-id="${srv.id}" class="rail-btn ${active ? "active" : ""}" title="${escapeHtml(srv.name || "Server")}">
+            <span class="rail-pill"></span>
+            ${unread && !active ? `<span class="rail-unread-dot"></span>` : ""}
+            ${srv.iconUrl
+              ? `<img src="${escapeHtml(srv.iconUrl)}" class="w-full h-full object-cover rounded-[inherit]" />`
+              : `<span class="text-xs font-bold">${escapeHtml(abbr)}</span>`}
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-srv-id]").forEach((btn) => {
+        btn.onclick = () => openServer(btn.dataset.srvId);
+      });
+    }
+
+    function renderSidebar() {
+      const titleEl = document.getElementById("sidebar-title");
+      const actionsEl = document.getElementById("sidebar-header-actions");
+      const contentEl = document.getElementById("sidebar-content");
+      if (!titleEl || !actionsEl || !contentEl) return;
+
+      if (state.scope === "server") {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        if (!srv) return;
+        const canManage = hasServerPerm(srv, state.user.uid, "manageChannels") || srv.ownerId === state.user.uid || state.isAdmin;
+        titleEl.textContent = srv.name || "Server";
+        actionsEl.innerHTML = `
+          <button id="sb-srv-invite" class="btn-ghost p-1" title="Invite People">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          </button>
+          <button id="sb-srv-settings" class="btn-ghost p-1" title="Server Settings & Boost">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        `;
+        document.getElementById("sb-srv-invite").onclick = () => openInviteModal(srv);
+        document.getElementById("sb-srv-settings").onclick = () => openServerSettingsModal(srv);
+
+        const textChs = state.channels.filter((c) => (c.type || "text") === "text");
+        const voiceChs = state.channels.filter((c) => c.type === "voice");
+        const voiceStates = srv.voiceStates || {};
+
+        contentEl.innerHTML = `
+          ${srv.description ? `<div class="px-2 py-1.5 mb-2 text-[11px] t-3 bg-2 rad-sm border b-hair line-clamp-2">${escapeHtml(srv.description)}</div>` : ""}
+          <div class="flex items-center justify-between px-2 pt-1 pb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider t-3">${t("channels")}</span>
+            ${canManage ? `<button id="sb-add-text-ch" class="btn-ghost p-0.5 text-xs t-2" title="Create Text Channel">+</button>` : ""}
+          </div>
+          <div class="space-y-0.5">
+            ${textChs.map((ch) => {
+              const isAct = state.activeChannelId === ch.id;
+              const unread = (state.unreadChannels[ch.id] || 0) > 0;
+              return `
+                <div data-ch-id="${ch.id}" class="ch-row nav-item relative flex items-center justify-between px-2.5 py-1.5 cursor-pointer ${isAct ? "active" : ""}">
+                  ${unread && !isAct ? `<span class="ch-unread-pill"></span>` : ""}
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="t-3 font-semibold">#</span>
+                    <span class="text-xs truncate ${unread && !isAct ? "font-bold t-1" : ""}">${escapeHtml(ch.name)}</span>
+                  </div>
+                  ${canManage ? `<button data-edit-ch="${ch.id}" class="ch-gear btn-ghost p-1" title="Channel Settings"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/></svg></button>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="flex items-center justify-between px-2 pt-3 pb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider t-3">Voice Channels</span>
+            ${canManage ? `<button id="sb-add-voice-ch" class="btn-ghost p-0.5 text-xs t-2" title="Create Voice Channel">+</button>` : ""}
+          </div>
+          <div class="space-y-1">
+            ${voiceChs.map((vc) => {
+              const occupants = Object.entries(voiceStates)
+                .filter(([, vs]) => vs && vs.channelId === vc.id)
+                .map(([uid, vs]) => ({ uid, ...vs }));
+              const joined = state.activeVoice?.serverId === srv.id && state.activeVoice?.channelId === vc.id;
+              return `
+                <div>
+                  <div data-vc-id="${vc.id}" class="ch-row nav-item flex items-center justify-between px-2.5 py-1.5 cursor-pointer ${joined ? "active" : ""}">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <svg class="w-4 h-4 t-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                      <span class="text-xs truncate">${escapeHtml(vc.name)}</span>
+                    </div>
+                    <span class="text-[10px] t-3">${occupants.length > 0 ? occupants.length : ""}</span>
+                  </div>
+                  ${occupants.length > 0 ? `
+                    <div class="pl-6 pr-2 py-1 space-y-1">
+                      ${occupants.map((occ) => {
+                        const u = state.usersMap[occ.uid] || { uid: occ.uid, displayName: "User" };
+                        return `
+                          <div class="flex items-center justify-between text-[11px] t-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <img src="${getAvatar(u)}" class="w-4 h-4 rounded-full object-cover ${occ.speaking ? "voice-speaking" : ""}" />
+                              <span class="truncate">${escapeHtml(u.displayName || u.username)}</span>
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px]">
+                              ${occ.muted ? `<span title="Muted">🔇</span>` : ""}
+                              ${occ.screen ? `<span class="px-1 rounded bg-red-500/20 text-red-400 font-bold">LIVE</span>` : ""}
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        if (canManage) {
+          document.getElementById("sb-add-text-ch").onclick = () => openChannelModal(srv, "text");
+          document.getElementById("sb-add-voice-ch").onclick = () => openChannelModal(srv, "voice");
+        }
+        contentEl.querySelectorAll("[data-ch-id]").forEach((row) => {
+          row.onclick = (e) => {
+            if (e.target.closest("[data-edit-ch]")) return;
+            selectChannel(row.dataset.chId);
+          };
+        });
+        contentEl.querySelectorAll("[data-edit-ch]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const ch = state.channels.find((c) => c.id === btn.dataset.editCh);
+            if (ch) openChannelModal(srv, ch.type || "text", ch);
+          };
+        });
+        contentEl.querySelectorAll("[data-vc-id]").forEach((row) => {
+          row.onclick = () => joinVoiceChannel(srv.id, row.dataset.vcId);
+        });
+        return;
+      }
+
+      // HOME / FEED / WATCH / DISCOVER SIDEBAR
+      titleEl.textContent = "OmniHub";
+      actionsEl.innerHTML = "";
+      const pendingCount = (state.profile?.incomingRequests || []).length;
+      const visibleDms = state.dms.filter((dm) => {
+        if (Array.isArray(dm.hiddenFor) && dm.hiddenFor.includes(state.user?.uid)) return false;
+        const meta = getDmDisplayMeta(dm);
+        if (!meta.isGroup && meta.otherUid && isUserBlockedByMe(meta.otherUid)) return false;
+        if (state.dmSidebarFilter) {
+          return meta.title.toLowerCase().includes(state.dmSidebarFilter.toLowerCase());
+        }
+        return true;
+      });
+
+      contentEl.innerHTML = `
+        <div class="space-y-0.5 pb-2 border-b b-hair">
+          <button id="sb-nav-friends" class="w-full nav-item flex items-center justify-between px-2.5 py-2 text-xs ${state.scope === "home" && state.homeSub === "friends" ? "active" : ""}">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>${t("nav_friends")}</span>
+            </span>
+            ${pendingCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white" style="background:var(--danger);">${pendingCount}</span>` : ""}
+          </button>
+          <button id="sb-nav-discover" class="w-full nav-item flex items-center gap-2.5 px-2.5 py-2 text-xs ${state.scope === "discover" ? "active" : ""}">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Discover Servers</span>
+          </button>
+          <button id="sb-nav-feed" class="w-full nav-item flex items-center gap-2.5 px-2.5 py-2 text-xs ${state.scope === "feed" ? "active" : ""}">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+            <span>${t("nav_feed")}</span>
+          </button>
+          <button id="sb-nav-watch" class="w-full nav-item flex items-center gap-2.5 px-2.5 py-2 text-xs ${state.scope === "watch" ? "active" : ""}">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span>${t("nav_watch")}</span>
+          </button>
+        </div>
+
+        <div class="pt-2 px-1">
+          <div class="flex items-center justify-between px-1.5 mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider t-3">${t("direct_messages")}</span>
+            <button id="sb-new-dm-btn" class="btn-ghost px-1.5 py-0.5 text-sm font-bold t-2" title="${t("new_dm")} (1-on-1 or Group)">+</button>
+          </div>
+          <input id="sb-dm-filter" type="text" value="${escapeHtml(state.dmSidebarFilter)}" placeholder="Filter DMs..." class="w-full input-field px-2.5 py-1 text-xs mb-2" />
+          <div class="space-y-0.5">
+            ${visibleDms.length === 0 ? `<div class="px-2 py-3 text-[11px] t-3 text-center">No direct messages yet.<br/>Click <strong>+</strong> to message anyone!</div>` : ""}
+            ${visibleDms.map((dm) => {
+              const meta = getDmDisplayMeta(dm);
+              const isAct = state.scope === "home" && state.homeSub === "dm" && state.activeDmId === dm.id;
+              const unread = state.unreadDms[dm.id] || 0;
+              return `
+                <div data-dm-id="${dm.id}" class="dm-row nav-item flex items-center justify-between px-2 py-1.5 cursor-pointer ${isAct ? "active" : ""}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${meta.isGroup
+                      ? `<div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:var(--accent);">👥</div>`
+                      : renderUserAvatarHtml(meta.otherUser, 32, 9, true, false)}
+                    <div class="min-w-0">
+                      <div class="text-xs truncate ${unread > 0 && !isAct ? "font-bold t-1" : "font-medium"} ${!meta.isGroup ? getNameplateClass(meta.otherUser) : ""}">${escapeHtml(meta.title)}</div>
+                      <div class="text-[10px] t-3 truncate">${escapeHtml(dm.lastMessage || meta.subtitle)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${unread > 0 && !isAct ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white" style="background:var(--danger);">${unread}</span>` : ""}
+                    <button data-hide-dm="${dm.id}" class="dm-hide-btn btn-ghost p-1 text-xs t-3" title="Close DM">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("sb-nav-friends").onclick = () => navigate("home", "friends");
+      document.getElementById("sb-nav-discover").onclick = () => navigate("discover");
+      document.getElementById("sb-nav-feed").onclick = () => navigate("feed");
+      document.getElementById("sb-nav-watch").onclick = () => navigate("watch");
+      document.getElementById("sb-new-dm-btn").onclick = () => openNewDmModal();
+
+      const filterInput = document.getElementById("sb-dm-filter");
+      filterInput.oninput = (e) => {
+        state.dmSidebarFilter = e.target.value;
+        renderSidebar();
+        const el = document.getElementById("sb-dm-filter");
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      };
+
+      contentEl.querySelectorAll("[data-dm-id]").forEach((row) => {
+        row.onclick = (e) => {
+          if (e.target.closest("[data-hide-dm]")) return;
+          const dmId = row.dataset.dmId;
+          delete state.unreadDms[dmId];
+          state.activeDmId = dmId;
+          navigate("home", "dm");
+        };
+      });
+      contentEl.querySelectorAll("[data-hide-dm]").forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const dmId = btn.dataset.hideDm;
+          await updateDoc(doc(db, "dms", dmId), { hiddenFor: arrayUnion(state.user.uid) }).catch(() => {});
+          if (state.activeDmId === dmId) {
+            state.activeDmId = null;
+            navigate("home", "friends");
+          }
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       10. NEW DM / GROUP DM MODAL & DIRECT DM OPENER (NO FRIENDS REQUIRED)
+    ------------------------------------------------------------------------- */
+    async function startOrOpenDmWithUser(targetUid) {
+      if (!state.user || !targetUid || targetUid === state.user.uid) return;
+      const targetUser = state.usersMap[targetUid];
+      const check = canDmUser(targetUser);
+      if (!check.allowed) {
+        if (check.needsFriend) {
+          openConfirmModal({
+            title: "Friends-Only Direct Messages",
+            message: check.reason,
+            confirmLabel: "Send Friend Request",
+            accent: true,
+            onConfirm: () => sendFriendRequestByUid(targetUid)
+          });
+        } else {
+          showToast(check.reason, "error");
+        }
+        return;
+      }
+
+      const existing = state.dms.find((dm) =>
+        !dm.isGroup &&
+        Array.isArray(dm.participants) &&
+        dm.participants.length === 2 &&
+        dm.participants.includes(state.user.uid) &&
+        dm.participants.includes(targetUid)
+      );
+
+      if (existing) {
+        if (Array.isArray(existing.hiddenFor) && existing.hiddenFor.includes(state.user.uid)) {
+          await updateDoc(doc(db, "dms", existing.id), { hiddenFor: arrayRemove(state.user.uid) }).catch(() => {});
+        }
+        delete state.unreadDms[existing.id];
+        state.activeDmId = existing.id;
+        navigate("home", "dm");
+        return;
+      }
+
+      try {
+        const ref = await addDoc(collection(db, "dms"), {
+          participants: [state.user.uid, targetUid],
+          isGroup: false,
+          createdBy: state.user.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          lastMessage: "",
+          lastSenderId: ""
+        });
+        state.activeDmId = ref.id;
+        navigate("home", "dm");
+      } catch (err) {
+        showToast("Could not open DM: " + err.message, "error");
+      }
+    }
+
+    function openNewDmModal() {
+      const root = document.getElementById("modal-root");
+      let search = "";
+      const selected = new Set();
+
+      const render = () => {
+        const allUsers = Object.values(state.usersMap).filter((u) => u.uid !== state.user.uid && !isUserBlockedByMe(u.uid));
+        const filtered = allUsers.filter((u) => {
+          if (!search) return true;
+          const q = search.toLowerCase();
+          return (u.displayName || "").toLowerCase().includes(q) ||
+                 (u.username || "").toLowerCase().includes(q) ||
+                 (u.email || "").toLowerCase().includes(q);
+        }).slice(0, 30);
+
+        const selArr = Array.from(selected).map((uid) => state.usersMap[uid]).filter(Boolean);
+        const isGroup = selArr.length >= 2;
+        const singleCheck = selArr.length === 1 ? canDmUser(selArr[0]) : { allowed: true };
+
+        root.innerHTML = `
+          <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold t-1">${isGroup ? "Create Group DM" : t("new_dm")}</h3>
+                <p class="text-[11px] t-3">Select 1 user to DM directly (no friendship required) or 2+ for a Group DM.</p>
+              </div>
+              <button id="ndm-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="p-4 space-y-3">
+              ${selArr.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${selArr.map((u) => `
+                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rad-sm bg-3 border b-hair text-xs t-1">
+                      <span>${escapeHtml(u.displayName || u.username)}</span>
+                      <button data-rm-sel="${u.uid}" class="t-3 hover:t-1">✕</button>
+                    </span>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              ${isGroup ? `
+                <div>
+                  <label class="block text-[11px] font-medium t-2 mb-1">Group DM Name (Optional)</label>
+                  <input id="ndm-group-name" type="text" maxlength="40" placeholder="Weekend Squad..." class="w-full input-field px-3 py-1.5 text-xs" />
+                </div>
+              ` : ""}
+
+              <input id="ndm-search" type="text" value="${escapeHtml(search)}" placeholder="Search any user by name, @username, or email..." class="w-full input-field px-3 py-2 text-xs" />
+
+              ${selArr.length === 1 && !singleCheck.allowed ? `
+                <div class="p-2.5 rad-sm border text-xs flex items-center justify-between gap-2" style="background:var(--danger-subtle);border-color:rgba(229,72,77,0.35);color:#fca5a5;">
+                  <span>${escapeHtml(singleCheck.reason)}</span>
+                  ${singleCheck.needsFriend ? `<button id="ndm-send-fr" class="btn-accent px-2.5 py-1 text-[11px] font-semibold shrink-0">Add Friend</button>` : ""}
+                </div>
+              ` : ""}
+
+              <div class="max-h-60 overflow-y-auto space-y-1 border b-hair rad-sm p-1.5 bg-0">
+                ${filtered.length === 0 ? `<div class="py-6 text-center text-xs t-3">No matching users found.</div>` : ""}
+                ${filtered.map((u) => {
+                  const isSel = selected.has(u.uid);
+                  const isFriend = areFriendsWith(u.uid);
+                  const friendsOnly = u.requireFriendsForDm === true && !isFriend;
+                  return `
+                    <div data-pick-uid="${u.uid}" class="flex items-center justify-between px-2.5 py-2 rad-sm cursor-pointer ${isSel ? "bg-3" : "hover:bg-[var(--bg-hover)]"}">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderUserAvatarHtml(u, 32, 9, true, false)}
+                        <div class="min-w-0">
+                          <div class="text-xs font-semibold t-1 truncate flex items-center gap-1.5">
+                            <span>${escapeHtml(u.displayName || u.username)}</span>
+                            ${isFriend ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400">Friend</span>` : ""}
+                            ${friendsOnly ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-400" title="Requires friend request">Friends Only</span>` : ""}
+                          </div>
+                          <div class="text-[11px] t-3 truncate">@${escapeHtml(u.username || "user")}</div>
+                        </div>
+                      </div>
+                      <input type="checkbox" ${isSel ? "checked" : ""} class="pointer-events-none accent-[var(--accent)]" />
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="flex justify-end gap-2 pt-1">
+                <button id="ndm-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+                <button id="ndm-start" ${selArr.length === 0 || (selArr.length === 1 && !singleCheck.allowed) ? "disabled" : ""} class="btn-accent px-4 py-1.5 text-xs font-semibold">
+                  ${isGroup ? `Create Group DM (${selArr.length + 1})` : "Start Direct Message"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("ndm-close").onclick = () => root.classList.add("hidden");
+        document.getElementById("ndm-cancel").onclick = () => root.classList.add("hidden");
+        const sInp = document.getElementById("ndm-search");
+        sInp.focus();
+        sInp.setSelectionRange(sInp.value.length, sInp.value.length);
+        sInp.oninput = (e) => { search = e.target.value; render(); };
+
+        if (document.getElementById("ndm-send-fr")) {
+          document.getElementById("ndm-send-fr").onclick = async () => {
+            await sendFriendRequestByUid(selArr[0].uid);
+            root.classList.add("hidden");
+          };
+        }
+
+        root.querySelectorAll("[data-pick-uid]").forEach((row) => {
+          row.onclick = () => {
+            const uid = row.dataset.pickUid;
+            if (selected.has(uid)) selected.delete(uid);
+            else selected.add(uid);
+            render();
+          };
+        });
+        root.querySelectorAll("[data-rm-sel]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            selected.delete(btn.dataset.rmSel);
+            render();
+          };
+        });
+
+        document.getElementById("ndm-start").onclick = async () => {
+          const picks = Array.from(selected);
+          if (picks.length === 0) return;
+          if (picks.length === 1) {
+            root.classList.add("hidden");
+            await startOrOpenDmWithUser(picks[0]);
+            return;
+          }
+          const validPicks = picks.filter((uid) => canDmUser(state.usersMap[uid]).allowed);
+          if (validPicks.length < 2) {
+            return showToast("At least 2 selected users must allow DMs from you.", "error");
+          }
+          const gName = (document.getElementById("ndm-group-name")?.value || "").trim();
+          try {
+            const ref = await addDoc(collection(db, "dms"), {
+              participants: [state.user.uid, ...validPicks],
+              isGroup: true,
+              name: gName,
+              ownerId: state.user.uid,
+              createdBy: state.user.uid,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+              lastMessage: "",
+              lastSenderId: ""
+            });
+            root.classList.add("hidden");
+            state.activeDmId = ref.id;
+            navigate("home", "dm");
+            showToast("Group DM created!", "success");
+          } catch (err) {
+            showToast("Failed to create Group DM: " + err.message, "error");
+          }
+        };
+      };
+
+      root.classList.remove("hidden");
+      root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       11. FRIENDS, BLOCKING & MAIN AREA ROUTER
+    ------------------------------------------------------------------------- */
+    function renderMainArea() {
+      const iconEl = document.getElementById("main-header-icon");
+      const titleEl = document.getElementById("main-header-title");
+      const subEl = document.getElementById("main-header-subtitle");
+      const actEl = document.getElementById("main-header-actions");
+      if (!iconEl || !titleEl || !subEl || !actEl) return;
+
+      if (state.scope === "home") {
+        if (state.homeSub === "dm" && state.activeDmId) {
+          const dm = state.dms.find((d) => d.id === state.activeDmId);
+          const meta = getDmDisplayMeta(dm);
+          const muted = Boolean(state.mutedThreads[`dm-${state.activeDmId}`]);
+          iconEl.innerHTML = meta.isGroup ? `<span>👥</span>` : `<span>@</span>`;
+          titleEl.textContent = meta.title;
+          subEl.textContent = meta.subtitle;
+          actEl.innerHTML = `
+            <button id="hdr-mute-thread" class="btn-ghost p-1.5 text-xs" title="${muted ? "Unmute DM" : "Mute DM"}">${muted ? "🔕" : "🔔"}</button>
+            ${meta.isGroup
+              ? `<button id="hdr-group-add" class="btn-ghost px-2 py-1 text-xs border b-hair">+ Add</button>`
+              : `<button id="hdr-dm-profile" class="btn-ghost px-2 py-1 text-xs border b-hair">Profile</button>`}
+          `;
+          document.getElementById("hdr-mute-thread").onclick = () => toggleMuteThread(`dm-${state.activeDmId}`);
+          if (meta.isGroup) {
+            document.getElementById("hdr-group-add").onclick = () => openAddToGroupDmModal(dm);
+          } else if (meta.otherUid) {
+            document.getElementById("hdr-dm-profile").onclick = () => openUserProfileModal(meta.otherUid);
+          }
+          renderChatView("dm");
+          return;
+        }
+        iconEl.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`;
+        titleEl.textContent = t("nav_friends");
+        subEl.textContent = "";
+        actEl.innerHTML = `<button id="hdr-new-dm" class="btn-accent px-2.5 py-1 text-xs font-semibold">+ New DM</button>`;
+        document.getElementById("hdr-new-dm").onclick = () => openNewDmModal();
+        renderFriendsView();
+        return;
+      }
+
+      if (state.scope === "server") {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        const ch = state.channels.find((c) => c.id === state.activeChannelId);
+        const muted = ch ? Boolean(state.mutedThreads[`ch-${srv?.id}-${ch.id}`]) : false;
+        iconEl.innerHTML = `<span class="font-bold">#</span>`;
+        titleEl.textContent = ch?.name || "general";
+        subEl.textContent = ch?.topic || "";
+        actEl.innerHTML = `
+          ${ch ? `<button id="hdr-mute-ch" class="btn-ghost p-1.5 text-xs" title="${muted ? "Unmute Channel" : "Mute Channel"}">${muted ? "🔕" : "🔔"}</button>` : ""}
+          <button id="hdr-srv-boost" class="btn-ghost px-2 py-1 text-xs border b-hair" style="color:#f472b6;" title="Boost Server">🚀 ${srv?.boostCount || 0}</button>
+        `;
+        if (ch) document.getElementById("hdr-mute-ch").onclick = () => toggleMuteThread(`ch-${srv.id}-${ch.id}`);
+        if (srv) document.getElementById("hdr-srv-boost").onclick = () => boostServer(srv);
+        renderChatView("channel");
+        return;
+      }
+
+      if (state.scope === "discover") {
+        iconEl.innerHTML = `<span>🧭</span>`;
+        titleEl.textContent = "Discover Public Servers";
+        subEl.textContent = "Find and join open communities";
+        actEl.innerHTML = `<button id="hdr-create-srv" class="btn-accent px-2.5 py-1 text-xs font-semibold">+ Create Server</button>`;
+        document.getElementById("hdr-create-srv").onclick = () => openServerCreateOrJoinModal();
+        renderDiscoverView();
+        return;
+      }
+
+      if (state.scope === "feed") {
+        iconEl.innerHTML = `<span>📰</span>`;
+        titleEl.textContent = t("nav_feed");
+        subEl.textContent = "Community updates & moments";
+        actEl.innerHTML = `<button id="hdr-new-post" class="btn-accent px-2.5 py-1 text-xs font-semibold">+ ${t("create_post")}</button>`;
+        document.getElementById("hdr-new-post").onclick = () => openCreatePostModal();
+        renderFeedView();
+        return;
+      }
+
+      if (state.scope === "watch") {
+        iconEl.innerHTML = `<span>🎬</span>`;
+        titleEl.textContent = t("nav_watch");
+        subEl.textContent = "Watch & share creator videos";
+        actEl.innerHTML = `<button id="hdr-upload-vid" class="btn-accent px-2.5 py-1 text-xs font-semibold">+ ${t("upload_video")}</button>`;
+        document.getElementById("hdr-upload-vid").onclick = () => openUploadVideoModal();
+        renderWatchView();
+      }
+    }
+
+    async function sendFriendRequestByUid(targetUid) {
+      if (!state.user || !targetUid || targetUid === state.user.uid) return;
+      const targetUser = state.usersMap[targetUid];
+      if (!targetUser) return showToast("User not found.", "error");
+      if (isUserBlockedByMe(targetUid) || amIBlockedByUser(targetUser)) {
+        return showToast("Cannot send friend request to this user.", "error");
+      }
+      if (targetUser.allowFriendRequests === false) {
+        return showToast("This user has disabled incoming friend requests.", "error");
+      }
+      if (areFriendsWith(targetUid)) return showToast("You are already friends!", "info");
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), { outgoingRequests: arrayUnion(targetUid) });
+        await updateDoc(doc(db, "users", targetUid), { incomingRequests: arrayUnion(state.user.uid) });
+        showToast(`Friend request sent to ${targetUser.displayName || targetUser.username}!`, "success");
+      } catch (err) {
+        showToast("Request failed: " + err.message, "error");
+      }
+    }
+
+    async function blockUserByUid(targetUid) {
+      if (!state.user || !targetUid || targetUid === state.user.uid) return;
+      const targetUser = state.usersMap[targetUid];
+      if (isRootUser(targetUser)) return showToast("Root accounts cannot be blocked.", "error");
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          blockedUsers: arrayUnion(targetUid),
+          friends: arrayRemove(targetUid),
+          incomingRequests: arrayRemove(targetUid),
+          outgoingRequests: arrayRemove(targetUid)
+        });
+        await updateDoc(doc(db, "users", targetUid), {
+          friends: arrayRemove(state.user.uid),
+          incomingRequests: arrayRemove(state.user.uid),
+          outgoingRequests: arrayRemove(state.user.uid)
+        }).catch(() => {});
+        showToast(`Blocked ${targetUser?.displayName || "user"}.`, "info");
+        renderSidebar();
+        if (state.scope === "home") renderFriendsView();
+      } catch (err) {
+        showToast("Block failed: " + err.message, "error");
+      }
+    }
+
+    async function unblockUserByUid(targetUid) {
+      if (!state.user || !targetUid) return;
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), { blockedUsers: arrayRemove(targetUid) });
+        showToast("User unblocked.", "success");
+        if (state.scope === "home") renderFriendsView();
+      } catch (err) {
+        showToast("Unblock failed: " + err.message, "error");
+      }
+    }
+
+    function renderFriendsView() {
+      const main = document.getElementById("main-view");
+      if (!main) return;
+      const p = state.profile || {};
+      const friendIds = Array.isArray(p.friends) ? p.friends : [];
+      const incomingIds = Array.isArray(p.incomingRequests) ? p.incomingRequests : [];
+      const outgoingIds = Array.isArray(p.outgoingRequests) ? p.outgoingRequests : [];
+      const blockedIds = Array.isArray(p.blockedUsers) ? p.blockedUsers : [];
+
+      const friendsList = friendIds.map((id) => state.usersMap[id]).filter(Boolean);
+      const onlineFriends = friendsList.filter((u) => getEffectiveStatus(u) !== "offline");
+
+      main.innerHTML = `
+        <div class="px-4 py-2.5 border-b b-hair flex flex-wrap items-center gap-2 bg-1">
+          ${[
+            { id: "online", label: `${t("online")} (${onlineFriends.length})` },
+            { id: "all", label: `${t("all_friends")} (${friendsList.length})` },
+            { id: "pending", label: `${t("pending")} (${incomingIds.length + outgoingIds.length})` },
+            { id: "blocked", label: `Blocked (${blockedIds.length})` },
+            { id: "add", label: t("add_friend"), accent: true }
+          ].map((tab) => `
+            <button data-ftab="${tab.id}" class="px-3 py-1 rad-sm text-xs font-medium transition-colors ${
+              tab.accent
+                ? (state.friendsTab === tab.id ? "bg-emerald-600 text-white" : "bg-emerald-600/15 text-emerald-400 hover:bg-emerald-600/25")
+                : (state.friendsTab === tab.id ? "bg-3 t-1 font-semibold" : "btn-ghost")
+            }">${tab.label}</button>
+          `).join("")}
+        </div>
+        <div id="friends-tab-body" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+      `;
+
+      main.querySelectorAll("[data-ftab]").forEach((b) => {
+        b.onclick = () => { state.friendsTab = b.dataset.ftab; renderFriendsView(); };
+      });
+
+      const body = document.getElementById("friends-tab-body");
+      if (state.friendsTab === "add") {
+        body.innerHTML = `
+          <div class="max-w-lg space-y-4">
+            <div>
+              <h3 class="text-sm font-bold t-1 mb-1">${t("add_friend")}</h3>
+              <p class="text-xs t-3">Enter a username or email address to send a friend request. Note: You can also message anyone directly via <strong>+ New DM</strong> without being friends first.</p>
+            </div>
+            <form id="add-friend-form" class="flex gap-2">
+              <input id="add-friend-input" type="text" required placeholder="username or name@example.com" class="flex-1 input-field px-3 py-2 text-xs" />
+              <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold">${t("send_request")}</button>
+            </form>
+          </div>
+        `;
+        document.getElementById("add-friend-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const q = document.getElementById("add-friend-input").value.trim().toLowerCase().replace(/^@/, "");
+          if (!q) return;
+          const match = Object.values(state.usersMap).find((u) =>
+            u.uid !== state.user.uid && ((u.username || "").toLowerCase() === q || (u.email || "").toLowerCase() === q)
+          );
+          if (!match) return showToast("No OmniHub user found with that username or email.", "error");
+          await sendFriendRequestByUid(match.uid);
+          document.getElementById("add-friend-input").value = "";
+        };
+        return;
+      }
+
+      if (state.friendsTab === "pending") {
+        body.innerHTML = `
+          <div class="space-y-4 max-w-2xl">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3 mb-2">Incoming Requests (${incomingIds.length})</div>
+              ${incomingIds.length === 0 ? `<div class="text-xs t-3 py-2">No incoming friend requests.</div>` : incomingIds.map((uid) => {
+                const u = state.usersMap[uid] || { uid, displayName: "User" };
+                return `
+                  <div class="flex items-center justify-between p-2.5 rad-sm bg-1 border b-hair mb-1.5">
+                    <div class="flex items-center gap-2.5">
+                      ${renderUserAvatarHtml(u, 36, 10, true, false)}
+                      <div>
+                        <div class="text-xs font-semibold t-1">${escapeHtml(u.displayName || u.username)}</div>
+                        <div class="text-[11px] t-3">@${escapeHtml(u.username || "user")}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button data-acc-fr="${uid}" class="btn-accent px-3 py-1 text-xs font-semibold">${t("accept")}</button>
+                      <button data-dec-fr="${uid}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">${t("decline")}</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3 mb-2">Outgoing Requests (${outgoingIds.length})</div>
+              ${outgoingIds.length === 0 ? `<div class="text-xs t-3 py-2">No outgoing requests.</div>` : outgoingIds.map((uid) => {
+                const u = state.usersMap[uid] || { uid, displayName: "User" };
+                return `
+                  <div class="flex items-center justify-between p-2.5 rad-sm bg-1 border b-hair mb-1.5">
+                    <div class="flex items-center gap-2.5">
+                      ${renderUserAvatarHtml(u, 36, 10, true, false)}
+                      <div class="text-xs font-semibold t-1">${escapeHtml(u.displayName || u.username)}</div>
+                    </div>
+                    <button data-can-fr="${uid}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">${t("cancel")}</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        body.querySelectorAll("[data-acc-fr]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.accFr;
+            await updateDoc(doc(db, "users", state.user.uid), { incomingRequests: arrayRemove(uid), friends: arrayUnion(uid) });
+            await updateDoc(doc(db, "users", uid), { outgoingRequests: arrayRemove(state.user.uid), friends: arrayUnion(state.user.uid) }).catch(() => {});
+            showToast("Friend request accepted!", "success");
+            checkAndAwardAchievements({ friendsCount: friendIds.length + 1 });
+          };
+        });
+        body.querySelectorAll("[data-dec-fr]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.decFr;
+            await updateDoc(doc(db, "users", state.user.uid), { incomingRequests: arrayRemove(uid) });
+            await updateDoc(doc(db, "users", uid), { outgoingRequests: arrayRemove(state.user.uid) }).catch(() => {});
+          };
+        });
+        body.querySelectorAll("[data-can-fr]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.canFr;
+            await updateDoc(doc(db, "users", state.user.uid), { outgoingRequests: arrayRemove(uid) });
+            await updateDoc(doc(db, "users", uid), { incomingRequests: arrayRemove(state.user.uid) }).catch(() => {});
+          };
+        });
+        return;
+      }
+
+      if (state.friendsTab === "blocked") {
+        body.innerHTML = blockedIds.length === 0
+          ? `<div class="text-xs t-3 py-8 text-center">You haven't blocked anyone.</div>`
+          : blockedIds.map((uid) => {
+              const u = state.usersMap[uid] || { uid, displayName: "Blocked User" };
+              return `
+                <div class="max-w-2xl flex items-center justify-between p-2.5 rad-sm bg-1 border b-hair">
+                  <div class="flex items-center gap-2.5">
+                    <img src="${getAvatar(u)}" class="w-9 h-9 rounded-full object-cover opacity-60" />
+                    <div>
+                      <div class="text-xs font-semibold t-1">${escapeHtml(u.displayName || u.username)}</div>
+                      <div class="text-[11px] t-3">Blocked</div>
+                    </div>
+                  </div>
+                  <button data-unblock-uid="${uid}" class="btn-ghost border b-hair px-3 py-1 text-xs">Unblock</button>
+                </div>
+              `;
+            }).join("");
+        body.querySelectorAll("[data-unblock-uid]").forEach((b) => {
+          b.onclick = () => unblockUserByUid(b.dataset.unblockUid);
+        });
+        return;
+      }
+
+      const listToShow = state.friendsTab === "online" ? onlineFriends : friendsList;
+      body.innerHTML = listToShow.length === 0
+        ? `<div class="text-xs t-3 py-10 text-center">No friends to display here right now.</div>`
+        : listToShow.map((u) => {
+            const eff = getEffectiveStatus(u);
+            return `
+              <div class="max-w-2xl flex items-center justify-between p-2.5 rad-sm bg-1 border b-hair hover:bg-[var(--bg-hover)]">
+                <div data-prof-uid="${u.uid}" class="flex items-center gap-3 min-w-0 cursor-pointer">
+                  ${renderUserAvatarHtml(u, 38, 10, true, false)}
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold t-1 truncate flex items-center gap-1.5">
+                      <span class="${getNameplateClass(u)}">${escapeHtml(u.displayName || u.username)}</span>
+                      ${renderUserFlairBadges(u)}
+                    </div>
+                    <div class="text-[11px] t-3 truncate">${escapeHtml(u.customStatus || getStatusLabel(eff))}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button data-dm-uid="${u.uid}" class="btn-accent px-3 py-1 text-xs font-medium">${t("message")}</button>
+                  <button data-rm-fr="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-xs" title="Remove Friend">✕</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      body.querySelectorAll("[data-prof-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.profUid); });
+      body.querySelectorAll("[data-dm-uid]").forEach((b) => { b.onclick = () => startOrOpenDmWithUser(b.dataset.dmUid); });
+      body.querySelectorAll("[data-rm-fr]").forEach((b) => {
+        b.onclick = () => openConfirmModal({
+          title: "Remove Friend",
+          message: "Remove this user from your friends list?",
+          confirmLabel: "Remove",
+          onConfirm: async () => {
+            const uid = b.dataset.rmFr;
+            await updateDoc(doc(db, "users", state.user.uid), { friends: arrayRemove(uid) });
+            await updateDoc(doc(db, "users", uid), { friends: arrayRemove(state.user.uid) }).catch(() => {});
+            showToast("Friend removed");
+          }
+        });
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       12. REAL-TIME CHAT ENGINE (CHANNELS, 1-ON-1 & GROUP DMS, MENTIONS, TYPING)
+    ------------------------------------------------------------------------- */
+    function updateTypingIndicatorBar() {
+      const bar = document.getElementById("chat-typing-bar");
+      if (!bar) return;
+      const docObj = state.scope === "home"
+        ? state.dms.find((d) => d.id === state.activeDmId)
+        : state.channels.find((c) => c.id === state.activeChannelId);
+      const typers = getActiveTypers(docObj);
+      if (typers.length === 0) {
+        bar.innerHTML = "";
+        return;
+      }
+      const label = typers.length === 1
+        ? `<strong>${escapeHtml(typers[0])}</strong> is typing`
+        : `<strong>${escapeHtml(typers.slice(0, 3).join(", "))}</strong> are typing`;
+      bar.innerHTML = `
+        <span class="inline-flex items-center gap-1 mr-1.5">
+          <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+        </span>
+        <span>${label}...</span>
+      `;
+    }
+
+    function processSlashCommand(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed.startsWith("/")) return { handled: false, text: rawText };
+      const [cmdRaw, ...rest] = trimmed.split(/\s+/);
+      const cmd = cmdRaw.toLowerCase();
+      const arg = rest.join(" ");
+      if (cmd === "/shrug") return { handled: false, text: `${arg ? arg + " " : ""}¯\\_(ツ)_/¯` };
+      if (cmd === "/tableflip") return { handled: false, text: `${arg ? arg + " " : ""}(╯°□°)╯︵ ┻━┻` };
+      if (cmd === "/unflip") return { handled: false, text: `${arg ? arg + " " : ""}┬─┬ノ( º _ ºノ)` };
+      if (cmd === "/coinflip") return { handled: false, text: `*flipped a coin and landed on **${Math.random() < 0.5 ? "Heads" : "Tails"}**!*` };
+      if (cmd === "/roll") {
+        const max = Math.max(2, Math.min(100000, parseInt(arg, 10) || 100));
+        return { handled: false, text: `*rolled **${1 + Math.floor(Math.random() * max)}** (1–${max})!*` };
+      }
+      if (cmd === "/me" && arg) return { handled: false, text: `*${arg}*` };
+      if (cmd === "/help") {
+        showToast(`Slash Commands: ${SLASH_COMMANDS_HELP}`, "info");
+        return { handled: true, text: "" };
+      }
+      return { handled: false, text: rawText };
+    }
+
+    function renderChatView(mode) {
+      const main = document.getElementById("main-view");
+      if (!main) return;
+      if (state.unsubs.messages) { state.unsubs.messages(); delete state.unsubs.messages; }
+
+      const isDm = mode === "dm";
+      const dmObj = isDm ? state.dms.find((d) => d.id === state.activeDmId) : null;
+      const dmMeta = isDm ? getDmDisplayMeta(dmObj) : null;
+      const srvObj = !isDm ? state.servers.find((s) => s.id === state.activeServerId) : null;
+      const chObj = !isDm ? state.channels.find((c) => c.id === state.activeChannelId) : null;
+
+      if ((isDm && !dmObj) || (!isDm && (!srvObj || !chObj))) {
+        main.innerHTML = `<div class="flex-1 flex items-center justify-center text-xs t-3">Select a conversation to begin.</div>`;
+        return;
+      }
+
+      const dmPerm = (isDm && !dmMeta.isGroup) ? canDmUser(dmMeta.otherUser) : { allowed: true };
+      const showNonFriendBanner = isDm && !dmMeta.isGroup && dmMeta.otherUid && !areFriendsWith(dmMeta.otherUid) && !isUserBlockedByMe(dmMeta.otherUid);
+      const draftKey = getDraftKey(mode);
+      const savedDraft = getDraft(draftKey);
+
+      main.innerHTML = `
+        <div class="px-3 py-1.5 border-b b-hair bg-1 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <input id="chat-search-input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="${t("search_messages")}" class="input-field px-2.5 py-1 text-xs w-40 sm:w-56" />
+            <button id="chat-pins-btn" class="btn-ghost px-2 py-1 text-xs border b-hair">📌 Pins</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${isUserVip(state.profile) ? `
+              <button id="chat-vip-spot-btn" class="px-2 py-1 rad-sm text-[11px] font-semibold border ${state.vipSpotlightMode ? "border-amber-400 bg-amber-500/20 text-amber-300" : "b-hair btn-ghost"}" title="Highlight your next message with VIP Spotlight">
+                ✨ Spotlight ${state.vipSpotlightMode ? "ON" : "OFF"}
+              </button>
+            ` : ""}
+          </div>
+        </div>
+
+        ${showNonFriendBanner ? `
+          <div class="px-4 py-2 border-b b-hair bg-0 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+            <span class="t-2">You and <strong>${escapeHtml(dmMeta.title)}</strong> are not friends yet.</span>
+            <div class="flex items-center gap-1.5">
+              <button id="dm-banner-add-fr" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Add Friend</button>
+              <button id="dm-banner-block" class="btn-danger px-2.5 py-1 text-[11px] font-semibold">Block</button>
+            </div>
+          </div>
+        ` : ""}
+
+        <div id="chat-messages-list" class="flex-1 overflow-y-auto py-3 space-y-0.5 select-text"></div>
+
+        <div id="chat-typing-bar" class="h-5 px-4 flex items-center text-[11px] t-2 shrink-0"></div>
+
+        <div class="px-3 pb-3 pt-1 shrink-0 relative">
+          <div id="mention-autocomplete" class="hidden absolute bottom-full left-3 right-3 mb-1 bg-1 border b-strong rad-md shadow-2xl max-h-44 overflow-y-auto z-30 p-1"></div>
+          <div id="emoji-picker-box" class="hidden absolute bottom-full right-3 mb-1 bg-1 border b-strong rad-md shadow-2xl p-2.5 w-64 z-30">
+            <div class="grid grid-cols-8 gap-1">
+              ${FULL_EMOJI_SET.map((em) => `<button type="button" data-pick-em="${em}" class="hover:bg-[var(--bg-hover)] p-1 rounded text-base">${em}</button>`).join("")}
+            </div>
+          </div>
+
+          <div id="chat-reply-banner" class="hidden px-3 py-1.5 mb-1 rad-sm bg-1 border b-hair flex items-center justify-between text-xs">
+            <span id="chat-reply-text" class="t-2 truncate"></span>
+            <button id="chat-reply-cancel" class="t-3 hover:t-1 ml-2">✕</button>
+          </div>
+          <div id="chat-attach-banner" class="hidden px-3 py-1.5 mb-1 rad-sm bg-1 border b-hair flex items-center justify-between text-xs">
+            <span id="chat-attach-text" class="t-2 truncate"></span>
+            <button id="chat-attach-cancel" class="t-3 hover:t-1 ml-2">✕</button>
+          </div>
+
+          ${state.profile?.muted && !state.isAdmin ? `
+            <div class="p-3 rad-sm bg-1 border b-hair text-xs t-3 text-center">${t("muted_notice")}</div>
+          ` : !dmPerm.allowed ? `
+            <div class="p-3 rad-sm bg-1 border b-hair text-xs t-2 flex items-center justify-between gap-2">
+              <span>${escapeHtml(dmPerm.reason)}</span>
+              ${dmPerm.needsFriend ? `<button id="dm-blocked-add-fr" class="btn-accent px-3 py-1 text-xs font-semibold shrink-0">Add Friend</button>` : ""}
+            </div>
+          ` : `
+            <form id="chat-composer-form" class="flex items-end gap-2 bg-1 border b-strong rad-md px-2.5 py-2">
+              <label class="btn-ghost p-1.5 cursor-pointer shrink-0" title="Upload Image or Video">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                <input id="chat-file-input" type="file" accept="image/*,video/*" class="hidden" />
+              </label>
+              <button type="button" id="chat-poll-btn" class="btn-ghost p-1.5 shrink-0" title="Create Poll">📊</button>
+              <textarea id="chat-input" rows="1" placeholder="${t("type_message")} ${isDm ? dmMeta.title : "#" + chObj.name}..." class="flex-1 bg-transparent text-sm t-1 outline-none resize-none max-h-32 py-1">${escapeHtml(savedDraft)}</textarea>
+              <button type="button" id="chat-emoji-btn" class="btn-ghost p-1.5 shrink-0" title="Emoji">😀</button>
+              <button type="submit" class="btn-accent px-3 py-1.5 text-xs font-semibold shrink-0">Send</button>
+            </form>
+          `}
+        </div>
+      `;
+
+      if (document.getElementById("dm-banner-add-fr")) {
+        document.getElementById("dm-banner-add-fr").onclick = () => sendFriendRequestByUid(dmMeta.otherUid);
+        document.getElementById("dm-banner-block").onclick = () => blockUserByUid(dmMeta.otherUid);
+      }
+      if (document.getElementById("dm-blocked-add-fr")) {
+        document.getElementById("dm-blocked-add-fr").onclick = () => sendFriendRequestByUid(dmMeta.otherUid);
+      }
+      if (document.getElementById("chat-vip-spot-btn")) {
+        document.getElementById("chat-vip-spot-btn").onclick = () => {
+          state.vipSpotlightMode = !state.vipSpotlightMode;
+          renderChatView(mode);
+        };
+      }
+
+      document.getElementById("chat-search-input").oninput = (e) => {
+        state.searchQuery = e.target.value;
+        renderMessagesList(mode);
+      };
+      document.getElementById("chat-pins-btn").onclick = () => openPinnedMessagesModal(mode);
+
+      const colRef = isDm
+        ? collection(db, "dms", state.activeDmId, "messages")
+        : collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages");
+      const qMsgs = query(colRef, orderBy("createdAt", "asc"), limit(150));
+
+      state.unsubs.messages = onSnapshot(qMsgs, (snap) => {
+        state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderMessagesList(mode);
+        updateTypingIndicatorBar();
+      });
+
+      const inputEl = document.getElementById("chat-input");
+      if (!inputEl) return;
+
+      let mentionIndex = 0;
+      let mentionCandidates = [];
+      const mentionBox = document.getElementById("mention-autocomplete");
+
+      const updateMentionMenu = () => {
+        const val = inputEl.value.slice(0, inputEl.selectionStart);
+        const m = val.match(/(?:^|\s)@([a-zA-Z0-9_]*)$/);
+        if (!m) {
+          mentionBox.classList.add("hidden");
+          mentionCandidates = [];
+          return;
+        }
+        const q = m[1].toLowerCase();
+        const pool = [
+          { tag: "everyone", label: "@everyone", desc: "Notify everyone in chat" },
+          { tag: "here", label: "@here", desc: "Notify online members" }
+        ];
+        const memberPool = isDm
+          ? dmMeta.members
+          : (srvObj.members || []).map((uid) => state.usersMap[uid]).filter(Boolean);
+
+        memberPool.forEach((u) => {
+          if (u.uid !== state.user.uid && u.username) {
+            pool.push({ tag: u.username, label: `@${u.username}`, desc: u.displayName || u.username });
+          }
+        });
+        mentionCandidates = pool.filter((item) => item.tag.toLowerCase().startsWith(q)).slice(0, 8);
+        if (mentionCandidates.length === 0) {
+          mentionBox.classList.add("hidden");
+          return;
+        }
+        mentionIndex = Math.min(mentionIndex, mentionCandidates.length - 1);
+        mentionBox.innerHTML = mentionCandidates.map((c, idx) => `
+          <div data-m-idx="${idx}" class="flex items-center justify-between px-2.5 py-1.5 rad-sm cursor-pointer text-xs ${idx === mentionIndex ? "bg-3 t-1 font-semibold" : "t-2 hover:bg-[var(--bg-hover)]"}">
+            <span>${escapeHtml(c.label)}</span>
+            <span class="text-[11px] t-3">${escapeHtml(c.desc)}</span>
+          </div>
+        `).join("");
+        mentionBox.classList.remove("hidden");
+        mentionBox.querySelectorAll("[data-m-idx]").forEach((el) => {
+          el.onclick = () => applyMentionChoice(Number(el.dataset.mIdx));
+        });
+      };
+
+      const applyMentionChoice = (idx) => {
+        const choice = mentionCandidates[idx];
+        if (!choice) return;
+        const pos = inputEl.selectionStart;
+        const before = inputEl.value.slice(0, pos).replace(/@([a-zA-Z0-9_]*)$/, `@${choice.tag} `);
+        const after = inputEl.value.slice(pos);
+        inputEl.value = before + after;
+        inputEl.focus();
+        inputEl.setSelectionRange(before.length, before.length);
+        saveDraft(draftKey, inputEl.value);
+        mentionBox.classList.add("hidden");
+        mentionCandidates = [];
+      };
+
+      inputEl.oninput = () => {
+        saveDraft(draftKey, inputEl.value);
+        if (inputEl.value.trim()) pingTypingIndicator(mode);
+        else clearTypingIndicator(mode);
+        updateMentionMenu();
+      };
+
+      inputEl.onkeydown = (e) => {
+        if (!mentionBox.classList.contains("hidden") && mentionCandidates.length > 0) {
+          if (e.key === "ArrowDown") { e.preventDefault(); mentionIndex = (mentionIndex + 1) % mentionCandidates.length; updateMentionMenu(); return; }
+          if (e.key === "ArrowUp") { e.preventDefault(); mentionIndex = (mentionIndex - 1 + mentionCandidates.length) % mentionCandidates.length; updateMentionMenu(); return; }
+          if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); applyMentionChoice(mentionIndex); return; }
+          if (e.key === "Escape") { mentionBox.classList.add("hidden"); return; }
+        }
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById("chat-composer-form").requestSubmit();
+        }
+      };
+
+      document.getElementById("chat-emoji-btn").onclick = () => {
+        document.getElementById("emoji-picker-box").classList.toggle("hidden");
+      };
+      document.querySelectorAll("[data-pick-em]").forEach((b) => {
+        b.onclick = () => {
+          inputEl.value += b.dataset.pickEm;
+          saveDraft(draftKey, inputEl.value);
+          inputEl.focus();
+        };
+      });
+
+      document.getElementById("chat-poll-btn").onclick = () => openCreatePollModal(mode);
+      document.getElementById("chat-reply-cancel").onclick = () => {
+        state.replyTo = null;
+        state.editingMsgId = null;
+        document.getElementById("chat-reply-banner").classList.add("hidden");
+      };
+      document.getElementById("chat-attach-cancel").onclick = () => {
+        state.pendingAttachment = null;
+        document.getElementById("chat-attach-banner").classList.add("hidden");
+      };
+
+      document.getElementById("chat-file-input").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          showToast("Uploading attachment...");
+          const res = await uploadMedia(f);
+          state.pendingAttachment = res;
+          const b = document.getElementById("chat-attach-banner");
+          document.getElementById("chat-attach-text").textContent = `📎 Attached ${res.mediaType}: ${f.name}`;
+          b.classList.remove("hidden");
+          showToast("Attachment ready!", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      };
+
+      document.getElementById("chat-composer-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const raw = inputEl.value;
+        const cmdRes = processSlashCommand(raw);
+        if (cmdRes.handled) {
+          inputEl.value = "";
+          saveDraft(draftKey, "");
+          return;
+        }
+        const text = cmdRes.text.trim();
+        if (!text && !state.pendingAttachment) return;
+
+        const maxLen = Number(state.platformSettings.maxMessageLength) || 2000;
+        if (text.length > maxLen) return showToast(`Message exceeds ${maxLen} characters.`, "error");
+
+        const slow = Number(state.platformSettings.slowmodeSeconds) || 0;
+        if (slow > 0 && !isUserVip(state.profile) && !state.isAdmin) {
+          const wait = Math.ceil((slow * 1000 - (Date.now() - state.lastSentAt)) / 1000);
+          if (wait > 0) return showToast(`Slowmode active. Wait ${wait}s (VIPs bypass slowmode).`, "info");
+        }
+
+        inputEl.value = "";
+        saveDraft(draftKey, "");
+        clearTypingIndicator(mode);
+        document.getElementById("emoji-picker-box").classList.add("hidden");
+
+        try {
+          if (state.editingMsgId) {
+            const mDoc = isDm
+              ? doc(db, "dms", state.activeDmId, "messages", state.editingMsgId)
+              : doc(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages", state.editingMsgId);
+            await updateDoc(mDoc, { text, edited: true });
+            state.editingMsgId = null;
+            document.getElementById("chat-reply-banner").classList.add("hidden");
+            return;
+          }
+
+          const payload = {
+            authorId: state.user.uid,
+            text,
+            attachment: state.pendingAttachment || null,
+            replyTo: state.replyTo || null,
+            vipSpotlight: Boolean(state.vipSpotlightMode && isUserVip(state.profile)),
+            reactions: {},
+            pinned: false,
+            createdAt: serverTimestamp()
+          };
+
+          await addDoc(colRef, payload);
+          state.lastSentAt = Date.now();
+          state.replyTo = null;
+          state.pendingAttachment = null;
+          document.getElementById("chat-reply-banner").classList.add("hidden");
+          document.getElementById("chat-attach-banner").classList.add("hidden");
+
+          const preview = text || (payload.attachment ? `[${payload.attachment.mediaType}]` : "Message");
+          if (isDm) {
+            await updateDoc(doc(db, "dms", state.activeDmId), {
+              lastMessage: preview,
+              lastSenderId: state.user.uid,
+              updatedAt: serverTimestamp(),
+              hiddenFor: []
+            });
+          } else {
+            await updateDoc(doc(db, "servers", state.activeServerId, "channels", state.activeChannelId), {
+              lastMessageText: preview,
+              lastSenderId: state.user.uid,
+              lastMessageAt: serverTimestamp()
+            });
+          }
+
+          const reward = 5 * getCoinMultiplier(state.profile);
+          await updateDoc(doc(db, "users", state.user.uid), { coins: increment(reward) }).catch(() => {});
+          trackUserAction("messagesSent");
+        } catch (err) {
+          showToast("Send failed: " + err.message, "error");
+        }
+      };
+    }
+
+    function renderMessagesList(mode) {
+      const box = document.getElementById("chat-messages-list");
+      if (!box) return;
+      const isDm = mode === "dm";
+      const q = (state.searchQuery || "").toLowerCase();
+      const myUn = (state.profile?.username || "").toLowerCase();
+
+      const filtered = state.messages.filter((m) => {
+        if (isUserBlockedByMe(m.authorId)) return false;
+        if (!q) return true;
+        const author = state.usersMap[m.authorId]?.displayName || "";
+        return (m.text || "").toLowerCase().includes(q) || author.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="py-12 text-center text-xs t-3">${t("no_messages")}</div>`;
+        return;
+      }
+
+      const srvObj = !isDm ? state.servers.find((s) => s.id === state.activeServerId) : null;
+      const canMod = isDm ? false : (hasServerPerm(srvObj, state.user.uid, "manageMessages") || srvObj?.ownerId === state.user.uid || state.isAdmin);
+
+      box.innerHTML = filtered.map((m, idx) => {
+        const prev = filtered[idx - 1];
+        const grouped = prev && prev.authorId === m.authorId && (getTsMillis(m.createdAt) - getTsMillis(prev.createdAt) < 300000) && !m.replyTo;
+        const author = state.usersMap[m.authorId] || { uid: m.authorId, displayName: "User" };
+        const role = srvObj ? getMemberHighestRole(srvObj, m.authorId) : null;
+        const isOwn = m.authorId === state.user.uid;
+        const isMention = myUn && (m.text || "").toLowerCase().includes("@" + myUn);
+        const ytId = getYoutubeId(m.text || "");
+        const reactions = m.reactions || {};
+
+        return `
+          <div data-msg-id="${m.id}" class="msg-row ${grouped ? "" : "msg-group-start"} ${m.vipSpotlight ? "msg-vip-spotlight" : ""} ${isMention ? "msg-mention-hit" : ""}">
+            <div class="msg-toolbar">
+              ${QUICK_REACTIONS.slice(0, 4).map((em) => `<button data-react-msg="${m.id}" data-react-em="${em}" class="btn-ghost px-1.5 py-0.5 text-xs">${em}</button>`).join("")}
+              <button data-reply-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="Reply">↩️</button>
+              <button data-bm-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="Bookmark">🔖</button>
+              ${(isOwn || canMod) ? `<button data-pin-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="Pin/Unpin">📌</button>` : ""}
+              ${isOwn && m.text ? `<button data-edit-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="Edit">✏️</button>` : ""}
+              ${(isOwn || canMod || state.isAdmin) ? `<button data-del-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs text-red-400" title="Delete">🗑️</button>` : ""}
+            </div>
+
+            ${m.replyTo ? `
+              <div class="flex items-center gap-1.5 text-[11px] t-3 pl-11 mb-1">
+                <span>↳ Replying to <strong>${escapeHtml(m.replyTo.authorName || "User")}</strong>:</span>
+                <span class="truncate max-w-xs">${escapeHtml(m.replyTo.text || "")}</span>
+              </div>
+            ` : ""}
+
+            <div class="flex items-start gap-3">
+              ${grouped
+                ? `<div class="w-9 shrink-0 text-[10px] t-3 text-right msg-compact-time pt-0.5">${formatTime(m.createdAt)}</div>`
+                : `<div data-open-user="${m.authorId}" class="cursor-pointer shrink-0">${renderUserAvatarHtml(author, 36, 9, false, isOwn)}</div>`}
+
+              <div class="flex-1 min-w-0">
+                ${!grouped ? `
+                  <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                    <span data-open-user="${m.authorId}" class="text-xs font-semibold cursor-pointer hover:underline ${getNameplateClass(author)}" style="${role && !getNameplateClass(author) ? `color:${role.color}` : ""}">
+                      ${escapeHtml(author.displayName || author.username || "User")}
+                    </span>
+                    ${renderUserFlairBadges(author)}
+                    ${role ? `<span class="role-pill"><span class="role-dot" style="background:${role.color}"></span>${escapeHtml(role.name)}</span>` : ""}
+                    ${m.pinned ? `<span class="text-[10px] px-1.5 rounded bg-amber-500/15 text-amber-400">📌 Pinned</span>` : ""}
+                    <span class="text-[10px] t-3">${formatTime(m.createdAt)}</span>
+                  </div>
+                ` : ""}
+
+                ${m.text ? `<div class="text-sm t-1 break-words leading-relaxed">${renderMarkdown(m.text)} ${m.edited ? `<span class="text-[10px] t-3">${t("edited")}</span>` : ""}</div>` : ""}
+
+                ${ytId ? `
+                  <div class="mt-2 max-w-md aspect-video rad-md overflow-hidden border b-hair bg-0">
+                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe>
+                  </div>
+                ` : ""}
+
+                ${m.attachment ? `
+                  <div class="mt-2 max-w-md">
+                    ${m.attachment.mediaType === "video"
+                      ? `<video src="${escapeHtml(m.attachment.url)}" controls class="max-h-72 rad-md border b-hair bg-0"></video>`
+                      : `<img src="${escapeHtml(m.attachment.url)}" data-lb-url="${escapeHtml(m.attachment.url)}" class="max-h-72 rad-md border b-hair cursor-zoom-in object-contain" />`}
+                  </div>
+                ` : ""}
+
+                ${m.poll ? renderPollCard(m) : ""}
+
+                ${Object.keys(reactions).length > 0 ? `
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    ${Object.entries(reactions).map(([em, uids]) => {
+                      const arr = Array.isArray(uids) ? uids : [];
+                      if (arr.length === 0) return "";
+                      const mine = arr.includes(state.user.uid);
+                      return `<button data-react-msg="${m.id}" data-react-em="${em}" class="px-2 py-0.5 rad-sm text-xs border flex items-center gap-1 ${mine ? "border-[var(--accent)] bg-[var(--accent-subtle)] t-1" : "b-hair bg-1 t-2"}"><span>${em}</span><span class="text-[11px] font-semibold">${arr.length}</span></button>`;
+                    }).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.scrollTop = box.scrollHeight;
+
+      const getMsgDoc = (id) => isDm
+        ? doc(db, "dms", state.activeDmId, "messages", id)
+        : doc(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages", id);
+
+      box.querySelectorAll("[data-open-user]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.openUser); });
+      box.querySelectorAll("[data-lb-url]").forEach((el) => { el.onclick = () => openLightbox(el.dataset.lbUrl); });
+
+      box.querySelectorAll("[data-react-msg]").forEach((b) => {
+        b.onclick = async () => {
+          const msg = state.messages.find((x) => x.id === b.dataset.reactMsg);
+          if (!msg) return;
+          const em = b.dataset.reactEm;
+          const cur = Array.isArray(msg.reactions?.[em]) ? msg.reactions[em] : [];
+          const has = cur.includes(state.user.uid);
+          await updateDoc(getMsgDoc(msg.id), {
+            [`reactions.${em}`]: has ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+          }).catch(() => {});
+        };
+      });
+
+      box.querySelectorAll("[data-reply-msg]").forEach((b) => {
+        b.onclick = () => {
+          const msg = state.messages.find((x) => x.id === b.dataset.replyMsg);
+          if (!msg) return;
+          const a = state.usersMap[msg.authorId] || { displayName: "User" };
+          state.replyTo = { id: msg.id, authorName: a.displayName || a.username, text: (msg.text || "[Attachment]").slice(0, 80) };
+          document.getElementById("chat-reply-text").textContent = `${t("replying_to")} ${state.replyTo.authorName}: ${state.replyTo.text}`;
+          document.getElementById("chat-reply-banner").classList.remove("hidden");
+          document.getElementById("chat-input")?.focus();
+        };
+      });
+
+      box.querySelectorAll("[data-bm-msg]").forEach((b) => {
+        b.onclick = () => {
+          const msg = state.messages.find((x) => x.id === b.dataset.bmMsg);
+          const ctx = isDm ? getDmDisplayMeta(state.dms.find((d) => d.id === state.activeDmId)).title : `#${state.channels.find((c) => c.id === state.activeChannelId)?.name || "channel"}`;
+          toggleBookmarkMessage(msg, ctx);
+        };
+      });
+
+      box.querySelectorAll("[data-pin-msg]").forEach((b) => {
+        b.onclick = async () => {
+          const msg = state.messages.find((x) => x.id === b.dataset.pinMsg);
+          if (!msg) return;
+          await updateDoc(getMsgDoc(msg.id), { pinned: !msg.pinned });
+          showToast(msg.pinned ? "Message unpinned" : "Message pinned!", "success");
+        };
+      });
+
+      box.querySelectorAll("[data-edit-msg]").forEach((b) => {
+        b.onclick = () => {
+          const msg = state.messages.find((x) => x.id === b.dataset.editMsg);
+          if (!msg) return;
+          state.editingMsgId = msg.id;
+          const inp = document.getElementById("chat-input");
+          inp.value = msg.text || "";
+          inp.focus();
+          document.getElementById("chat-reply-text").textContent = "Editing message...";
+          document.getElementById("chat-reply-banner").classList.remove("hidden");
+        };
+      });
+
+      box.querySelectorAll("[data-del-msg]").forEach((b) => {
+        b.onclick = () => openConfirmModal({
+          title: "Delete Message",
+          message: "Permanently delete this message?",
+          confirmLabel: "Delete",
+          onConfirm: async () => { await deleteDoc(getMsgDoc(b.dataset.delMsg)); }
+        });
+      });
+
+      box.querySelectorAll("[data-vote-msg]").forEach((b) => {
+        b.onclick = async () => {
+          const msg = state.messages.find((x) => x.id === b.dataset.voteMsg);
+          if (!msg || !msg.poll) return;
+          const optIdx = Number(b.dataset.voteIdx);
+          const opts = msg.poll.options.map((o, i) => {
+            const votes = (o.votes || []).filter((uid) => uid !== state.user.uid);
+            if (i === optIdx) votes.push(state.user.uid);
+            return { ...o, votes };
+          });
+          await updateDoc(getMsgDoc(msg.id), { "poll.options": opts });
+        };
+      });
+    }
+
+    function renderPollCard(m) {
+      const poll = m.poll;
+      const totalVotes = (poll.options || []).reduce((acc, o) => acc + (o.votes?.length || 0), 0);
+      return `
+        <div class="mt-2 max-w-md bg-1 border b-strong rad-md p-3 space-y-2">
+          <div class="text-xs font-bold t-1">📊 ${escapeHtml(poll.question)}</div>
+          <div class="space-y-1.5">
+            ${(poll.options || []).map((o, idx) => {
+              const count = o.votes?.length || 0;
+              const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+              const voted = (o.votes || []).includes(state.user.uid);
+              return `
+                <button data-vote-msg="${m.id}" data-vote-idx="${idx}" class="w-full text-left relative overflow-hidden rad-sm border ${voted ? "border-[var(--accent)]" : "b-hair"} bg-0 p-2">
+                  <div class="poll-bar absolute inset-y-0 left-0 opacity-20" style="width:${pct}%;background:var(--accent);"></div>
+                  <div class="relative flex items-center justify-between text-xs">
+                    <span class="font-medium t-1">${escapeHtml(o.text)} ${voted ? "✓" : ""}</span>
+                    <span class="t-3 text-[11px]">${count} (${pct}%)</span>
+                  </div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <div class="text-[10px] t-3">${totalVotes} total vote${totalVotes === 1 ? "" : "s"}</div>
+        </div>
+      `;
+    }
+
+    function openCreatePollModal(mode) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">Create Poll</h3>
+            <button id="poll-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="poll-form" class="p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Question</label>
+              <input id="poll-q" type="text" required placeholder="What should we play tonight?" class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-medium t-2">Options</label>
+              <input class="poll-opt w-full input-field px-3 py-1.5 text-xs" required placeholder="Option 1" />
+              <input class="poll-opt w-full input-field px-3 py-1.5 text-xs" required placeholder="Option 2" />
+              <input class="poll-opt w-full input-field px-3 py-1.5 text-xs" placeholder="Option 3 (optional)" />
+              <input class="poll-opt w-full input-field px-3 py-1.5 text-xs" placeholder="Option 4 (optional)" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="poll-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+              <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Post Poll</button>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("poll-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("poll-cancel").onclick = () => root.classList.add("hidden");
+      document.getElementById("poll-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const question = document.getElementById("poll-q").value.trim();
+        const options = Array.from(root.querySelectorAll(".poll-opt"))
+          .map((i) => i.value.trim())
+          .filter(Boolean)
+          .map((text) => ({ text, votes: [] }));
+        if (!question || options.length < 2) return;
+        const colRef = mode === "dm"
+          ? collection(db, "dms", state.activeDmId, "messages")
+          : collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages");
+        await addDoc(colRef, {
+          authorId: state.user.uid,
+          text: "",
+          poll: { question, options },
+          reactions: {},
+          createdAt: serverTimestamp()
+        });
+        root.classList.add("hidden");
+      };
+    }
+
+    function openPinnedMessagesModal(mode) {
+      const pinned = state.messages.filter((m) => m.pinned);
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">📌 ${t("pinned_messages")} (${pinned.length})</h3>
+            <button id="pins-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-4 max-h-80 overflow-y-auto space-y-2">
+            ${pinned.length === 0 ? `<div class="text-xs t-3 text-center py-6">No pinned messages in this chat yet.</div>` : pinned.map((m) => {
+              const a = state.usersMap[m.authorId] || { displayName: "User" };
+              return `
+                <div class="p-2.5 rad-sm bg-2 border b-hair space-y-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-semibold t-1">${escapeHtml(a.displayName || a.username)}</span>
+                    <span class="t-3">${formatTime(m.createdAt)}</span>
+                  </div>
+                  <div class="text-xs t-2 break-words">${escapeHtml(m.text || "[Attachment]")}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("pins-close").onclick = () => root.classList.add("hidden");
+    }
+
+    function openAddToGroupDmModal(dm) {
+      if (!dm) return;
+      const root = document.getElementById("modal-root");
+      const candidates = Object.values(state.usersMap).filter((u) =>
+        u.uid !== state.user.uid && !(dm.participants || []).includes(u.uid) && !isUserBlockedByMe(u.uid)
+      );
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">Add Member to Group DM</h3>
+            <button id="agdm-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-3 max-h-72 overflow-y-auto space-y-1">
+            ${candidates.length === 0 ? `<div class="text-xs t-3 text-center py-4">No additional users available.</div>` : candidates.map((u) => `
+              <div class="flex items-center justify-between p-2 rad-sm hover:bg-[var(--bg-hover)]">
+                <div class="flex items-center gap-2 min-w-0">
+                  <img src="${getAvatar(u)}" class="w-7 h-7 rounded-full object-cover" />
+                  <span class="text-xs font-medium t-1 truncate">${escapeHtml(u.displayName || u.username)}</span>
+                </div>
+                <button data-add-gdm="${u.uid}" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Add</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("agdm-close").onclick = () => root.classList.add("hidden");
+      root.querySelectorAll("[data-add-gdm]").forEach((b) => {
+        b.onclick = async () => {
+          const uid = b.dataset.addGdm;
+          const check = canDmUser(state.usersMap[uid]);
+          if (!check.allowed) return showToast(check.reason, "error");
+          await updateDoc(doc(db, "dms", dm.id), { participants: arrayUnion(uid), isGroup: true });
+          root.classList.add("hidden");
+          showToast("Member added to Group DM!", "success");
+        };
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       13. RIGHT SIDEBAR (SERVER MEMBERS, GROUP DM MEMBERS, ACTIVE FRIENDS)
+    ------------------------------------------------------------------------- */
+    function renderRightPanel() {
+      const rp = document.getElementById("right-panel");
+      if (!rp) return;
+
+      if (state.scope === "server") {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        if (!srv) { rp.innerHTML = ""; return; }
+        const memberUids = Array.isArray(srv.members) ? srv.members : [];
+        const members = memberUids.map((uid) => state.usersMap[uid] || { uid, displayName: "Member" });
+        const online = members.filter((u) => getEffectiveStatus(u) !== "offline");
+        const offline = members.filter((u) => getEffectiveStatus(u) === "offline");
+
+        const renderMemberRow = (u) => {
+          const role = getMemberHighestRole(srv, u.uid);
+          return `
+            <div data-rp-uid="${u.uid}" class="flex items-center gap-2.5 px-2 py-1.5 rad-sm hover:bg-[var(--bg-hover)] cursor-pointer">
+              ${renderUserAvatarHtml(u, 30, 8, true, u.uid === state.user.uid)}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium truncate flex items-center gap-1 ${getNameplateClass(u)}" style="${role && !getNameplateClass(u) ? `color:${role.color}` : ""}">
+                  <span>${escapeHtml(u.displayName || u.username)}</span>
+                  ${srv.ownerId === u.uid ? `<span title="Server Owner">👑</span>` : ""}
+                </div>
+                ${u.customStatus ? `<div class="text-[10px] t-3 truncate">${escapeHtml(u.customStatus)}</div>` : ""}
+              </div>
+            </div>
+          `;
+        };
+
+        rp.innerHTML = `
+          <div class="space-y-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3 px-2 mb-1">Online — ${online.length}</div>
+              ${online.map(renderMemberRow).join("")}
+            </div>
+            ${offline.length > 0 ? `
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider t-3 px-2 mb-1">Offline — ${offline.length}</div>
+                <div class="opacity-65">${offline.map(renderMemberRow).join("")}</div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        rp.querySelectorAll("[data-rp-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.rpUid); });
+        return;
+      }
+
+      if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+        const dm = state.dms.find((d) => d.id === state.activeDmId);
+        const meta = getDmDisplayMeta(dm);
+        if (meta.isGroup) {
+          rp.innerHTML = `
+            <div class="space-y-3">
+              <div class="p-2.5 rad-sm bg-2 border b-hair space-y-2">
+                <div class="text-xs font-bold t-1">${escapeHtml(meta.title)}</div>
+                <div class="text-[11px] t-3">${meta.members.length} members</div>
+                <div class="flex gap-1.5">
+                  <button id="rp-gdm-rename" class="btn-ghost border b-hair px-2 py-1 text-[11px]">Rename</button>
+                  <button id="rp-gdm-leave" class="btn-danger px-2 py-1 text-[11px]">Leave</button>
+                </div>
+              </div>
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3 px-1">Members</div>
+              <div class="space-y-1">
+                ${meta.members.map((u) => `
+                  <div data-rp-uid="${u.uid}" class="flex items-center gap-2 px-2 py-1.5 rad-sm hover:bg-[var(--bg-hover)] cursor-pointer">
+                    ${renderUserAvatarHtml(u, 28, 8, true, u.uid === state.user.uid)}
+                    <span class="text-xs t-1 truncate">${escapeHtml(u.displayName || u.username)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          rp.querySelectorAll("[data-rp-uid]").forEach((el) => { el.onclick = () => openUserProfileModal(el.dataset.rpUid); });
+          document.getElementById("rp-gdm-rename").onclick = () => {
+            const name = prompt("New Group DM name:", dm.name || "");
+            if (name !== null) updateDoc(doc(db, "dms", dm.id), { name: name.trim() });
+          };
+          document.getElementById("rp-gdm-leave").onclick = () => openConfirmModal({
+            title: "Leave Group DM",
+            message: "Leave this group conversation?",
+            confirmLabel: "Leave",
+            onConfirm: async () => {
+              await updateDoc(doc(db, "dms", dm.id), { participants: arrayRemove(state.user.uid) });
+              state.activeDmId = null;
+              navigate("home", "friends");
+            }
+          });
+          return;
+        }
+        if (meta.otherUser) {
+          const u = meta.otherUser;
+          const bannerEff = getEquippedCosmetic(u, "effect");
+          rp.innerHTML = `
+            <div class="rad-md overflow-hidden border b-hair bg-2">
+              <div class="h-16 relative" style="background:${escapeHtml(u.bannerColor || "#5865f2")};">
+                ${bannerEff ? `<div class="absolute inset-0 ${bannerEff.cssClass}"></div>` : ""}
+              </div>
+              <div class="p-3 -mt-6 relative space-y-2.5">
+                ${renderUserAvatarHtml(u, 48, 11, true, false)}
+                <div>
+                  <div class="text-sm font-bold t-1 flex items-center gap-1.5">
+                    <span class="${getNameplateClass(u)}">${escapeHtml(u.displayName || u.username)}</span>
+                    ${renderUserFlairBadges(u)}
+                  </div>
+                  <div class="text-[11px] t-3">@${escapeHtml(u.username || "user")}</div>
+                </div>
+                ${u.bio ? `<p class="text-xs t-2 leading-relaxed">${escapeHtml(u.bio)}</p>` : ""}
+                <div class="pt-2 border-t b-hair flex flex-col gap-1.5">
+                  <button id="rp-view-full-prof" class="w-full btn-ghost border b-hair py-1.5 text-xs font-medium">Full Profile</button>
+                  ${!areFriendsWith(u.uid) && !isUserBlockedByMe(u.uid) ? `<button id="rp-add-friend" class="w-full btn-accent py-1.5 text-xs font-semibold">Add Friend</button>` : ""}
+                  <button id="rp-block-toggle" class="w-full btn-ghost border b-hair py-1.5 text-xs text-red-400">${isUserBlockedByMe(u.uid) ? "Unblock User" : "Block User"}</button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById("rp-view-full-prof").onclick = () => openUserProfileModal(u.uid);
+          if (document.getElementById("rp-add-friend")) document.getElementById("rp-add-friend").onclick = () => sendFriendRequestByUid(u.uid);
+          document.getElementById("rp-block-toggle").onclick = () => isUserBlockedByMe(u.uid) ? unblockUserByUid(u.uid) : blockUserByUid(u.uid);
+          return;
+        }
+      }
+
+      // Default Right Panel: Active Now & Daily Check-In
+      const info = getNextDailyRewardInfo(state.profile);
+      const activePeople = Object.values(state.usersMap)
+        .filter((u) => u.uid !== state.user?.uid && !isUserBlockedByMe(u.uid) && getEffectiveStatus(u) !== "offline")
+        .slice(0, 12);
+
+      rp.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-3 rad-md bg-2 border b-hair space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold t-1">🎁 Daily OmniCoins</span>
+              <span class="text-[11px] font-semibold" style="color:#fbbf24;">Day ${info.nextStreak}</span>
+            </div>
+            <p class="text-[11px] t-3">Claim +${info.amount} 🪙 daily check-in reward.</p>
+            <button id="rp-claim-daily" ${info.canClaim ? "" : "disabled"} class="w-full btn-accent py-1.5 text-xs font-semibold">
+              ${info.canClaim ? `Claim +${info.amount} 🪙` : "Claimed Today ✓"}
+            </button>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider t-3 mb-2">Active Now (${activePeople.length})</div>
+            <div class="space-y-1.5">
+              ${activePeople.length === 0 ? `<div class="text-xs t-3">Quiet right now...</div>` : activePeople.map((u) => `
+                <div data-rp-act="${u.uid}" class="p-2 rad-sm bg-2 border b-hair hover:bg-[var(--bg-hover)] cursor-pointer flex items-center gap-2.5">
+                  ${renderUserAvatarHtml(u, 32, 9, true, false)}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold t-1 truncate">${escapeHtml(u.displayName || u.username)}</div>
+                    <div class="text-[10px] t-3 truncate">${escapeHtml(u.activityText ? `${u.activityType} ${u.activityText}` : (u.customStatus || "Online"))}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("rp-claim-daily").onclick = async () => {
+        if (await claimDailyReward()) renderRightPanel();
+      };
+      rp.querySelectorAll("[data-rp-act]").forEach((el) => { el.onclick = () => startOrOpenDmWithUser(el.dataset.rpAct); });
+    }
+
+    /* -------------------------------------------------------------------------
+       14. SERVER DISCOVERY, CREATION, SETTINGS, ROLES & WEBRTC VOICE
+    ------------------------------------------------------------------------- */
+    function renderDiscoverView() {
+      const main = document.getElementById("main-view");
+      if (!main) return;
+      const list = state.publicServers.filter((s) => {
+        if (state.discoverCategory !== "All" && (s.category || "General") !== state.discoverCategory) return false;
+        if (state.discoverSearch) {
+          const q = state.discoverSearch.toLowerCase();
+          return (s.name || "").toLowerCase().includes(q) || (s.description || "").toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      main.innerHTML = `
+        <div class="p-4 border-b b-hair bg-1 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="disc-search" type="text" value="${escapeHtml(state.discoverSearch)}" placeholder="Search public communities..." class="flex-1 min-w-[200px] input-field px-3 py-1.5 text-xs" />
+            <div class="flex gap-1 flex-wrap">
+              ${SERVER_CATEGORIES.map((cat) => `
+                <button data-disc-cat="${cat}" class="px-2.5 py-1 rad-sm text-xs ${state.discoverCategory === cat ? "btn-accent font-semibold" : "btn-ghost border b-hair"}">${cat}</button>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 content-start">
+          ${list.length === 0 ? `<div class="col-span-full text-center text-xs t-3 py-10">No public servers match your filter.</div>` : list.map((s) => {
+            const joined = (s.members || []).includes(state.user.uid);
+            return `
+              <div class="bg-1 border b-hair rad-md p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rad-md bg-3 flex items-center justify-center font-bold text-sm t-1 overflow-hidden shrink-0">
+                      ${s.iconUrl ? `<img src="${escapeHtml(s.iconUrl)}" class="w-full h-full object-cover" />` : escapeHtml((s.name || "S").slice(0, 2).toUpperCase())}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-sm font-bold t-1 truncate">${escapeHtml(s.name)}</div>
+                      <div class="text-[11px] t-3">${(s.members || []).length} members · ${escapeHtml(s.category || "General")}</div>
+                    </div>
+                  </div>
+                  <p class="text-xs t-2 line-clamp-2">${escapeHtml(s.description || "Welcome to our OmniHub community!")}</p>
+                </div>
+                <button data-join-pub="${s.id}" class="w-full ${joined ? "btn-ghost border b-hair" : "btn-accent"} py-1.5 text-xs font-semibold">
+                  ${joined ? "Open Server" : "Join Server"}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.getElementById("disc-search").oninput = (e) => { state.discoverSearch = e.target.value; renderDiscoverView(); };
+      main.querySelectorAll("[data-disc-cat]").forEach((b) => { b.onclick = () => { state.discoverCategory = b.dataset.discCat; renderDiscoverView(); }; });
+      main.querySelectorAll("[data-join-pub]").forEach((b) => {
+        b.onclick = async () => {
+          const sid = b.dataset.joinPub;
+          const srv = state.publicServers.find((x) => x.id === sid);
+          if (!srv) return;
+          if (!(srv.members || []).includes(state.user.uid)) {
+            await updateDoc(doc(db, "servers", sid), { members: arrayUnion(state.user.uid) });
+            showToast(`Joined ${srv.name}!`, "success");
+          }
+          openServer(sid);
+        };
+      });
+    }
+
+    async function joinServerByCode(code) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return;
+      const snap = await getDocs(query(collection(db, "servers"), where("inviteCode", "==", clean)));
+      if (snap.empty) return showToast("Invalid invite code.", "error");
+      const d = snap.docs[0];
+      await updateDoc(doc(db, "servers", d.id), { members: arrayUnion(state.user.uid) });
+      showToast(`Joined ${d.data().name}!`, "success");
+      openServer(d.id);
+    }
+
+    function openServerCreateOrJoinModal() {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">Create or Join a Server</h3>
+            <button id="srv-cj-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-4 space-y-5">
+            <form id="create-srv-form" class="space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider t-3">Create New Server</div>
+              <input id="new-srv-name" type="text" required maxlength="40" placeholder="Server Name (e.g., Night Owls)" class="w-full input-field px-3 py-2 text-xs" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="new-srv-cat" class="input-field px-2.5 py-2 text-xs">
+                  ${SERVER_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}">${c}</option>`).join("")}
+                </select>
+                <label class="flex items-center gap-2 text-xs t-2 px-2">
+                  <input id="new-srv-pub" type="checkbox" checked class="accent-[var(--accent)]" />
+                  <span>Publicly Discoverable</span>
+                </label>
+              </div>
+              <button type="submit" class="w-full btn-accent py-2 text-xs font-semibold">${t("create_server")}</button>
+            </form>
+
+            <div class="border-t b-hair pt-4">
+              <form id="join-srv-form" class="space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider t-3">Join with Invite Code</div>
+                <div class="flex gap-2">
+                  <input id="join-srv-code" type="text" required placeholder="e.g. A7K9P2" class="flex-1 input-field px-3 py-2 text-xs uppercase" />
+                  <button type="submit" class="btn-ghost border b-strong px-4 py-2 text-xs font-semibold">Join</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("srv-cj-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("create-srv-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("new-srv-name").value.trim();
+        if (!name) return;
+        const ref = await addDoc(collection(db, "servers"), {
+          name,
+          category: document.getElementById("new-srv-cat").value,
+          isPublic: document.getElementById("new-srv-pub").checked,
+          ownerId: state.user.uid,
+          members: [state.user.uid],
+          inviteCode: genInviteCode(),
+          boostCount: 0,
+          roles: [{ id: "mod", name: "Moderator", color: "#23a55a", manageChannels: true, manageMessages: true }],
+          memberRoles: {},
+          voiceStates: {},
+          createdAt: serverTimestamp()
+        });
+        await addDoc(collection(db, "servers", ref.id, "channels"), { name: "general", type: "text", order: 0, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "servers", ref.id, "channels"), { name: "Lounge", type: "voice", order: 1, createdAt: serverTimestamp() });
+        root.classList.add("hidden");
+        trackUserAction("serversCreated");
+        openServer(ref.id);
+      };
+      document.getElementById("join-srv-form").onsubmit = async (e) => {
+        e.preventDefault();
+        root.classList.add("hidden");
+        await joinServerByCode(document.getElementById("join-srv-code").value);
+      };
+    }
+
+    function openInviteModal(srv) {
+      const root = document.getElementById("modal-root");
+      const link = `${location.origin}${location.pathname}#invite-${srv.inviteCode}`;
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">Invite to ${escapeHtml(srv.name)}</h3>
+            <button id="inv-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-4 space-y-3">
+            <div>
+              <div class="text-[11px] t-3 mb-1">Invite Code</div>
+              <div class="flex gap-2">
+                <input readonly value="${escapeHtml(srv.inviteCode || "")}" class="flex-1 input-field px-3 py-1.5 text-xs font-mono font-bold" />
+                <button id="inv-copy-code" class="btn-accent px-3 py-1.5 text-xs font-semibold">Copy</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[11px] t-3 mb-1">Direct Invite Link</div>
+              <div class="flex gap-2">
+                <input readonly value="${escapeHtml(link)}" class="flex-1 input-field px-3 py-1.5 text-xs" />
+                <button id="inv-copy-link" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("inv-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("inv-copy-code").onclick = () => copyText(srv.inviteCode || "");
+      document.getElementById("inv-copy-link").onclick = () => copyText(link);
+    }
+
+    function openChannelModal(srv, type = "text", existing = null) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">${existing ? "Edit" : "Create"} ${type === "voice" ? "Voice" : "Text"} Channel</h3>
+            <button id="chm-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="chm-form" class="p-4 space-y-3">
+            <div>
+              <label class="block text-xs font-medium t-2 mb-1">Channel Name</label>
+              <input id="chm-name" type="text" required value="${escapeHtml(existing?.name || "")}" placeholder="${type === "voice" ? "Gaming Voice" : "announcements"}" class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+            ${type === "text" ? `
+              <div>
+                <label class="block text-xs font-medium t-2 mb-1">Topic (Optional)</label>
+                <input id="chm-topic" type="text" value="${escapeHtml(existing?.topic || "")}" placeholder="Channel description..." class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+            ` : ""}
+            <div class="flex items-center justify-between pt-2">
+              ${existing ? `<button type="button" id="chm-del" class="btn-danger px-3 py-1.5 text-xs font-semibold">Delete</button>` : `<span></span>`}
+              <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save</button>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("chm-close").onclick = () => root.classList.add("hidden");
+      if (existing) {
+        document.getElementById("chm-del").onclick = async () => {
+          await deleteDoc(doc(db, "servers", srv.id, "channels", existing.id));
+          root.classList.add("hidden");
+        };
+      }
+      document.getElementById("chm-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById("chm-name").value.trim();
+        const name = type === "text" ? rawName.toLowerCase().replace(/\s+/g, "-") : rawName;
+        const topic = document.getElementById("chm-topic")?.value.trim() || "";
+        if (!name) return;
+        if (existing) {
+          await updateDoc(doc(db, "servers", srv.id, "channels", existing.id), { name, topic });
+        } else {
+          await addDoc(collection(db, "servers", srv.id, "channels"), {
+            name, type, topic, order: state.channels.length, createdAt: serverTimestamp()
+          });
+        }
+        root.classList.add("hidden");
+      };
+    }
+
+    async function boostServer(srv) {
+      if (!isUserVip(state.profile)) {
+        return showToast("Server Boosting is a VIP perk! Unlock VIP in the Shop.", "info");
+      }
+      await updateDoc(doc(db, "servers", srv.id), { boostCount: increment(1) });
+      showToast(`🚀 Boosted ${srv.name}!`, "success");
+      trackUserAction("serversBoosted");
+    }
+
+    function openServerSettingsModal(srv) {
+      const isOwner = srv.ownerId === state.user.uid || state.isAdmin;
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">${escapeHtml(srv.name)} — Settings</h3>
+            <button id="srvs-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-4 space-y-4">
+            ${isOwner ? `
+              <form id="srvs-form" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium t-2 mb-1">Server Name</label>
+                  <input id="srvs-name" type="text" value="${escapeHtml(srv.name || "")}" class="w-full input-field px-3 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium t-2 mb-1">Description</label>
+                  <textarea id="srvs-desc" rows="2" class="w-full input-field px-3 py-1.5 text-xs resize-none">${escapeHtml(srv.description || "")}</textarea>
+                </div>
+                <label class="flex items-center gap-2 text-xs t-2">
+                  <input id="srvs-pub" type="checkbox" ${srv.isPublic ? "checked" : ""} class="accent-[var(--accent)]" />
+                  <span>Listed in Public Server Discovery</span>
+                </label>
+                <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">${t("save_changes")}</button>
+              </form>
+            ` : `<p class="text-xs t-3">You are a member of ${escapeHtml(srv.name)}.</p>`}
+            <div class="pt-3 border-t b-hair flex justify-between items-center">
+              <button id="srvs-leave" class="btn-danger px-3 py-1.5 text-xs font-semibold">${srv.ownerId === state.user.uid ? "Delete Server" : "Leave Server"}</button>
+              <button id="srvs-done" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("srvs-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("srvs-done").onclick = () => root.classList.add("hidden");
+      if (isOwner) {
+        document.getElementById("srvs-form").onsubmit = async (e) => {
+          e.preventDefault();
+          await updateDoc(doc(db, "servers", srv.id), {
+            name: document.getElementById("srvs-name").value.trim() || srv.name,
+            description: document.getElementById("srvs-desc").value.trim(),
+            isPublic: document.getElementById("srvs-pub").checked
+          });
+          root.classList.add("hidden");
+          showToast("Server updated!", "success");
+        };
+      }
+      document.getElementById("srvs-leave").onclick = () => openConfirmModal({
+        title: srv.ownerId === state.user.uid ? "Delete Server" : "Leave Server",
+        message: "Are you sure you want to proceed?",
+        confirmLabel: "Confirm",
+        onConfirm: async () => {
+          root.classList.add("hidden");
+          if (srv.ownerId === state.user.uid) await deleteDoc(doc(db, "servers", srv.id));
+          else await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(state.user.uid) });
+          navigate("home", "friends");
+        }
+      });
+    }
+
+    /* ---------- WebRTC Voice Channel & Soundboard Dock ---------- */
+    async function joinVoiceChannel(serverId, channelId) {
+      if (state.activeVoice?.serverId === serverId && state.activeVoice?.channelId === channelId) return;
+      await leaveVoiceChannel(true);
+      try {
+        let stream = null;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
+        state.localStream = stream;
+        state.activeVoice = { serverId, channelId, muted: !stream, deafened: false, screen: false };
+        await updateDoc(doc(db, "servers", serverId), {
+          [`voiceStates.${state.user.uid}`]: {
+            channelId, muted: !stream, deafened: false, screen: false, speaking: false, joinedAt: Date.now()
+          }
+        });
+        renderVoiceDock();
+        renderSidebar();
+        showToast("Connected to voice channel", "success");
+      } catch (err) {
+        showToast("Voice connection failed: " + err.message, "error");
+      }
+    }
+
+    async function leaveVoiceChannel(silent = false) {
+      if (!state.activeVoice) return;
+      const { serverId } = state.activeVoice;
+      if (state.localStream) { state.localStream.getTracks().forEach((tr) => tr.stop()); state.localStream = null; }
+      state.activeVoice = null;
+      await updateDoc(doc(db, "servers", serverId), {
+        [`voiceStates.${state.user.uid}`]: null
+      }).catch(() => {});
+      renderVoiceDock();
+      renderSidebar();
+      if (!silent) showToast("Disconnected from voice");
+    }
+
+    function renderVoiceDock() {
+      const dock = document.getElementById("voice-dock");
+      if (!dock) return;
+      if (!state.activeVoice) {
+        dock.classList.add("hidden");
+        dock.innerHTML = "";
+        return;
+      }
+      const srv = state.servers.find((s) => s.id === state.activeVoice.serverId);
+      const ch = state.channels.find((c) => c.id === state.activeVoice.channelId);
+      dock.classList.remove("hidden");
+      dock.innerHTML = `
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-emerald-400">Voice Connected</div>
+            <div class="text-[10px] t-3 truncate">${escapeHtml(ch?.name || "Voice")} · ${escapeHtml(srv?.name || "")}</div>
+          </div>
+          <button id="vc-disconnect" class="btn-danger px-2 py-1 text-[10px] font-semibold">Disconnect</button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="vc-mute-btn" class="flex-1 btn-ghost border b-hair py-1 text-[11px]">${state.activeVoice.muted ? "🔇 Unmute" : "🎙️ Mute"}</button>
+          <button id="vc-deaf-btn" class="flex-1 btn-ghost border b-hair py-1 text-[11px]">${state.activeVoice.deafened ? "🔕 Undeafen" : "🎧 Deafen"}</button>
+          <button id="vc-sb-btn" class="btn-ghost border b-hair px-2 py-1 text-[11px]" title="Soundboard">🎛️</button>
+        </div>
+        <div id="vc-soundboard" class="hidden grid grid-cols-3 gap-1 mt-1.5 pt-1.5 border-t b-hair">
+          ${SOUNDBOARD_CLIPS.map((c) => `<button data-sb-clip="${c.id}" class="btn-ghost border b-hair py-1 text-[10px]">${c.icon} ${c.label}</button>`).join("")}
+        </div>
+      `;
+      document.getElementById("vc-disconnect").onclick = () => leaveVoiceChannel(false);
+      document.getElementById("vc-mute-btn").onclick = async () => {
+        state.activeVoice.muted = !state.activeVoice.muted;
+        if (state.localStream) state.localStream.getAudioTracks().forEach((tr) => { tr.enabled = !state.activeVoice.muted; });
+        await updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+          [`voiceStates.${state.user.uid}.muted`]: state.activeVoice.muted
+        }).catch(() => {});
+        renderVoiceDock();
+      };
+      document.getElementById("vc-deaf-btn").onclick = async () => {
+        state.activeVoice.deafened = !state.activeVoice.deafened;
+        await updateDoc(doc(db, "servers", state.activeVoice.serverId), {
+          [`voiceStates.${state.user.uid}.deafened`]: state.activeVoice.deafened
+        }).catch(() => {});
+        renderVoiceDock();
+      };
+      document.getElementById("vc-sb-btn").onclick = () => document.getElementById("vc-soundboard").classList.toggle("hidden");
+      dock.querySelectorAll("[data-sb-clip]").forEach((b) => { b.onclick = () => playSoundboardClip(b.dataset.sbClip); });
+    }
+
+    /* -------------------------------------------------------------------------
+       15. SOCIAL FEED & WATCH HUB
+    ------------------------------------------------------------------------- */
+    function renderFeedView() {
+      const main = document.getElementById("main-view");
+      if (!main) return;
+      if (state.unsubs.posts) { state.unsubs.posts(); delete state.unsubs.posts; }
+      main.innerHTML = `<div id="feed-list" class="flex-1 overflow-y-auto p-4 space-y-3 max-w-2xl mx-auto w-full"></div>`;
+      state.unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(50)), (snap) => {
+        state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const box = document.getElementById("feed-list");
+        if (!box) return;
+        const visible = state.posts.filter((p) => !isUserBlockedByMe(p.authorId));
+        box.innerHTML = visible.length === 0
+          ? `<div class="text-center text-xs t-3 py-10">No posts yet. Share an update!</div>`
+          : visible.map((p) => {
+              const author = state.usersMap[p.authorId] || { uid: p.authorId, displayName: "User" };
+              const likes = Array.isArray(p.likes) ? p.likes : [];
+              const liked = likes.includes(state.user.uid);
+              return `
+                <article class="bg-1 border b-hair rad-md p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      ${renderUserAvatarHtml(author, 36, 9, false, p.authorId === state.user.uid)}
+                      <div>
+                        <div class="text-xs font-semibold t-1 flex items-center gap-1.5">
+                          <span>${escapeHtml(author.displayName || author.username)}</span>
+                          ${renderUserFlairBadges(author)}
+                        </div>
+                        <div class="text-[10px] t-3">${formatTime(p.createdAt)}</div>
+                      </div>
+                    </div>
+                    ${(p.authorId === state.user.uid || state.isAdmin) ? `<button data-del-post="${p.id}" class="btn-ghost p-1 text-xs text-red-400">🗑️</button>` : ""}
+                  </div>
+                  ${p.text ? `<div class="text-sm t-1 leading-relaxed">${renderMarkdown(p.text)}</div>` : ""}
+                  ${p.mediaUrl ? (p.mediaType === "video"
+                    ? `<video src="${escapeHtml(p.mediaUrl)}" controls class="w-full max-h-80 rad-md bg-0"></video>`
+                    : `<img src="${escapeHtml(p.mediaUrl)}" class="w-full max-h-80 rad-md object-cover" />`) : ""}
+                  <div class="flex items-center gap-3 pt-1 border-t b-hair text-xs">
+                    <button data-like-post="${p.id}" class="btn-ghost px-2.5 py-1 ${liked ? "text-rose-400 font-semibold" : "t-2"}">${liked ? "❤️" : "🤍"} ${likes.length}</button>
+                    <button data-dm-author="${p.authorId}" class="btn-ghost px-2.5 py-1 t-2">💬 Message</button>
+                  </div>
+                </article>
+              `;
+            }).join("");
+
+        box.querySelectorAll("[data-like-post]").forEach((b) => {
+          b.onclick = async () => {
+            const post = state.posts.find((x) => x.id === b.dataset.likePost);
+            if (!post) return;
+            const has = (post.likes || []).includes(state.user.uid);
+            await updateDoc(doc(db, "posts", post.id), { likes: has ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) });
+          };
+        });
+        box.querySelectorAll("[data-del-post]").forEach((b) => {
+          b.onclick = () => deleteDoc(doc(db, "posts", b.dataset.delPost));
+        });
+        box.querySelectorAll("[data-dm-author]").forEach((b) => {
+          b.onclick = () => startOrOpenDmWithUser(b.dataset.dmAuthor);
+        });
+      });
+    }
+
+    function openCreatePostModal() {
+      const root = document.getElementById("modal-root");
+      let media = null;
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">${t("create_post")}</h3>
+            <button id="cp-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="cp-form" class="p-4 space-y-3">
+            <textarea id="cp-text" rows="4" placeholder="What's on your mind?" class="w-full input-field p-3 text-xs resize-none"></textarea>
+            <div class="flex items-center justify-between">
+              <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">
+                Attach Media
+                <input id="cp-file" type="file" accept="image/*,video/*" class="hidden" />
+              </label>
+              <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Publish</button>
+            </div>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("cp-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("cp-file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        showToast("Uploading media...");
+        media = await uploadMedia(f);
+        showToast("Media attached!", "success");
+      };
+      document.getElementById("cp-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const text = document.getElementById("cp-text").value.trim();
+        if (!text && !media) return;
+        await addDoc(collection(db, "posts"), {
+          authorId: state.user.uid, text,
+          mediaUrl: media?.url || "", mediaType: media?.mediaType || "",
+          likes: [], createdAt: serverTimestamp()
+        });
+        root.classList.add("hidden");
+        trackUserAction("postsCreated");
+      };
+    }
+
+    function renderWatchView() {
+      const main = document.getElementById("main-view");
+      if (!main) return;
+      if (state.unsubs.videos) { state.unsubs.videos(); delete state.unsubs.videos; }
+      main.innerHTML = `<div id="watch-container" class="flex-1 overflow-y-auto p-4"></div>`;
+      state.unsubs.videos = onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(60)), (snap) => {
+        state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const box = document.getElementById("watch-container");
+        if (!box) return;
+        const activeVid = state.activeVideoId ? state.videos.find((v) => v.id === state.activeVideoId) : null;
+        if (activeVid && canViewVideo(activeVid, true)) {
+          const ytId = getYoutubeId(activeVid.videoUrl || "");
+          const author = state.usersMap[activeVid.authorId] || { displayName: "Creator" };
+          box.innerHTML = `
+            <div class="max-w-4xl mx-auto space-y-3">
+              <button id="watch-back" class="btn-ghost border b-hair px-3 py-1 text-xs">← Back to Videos</button>
+              <div class="aspect-video w-full bg-0 rad-md overflow-hidden border b-hair">
+                ${ytId
+                  ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe>`
+                  : `<video src="${escapeHtml(activeVid.videoUrl)}" controls autoplay class="w-full h-full"></video>`}
+              </div>
+              <h2 class="text-base font-bold t-1">${escapeHtml(activeVid.title)}</h2>
+              <div class="flex items-center justify-between text-xs t-3">
+                <span>By ${escapeHtml(author.displayName || author.username)} · ${activeVid.views || 0} views</span>
+                <button id="watch-copy-link" class="btn-ghost border b-hair px-2.5 py-1">Share Link</button>
+              </div>
+              ${activeVid.description ? `<p class="text-xs t-2 bg-1 p-3 rad-sm border b-hair">${escapeHtml(activeVid.description)}</p>` : ""}
+            </div>
+          `;
+          document.getElementById("watch-back").onclick = () => { state.activeVideoId = null; renderWatchView(); };
+          document.getElementById("watch-copy-link").onclick = () => copyText(`${location.origin}${location.pathname}#video-${activeVid.id}`);
+          return;
+        }
+
+        const list = state.videos.filter((v) => canViewVideo(v, false) && !isUserBlockedByMe(v.authorId));
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${list.length === 0 ? `<div class="col-span-full text-center text-xs t-3 py-10">No videos published yet.</div>` : list.map((v) => {
+              const author = state.usersMap[v.authorId] || { displayName: "Creator" };
+              return `
+                <div data-open-vid="${v.id}" class="bg-1 border b-hair rad-md overflow-hidden cursor-pointer hover:border-[var(--border-strong)]">
+                  <div class="aspect-video bg-0 flex items-center justify-center overflow-hidden">
+                    ${v.thumbnailUrl ? `<img src="${escapeHtml(v.thumbnailUrl)}" class="w-full h-full object-cover" />` : `<span class="text-2xl">🎬</span>`}
+                  </div>
+                  <div class="p-3 space-y-1">
+                    <div class="text-xs font-bold t-1 truncate">${escapeHtml(v.title)}</div>
+                    <div class="text-[11px] t-3 truncate">${escapeHtml(author.displayName || author.username)} · ${v.views || 0} views</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        box.querySelectorAll("[data-open-vid]").forEach((el) => {
+          el.onclick = async () => {
+            state.activeVideoId = el.dataset.openVid;
+            await updateDoc(doc(db, "videos", state.activeVideoId), { views: increment(1) }).catch(() => {});
+            trackUserAction("videosWatched");
+            renderWatchView();
+          };
+        });
+      });
+    }
+
+    function openUploadVideoModal() {
+      const root = document.getElementById("modal-root");
+      let uploaded = null;
+      root.innerHTML = `
+        <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">${t("upload_video")}</h3>
+            <button id="uv-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <form id="uv-form" class="p-4 space-y-3">
+            <input id="uv-title" type="text" required placeholder="Video Title" class="w-full input-field px-3 py-2 text-xs" />
+            <input id="uv-url" type="url" placeholder="YouTube URL or upload file below..." class="w-full input-field px-3 py-2 text-xs" />
+            <label class="block btn-ghost border b-hair px-3 py-2 text-xs text-center cursor-pointer">
+              Upload Video File (Cloudinary)
+              <input id="uv-file" type="file" accept="video/*" class="hidden" />
+            </label>
+            <textarea id="uv-desc" rows="2" placeholder="Description..." class="w-full input-field p-2.5 text-xs resize-none"></textarea>
+            <button type="submit" class="w-full btn-accent py-2 text-xs font-semibold">Publish Video</button>
+          </form>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("uv-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("uv-file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        showToast("Uploading video...");
+        uploaded = await uploadMedia(f);
+        document.getElementById("uv-url").value = uploaded.url;
+        showToast("Video uploaded!", "success");
+      };
+      document.getElementById("uv-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("uv-url").value.trim();
+        if (!url) return showToast("Provide a video URL or file.", "error");
+        const ytId = getYoutubeId(url);
+        await addDoc(collection(db, "videos"), {
+          authorId: state.user.uid,
+          title: document.getElementById("uv-title").value.trim(),
+          videoUrl: url,
+          thumbnailUrl: uploaded?.thumbnailUrl || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : ""),
+          description: document.getElementById("uv-desc").value.trim(),
+          visibility: "public",
+          views: 0,
+          createdAt: serverTimestamp()
+        });
+        root.classList.add("hidden");
+        trackUserAction("videosCreated");
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       16. SETTINGS MODAL (PROFILE, APPEARANCE, PRIVACY & SAFETY, NOTIFICATIONS)
+    ------------------------------------------------------------------------- */
+    function openSettingsModal(initialTab = "profile") {
+      const root = document.getElementById("modal-root");
+      let tab = initialTab;
+      const p = state.profile || {};
+
+      const render = () => {
+        const osCtx = detectOSContext();
+        const blockedIds = Array.isArray(p.blockedUsers) ? p.blockedUsers : [];
+        root.innerHTML = `
+          <div class="w-full max-w-2xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col sm:flex-row max-h-[88vh]">
+            <div class="w-full sm:w-44 bg-0 border-b sm:border-b-0 sm:border-r b-hair p-3 flex sm:flex-col gap-1 shrink-0 overflow-x-auto">
+              ${[
+                { id: "profile", label: t("profile") },
+                { id: "privacy", label: t("privacy") },
+                { id: "appearance", label: t("appearance") },
+                { id: "notifications", label: "Notifications" }
+              ].map((item) => `
+                <button data-set-tab="${item.id}" class="px-3 py-1.5 rad-sm text-xs text-left whitespace-nowrap ${tab === item.id ? "bg-3 t-1 font-semibold" : "btn-ghost"}">${item.label}</button>
+              `).join("")}
+              <div class="sm:mt-auto pt-2">
+                <button id="set-logout" class="w-full btn-danger px-3 py-1.5 text-xs font-semibold">${t("sign_out")}</button>
+              </div>
+            </div>
+
+            <div class="flex-1 p-5 overflow-y-auto space-y-4">
+              <div class="flex items-center justify-between border-b b-hair pb-2.5">
+                <h3 class="text-sm font-bold t-1 capitalize">${tab === "privacy" ? t("privacy") : tab}</h3>
+                <button id="set-close" class="btn-ghost p-1">✕</button>
+              </div>
+
+              ${tab === "profile" ? `
+                <form id="set-prof-form" class="space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium t-2 mb-1">${t("display_name")}</label>
+                      <input id="set-dn" type="text" value="${escapeHtml(p.displayName || "")}" class="w-full input-field px-3 py-1.5 text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium t-2 mb-1">${t("username")}</label>
+                      <input id="set-un" type="text" value="${escapeHtml(p.username || "")}" class="w-full input-field px-3 py-1.5 text-xs" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium t-2 mb-1">Bio</label>
+                    <textarea id="set-bio" rows="3" class="w-full input-field p-2.5 text-xs resize-none">${escapeHtml(p.bio || "")}</textarea>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium t-2 mb-1">Avatar URL</label>
+                      <input id="set-av" type="url" value="${escapeHtml(p.avatarUrl || "")}" class="w-full input-field px-3 py-1.5 text-xs" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium t-2 mb-1">Banner Color</label>
+                      <input id="set-bc" type="color" value="${escapeHtml(p.bannerColor || "#5865f2")}" class="w-full h-8 input-field px-1" />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">${t("save_changes")}</button>
+                </form>
+              ` : ""}
+
+              ${tab === "privacy" ? `
+                <div class="space-y-3">
+                  <div class="p-3 rad-sm bg-2 border b-hair flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-semibold t-1">Require Friends to DM Me</div>
+                      <div class="text-[11px] t-3">Default is OFF (anyone on OmniHub can start a Direct Message with you). Turn ON to only allow DMs from accepted friends.</div>
+                    </div>
+                    <input id="priv-req-friends" type="checkbox" ${p.requireFriendsForDm === true ? "checked" : ""} class="w-4 h-4 accent-[var(--accent)] shrink-0" />
+                  </div>
+
+                  <div class="p-3 rad-sm bg-2 border b-hair flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-semibold t-1">Allow Incoming Friend Requests</div>
+                      <div class="text-[11px] t-3">Allow other OmniHub users to send you friend requests.</div>
+                    </div>
+                    <input id="priv-allow-fr" type="checkbox" ${p.allowFriendRequests !== false ? "checked" : ""} class="w-4 h-4 accent-[var(--accent)] shrink-0" />
+                  </div>
+
+                  <div class="p-3 rad-sm bg-2 border b-hair flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-semibold t-1">Show Current Activity Status</div>
+                      <div class="text-[11px] t-3">Display your Playing / Listening / Watching status on your profile.</div>
+                    </div>
+                    <input id="priv-show-act" type="checkbox" ${p.showActivity !== false ? "checked" : ""} class="w-4 h-4 accent-[var(--accent)] shrink-0" />
+                  </div>
+
+                  <button id="priv-save-btn" class="btn-accent px-4 py-1.5 text-xs font-semibold">${t("save_changes")}</button>
+
+                  <div class="pt-3 border-t b-hair space-y-2">
+                    <div class="text-xs font-bold t-1">Blocked Users (${blockedIds.length})</div>
+                    ${blockedIds.length === 0 ? `<div class="text-xs t-3">No blocked users.</div>` : blockedIds.map((uid) => {
+                      const bu = state.usersMap[uid] || { uid, displayName: "User" };
+                      return `
+                        <div class="flex items-center justify-between p-2 rad-sm bg-2 border b-hair text-xs">
+                          <span class="t-1 font-medium">${escapeHtml(bu.displayName || bu.username)}</span>
+                          <button data-set-unblock="${uid}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Unblock</button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              ` : ""}
+
+              ${tab === "appearance" ? `
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-medium t-2 mb-1.5">${t("theme")}</label>
+                    <div class="grid grid-cols-5 gap-2">
+                      ${THEMES.map((th) => `<button data-set-th="${th.id}" class="p-2 rad-sm border text-[11px] ${(localStorage.getItem("omnihub_theme") || "obsidian") === th.id ? "b-strong bg-3 font-semibold" : "b-hair bg-2"}">${th.name.split(" ")[0]}</button>`).join("")}
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium t-2 mb-1.5">${t("accent_color")}</label>
+                    <div class="flex gap-2 flex-wrap">
+                      ${ACCENT_PRESETS.map((c) => `<button data-set-ac="${c}" class="w-7 h-7 rounded-full border-2 border-white/20" style="background:${c}"></button>`).join("")}
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium t-2 mb-1">${t("language")}</label>
+                    <select id="set-lang" class="input-field px-3 py-1.5 text-xs">
+                      <option value="en" ${currentLang === "en" ? "selected" : ""}>English</option>
+                      <option value="zh-TW" ${currentLang === "zh-TW" ? "selected" : ""}>繁體中文</option>
+                      <option value="zh-CN" ${currentLang === "zh-CN" ? "selected" : ""}>简体中文</option>
+                      <option value="ja" ${currentLang === "ja" ? "selected" : ""}>日本語</option>
+                      <option value="ko" ${currentLang === "ko" ? "selected" : ""}>한국어</option>
+                      <option value="es" ${currentLang === "es" ? "selected" : ""}>Español</option>
+                    </select>
+                  </div>
+                </div>
+              ` : ""}
+
+              ${tab === "notifications" ? `
+                <div class="space-y-3 text-xs">
+                  <div class="p-2.5 rad-sm bg-2 border b-hair flex items-center justify-between">
+                    <span>Detected Platform: <strong>${escapeHtml(osCtx.osName)}</strong> · Permission: <strong>${escapeHtml(osCtx.permission)}</strong></span>
+                    <button id="notif-req-perm" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Enable OS Alerts</button>
+                  </div>
+                  ${[
+                    { k: "dms", label: "Direct Messages" },
+                    { k: "mentions", label: "@Mentions" },
+                    { k: "serverMessages", label: "Server Channel Messages" },
+                    { k: "friendRequests", label: "Friend Requests" },
+                    { k: "notifyInApp", label: "In-App Toast Banners" },
+                    { k: "chime", label: "Notification Chime Sound" },
+                    { k: "respectDnd", label: "Mute Alerts in Do Not Disturb" }
+                  ].map((opt) => `
+                    <label class="flex items-center justify-between p-2 rad-sm bg-2 border b-hair">
+                      <span class="t-1">${opt.label}</span>
+                      <input type="checkbox" data-npref="${opt.k}" ${state.notifPrefs[opt.k] ? "checked" : ""} class="accent-[var(--accent)]" />
+                    </label>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("set-close").onclick = () => root.classList.add("hidden");
+        document.getElementById("set-logout").onclick = () => { root.classList.add("hidden"); signOut(auth); };
+        root.querySelectorAll("[data-set-tab]").forEach((b) => { b.onclick = () => { tab = b.dataset.setTab; render(); }; });
+
+        if (tab === "profile") {
+          document.getElementById("set-prof-form").onsubmit = async (e) => {
+            e.preventDefault();
+            await updateDoc(doc(db, "users", state.user.uid), {
+              displayName: document.getElementById("set-dn").value.trim() || p.displayName,
+              username: document.getElementById("set-un").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "") || p.username,
+              bio: document.getElementById("set-bio").value.trim(),
+              avatarUrl: document.getElementById("set-av").value.trim(),
+              bannerColor: document.getElementById("set-bc").value
+            });
+            showToast("Profile saved!", "success");
+          };
+        }
+        if (tab === "privacy") {
+          document.getElementById("priv-save-btn").onclick = async () => {
+            await updateDoc(doc(db, "users", state.user.uid), {
+              requireFriendsForDm: document.getElementById("priv-req-friends").checked,
+              allowFriendRequests: document.getElementById("priv-allow-fr").checked,
+              showActivity: document.getElementById("priv-show-act").checked
+            });
+            showToast("Privacy & Safety settings saved!", "success");
+          };
+          root.querySelectorAll("[data-set-unblock]").forEach((b) => {
+            b.onclick = async () => { await unblockUserByUid(b.dataset.setUnblock); render(); };
+          });
+        }
+        if (tab === "appearance") {
+          root.querySelectorAll("[data-set-th]").forEach((b) => {
+            b.onclick = () => { localStorage.setItem("omnihub_theme", b.dataset.setTh); applyPreferences(); render(); };
+          });
+          root.querySelectorAll("[data-set-ac]").forEach((b) => {
+            b.onclick = () => { localStorage.setItem("omnihub_accent", b.dataset.setAc); applyPreferences(); };
+          });
+          document.getElementById("set-lang").onchange = (e) => {
+            currentLang = e.target.value; localStorage.setItem("omnihub_lang", currentLang); applyTranslations();
+          };
+        }
+        if (tab === "notifications") {
+          document.getElementById("notif-req-perm").onclick = async () => {
+            const res = await ensureNotificationPermission();
+            showToast(`Notification permission: ${res}`, "info");
+            render();
+          };
+          root.querySelectorAll("[data-npref]").forEach((cb) => {
+            cb.onchange = () => {
+              state.notifPrefs[cb.dataset.npref] = cb.checked;
+              persistNotifStateLocally();
+              swPostMessage({ type: "SET_PREFS", prefs: state.notifPrefs });
+            };
+          });
+        }
+      };
+
+      root.classList.remove("hidden");
+      root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+      render();
+    }
+
+    /* -------------------------------------------------------------------------
+       17. USER PROFILE MODAL, COSMETICS & VIP SHOP, NOTIFICATIONS, QUICK SWITCHER & ADMIN
+    ------------------------------------------------------------------------- */
+    function openUserProfileModal(uid) {
+      const u = uid === state.user?.uid ? state.profile : state.usersMap[uid];
+      if (!u) return;
+      const root = document.getElementById("modal-root");
+      const isMe = u.uid === state.user?.uid;
+      const eff = getEffectiveStatus(u, isMe);
+      const bannerEff = getEquippedCosmetic(u, "effect");
+      const cardTheme = getEquippedCosmetic(u, "card");
+
+      root.innerHTML = `
+        <div class="w-full max-w-md rad-lg shadow-2xl overflow-hidden border" style="background:${cardTheme?.bg || "var(--bg-1)"};border-color:${cardTheme?.border || "var(--border-strong)"};">
+          <div class="h-24 relative" style="background:${escapeHtml(u.bannerColor || "#5865f2")};">
+            ${bannerEff ? `<div class="absolute inset-0 ${bannerEff.cssClass}"></div>` : ""}
+            <button id="up-close" class="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rad-sm text-xs">✕</button>
+          </div>
+          <div class="p-4 -mt-9 relative space-y-3">
+            <div class="flex items-end justify-between">
+              ${renderUserAvatarHtml(u, 64, 13, true, isMe)}
+              ${!isMe ? `
+                <div class="flex items-center gap-1.5">
+                  <button id="up-dm" class="btn-accent px-3 py-1.5 text-xs font-semibold">${t("message")}</button>
+                  ${!areFriendsWith(u.uid) && !isUserBlockedByMe(u.uid) ? `<button id="up-add-fr" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">Add Friend</button>` : ""}
+                  ${!isRootUser(u) ? `<button id="up-block" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs text-red-400">${isUserBlockedByMe(u.uid) ? "Unblock" : "Block"}</button>` : ""}
+                </div>
+              ` : `<button id="up-edit" class="btn-accent px-3 py-1.5 text-xs font-semibold">Edit Profile</button>`}
+            </div>
+            <div>
+              <div class="text-base font-bold t-1 flex items-center gap-1.5 flex-wrap">
+                <span class="${getNameplateClass(u)}">${escapeHtml(u.displayName || u.username)}</span>
+                ${renderUserFlairBadges(u)}
+              </div>
+              <div class="text-xs t-3">@${escapeHtml(u.username || "user")} · ${getStatusLabel(eff)}</div>
+            </div>
+            ${u.customStatus ? `<div class="text-xs t-2 bg-2/70 px-2.5 py-1.5 rad-sm border b-hair">${escapeHtml(u.customStatus)}</div>` : ""}
+            ${u.bio ? `<p class="text-xs t-2 leading-relaxed">${escapeHtml(u.bio)}</p>` : ""}
+            ${renderAchievementBadges(u.achievements)}
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("up-close").onclick = () => root.classList.add("hidden");
+      if (isMe) {
+        document.getElementById("up-edit").onclick = () => { root.classList.add("hidden"); openSettingsModal("profile"); };
+      } else {
+        document.getElementById("up-dm").onclick = () => { root.classList.add("hidden"); startOrOpenDmWithUser(u.uid); };
+        if (document.getElementById("up-add-fr")) document.getElementById("up-add-fr").onclick = () => sendFriendRequestByUid(u.uid);
+        if (document.getElementById("up-block")) {
+          document.getElementById("up-block").onclick = async () => {
+            if (isUserBlockedByMe(u.uid)) await unblockUserByUid(u.uid);
+            else await blockUserByUid(u.uid);
+            root.classList.add("hidden");
+          };
+        }
+      }
+    }
+
+    function openShopModal(initialCat = "avatar") {
+      const root = document.getElementById("modal-root");
+      let cat = initialCat;
+      const render = () => {
+        const p = state.profile || {};
+        const coins = Number(p.coins) || 0;
+        const owned = new Set(p.ownedCosmetics || []);
+        const equipped = p.equippedCosmetics || {};
+        const items = COSMETICS_CATALOG.filter((c) => c.category === cat);
+
+        root.innerHTML = `
+          <div class="w-full max-w-3xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 border-b b-hair flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold t-1">🛍️ OmniHub Shop & VIP</span>
+                <span class="px-2 py-0.5 rad-sm bg-2 border b-hair text-xs font-bold" style="color:#fbbf24;">🪙 ${coins.toLocaleString()}</span>
+              </div>
+              <button id="shop-close" class="btn-ghost p-1">✕</button>
+            </div>
+            <div class="px-4 py-2 border-b b-hair bg-0 flex gap-1.5 overflow-x-auto shrink-0">
+              ${[
+                { id: "avatar", label: "Avatar Rings" },
+                { id: "effect", label: "Banner Effects" },
+                { id: "nameplate", label: "Nameplates" },
+                { id: "card", label: "Card Themes" },
+                { id: "crest", label: "Chat Crests" },
+                { id: "vip", label: "👑 VIP Pass" }
+              ].map((tItem) => `<button data-shop-cat="${tItem.id}" class="px-3 py-1 rad-sm text-xs whitespace-nowrap ${cat === tItem.id ? "btn-accent font-semibold" : "btn-ghost"}">${tItem.label}</button>`).join("")}
+            </div>
+            <div class="p-4 overflow-y-auto flex-1">
+              ${cat === "vip" ? `
+                <div class="max-w-lg mx-auto bg-2 border border-amber-500/40 rad-lg p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h4 class="text-base font-bold text-amber-300">👑 OmniHub Permanent VIP</h4>
+                      <p class="text-xs t-2">2× OmniCoins · Weekly +500 🪙 Treasury · 15% Shop Discount · Mythic Cosmetics · Chat Spotlight</p>
+                    </div>
+                  </div>
+                  ${isUserVip(p) ? `
+                    <div class="flex gap-2">
+                      <button id="vip-claim-wk" class="btn-accent px-4 py-2 text-xs font-semibold">Claim Weekly +${VIP_WEEKLY_BONUS} 🪙</button>
+                    </div>
+                  ` : `
+                    <button id="vip-buy-btn" class="w-full btn-accent py-2.5 text-xs font-bold">Unlock Permanent VIP (${VIP_COST.toLocaleString()} 🪙)</button>
+                  `}
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  ${items.map((item) => {
+                    const isOwned = owned.has(item.id);
+                    const isEq = equipped[item.category] === item.id;
+                    const price = getItemEffectivePrice(item, p);
+                    const rar = RARITY_META[item.rarity] || RARITY_META.rare;
+                    return `
+                      <div class="bg-2 border b-hair rad-md p-3 flex flex-col justify-between gap-2.5">
+                        <div>
+                          <div class="flex items-center justify-between mb-1">
+                            <span class="text-lg">${item.icon}</span>
+                            <span class="text-[10px] px-1.5 py-0.2 rounded border ${rar.cls}">${rar.label}</span>
+                          </div>
+                          <div class="text-xs font-bold t-1 ${item.category === "nameplate" ? item.cssClass : ""}">${escapeHtml(item.name)}</div>
+                          <p class="text-[11px] t-3 mt-0.5">${escapeHtml(item.desc)}</p>
+                        </div>
+                        ${isOwned ? `
+                          <button data-eq-item="${item.id}" class="w-full ${isEq ? "btn-ghost border b-strong" : "btn-accent"} py-1.5 text-xs font-semibold">
+                            ${isEq ? "Unequip" : "Equip"}
+                          </button>
+                        ` : `
+                          <button data-buy-item="${item.id}" class="w-full btn-ghost border b-hair py-1.5 text-xs font-semibold" style="color:#fbbf24;">
+                            Buy · ${price.toLocaleString()} 🪙
+                          </button>
+                        `}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("shop-close").onclick = () => root.classList.add("hidden");
+        root.querySelectorAll("[data-shop-cat]").forEach((b) => { b.onclick = () => { cat = b.dataset.shopCat; render(); }; });
+        if (document.getElementById("vip-buy-btn")) document.getElementById("vip-buy-btn").onclick = () => purchaseVipPass();
+        if (document.getElementById("vip-claim-wk")) document.getElementById("vip-claim-wk").onclick = () => claimVipWeeklyBonus();
+
+        root.querySelectorAll("[data-buy-item]").forEach((b) => {
+          b.onclick = async () => {
+            const item = COSMETICS_CATALOG.find((x) => x.id === b.dataset.buyItem);
+            if (!item) return;
+            if (item.vipOnly && !isUserVip(state.profile)) return showToast("This Mythic item requires VIP!", "error");
+            const cost = getItemEffectivePrice(item, state.profile);
+            if ((Number(state.profile?.coins) || 0) < cost) return showToast("Not enough OmniCoins!", "error");
+            await updateDoc(doc(db, "users", state.user.uid), {
+              coins: increment(-cost),
+              ownedCosmetics: arrayUnion(item.id),
+              [`equippedCosmetics.${item.category}`]: item.id
+            });
+            showToast(`Unlocked & equipped ${item.name}!`, "success");
+            checkAndAwardAchievements({ cosmeticsCount: (state.profile?.ownedCosmetics?.length || 0) + 1 });
+            render();
+          };
+        });
+
+        root.querySelectorAll("[data-eq-item]").forEach((b) => {
+          b.onclick = async () => {
+            const item = COSMETICS_CATALOG.find((x) => x.id === b.dataset.eqItem);
+            if (!item) return;
+            const cur = state.profile?.equippedCosmetics?.[item.category] === item.id;
+            await updateDoc(doc(db, "users", state.user.uid), {
+              [`equippedCosmetics.${item.category}`]: cur ? "" : item.id
+            });
+            render();
+          };
+        });
+      };
+
+      root.classList.remove("hidden");
+      root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+      render();
+    }
+
+    function toggleMuteThread(threadKey) {
+      if (!threadKey) return;
+      if (state.mutedThreads[threadKey]) {
+        delete state.mutedThreads[threadKey];
+        showToast("Notifications unmuted for this conversation");
+      } else {
+        state.mutedThreads[threadKey] = true;
+        showToast("Notifications muted for this conversation");
+      }
+      persistNotifStateLocally();
+      swPostMessage({ type: "SET_MUTED_THREADS", mutedThreads: state.mutedThreads });
+      renderMainArea();
+    }
+
+    function openNotificationsModal() {
+      const root = document.getElementById("modal-root");
+      state.notifInbox.forEach((n) => { n.read = true; });
+      persistNotifStateLocally();
+      syncHeaderNotifBadge();
+      swPostMessage({ type: "MARK_ALL_READ" });
+
+      root.innerHTML = `
+        <div class="w-full max-w-lg bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1">🔔 Inbox & Saved Bookmarks</h3>
+            <div class="flex items-center gap-1.5">
+              <button id="ntf-clear" class="btn-ghost px-2 py-1 text-xs">Clear Inbox</button>
+              <button id="ntf-close" class="btn-ghost p-1">✕</button>
+            </div>
+          </div>
+          <div class="p-4 max-h-[75vh] overflow-y-auto space-y-4">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3 mb-2">Recent Notifications (${state.notifInbox.length})</div>
+              <div class="space-y-1.5">
+                ${state.notifInbox.length === 0 ? `<div class="text-xs t-3 py-3 text-center">You're all caught up!</div>` : state.notifInbox.slice(0, 25).map((n) => `
+                  <div class="p-2.5 rad-sm bg-2 border b-hair text-xs">
+                    <div class="font-semibold t-1">${escapeHtml(n.title)}</div>
+                    <div class="t-2 mt-0.5">${escapeHtml(n.body)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider t-3 mb-2">Saved Bookmarks (${state.bookmarks.length})</div>
+              <div class="space-y-1.5">
+                ${state.bookmarks.length === 0 ? `<div class="text-xs t-3 py-2 text-center">No bookmarked messages yet.</div>` : state.bookmarks.map((b) => `
+                  <div class="p-2.5 rad-sm bg-2 border b-hair text-xs flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-semibold t-1">${escapeHtml(b.authorName)} · <span class="t-3 font-normal">${escapeHtml(b.contextLabel)}</span></div>
+                      <div class="t-2 mt-0.5">${escapeHtml(b.text)}</div>
+                    </div>
+                    <button data-del-bm="${b.id}" class="t-3 hover:t-1">✕</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("ntf-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("ntf-clear").onclick = () => {
+        state.notifInbox = [];
+        persistNotifStateLocally();
+        swPostMessage({ type: "CLEAR_INBOX" });
+        root.classList.add("hidden");
+      };
+      root.querySelectorAll("[data-del-bm]").forEach((b) => {
+        b.onclick = async () => {
+          await deleteDoc(doc(db, "users", state.user.uid, "bookmarks", b.dataset.delBm));
+          openNotificationsModal();
+        };
+      });
+    }
+
+    function openQuickSwitcherModal() {
+      const root = document.getElementById("modal-root");
+      let q = "";
+      const render = () => {
+        const users = Object.values(state.usersMap).filter((u) => u.uid !== state.user.uid && !isUserBlockedByMe(u.uid));
+        const items = [
+          ...state.servers.map((s) => ({ type: "server", id: s.id, label: `Server: ${s.name}`, sub: `${(s.members || []).length} members` })),
+          ...users.map((u) => ({ type: "user", id: u.uid, label: `DM: ${u.displayName || u.username}`, sub: `@${u.username || "user"}` }))
+        ].filter((it) => !q || it.label.toLowerCase().includes(q.toLowerCase()) || it.sub.toLowerCase().includes(q.toLowerCase())).slice(0, 15);
+
+        root.innerHTML = `
+          <div class="w-full max-w-md bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+            <div class="p-3 border-b b-hair">
+              <input id="qs-input" type="text" value="${escapeHtml(q)}" placeholder="Jump to any server or user DM..." class="w-full input-field px-3 py-2 text-xs" />
+            </div>
+            <div class="p-2 max-h-72 overflow-y-auto space-y-1">
+              ${items.map((it, idx) => `
+                <div data-qs-idx="${idx}" class="flex items-center justify-between px-3 py-2 rad-sm hover:bg-[var(--bg-hover)] cursor-pointer text-xs">
+                  <span class="font-medium t-1">${escapeHtml(it.label)}</span>
+                  <span class="text-[11px] t-3">${escapeHtml(it.sub)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        const inp = document.getElementById("qs-input");
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+        inp.oninput = (e) => { q = e.target.value; render(); };
+        root.querySelectorAll("[data-qs-idx]").forEach((row) => {
+          row.onclick = () => {
+            const pick = items[Number(row.dataset.qsIdx)];
+            root.classList.add("hidden");
+            if (pick.type === "server") openServer(pick.id);
+            else startOrOpenDmWithUser(pick.id);
+          };
+        });
+      };
+      root.classList.remove("hidden");
+      root.onclick = (e) => { if (e.target === root) root.classList.add("hidden"); };
+      render();
+    }
+
+    function openAdminModal() {
+      if (!state.isAdmin && !state.isRoot) return;
+      const root = document.getElementById("modal-root");
+      const users = Object.values(state.usersMap);
+      root.innerHTML = `
+        <div class="w-full max-w-3xl bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-bold t-1" style="color:var(--warning);">🛡️ OmniHub Developer Admin Panel</h3>
+            <button id="adm-close" class="btn-ghost p-1">✕</button>
+          </div>
+          <div class="p-4 overflow-y-auto space-y-4">
+            <div class="p-3 rad-md bg-2 border b-hair space-y-2">
+              <div class="text-xs font-bold t-1">Global Announcement Banner</div>
+              <div class="flex gap-2">
+                <input id="adm-ann-inp" type="text" value="${escapeHtml(state.announcement)}" placeholder="Set global banner text (leave empty to clear)..." class="flex-1 input-field px-3 py-1.5 text-xs" />
+                <button id="adm-ann-save" class="btn-accent px-3 py-1.5 text-xs font-semibold">Update</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold t-1 mb-2">Users (${users.length})</div>
+              <div class="space-y-1.5">
+                ${users.map((u) => {
+                  const lockedRoot = isRootUser(u);
+                  return `
+                    <div class="p-2.5 rad-sm bg-2 border b-hair flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span class="font-semibold t-1">${escapeHtml(u.displayName || u.username)}</span>
+                        <span class="t-3">(${escapeHtml(u.email || u.uid)})</span>
+                        ${lockedRoot ? `<span class="ml-1 text-[10px] font-bold text-red-400">[IMMUTABLE ROOT]</span>` : ""}
+                      </div>
+                      ${lockedRoot ? `<span class="text-[11px] t-3">Protected</span>` : `
+                        <div class="flex items-center gap-1.5">
+                          <button data-adm-coins="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">+1000 🪙</button>
+                          <button data-adm-vip="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">${u.isVip ? "Revoke VIP" : "Grant VIP"}</button>
+                          <button data-adm-mute="${u.uid}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">${u.muted ? "Unmute" : "Mute"}</button>
+                          <button data-adm-ban="${u.uid}" class="btn-danger px-2 py-1 text-[11px]">${u.banned ? "Unban" : "Ban"}</button>
+                        </div>
+                      `}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      document.getElementById("adm-close").onclick = () => root.classList.add("hidden");
+      document.getElementById("adm-ann-save").onclick = async () => {
+        const text = document.getElementById("adm-ann-inp").value.trim();
+        await setDoc(doc(db, "settings", "announcement"), { text, updatedAt: serverTimestamp() });
+        await writeAdminAuditLog("Updated announcement", text);
+        showToast("Announcement updated", "success");
+      };
+      root.querySelectorAll("[data-adm-coins]").forEach((b) => {
+        b.onclick = async () => {
+          await updateDoc(doc(db, "users", b.dataset.admCoins), { coins: increment(1000) });
+          showToast("+1,000 OmniCoins granted", "success");
+        };
+      });
+      root.querySelectorAll("[data-adm-vip]").forEach((b) => {
+        b.onclick = async () => {
+          const u = state.usersMap[b.dataset.admVip];
+          if (!u || isRootUser(u)) return;
+          await updateDoc(doc(db, "users", u.uid), { isVip: !u.isVip });
+          openAdminModal();
+        };
+      });
+      root.querySelectorAll("[data-adm-mute]").forEach((b) => {
+        b.onclick = async () => {
+          const u = state.usersMap[b.dataset.admMute];
+          if (!u || isRootUser(u)) return;
+          await updateDoc(doc(db, "users", u.uid), { muted: !u.muted });
+          openAdminModal();
+        };
+      });
+      root.querySelectorAll("[data-adm-ban]").forEach((b) => {
+        b.onclick = async () => {
+          const u = state.usersMap[b.dataset.admBan];
+          if (!u || isRootUser(u)) return;
+          await updateDoc(doc(db, "users", u.uid), { banned: !u.banned });
+          openAdminModal();
+        };
+      });
+    }
+
+    initServiceWorkerAndNotifications();
+  </script>
+</body>
+</html>
