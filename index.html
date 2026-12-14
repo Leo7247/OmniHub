@@ -1417,6 +1417,17 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     googleProvider.setCustomParameters({ prompt: "select_account" });
 
     const ADMIN_EMAILS = ["leolam6367@gmail.com", "ianyfeature@gmail.com"];
+    function isCoreAdminEmail(email = "") {
+      return ADMIN_EMAILS.includes(String(email || "").trim().toLowerCase());
+    }
+    function isEmailAdmin(email = "") {
+      const lower = String(email || "").trim().toLowerCase();
+      if (!lower) return false;
+      const dyn = Array.isArray(state?.platformSettings?.adminEmails)
+        ? state.platformSettings.adminEmails.map((e) => String(e).trim().toLowerCase())
+        : [];
+      return ADMIN_EMAILS.includes(lower) || dyn.includes(lower);
+    }
     const VIP_PRICE_COINS = 50000;
     const THEMES = [
       { id: "obsidian", name: "Obsidian", bg: "#0b0c0e" },
@@ -1738,7 +1749,8 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         allowRegistrations: true,
         allowPublicServers: true,
         allowVideoUploads: true,
-        slowmodeSeconds: 0
+        slowmodeSeconds: 0,
+        adminEmails: []
       },
       adminTab: "overview",
       lastSentAt: 0,
@@ -1799,7 +1811,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 
     function isUserVip(u = state.profile) {
       if (!u) return false;
-      return Boolean(u.isVip || u.isAdmin || ADMIN_EMAILS.includes((u.email || "").toLowerCase()));
+      return Boolean(u.isVip || u.isAdmin || isEmailAdmin(u.email));
     }
 
     function getEffectiveStatus(u, isSelf = false) {
@@ -3189,6 +3201,14 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         if (snap.exists()) {
           const d = snap.data();
           state.platformSettings = { ...state.platformSettings, ...d };
+          if (state.user && state.profile) {
+            const emailAdm = isEmailAdmin(state.user.email);
+            if (emailAdm && !state.profile.isAdmin) {
+              updateDoc(doc(db, "users", state.user.uid), { isAdmin: true }).catch(() => {});
+            }
+            state.isAdmin = Boolean(state.profile.isAdmin || emailAdm);
+            renderUserBar();
+          }
           state.mediaSettings = {
             cloudName: d.cloudName || "hrps5vph",
             uploadPreset: d.uploadPreset || "omnihub_media"
@@ -3218,7 +3238,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         if (state.user && map[state.user.uid]) {
           const prevReqs = state.knownIncomingReqs;
           state.profile = map[state.user.uid];
-          state.isAdmin = Boolean(state.profile.isAdmin || ADMIN_EMAILS.includes((state.user.email || "").toLowerCase()));
+          state.isAdmin = Boolean(state.profile.isAdmin || isEmailAdmin(state.user.email));
 
           const incoming = state.profile.incomingRequests || [];
           if (prevReqs !== null) {
@@ -3339,7 +3359,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       const uRef = doc(db, "users", user.uid);
       const snap = await getDoc(uRef);
       const emailLower = (user.email || "").toLowerCase();
-      const autoAdmin = ADMIN_EMAILS.includes(emailLower);
+      const autoAdmin = isEmailAdmin(emailLower);
 
       if (!snap.exists()) {
         const baseName = user.displayName || (user.email || "user").split("@")[0];
@@ -6008,27 +6028,52 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
             </div>
           `;
         } else if (tab === "users") {
+          const dynAdminEmails = Array.isArray(ps.adminEmails) ? ps.adminEmails : [];
           body = `
             <div class="space-y-3 text-xs">
+              <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
+                <div class="font-bold t-1 flex items-center gap-1.5">🛡️ Add Admin</div>
+                <div class="flex gap-1.5">
+                  <input id="adm-add-admin-input" type="text" placeholder="Enter email or @username..." class="flex-1 input-field px-2.5 py-1.5" />
+                  <button id="adm-add-admin-btn" class="btn-accent px-3 py-1.5 font-semibold shrink-0">+ Add Admin</button>
+                </div>
+                <div class="flex flex-wrap gap-1 pt-1">
+                  ${ADMIN_EMAILS.map((em) => `<span class="px-2 py-0.5 rad-sm bg-0 border b-hair text-[10.5px] t-2">🛡️ ${escapeHtml(em)} <span class="t-3">(Core)</span></span>`).join("")}
+                  ${dynAdminEmails.filter((em) => !isCoreAdminEmail(em)).map((em) => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rad-sm bg-0 border b-hair text-[10.5px] t-1">
+                      🛡️ ${escapeHtml(em)}
+                      <button data-rm-admin-email="${escapeHtml(em)}" class="hover:text-red-400 font-bold ml-0.5" title="Remove Admin">×</button>
+                    </span>
+                  `).join("")}
+                </div>
+              </div>
               <input id="adm-u-search" type="search" value="${escapeHtml(userSearch)}" placeholder="Search by name, @username, or email..." class="w-full input-field px-3 py-2" />
-              <div class="space-y-2 max-h-80 overflow-y-auto">
-                ${allUsers.map((u) => `
+              <div class="space-y-2 max-h-72 overflow-y-auto">
+                ${allUsers.map((u) => {
+                  const isCore = isCoreAdminEmail(u.email);
+                  const isAdm = Boolean(u.isAdmin || isEmailAdmin(u.email));
+                  const isSelf = u.uid === state.user?.uid;
+                  return `
                   <div class="p-2.5 bg-2 border b-hair rad-sm flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                       <img src="${getAvatar(u)}" class="w-8 h-8 rounded-full object-cover" />
                       <div class="min-w-0">
-                        <div class="font-semibold t-1 truncate">${escapeHtml(u.displayName || u.username)} ${u.isAdmin ? "🛡️" : ""} ${u.isVip ? "👑" : ""} ${u.banned ? "🚫" : ""} ${u.muted ? "🔇" : ""}</div>
-                        <div class="text-[10.5px] t-3 truncate">@${escapeHtml(u.username || "")} • 🪙 ${(Number(u.coins) || 0).toLocaleString()}</div>
+                        <div class="font-semibold t-1 truncate">${escapeHtml(u.displayName || u.username)} ${isAdm ? "🛡️" : ""} ${u.isVip ? "👑" : ""} ${u.banned ? "🚫" : ""} ${u.muted ? "🔇" : ""}</div>
+                        <div class="text-[10.5px] t-3 truncate">@${escapeHtml(u.username || "")} • ${escapeHtml(u.email || "")} • 🪙 ${(Number(u.coins) || 0).toLocaleString()}</div>
                       </div>
                     </div>
                     <div class="flex flex-wrap gap-1">
+                      ${isCore
+                        ? `<span class="px-2 py-1 rad-sm bg-0 border b-hair text-[10.5px] font-semibold" style="color:var(--warning);">Core Admin</span>`
+                        : `<button data-au-admin="${u.uid}" class="btn-ghost border b-hair px-2 py-1 font-semibold" style="color:var(--warning);" ${isSelf ? "disabled title=\"Cannot demote yourself\"" : ""}>${isAdm ? "Un-Admin" : "+Admin"}</button>`}
                       <button data-au-coins="${u.uid}" class="btn-ghost border b-hair px-2 py-1">+1K 🪙</button>
                       <button data-au-vip="${u.uid}" class="btn-ghost border b-hair px-2 py-1">${u.isVip ? "Un-VIP" : "VIP"}</button>
                       <button data-au-mute="${u.uid}" class="btn-ghost border b-hair px-2 py-1">${u.muted ? "Unmute" : "Mute"}</button>
                       <button data-au-ban="${u.uid}" class="btn-ghost border b-hair px-2 py-1" style="color:var(--danger);">${u.banned ? "Unban" : "Ban"}</button>
                     </div>
                   </div>
-                `).join("")}
+                `;
+                }).join("")}
               </div>
             </div>
           `;
@@ -6104,6 +6149,69 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
             }
           };
         } else if (tab === "users") {
+          document.getElementById("adm-add-admin-btn").onclick = async () => {
+            const raw = document.getElementById("adm-add-admin-input").value.trim();
+            if (!raw) return showToast("Enter an email or @username", "error");
+            const cleaned = raw.toLowerCase().replace(/^@/, "");
+            try {
+              const matchedUser = Object.values(state.usersMap).find(
+                (u) => (u.email || "").toLowerCase() === cleaned || (u.username || "").toLowerCase() === cleaned
+              );
+              const targetEmail = (matchedUser?.email || (raw.includes("@") && raw.includes(".") ? raw : "")).trim().toLowerCase();
+              if (!matchedUser && !targetEmail) {
+                return showToast("No user found — enter a valid email address or existing @username", "error");
+              }
+              if (targetEmail && !isCoreAdminEmail(targetEmail)) {
+                await setDoc(doc(db, "settings", "platform"), { adminEmails: arrayUnion(targetEmail) }, { merge: true });
+              }
+              if (matchedUser) {
+                await updateDoc(doc(db, "users", matchedUser.uid), { isAdmin: true });
+              }
+              document.getElementById("adm-add-admin-input").value = "";
+              showToast(`Granted admin access to ${matchedUser?.displayName || targetEmail}!`, "success");
+              setTimeout(renderAdmin, 250);
+            } catch (err) {
+              showToast("Add admin failed: " + err.message, "error");
+            }
+          };
+          document.querySelectorAll("[data-rm-admin-email]").forEach((b) => {
+            b.onclick = async () => {
+              const em = b.dataset.rmAdminEmail.trim().toLowerCase();
+              if (isCoreAdminEmail(em)) return showToast("Core admins cannot be removed", "error");
+              try {
+                await setDoc(doc(db, "settings", "platform"), { adminEmails: arrayRemove(em) }, { merge: true });
+                const matched = Object.values(state.usersMap).find((u) => (u.email || "").toLowerCase() === em);
+                if (matched) await updateDoc(doc(db, "users", matched.uid), { isAdmin: false });
+                showToast(`Removed admin: ${em}`);
+                setTimeout(renderAdmin, 250);
+              } catch (err) {
+                showToast("Remove failed: " + err.message, "error");
+              }
+            };
+          });
+          document.querySelectorAll("[data-au-admin]").forEach((b) => {
+            b.onclick = async () => {
+              const u = state.usersMap[b.dataset.auAdmin];
+              if (!u) return;
+              if (isCoreAdminEmail(u.email)) return showToast("Core admins cannot be modified", "error");
+              if (u.uid === state.user?.uid) return showToast("You cannot remove your own admin role", "error");
+              const nextAdmin = !(u.isAdmin || isEmailAdmin(u.email));
+              try {
+                await updateDoc(doc(db, "users", u.uid), { isAdmin: nextAdmin });
+                if (u.email) {
+                  await setDoc(
+                    doc(db, "settings", "platform"),
+                    { adminEmails: nextAdmin ? arrayUnion(u.email.toLowerCase()) : arrayRemove(u.email.toLowerCase()) },
+                    { merge: true }
+                  );
+                }
+                showToast(nextAdmin ? `Promoted ${u.displayName || u.username} to Admin!` : `Removed Admin from ${u.displayName || u.username}`, "success");
+                setTimeout(renderAdmin, 250);
+              } catch (err) {
+                showToast("Admin update failed: " + err.message, "error");
+              }
+            };
+          });
           document.getElementById("adm-u-search").oninput = (e) => {
             userSearch = e.target.value.trim().toLowerCase();
             renderAdmin();
