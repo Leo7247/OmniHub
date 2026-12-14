@@ -1,26 +1,68 @@
 {
-  "name": "OmniHub",
+  "name": "OmniHub Ultimate",
   "short_name": "OmniHub",
-  "description": "Servers, real-time messaging, voice channels, social feed, and Watch Hub.",
+  "description": "OmniHub Social, Chat, Voice, Forums, Watch & VIP Platform",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0c0e",
-  "theme_color": "#0b0c0e",
-  "categories": ["social", "communication", "entertainment"],
+  "background_color": "#0b0d14",
+  "theme_color": "#6366f1",
+  "categories": [
+    "social",
+    "communication",
+    "entertainment"
+  ],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%235865f2'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='108' font-family='Inter,Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EO%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%235865f2'/%3E%3Ctext x='256' y='348' text-anchor='middle' font-size='290' font-family='Inter,Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EO%3C/text%3E%3C/svg%3E",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Direct Messages",
+      "url": "./index.html#dms",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Social Feed",
+      "url": "./index.html#feed",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "VIP Club",
+      "url": "./index.html#vip",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
