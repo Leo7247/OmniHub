@@ -2313,3 +2313,1741 @@
     }
 
     /* ===== END OF PART 1 OF 4 — PASTE PART 2 DIRECTLY BELOW THIS LINE ===== */
+    /* -------------------------------------------------------------------------
+       6. MODAL INFRASTRUCTURE, AUTH RESILIENCE, ONBOARDING & CORE LISTENERS
+    ------------------------------------------------------------------------- */
+    function openModal(title, bodyHtml, { maxWidth = "max-w-lg", noPad = false, onClose = null } = {}) {
+      const root = document.getElementById("modal-root");
+      if (!root) return null;
+      root.innerHTML = `
+        <div class="w-full ${maxWidth} bg-1 border b-strong rad-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between gap-2 shrink-0 bg-1">
+            <h3 class="text-sm font-semibold t-1 truncate">${title}</h3>
+            <button id="modal-close-btn" type="button" class="btn-ghost p-1 shrink-0" aria-label="Close">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="modal-body" class="overflow-y-auto flex-1 ${noPad ? "" : "p-4"}">${bodyHtml}</div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      root._onClose = onClose;
+      const closeBtn = document.getElementById("modal-close-btn");
+      if (closeBtn) closeBtn.onclick = closeModal;
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+      return document.getElementById("modal-body");
+    }
+
+    function closeModal() {
+      const root = document.getElementById("modal-root");
+      if (!root) return;
+      root.classList.add("hidden");
+      root.innerHTML = "";
+      if (typeof root._onClose === "function") {
+        const fn = root._onClose;
+        root._onClose = null;
+        fn();
+      }
+    }
+
+    let authMode = "login";
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById("tab-login");
+      const regTab = document.getElementById("tab-register");
+      const submitBtn = document.getElementById("auth-submit");
+      const pwInput = document.getElementById("auth-password");
+      const errBox = document.getElementById("auth-error");
+      if (errBox) errBox.classList.add("hidden");
+      if (mode === "login") {
+        loginTab.style.borderColor = "var(--accent)"; loginTab.style.color = "var(--text-1)";
+        regTab.style.borderColor = "transparent"; regTab.style.color = "var(--text-3)";
+        submitBtn.textContent = t("sign_in");
+        if (pwInput) pwInput.autocomplete = "current-password";
+      } else {
+        regTab.style.borderColor = "var(--accent)"; regTab.style.color = "var(--text-1)";
+        loginTab.style.borderColor = "transparent"; loginTab.style.color = "var(--text-3)";
+        submitBtn.textContent = t("create_account");
+        if (pwInput) pwInput.autocomplete = "new-password";
+      }
+    }
+
+    function showAuthError(msg) {
+      const errBox = document.getElementById("auth-error");
+      if (!errBox) return;
+      errBox.textContent = msg;
+      errBox.classList.remove("hidden");
+    }
+
+    function formatAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Invalid email or password. Double-check your credentials or create a new account.";
+      }
+      if (code === "auth/email-already-in-use") return "An account with this email already exists. Try signing in instead.";
+      if (code === "auth/weak-password") return "Password must be at least 6 characters long.";
+      if (code === "auth/invalid-email") return "Please enter a valid email address.";
+      if (code === "auth/too-many-requests") return "Too many failed attempts. Please wait a moment and try again.";
+      if (code === "auth/unauthorized-domain") {
+        return "Google Sign-In requires an authorized domain (http://localhost or your Firebase Hosting domain). Use Email Sign-In or add this domain in Firebase Auth settings.";
+      }
+      if (code === "auth/operation-not-supported-in-this-environment") {
+        return "Google Sign-In does not work from a local file:// URL. Serve this file over http://localhost or use Email Sign-In.";
+      }
+      if (code === "auth/popup-closed-by-user") return "Sign-in window was closed before finishing.";
+      return err?.message || "Authentication failed. Please try again.";
+    }
+
+    async function handleGoogleSignIn() {
+      const btn = document.getElementById("google-signin-btn");
+      const errBox = document.getElementById("auth-error");
+      if (errBox) errBox.classList.add("hidden");
+      if (location.protocol === "file:") {
+        showAuthError("Google Sign-In requires http:// or https:// (cannot run directly from file://). Please host on localhost/web or use Email Sign-In below.");
+        return;
+      }
+      if (btn) btn.disabled = true;
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err?.code === "auth/popup-blocked" || err?.code === "auth/cancelled-popup-request") {
+          showToast("Popup blocked — redirecting to Google Sign-In...", "info");
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (redirErr) {
+            showAuthError(formatAuthError(redirErr));
+          }
+        } else {
+          showAuthError(formatAuthError(err));
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleEmailAuthSubmit(e) {
+      e.preventDefault();
+      const email = (document.getElementById("auth-email")?.value || "").trim();
+      const password = document.getElementById("auth-password")?.value || "";
+      const submitBtn = document.getElementById("auth-submit");
+      const errBox = document.getElementById("auth-error");
+      if (errBox) errBox.classList.add("hidden");
+      if (!email || password.length < 6) {
+        return showAuthError("Enter a valid email and a password of at least 6 characters.");
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (authMode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          if (state.platformSettings.allowRegistrations === false && !isRootEmail(email)) {
+            throw new Error("New registrations are currently disabled by an administrator.");
+          }
+          await createUserWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        showAuthError(formatAuthError(err));
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    async function ensureUserProfileDoc(fbUser) {
+      const userRef = doc(db, "users", fbUser.uid);
+      const snap = await getDoc(userRef);
+      const rootFlag = isRootEmail(fbUser.email);
+      if (snap.exists()) {
+        const data = snap.data();
+        const updates = {
+          isOnline: true,
+          lastSeen: Date.now(),
+          email: fbUser.email || data.email || ""
+        };
+        if (rootFlag && (!data.isAdmin || !data.isVip || data.isBanned || data.isMuted)) {
+          updates.isAdmin = true;
+          updates.isVip = true;
+          updates.isBanned = false;
+          updates.isMuted = false;
+        }
+        await updateDoc(userRef, updates).catch(() => {});
+        return { uid: fbUser.uid, ...data, ...updates };
+      }
+
+      const emailPrefix = (fbUser.email || "user").split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 18) || "user";
+      const randTag = Math.floor(100 + Math.random() * 900);
+      const displayName = fbUser.displayName || emailPrefix;
+      const startCoins = Number(state.platformSettings.startingCoins) || 500;
+      const freshProfile = {
+        uid: fbUser.uid,
+        email: fbUser.email || "",
+        displayName,
+        username: `${emailPrefix.toLowerCase()}${randTag}`,
+        avatarUrl: fbUser.photoURL || "",
+        bannerColor: "#5865f2",
+        bio: "",
+        customStatus: "",
+        activityType: "",
+        activityText: "",
+        status: "online",
+        preferredStatus: "online",
+        isOnline: true,
+        lastSeen: Date.now(),
+        onboarded: false,
+        interests: [],
+        friends: [],
+        incomingRequests: [],
+        outgoingRequests: [],
+        following: [],
+        blockedUsers: [],
+        requireFriendsForDm: false,
+        coins: rootFlag ? 100000 : startCoins,
+        isVip: rootFlag,
+        vipTag: rootFlag ? "ROOT" : "VIP",
+        isAdmin: rootFlag,
+        isBanned: false,
+        isMuted: false,
+        ownedCosmetics: [],
+        equippedCosmetics: {},
+        achievements: [],
+        stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0, serversBoosted: 0 },
+        lastDailyClaim: 0,
+        dailyStreak: 0,
+        lastVipWeeklyClaim: 0,
+        createdAt: serverTimestamp()
+      };
+      await setDoc(userRef, freshProfile);
+      return freshProfile;
+    }
+
+    /* ---------- 3-Step Onboarding Wizard ---------- */
+    let obStep = 1;
+    let obBannerColor = "#5865f2";
+    let obSelectedTheme = localStorage.getItem("omnihub_theme") || "obsidian";
+    let obSelectedInterests = new Set();
+
+    function openOnboardingWizard(profile) {
+      obStep = 1;
+      obBannerColor = profile.bannerColor || "#5865f2";
+      obSelectedTheme = localStorage.getItem("omnihub_theme") || "obsidian";
+      obSelectedInterests = new Set(profile.interests || []);
+
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("onboarding-screen").classList.remove("hidden");
+
+      const avPrev = document.getElementById("ob-avatar-preview");
+      const avUrl = document.getElementById("ob-avatar-url");
+      const dn = document.getElementById("ob-displayname");
+      const un = document.getElementById("ob-username");
+      const bio = document.getElementById("ob-bio");
+      const st = document.getElementById("ob-status");
+      const lang = document.getElementById("ob-lang");
+      const cs = document.getElementById("ob-customstatus");
+
+      avPrev.src = getAvatar(profile);
+      avUrl.value = profile.avatarUrl || "";
+      dn.value = profile.displayName || "";
+      un.value = profile.username || "";
+      bio.value = profile.bio || "";
+      st.value = profile.preferredStatus || "online";
+      lang.value = currentLang;
+      cs.value = profile.customStatus || "";
+
+      avUrl.oninput = () => { avPrev.src = avUrl.value.trim() || getAvatar({ displayName: dn.value || "U" }); };
+
+      const avFile = document.getElementById("ob-avatar-file");
+      avFile.onchange = async () => {
+        const file = avFile.files?.[0];
+        if (!file) return;
+        const prog = document.getElementById("ob-upload-prog");
+        const bar = document.getElementById("ob-upload-bar");
+        prog.classList.remove("hidden");
+        bar.style.width = "10%";
+        try {
+          const res = await uploadMedia(file, (pct) => { bar.style.width = `${pct}%`; });
+          avUrl.value = res.url;
+          avPrev.src = res.url;
+          showToast("Avatar uploaded!", "success");
+        } catch (err) {
+          showToast("Upload failed: " + err.message, "error");
+        } finally {
+          setTimeout(() => { prog.classList.add("hidden"); bar.style.width = "0%"; }, 400);
+          avFile.value = "";
+        }
+      };
+
+      const colorWrap = document.getElementById("ob-banner-colors");
+      colorWrap.innerHTML = ACCENT_PRESETS.map((c) => `
+        <button type="button" data-ob-color="${c}" class="w-7 h-7 rounded-full border-2 transition-transform" style="background:${c};border-color:${c === obBannerColor ? "#fff" : "transparent"};transform:${c === obBannerColor ? "scale(1.1)" : "scale(1)"};"></button>
+      `).join("");
+      colorWrap.querySelectorAll("[data-ob-color]").forEach((btn) => {
+        btn.onclick = () => {
+          obBannerColor = btn.dataset.obColor;
+          colorWrap.querySelectorAll("[data-ob-color]").forEach((b) => {
+            const active = b.dataset.obColor === obBannerColor;
+            b.style.borderColor = active ? "#fff" : "transparent";
+            b.style.transform = active ? "scale(1.1)" : "scale(1)";
+          });
+        };
+      });
+
+      const themeGrid = document.getElementById("ob-theme-grid");
+      themeGrid.innerHTML = THEMES.map((th) => `
+        <button type="button" data-ob-theme="${th.id}" class="p-2 rad-sm border text-center transition-colors ${th.id === obSelectedTheme ? "b-strong" : "b-hair"}" style="${th.id === obSelectedTheme ? "border-color:var(--accent);" : ""}">
+          <div class="w-full h-7 rad-sm mb-1 border b-hair" style="background:${th.bg};"></div>
+          <div class="text-[10px] t-2 truncate">${th.name}</div>
+        </button>
+      `).join("");
+      themeGrid.querySelectorAll("[data-ob-theme]").forEach((btn) => {
+        btn.onclick = () => {
+          obSelectedTheme = btn.dataset.obTheme;
+          localStorage.setItem("omnihub_theme", obSelectedTheme);
+          applyPreferences();
+          themeGrid.querySelectorAll("[data-ob-theme]").forEach((b) => {
+            b.style.borderColor = b.dataset.obTheme === obSelectedTheme ? "var(--accent)" : "var(--border)";
+          });
+        };
+      });
+
+      const intWrap = document.getElementById("ob-interests");
+      const renderObInterests = () => {
+        intWrap.innerHTML = INTEREST_TAGS.map((tag) => {
+          const on = obSelectedInterests.has(tag);
+          return `<button type="button" data-ob-int="${tag}" class="px-2.5 py-1 text-xs rad-sm border transition-colors ${on ? "btn-accent border-transparent" : "bg-2 b-hair t-2 hover:t-1"}">${tag}</button>`;
+        }).join("");
+        intWrap.querySelectorAll("[data-ob-int]").forEach((btn) => {
+          btn.onclick = () => {
+            const tag = btn.dataset.obInt;
+            if (obSelectedInterests.has(tag)) obSelectedInterests.delete(tag);
+            else obSelectedInterests.add(tag);
+            renderObInterests();
+          };
+        });
+      };
+      renderObInterests();
+
+      const updateStepUI = () => {
+        const labels = ["Step 1 of 3 — Identity", "Step 2 of 3 — Bio & Status", "Step 3 of 3 — Theme & Interests"];
+        document.getElementById("ob-step-label").textContent = labels[obStep - 1];
+        [1, 2, 3].forEach((n) => {
+          document.getElementById(`ob-step-${n}`).classList.toggle("hidden", n !== obStep);
+          document.getElementById(`ob-dot-${n}`).style.backgroundColor = n <= obStep ? "var(--accent)" : "var(--bg-3)";
+        });
+        document.getElementById("ob-back-btn").classList.toggle("invisible", obStep === 1);
+        document.getElementById("ob-next-btn").textContent = obStep === 3 ? "Enter OmniHub" : "Continue";
+      };
+      updateStepUI();
+
+      document.getElementById("ob-back-btn").onclick = () => {
+        if (obStep > 1) { obStep--; updateStepUI(); }
+      };
+      document.getElementById("ob-next-btn").onclick = async () => {
+        if (obStep === 1) {
+          if (!dn.value.trim()) return showToast("Please enter a Display Name", "error");
+          if (!un.value.trim()) return showToast("Please enter a Username", "error");
+        }
+        if (obStep < 3) {
+          obStep++;
+          updateStepUI();
+          return;
+        }
+        const nextBtn = document.getElementById("ob-next-btn");
+        nextBtn.disabled = true;
+        try {
+          const cleanUsername = un.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "") || `user${Math.floor(1000 + Math.random() * 9000)}`;
+          currentLang = lang.value || "en";
+          localStorage.setItem("omnihub_lang", currentLang);
+          applyTranslations();
+          const patch = {
+            displayName: dn.value.trim().slice(0, 36),
+            username: cleanUsername.slice(0, 24),
+            avatarUrl: avUrl.value.trim(),
+            bannerColor: obBannerColor,
+            bio: bio.value.trim().slice(0, 300),
+            preferredStatus: st.value || "online",
+            status: st.value || "online",
+            customStatus: cs.value.trim().slice(0, 80),
+            interests: Array.from(obSelectedInterests),
+            onboarded: true,
+            isOnline: true,
+            lastSeen: Date.now()
+          };
+          await updateDoc(doc(db, "users", state.user.uid), patch);
+          state.profile = { ...state.profile, ...patch };
+          document.getElementById("onboarding-screen").classList.add("hidden");
+          enterMainApp();
+        } catch (err) {
+          showToast("Setup failed: " + err.message, "error");
+        } finally {
+          nextBtn.disabled = false;
+        }
+      };
+    }
+
+    /* ---------- Presence Heartbeat & Auto-Idle ---------- */
+    function startPresenceHeartbeat() {
+      stopPresenceHeartbeat();
+      const bump = () => {
+        state.lastActivityAt = Date.now();
+        if (state.autoIdleActive) {
+          state.autoIdleActive = false;
+          renderUserBar();
+          if (state.user) updateDoc(doc(db, "users", state.user.uid), { isOnline: true, lastSeen: Date.now() }).catch(() => {});
+        }
+      };
+      state._activityBump = bump;
+      ["pointerdown", "keydown", "scroll"].forEach((ev) => window.addEventListener(ev, bump, { passive: true }));
+
+      state.presenceHeartbeatTimer = setInterval(() => {
+        if (!state.user) return;
+        updateDoc(doc(db, "users", state.user.uid), { isOnline: true, lastSeen: Date.now() }).catch(() => {});
+      }, 30000);
+
+      state.idleCheckTimer = setInterval(() => {
+        if (!state.user || !state.profile) return;
+        const pref = state.profile.preferredStatus || "online";
+        const idleMs = Date.now() - state.lastActivityAt;
+        if (pref === "online" && idleMs > 300000 && !state.autoIdleActive) {
+          state.autoIdleActive = true;
+          renderUserBar();
+        }
+      }, 15000);
+    }
+
+    function stopPresenceHeartbeat() {
+      if (state.presenceHeartbeatTimer) { clearInterval(state.presenceHeartbeatTimer); state.presenceHeartbeatTimer = null; }
+      if (state.idleCheckTimer) { clearInterval(state.idleCheckTimer); state.idleCheckTimer = null; }
+      if (state._activityBump) {
+        ["pointerdown", "keydown", "scroll"].forEach((ev) => window.removeEventListener(ev, state._activityBump));
+        state._activityBump = null;
+      }
+    }
+
+    function cleanupListeners() {
+      stopPresenceHeartbeat();
+      leaveVoiceChannel(true);
+      Object.values(state.unsubs).forEach((fn) => { if (typeof fn === "function") fn(); });
+      state.unsubs = {};
+      Object.values(state.serverChannelTrackers).forEach((tObj) => { if (typeof tObj?.unsub === "function") tObj.unsub(); });
+      state.serverChannelTrackers = {};
+      if (state.typingRefreshTimer) { clearInterval(state.typingRefreshTimer); state.typingRefreshTimer = null; }
+    }
+
+    function enterMainApp() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("onboarding-screen").classList.add("hidden");
+      document.getElementById("banned-screen").classList.add("hidden");
+      document.getElementById("maintenance-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+
+      startPresenceHeartbeat();
+      startAppListeners();
+      renderUserBar();
+      renderServerRail();
+
+      const params = new URLSearchParams(location.search);
+      const vidParam = params.get("video");
+      const inviteParam = params.get("invite");
+      if (vidParam) {
+        state.activeVideoId = vidParam;
+        navigate("watch");
+      } else {
+        navigate("home", "friends");
+        if (inviteParam) {
+          setTimeout(() => joinServerByCode(inviteParam), 600);
+        }
+      }
+    }
+
+    function startAppListeners() {
+      const uid = state.user.uid;
+
+      // 1. Live self profile listener
+      if (state.unsubs.me) state.unsubs.me();
+      state.unsubs.me = onSnapshot(doc(db, "users", uid), (snap) => {
+        if (!snap.exists()) return;
+        const data = { uid, ...snap.data() };
+        const prevIncoming = state.knownIncomingReqs;
+        state.profile = data;
+        state.isRoot = checkRootStatus(state.user, state.profile);
+        state.isAdmin = checkAdminStatus(state.user, state.profile);
+
+        if (data.isBanned && !state.isRoot) {
+          document.getElementById("app-shell").classList.add("hidden");
+          document.getElementById("banned-screen").classList.remove("hidden");
+          return;
+        }
+        if (state.platformSettings.maintenanceMode && !state.isAdmin && !state.isRoot) {
+          document.getElementById("app-shell").classList.add("hidden");
+          document.getElementById("maintenance-screen").classList.remove("hidden");
+          return;
+        }
+
+        const currIncoming = Array.isArray(data.incomingRequests) ? data.incomingRequests : [];
+        if (prevIncoming !== null) {
+          currIncoming.forEach((reqUid) => {
+            if (!prevIncoming.includes(reqUid)) {
+              const sender = state.usersMap[reqUid];
+              triggerBackgroundNotification({
+                title: "New Friend Request",
+                body: `${sender?.displayName || sender?.username || "Someone"} wants to be your friend on OmniHub.`,
+                icon: getAvatar(sender),
+                tag: `friend-${reqUid}`,
+                category: "friend",
+                route: { type: "friends" }
+              });
+            }
+          });
+        }
+        state.knownIncomingReqs = [...currIncoming];
+
+        renderUserBar();
+        if (state.scope === "home" && state.homeSub === "friends") renderFriendsView();
+        renderRightPanel();
+      });
+
+      // 2. All users directory
+      if (state.unsubs.users) state.unsubs.users();
+      state.unsubs.users = onSnapshot(collection(db, "users"), (snap) => {
+        const map = {};
+        snap.forEach((d) => { map[d.id] = { uid: d.id, ...d.data() }; });
+        state.usersMap = map;
+        if (state.scope === "home") {
+          renderSidebar();
+          if (state.homeSub === "friends") renderFriendsView();
+        } else if (state.scope === "server") {
+          renderRightPanel();
+        }
+      });
+
+      // 3. Joined Servers
+      if (state.unsubs.servers) state.unsubs.servers();
+      state.unsubs.servers = onSnapshot(
+        query(collection(db, "servers"), where("members", "array-contains", uid)),
+        (snap) => {
+          state.servers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.servers.sort((a, b) => getTsMillis(a.createdAt) - getTsMillis(b.createdAt));
+          renderServerRail();
+          syncServerChannelTrackers();
+          if (state.scope === "server") {
+            const activeSrv = state.servers.find((s) => s.id === state.activeServerId);
+            if (!activeSrv) {
+              state.activeServerId = null;
+              state.activeChannelId = null;
+              navigate("home", "friends");
+            } else {
+              renderSidebar();
+              renderRightPanel();
+            }
+          }
+        }
+      );
+
+      // 4. Discoverable Public Servers
+      if (state.unsubs.publicServers) state.unsubs.publicServers();
+      state.unsubs.publicServers = onSnapshot(
+        query(collection(db, "servers"), where("isPublic", "==", true)),
+        (snap) => {
+          state.publicServers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (state.scope === "discover") renderDiscoverView();
+        }
+      );
+
+      // 5. Direct Messages & Group DMs
+      if (state.unsubs.dms) state.unsubs.dms();
+      state.unsubs.dms = onSnapshot(
+        query(collection(db, "dms"), where("participants", "array-contains", uid)),
+        (snap) => {
+          const prevMap = {};
+          state.dms.forEach((d) => { prevMap[d.id] = d; });
+          const nextDms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          nextDms.sort((a, b) => getTsMillis(b.lastMessageAt || b.createdAt) - getTsMillis(a.lastMessageAt || a.createdAt));
+
+          if (state.dmSnapshotsInitialized) {
+            nextDms.forEach((dm) => {
+              const prev = prevMap[dm.id];
+              const currMs = getTsMillis(dm.lastMessageAt);
+              const prevMs = getTsMillis(prev?.lastMessageAt);
+              const isNew = currMs > prevMs && dm.lastMessageSender && dm.lastMessageSender !== uid;
+              const isOpenNow = state.scope === "home" && state.homeSub === "dm" && state.activeDmId === dm.id && !document.hidden;
+              if (isNew && !isOpenNow) {
+                state.unreadDms[dm.id] = (state.unreadDms[dm.id] || 0) + 1;
+                const sender = state.usersMap[dm.lastMessageSender];
+                const meta = getDmDisplayMeta(dm);
+                triggerBackgroundNotification({
+                  title: meta.isGroup ? `${meta.title} (${sender?.displayName || "User"})` : (sender?.displayName || sender?.username || "New Message"),
+                  body: dm.lastMessageText || "Sent an attachment",
+                  icon: getAvatar(sender),
+                  tag: `dm:${dm.id}`,
+                  category: "dm",
+                  route: { type: "dm", dmId: dm.id }
+                });
+              }
+            });
+          } else {
+            state.dmSnapshotsInitialized = true;
+          }
+
+          state.dms = nextDms;
+          if (state.scope === "home") {
+            renderSidebar();
+            if (state.homeSub === "dm" && state.activeDmId) {
+              const activeDm = state.dms.find((d) => d.id === state.activeDmId);
+              if (activeDm) updateTypingBarUI(activeDm);
+            }
+          }
+        }
+      );
+
+      // 6. Social Feed Posts
+      if (state.unsubs.posts) state.unsubs.posts();
+      state.unsubs.posts = onSnapshot(
+        query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(100)),
+        (snap) => {
+          state.posts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (state.scope === "feed") { renderFeedView(); renderRightPanel(); }
+        }
+      );
+
+      // 7. Watch Hub Videos
+      if (state.unsubs.videos) state.unsubs.videos();
+      state.unsubs.videos = onSnapshot(
+        query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(100)),
+        (snap) => {
+          state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (state.scope === "watch") { renderWatchView(); renderRightPanel(); }
+        }
+      );
+
+      // 8. Saved Message Bookmarks
+      if (state.unsubs.bookmarks) state.unsubs.bookmarks();
+      state.unsubs.bookmarks = onSnapshot(
+        query(collection(db, "users", uid, "bookmarks"), orderBy("savedAt", "desc")),
+        (snap) => {
+          state.bookmarks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        }
+      );
+
+      // 9. Platform Config & Global Announcement
+      if (state.unsubs.platform) state.unsubs.platform();
+      state.unsubs.platform = onSnapshot(doc(db, "platform", "config"), (snap) => {
+        if (!snap.exists()) return;
+        const cfg = snap.data() || {};
+        state.platformSettings = { ...state.platformSettings, ...cfg };
+        const ann = (cfg.announcement || "").trim();
+        state.announcement = ann;
+        const bar = document.getElementById("global-announcement");
+        const txt = document.getElementById("global-announcement-text");
+        if (ann && cfg.broadcastId !== state.lastBroadcastId) {
+          txt.textContent = ann;
+          bar.classList.remove("hidden");
+        } else if (!ann) {
+          bar.classList.add("hidden");
+        }
+        if (state.platformSettings.maintenanceMode && !state.isAdmin && !state.isRoot) {
+          document.getElementById("app-shell").classList.add("hidden");
+          document.getElementById("maintenance-screen").classList.remove("hidden");
+        } else if (!state.profile?.isBanned) {
+          document.getElementById("maintenance-screen").classList.add("hidden");
+          if (state.profile?.onboarded) document.getElementById("app-shell").classList.remove("hidden");
+        }
+      });
+
+      // 10. Periodic Typing Bar Expiry Cleaner
+      if (state.typingRefreshTimer) clearInterval(state.typingRefreshTimer);
+      state.typingRefreshTimer = setInterval(() => {
+        if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+          const dm = state.dms.find((d) => d.id === state.activeDmId);
+          if (dm) updateTypingBarUI(dm);
+        } else if (state.scope === "server" && state.activeChannelId) {
+          const ch = state.channels.find((c) => c.id === state.activeChannelId);
+          if (ch) updateTypingBarUI(ch);
+        }
+      }, 2500);
+    }
+
+    function syncServerChannelTrackers() {
+      const currentIds = new Set(state.servers.map((s) => s.id));
+      Object.keys(state.serverChannelTrackers).forEach((sid) => {
+        if (!currentIds.has(sid)) {
+          if (typeof state.serverChannelTrackers[sid]?.unsub === "function") state.serverChannelTrackers[sid].unsub();
+          delete state.serverChannelTrackers[sid];
+        }
+      });
+      state.servers.forEach((srv) => {
+        if (state.serverChannelTrackers[srv.id]) return;
+        const tracker = { init: false, lastMap: {}, unsub: null };
+        tracker.unsub = onSnapshot(collection(db, "servers", srv.id, "channels"), (snap) => {
+          snap.docs.forEach((d) => {
+            const ch = { id: d.id, ...d.data() };
+            const ms = getTsMillis(ch.lastMessageAt);
+            const prevMs = tracker.lastMap[ch.id] || 0;
+            if (tracker.init && ms > prevMs && ch.lastMessageSender && ch.lastMessageSender !== state.user?.uid) {
+              const viewing = state.scope === "server" && state.activeServerId === srv.id && state.activeChannelId === ch.id && !document.hidden;
+              if (!viewing) {
+                state.unreadChannels[ch.id] = (state.unreadChannels[ch.id] || 0) + 1;
+                state.unreadServers[srv.id] = (state.unreadServers[srv.id] || 0) + 1;
+                const myHandle = `@${(state.profile?.username || "").toLowerCase()}`;
+                const preview = ch.lastMessageText || "";
+                const lowerPrev = preview.toLowerCase();
+                const isMention = lowerPrev.includes("@everyone") || lowerPrev.includes("@here") || (myHandle.length > 1 && lowerPrev.includes(myHandle));
+                const sender = state.usersMap[ch.lastMessageSender];
+                triggerBackgroundNotification({
+                  title: `${srv.name} · #${ch.name}`,
+                  body: `${sender?.displayName || "Someone"}: ${preview || "Sent an attachment"}`,
+                  icon: srv.iconUrl || getAvatar(sender),
+                  tag: `ch:${srv.id}:${ch.id}`,
+                  category: isMention ? "mention" : "server",
+                  route: { type: "channel", serverId: srv.id, channelId: ch.id }
+                });
+                renderServerRail();
+                if (state.scope === "server" && state.activeServerId === srv.id) renderSidebar();
+              }
+            }
+            tracker.lastMap[ch.id] = ms;
+          });
+          tracker.init = true;
+        });
+        state.serverChannelTrackers[srv.id] = tracker;
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       7. NAVIGATION, LEFT RAIL, USER BAR, STATUS POPOVER & SECONDARY SIDEBAR
+    ------------------------------------------------------------------------- */
+    function closeMobileDrawer() {
+      document.getElementById("left-drawer")?.classList.remove("open");
+      document.getElementById("mobile-drawer-backdrop")?.classList.add("hidden");
+    }
+
+    function openMobileDrawer() {
+      document.getElementById("left-drawer")?.classList.add("open");
+      document.getElementById("mobile-drawer-backdrop")?.classList.remove("hidden");
+    }
+
+    function renderUserBar() {
+      const p = state.profile;
+      if (!p) return;
+      const av = document.getElementById("me-avatar");
+      const ring = document.getElementById("me-deco-ring");
+      const dot = document.getElementById("me-status-dot");
+      const dn = document.getElementById("me-displayname");
+      const cs = document.getElementById("me-customstatus");
+      const coinsEl = document.getElementById("me-coins-badge");
+      const adminMini = document.getElementById("open-admin-btn");
+      const adminHdr = document.getElementById("header-admin-btn");
+      const adminLbl = document.getElementById("header-admin-label");
+      const vipLbl = document.getElementById("header-vip-label");
+
+      if (av) av.src = getAvatar(p);
+      const deco = getEquippedCosmetic(p, "avatar");
+      if (ring) {
+        if (deco) { ring.className = `av-deco-ring ${deco.cssClass}`; }
+        else { ring.className = "av-deco-ring hidden"; }
+      }
+      const effStatus = getEffectiveStatus(p, true);
+      if (dot) dot.className = `status-dot st-${effStatus} absolute -bottom-0.5 -right-0.5 z-10`;
+      if (dn) {
+        dn.className = `text-xs font-semibold t-1 truncate ${getNameplateClass(p)}`;
+        dn.textContent = p.displayName || p.username || "User";
+      }
+      if (cs) {
+        const actStr = p.activityType && p.activityText ? `${p.activityType} ${p.activityText}` : "";
+        cs.textContent = p.customStatus || actStr || getStatusLabel(effStatus);
+      }
+      if (coinsEl) coinsEl.textContent = (Number(p.coins) || 0).toLocaleString();
+      if (vipLbl) vipLbl.textContent = isUserVip(p) ? (p.vipTag || "VIP") : "VIP";
+
+      if (adminMini) adminMini.classList.toggle("hidden", !state.isAdmin);
+      if (adminHdr) {
+        adminHdr.classList.toggle("hidden", !state.isAdmin);
+        adminHdr.classList.toggle("inline-flex", state.isAdmin);
+      }
+      if (adminLbl) adminLbl.textContent = state.isRoot ? "Root" : "Admin";
+    }
+
+    function toggleStatusPopover() {
+      const pop = document.getElementById("status-switcher-popover");
+      if (!pop || !state.profile) return;
+      if (!pop.classList.contains("hidden")) {
+        pop.classList.add("hidden");
+        return;
+      }
+      const p = state.profile;
+      const curSt = p.preferredStatus || "online";
+      const daily = getNextDailyRewardInfo(p);
+      pop.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b b-hair">
+          <div class="min-w-0">
+            <div class="text-xs font-bold t-1 truncate flex items-center gap-1">${escapeHtml(p.displayName || p.username)} ${renderUserFlairBadges(p)}</div>
+            <div class="text-[11px] t-3 truncate">@${escapeHtml(p.username || "")}</div>
+          </div>
+          <button id="pop-view-profile" type="button" class="btn-ghost px-2 py-1 text-[11px] border b-hair shrink-0">Profile</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1">
+          ${["online", "idle", "dnd", "invisible"].map((st) => `
+            <button type="button" data-pick-st="${st}" class="px-2 py-1.5 rad-sm text-xs flex items-center gap-2 ${curSt === st ? "bg-3 t-1 font-semibold border b-strong" : "btn-ghost"}">
+              <span class="status-dot st-${st}" style="border-color:transparent;"></span>
+              <span class="truncate">${getStatusLabel(st)}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="space-y-1.5 pt-1 border-t b-hair">
+          <input id="pop-custom-status" type="text" maxlength="80" value="${escapeHtml(p.customStatus || "")}" placeholder="Set a custom status..." class="w-full input-field px-2.5 py-1.5 text-xs" />
+          <div class="flex gap-1.5">
+            <select id="pop-act-type" class="input-field px-2 py-1 text-[11px] w-28">
+              ${ACTIVITY_TYPES.map((a) => `<option value="${a.id}" ${p.activityType === a.id ? "selected" : ""}>${a.label}</option>`).join("")}
+            </select>
+            <input id="pop-act-text" type="text" maxlength="60" value="${escapeHtml(p.activityText || "")}" placeholder="Activity..." class="flex-1 min-w-0 input-field px-2 py-1 text-xs" />
+          </div>
+          <div class="flex items-center justify-between gap-1.5 pt-0.5">
+            <button id="pop-daily-btn" type="button" class="px-2 py-1 rad-sm text-[11px] font-semibold border ${daily.canClaim ? "btn-accent border-transparent" : "bg-1 b-hair t-3"}" ${daily.canClaim ? "" : "disabled"}>
+              🎁 ${daily.canClaim ? `Claim +${daily.amount} 🪙` : `Streak: Day ${p.dailyStreak || 1}`}
+            </button>
+            <button id="pop-save-status" type="button" class="btn-accent px-3 py-1 text-xs font-semibold">Save</button>
+          </div>
+        </div>
+      `;
+      pop.classList.remove("hidden");
+
+      document.getElementById("pop-view-profile").onclick = () => {
+        pop.classList.add("hidden");
+        openProfileModal(state.user.uid);
+      };
+      pop.querySelectorAll("[data-pick-st]").forEach((btn) => {
+        btn.onclick = async () => {
+          const st = btn.dataset.pickSt;
+          state.autoIdleActive = false;
+          await updateDoc(doc(db, "users", state.user.uid), { preferredStatus: st, status: st, isOnline: st !== "invisible", lastSeen: Date.now() }).catch(() => {});
+          pop.classList.add("hidden");
+          showToast(`Status set to ${getStatusLabel(st)}`, "info");
+        };
+      });
+      document.getElementById("pop-daily-btn").onclick = async () => {
+        if (await claimDailyReward()) pop.classList.add("hidden");
+      };
+      document.getElementById("pop-save-status").onclick = async () => {
+        const customStatus = document.getElementById("pop-custom-status").value.trim();
+        const activityType = document.getElementById("pop-act-type").value;
+        const activityText = document.getElementById("pop-act-text").value.trim();
+        await updateDoc(doc(db, "users", state.user.uid), { customStatus, activityType, activityText }).catch(() => {});
+        pop.classList.add("hidden");
+        showToast("Status updated!", "success");
+      };
+    }
+
+    function renderServerRail() {
+      document.getElementById("rail-home-btn")?.classList.toggle("active", state.scope === "home");
+      document.getElementById("rail-feed-btn")?.classList.toggle("active", state.scope === "feed");
+      document.getElementById("rail-watch-btn")?.classList.toggle("active", state.scope === "watch");
+      document.getElementById("rail-discover-btn")?.classList.toggle("active", state.scope === "discover");
+
+      const list = document.getElementById("server-rail-list");
+      if (!list) return;
+      list.innerHTML = state.servers.map((srv) => {
+        const active = state.scope === "server" && state.activeServerId === srv.id;
+        const unread = state.unreadServers[srv.id] > 0;
+        const initials = (srv.name || "S").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+        return `
+          <button type="button" data-srv-id="${srv.id}" class="rail-btn ${active ? "active" : ""}" title="${escapeHtml(srv.name)}">
+            ${active ? '<span class="rail-pill"></span>' : unread ? '<span class="rail-unread-dot"></span>' : '<span class="rail-pill"></span>'}
+            ${srv.iconUrl
+              ? `<img src="${escapeHtml(srv.iconUrl)}" class="w-full h-full object-cover rounded-[inherit]" />`
+              : `<span class="text-xs font-bold">${escapeHtml(initials)}</span>`
+            }
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-srv-id]").forEach((btn) => {
+        btn.onclick = () => openServer(btn.dataset.srvId);
+      });
+    }
+
+    function renderSidebar() {
+      const titleEl = document.getElementById("sidebar-title");
+      const actionsEl = document.getElementById("sidebar-header-actions");
+      const bodyEl = document.getElementById("sidebar-content");
+      if (!titleEl || !actionsEl || !bodyEl) return;
+
+      if (state.scope === "server" && state.activeServerId) {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        if (!srv) return;
+        const canManageCh = hasServerPerm(srv, state.user.uid, "manageChannels");
+        const canManageSrv = hasServerPerm(srv, state.user.uid, "manageServer");
+        const eventsCount = (srv.events || []).filter((e) => (e.time || 0) >= Date.now() - 3600000).length;
+
+        titleEl.innerHTML = `<span class="inline-flex items-center gap-1.5 truncate">${escapeHtml(srv.name)}${srv.isVerified ? '<span title="Verified Server" style="color:#38bdf8;">✔</span>' : ""}${(srv.boostCount || 0) > 0 ? `<span class="text-[10px] px-1 rounded" style="background:rgba(244,114,182,0.16);color:#f472b6;">🚀${srv.boostCount}</span>` : ""}</span>`;
+        actionsEl.innerHTML = `
+          <button id="srv-invite-btn" type="button" class="btn-ghost p-1" title="Copy Invite Code (${escapeHtml(srv.inviteCode || "")})">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="19" y1="11" y2="11"/></svg>
+          </button>
+          ${canManageSrv ? `
+            <button id="srv-settings-btn" type="button" class="btn-ghost p-1" title="Server Settings">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            </button>
+          ` : ""}
+        `;
+        document.getElementById("srv-invite-btn").onclick = () => {
+          copyText(srv.inviteCode || "");
+          showToast(`Invite code copied: ${srv.inviteCode}`, "success");
+        };
+        const setBtn = document.getElementById("srv-settings-btn");
+        if (setBtn) setBtn.onclick = () => openServerSettingsModal(srv.id);
+
+        // Group channels by category
+        const cats = {};
+        state.channels.forEach((ch) => {
+          const cat = (ch.category || (ch.type === "voice" ? "Voice Channels" : "Text Channels")).trim();
+          if (!cats[cat]) cats[cat] = [];
+          cats[cat].push(ch);
+        });
+
+        let html = `
+          ${srv.bannerUrl ? `<div class="mb-2 rad-md overflow-hidden border b-hair h-20"><img src="${escapeHtml(srv.bannerUrl)}" class="w-full h-full object-cover" /></div>` : ""}
+          <button id="srv-events-pill" type="button" class="w-full nav-item px-2.5 py-1.5 text-xs flex items-center justify-between mb-1">
+            <span class="flex items-center gap-2"><span>📅</span><span>Events</span></span>
+            ${eventsCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style="background:var(--accent-subtle);color:var(--accent);">${eventsCount}</span>` : `<span class="text-[10px] t-3">Schedule</span>`}
+          </button>
+          <div class="h-px bg-[var(--border)] my-1.5"></div>
+        `;
+
+        Object.entries(cats).forEach(([catName, chList]) => {
+          const catKey = `${srv.id}:${catName}`;
+          const collapsed = Boolean(state.collapsedCategories[catKey]);
+          html += `
+            <div class="pt-1.5">
+              <div class="flex items-center justify-between px-1.5 mb-1">
+                <button type="button" data-toggle-cat="${escapeHtml(catKey)}" class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider t-3 hover:t-1">
+                  <span>${collapsed ? "▸" : "▾"}</span>
+                  <span>${escapeHtml(catName)}</span>
+                </button>
+                ${canManageCh ? `<button type="button" data-add-ch-cat="${escapeHtml(catName)}" class="t-3 hover:t-1 text-sm leading-none px-1" title="Create Channel">+</button>` : ""}
+              </div>
+              ${collapsed ? "" : `<div class="space-y-0.5">
+                ${chList.map((ch) => {
+                  const isVoice = ch.type === "voice";
+                  const active = !isVoice && state.activeChannelId === ch.id;
+                  const voiceConnected = isVoice && state.activeVoice?.channelId === ch.id;
+                  const unread = state.unreadChannels[ch.id] > 0;
+                  const icon = getChannelIcon(ch.type, ch.readOnly);
+                  const voiceMembers = Array.isArray(ch.voiceMembers) ? ch.voiceMembers : [];
+                  return `
+                    <div class="relative">
+                      <div class="ch-row nav-item ${active || voiceConnected ? "active" : ""} flex items-center justify-between px-2 py-1.5 text-xs cursor-pointer" data-ch-open="${ch.id}" data-ch-type="${ch.type || "text"}">
+                        ${unread && !active ? '<span class="ch-unread-pill"></span>' : ""}
+                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                          <span class="t-3 shrink-0 w-4 text-center">${icon}</span>
+                          <span class="truncate ${unread ? "t-1 font-semibold" : ""}">${escapeHtml(ch.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          ${isVoice && voiceMembers.length > 0 ? `<span class="text-[10px] t-3">${voiceMembers.length}</span>` : ""}
+                          ${canManageCh ? `<button type="button" data-ch-edit="${ch.id}" class="ch-gear btn-ghost p-0.5 text-xs" title="Edit Channel">⚙</button>` : ""}
+                        </div>
+                      </div>
+                      ${isVoice && voiceMembers.length > 0 ? `
+                        <div class="pl-6 pr-2 py-1 space-y-1">
+                          ${voiceMembers.map((vm) => {
+                            const vu = state.usersMap[vm.uid] || vm;
+                            return `
+                              <div class="flex items-center justify-between gap-1.5 text-[11px] t-2">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                  <img src="${getAvatar(vu)}" class="w-4 h-4 rounded-full object-cover shrink-0 ${vm.speaking ? "voice-speaking" : ""}" />
+                                  <span class="truncate">${escapeHtml(vu.displayName || vu.username || "User")}</span>
+                                </div>
+                                <span class="text-[10px] shrink-0">${vm.deafened ? "🔕" : vm.muted ? "🔇" : ""}${vm.screenSharing ? "🖥️" : ""}</span>
+                              </div>
+                            `;
+                          }).join("")}
+                        </div>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>`}
+            </div>
+          `;
+        });
+
+        if (canManageCh) {
+          html += `
+            <button id="srv-add-channel-bottom" type="button" class="w-full mt-3 btn-ghost border b-hair px-2.5 py-1.5 text-xs flex items-center justify-center gap-1.5">
+              <span>+</span><span>Create Channel</span>
+            </button>
+          `;
+        }
+        if (srv.ownerId !== state.user.uid) {
+          html += `
+            <button id="srv-leave-btn" type="button" class="w-full mt-2 btn-ghost px-2.5 py-1.5 text-[11px] flex items-center justify-center gap-1" style="color:#f87171;">
+              Leave Server
+            </button>
+          `;
+        }
+
+        bodyEl.innerHTML = html;
+
+        document.getElementById("srv-events-pill").onclick = () => openServerEventsModal(srv.id);
+        bodyEl.querySelectorAll("[data-toggle-cat]").forEach((btn) => {
+          btn.onclick = () => {
+            const key = btn.dataset.toggleCat;
+            state.collapsedCategories[key] = !state.collapsedCategories[key];
+            renderSidebar();
+          };
+        });
+        bodyEl.querySelectorAll("[data-add-ch-cat]").forEach((btn) => {
+          btn.onclick = () => openCreateChannelModal(srv.id, btn.dataset.addChCat);
+        });
+        bodyEl.querySelectorAll("[data-ch-open]").forEach((row) => {
+          row.onclick = (e) => {
+            if (e.target.closest("[data-ch-edit]")) return;
+            const cid = row.dataset.chOpen;
+            if (row.dataset.chType === "voice") {
+              joinVoiceChannel(srv.id, cid);
+            } else {
+              selectChannel(cid);
+              closeMobileDrawer();
+            }
+          };
+        });
+        bodyEl.querySelectorAll("[data-ch-edit]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            openEditChannelModal(srv.id, btn.dataset.chEdit);
+          };
+        });
+        const addChBtn = document.getElementById("srv-add-channel-bottom");
+        if (addChBtn) addChBtn.onclick = () => openCreateChannelModal(srv.id);
+        const leaveBtn = document.getElementById("srv-leave-btn");
+        if (leaveBtn) {
+          leaveBtn.onclick = () => openConfirmModal({
+            title: `Leave ${srv.name}?`,
+            message: "You can rejoin later with an invite code or from Explore if it's public.",
+            confirmLabel: "Leave Server",
+            onConfirm: async () => {
+              if (state.activeVoice?.serverId === srv.id) await leaveVoiceChannel(true);
+              await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(state.user.uid) });
+              showToast(`Left ${srv.name}`);
+              navigate("home", "friends");
+            }
+          });
+        }
+        return;
+      }
+
+      // Default Home / Feed / Watch / Discover sidebar: Quick Nav + Direct Messages
+      titleEl.textContent = state.scope === "feed" ? "Social Feed" : state.scope === "watch" ? "Watch Hub" : state.scope === "discover" ? "Explore Servers" : "OmniHub";
+      actionsEl.innerHTML = `
+        <button id="sb-new-dm-btn" type="button" class="btn-ghost p-1" title="${escapeHtml(t("new_dm"))}">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      `;
+      document.getElementById("sb-new-dm-btn").onclick = () => openNewDmModal();
+
+      const pendingCount = (state.profile?.incomingRequests || []).length;
+      const filteredDms = state.dms.filter((dm) => {
+        if (Array.isArray(dm.hiddenFor) && dm.hiddenFor.includes(state.user.uid)) return false;
+        if (!state.dmSidebarFilter.trim()) return true;
+        const meta = getDmDisplayMeta(dm);
+        return meta.title.toLowerCase().includes(state.dmSidebarFilter.toLowerCase());
+      });
+
+      bodyEl.innerHTML = `
+        <div class="space-y-0.5 mb-3">
+          <button type="button" id="sb-friends-btn" class="w-full nav-item ${state.scope === "home" && state.homeSub === "friends" ? "active" : ""} px-2.5 py-2 text-xs flex items-center justify-between">
+            <span class="flex items-center gap-2.5"><span>👥</span><span>${escapeHtml(t("nav_friends"))}</span></span>
+            ${pendingCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:var(--danger);">${pendingCount}</span>` : ""}
+          </button>
+          <button type="button" id="sb-feed-btn" class="w-full nav-item ${state.scope === "feed" ? "active" : ""} px-2.5 py-2 text-xs flex items-center gap-2.5">
+            <span>📰</span><span>${escapeHtml(t("nav_feed"))}</span>
+          </button>
+          <button type="button" id="sb-watch-btn" class="w-full nav-item ${state.scope === "watch" ? "active" : ""} px-2.5 py-2 text-xs flex items-center gap-2.5">
+            <span>🎬</span><span>${escapeHtml(t("nav_watch"))}</span>
+          </button>
+          <button type="button" id="sb-discover-btn" class="w-full nav-item ${state.scope === "discover" ? "active" : ""} px-2.5 py-2 text-xs flex items-center gap-2.5">
+            <span>🧭</span><span>Explore Servers</span>
+          </button>
+          <button type="button" id="sb-shop-btn" class="w-full nav-item px-2.5 py-2 text-xs flex items-center justify-between" style="color:#fbbf24;">
+            <span class="flex items-center gap-2.5"><span>🛍️</span><span>Cosmetics & VIP</span></span>
+            <span class="text-[10px]">🪙 ${(Number(state.profile?.coins) || 0).toLocaleString()}</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-1.5 mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider t-3">${escapeHtml(t("direct_messages"))}</span>
+          <button id="sb-dm-plus-btn" type="button" class="t-3 hover:t-1 text-sm leading-none px-1" title="New DM or Group DM">+</button>
+        </div>
+        <div class="px-1 mb-2">
+          <input id="sb-dm-filter" type="text" value="${escapeHtml(state.dmSidebarFilter)}" placeholder="Find conversation..." class="w-full input-field px-2.5 py-1 text-xs" />
+        </div>
+        <div class="space-y-0.5">
+          ${filteredDms.length === 0 ? `<div class="text-xs t-3 px-2 py-4 text-center">No direct messages yet.</div>` : filteredDms.map((dm) => {
+            const meta = getDmDisplayMeta(dm);
+            const active = state.scope === "home" && state.homeSub === "dm" && state.activeDmId === dm.id;
+            const unread = state.unreadDms[dm.id] || 0;
+            return `
+              <div data-open-dm="${dm.id}" class="dm-row nav-item ${active ? "active" : ""} px-2 py-1.5 flex items-center justify-between gap-2 cursor-pointer">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  ${meta.isGroup
+                    ? `<div class="w-7 h-7 rounded-full bg-3 border b-hair flex items-center justify-center text-xs shrink-0">👥</div>`
+                    : renderUserAvatarHtml(meta.otherUser, 28, 9, true)
+                  }
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs truncate ${unread ? "t-1 font-semibold" : ""} ${!meta.isGroup ? getNameplateClass(meta.otherUser) : ""}">${escapeHtml(meta.title)}</div>
+                    <div class="text-[10px] t-3 truncate">${escapeHtml(dm.lastMessageText || meta.subtitle)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold text-white" style="background:var(--danger);">${unread}</span>` : ""}
+                  <button type="button" data-hide-dm="${dm.id}" class="dm-hide-btn btn-ghost p-0.5 text-[10px]" title="Close DM">✕</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.getElementById("sb-friends-btn").onclick = () => { navigate("home", "friends"); closeMobileDrawer(); };
+      document.getElementById("sb-feed-btn").onclick = () => { navigate("feed"); closeMobileDrawer(); };
+      document.getElementById("sb-watch-btn").onclick = () => { navigate("watch"); closeMobileDrawer(); };
+      document.getElementById("sb-discover-btn").onclick = () => { navigate("discover"); closeMobileDrawer(); };
+      document.getElementById("sb-shop-btn").onclick = () => { openShopModal("avatar"); closeMobileDrawer(); };
+      document.getElementById("sb-dm-plus-btn").onclick = () => openNewDmModal();
+
+      const dmFilter = document.getElementById("sb-dm-filter");
+      if (dmFilter) {
+        dmFilter.oninput = () => {
+          state.dmSidebarFilter = dmFilter.value;
+          renderSidebar();
+          const re = document.getElementById("sb-dm-filter");
+          if (re) { re.focus(); re.setSelectionRange(re.value.length, re.value.length); }
+        };
+      }
+
+      bodyEl.querySelectorAll("[data-open-dm]").forEach((row) => {
+        row.onclick = (e) => {
+          if (e.target.closest("[data-hide-dm]")) return;
+          openDm(row.dataset.openDm);
+          closeMobileDrawer();
+        };
+      });
+      bodyEl.querySelectorAll("[data-hide-dm]").forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.hideDm;
+          await updateDoc(doc(db, "dms", id), { hiddenFor: arrayUnion(state.user.uid) }).catch(() => {});
+          if (state.activeDmId === id) navigate("home", "friends");
+        };
+      });
+    }
+
+    function detachActiveChatListeners() {
+      if (state.unsubs.messages) { state.unsubs.messages(); state.unsubs.messages = null; }
+      if (state.unsubs.forumPosts) { state.unsubs.forumPosts(); state.unsubs.forumPosts = null; }
+      if (state.unsubs.forumReplies) { state.unsubs.forumReplies(); state.unsubs.forumReplies = null; }
+    }
+
+    function navigate(scope, homeSub = null) {
+      state.scope = scope;
+      if (homeSub) state.homeSub = homeSub;
+      state.replyTo = null;
+      state.editingMsgId = null;
+      state.pendingAttachment = null;
+      state.searchQuery = "";
+      state.emojiPickerOpen = false;
+      state.activeForumPostId = null;
+
+      if (scope !== "server") {
+        if (state.unsubs.channels) { state.unsubs.channels(); state.unsubs.channels = null; }
+      }
+      if (!(scope === "home" && state.homeSub === "dm") && scope !== "server") {
+        detachActiveChatListeners();
+      }
+
+      renderServerRail();
+      renderSidebar();
+
+      if (scope === "home") {
+        if (state.homeSub === "dm" && state.activeDmId) {
+          openDm(state.activeDmId);
+        } else {
+          state.homeSub = "friends";
+          detachActiveChatListeners();
+          renderFriendsView();
+          renderRightPanel();
+        }
+      } else if (scope === "discover") {
+        renderDiscoverView();
+        renderRightPanel();
+      } else if (scope === "feed") {
+        renderFeedView();
+        renderRightPanel();
+      } else if (scope === "watch") {
+        renderWatchView();
+        renderRightPanel();
+      }
+    }
+
+    function openServer(serverId, preferredChannelId = null) {
+      const srv = state.servers.find((s) => s.id === serverId);
+      if (!srv) return;
+      state.scope = "server";
+      state.activeServerId = serverId;
+      state.activeChannelId = preferredChannelId || null;
+      state.activeForumPostId = null;
+      delete state.unreadServers[serverId];
+      detachActiveChatListeners();
+
+      if (state.unsubs.channels) state.unsubs.channels();
+      state.unsubs.channels = onSnapshot(
+        query(collection(db, "servers", serverId, "channels"), orderBy("createdAt", "asc")),
+        (snap) => {
+          state.channels = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderSidebar();
+          const currentValid = state.channels.some((c) => c.id === state.activeChannelId && c.type !== "voice");
+          if (!currentValid) {
+            const firstText = state.channels.find((c) => c.type !== "voice");
+            if (firstText) selectChannel(firstText.id);
+            else {
+              state.activeChannelId = null;
+              document.getElementById("main-header-title").textContent = srv.name;
+              document.getElementById("main-header-subtitle").textContent = "No text channels yet";
+              document.getElementById("main-header-actions").innerHTML = "";
+              document.getElementById("main-view").innerHTML = `<div class="flex-1 flex items-center justify-center t-3 text-sm">Create a text channel to start chatting.</div>`;
+            }
+          } else {
+            const activeCh = state.channels.find((c) => c.id === state.activeChannelId);
+            if (activeCh && activeCh.type !== "forum") updateTypingBarUI(activeCh);
+          }
+          renderRightPanel();
+        }
+      );
+
+      renderServerRail();
+      renderSidebar();
+      renderRightPanel();
+    }
+
+    function selectChannel(channelId) {
+      const ch = state.channels.find((c) => c.id === channelId);
+      if (!ch || !state.activeServerId) return;
+      if (ch.type === "voice") {
+        joinVoiceChannel(state.activeServerId, channelId);
+        return;
+      }
+      state.activeChannelId = channelId;
+      state.activeForumPostId = null;
+      state.replyTo = null;
+      state.editingMsgId = null;
+      state.pendingAttachment = null;
+      state.searchQuery = "";
+      state.emojiPickerOpen = false;
+      delete state.unreadChannels[channelId];
+      detachActiveChatListeners();
+      renderSidebar();
+
+      if (ch.type === "forum") {
+        // Dedicated real-time listener for Forum channels
+        state.messages = [];
+        renderForumView();
+        state.unsubs.forumPosts = onSnapshot(
+          query(collection(db, "servers", state.activeServerId, "channels", channelId, "forumPosts"), orderBy("lastActivityAt", "desc")),
+          (snap) => {
+            state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderForumView();
+          }
+        );
+        return;
+      }
+
+      state.messages = [];
+      renderChatView("channel");
+      state.unsubs.messages = onSnapshot(
+        query(collection(db, "servers", state.activeServerId, "channels", channelId, "messages"), orderBy("createdAt", "asc"), limit(200)),
+        (snap) => {
+          state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderChatMessages("channel");
+        }
+      );
+    }
+
+    function openDm(dmId) {
+      if (!dmId) return;
+      state.scope = "home";
+      state.homeSub = "dm";
+      state.activeDmId = dmId;
+      state.replyTo = null;
+      state.editingMsgId = null;
+      state.pendingAttachment = null;
+      state.searchQuery = "";
+      state.emojiPickerOpen = false;
+      delete state.unreadDms[dmId];
+      detachActiveChatListeners();
+      renderServerRail();
+      renderSidebar();
+      renderRightPanel();
+
+      state.messages = [];
+      renderChatView("dm");
+      state.unsubs.messages = onSnapshot(
+        query(collection(db, "dms", dmId, "messages"), orderBy("createdAt", "asc"), limit(200)),
+        (snap) => {
+          state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderChatMessages("dm");
+        }
+      );
+    }
+
+    async function openOrCreateDm(targetUid) {
+      if (!targetUid || !state.user) return;
+      const targetUser = state.usersMap[targetUid];
+      const check = canDmUser(targetUser);
+      if (!check.allowed) {
+        showToast(check.reason, "error");
+        return;
+      }
+      const existing = state.dms.find((d) => !d.isGroup && Array.isArray(d.participants) && d.participants.length === 2 && d.participants.includes(targetUid));
+      if (existing) {
+        if (Array.isArray(existing.hiddenFor) && existing.hiddenFor.includes(state.user.uid)) {
+          await updateDoc(doc(db, "dms", existing.id), { hiddenFor: arrayRemove(state.user.uid) }).catch(() => {});
+        }
+        openDm(existing.id);
+        return;
+      }
+      try {
+        const ref = await addDoc(collection(db, "dms"), {
+          isGroup: false,
+          participants: [state.user.uid, targetUid],
+          hiddenFor: [],
+          lastMessageText: "",
+          lastMessageAt: serverTimestamp(),
+          createdAt: serverTimestamp()
+        });
+        openDm(ref.id);
+      } catch (err) {
+        showToast("Could not open DM: " + err.message, "error");
+      }
+    }
+
+    function openNewDmModal() {
+      const others = Object.values(state.usersMap).filter((u) => u.uid !== state.user?.uid && !u.isBanned && !isUserBlockedByMe(u.uid));
+      const selected = new Set();
+      const body = openModal("Start Direct Message or Group DM", `
+        <div class="space-y-3">
+          <input id="ndm-search" type="text" placeholder="Search by display name or @username..." class="w-full input-field px-3 py-2 text-xs" />
+          <div id="ndm-group-name-wrap" class="hidden">
+            <label class="block text-[11px] font-medium t-2 mb-1">Group Name (Optional)</label>
+            <input id="ndm-group-name" type="text" maxlength="40" placeholder="Weekend Squad" class="w-full input-field px-3 py-1.5 text-xs" />
+          </div>
+          <div id="ndm-list" class="max-h-64 overflow-y-auto space-y-1"></div>
+          <div class="flex items-center justify-between pt-2 border-t b-hair">
+            <span id="ndm-count" class="text-xs t-3">Select 1 person for DM, or 2+ for a Group DM</span>
+            <button id="ndm-start-btn" type="button" class="btn-accent px-4 py-1.5 text-xs font-semibold" disabled>Start Chat</button>
+          </div>
+        </div>
+      `);
+      if (!body) return;
+
+      const renderList = (q = "") => {
+        const low = q.trim().toLowerCase();
+        const filtered = others.filter((u) => !low || (u.displayName || "").toLowerCase().includes(low) || (u.username || "").toLowerCase().includes(low));
+        const listEl = document.getElementById("ndm-list");
+        listEl.innerHTML = filtered.length === 0
+          ? `<div class="text-xs t-3 text-center py-6">No matching users found.</div>`
+          : filtered.slice(0, 40).map((u) => {
+            const on = selected.has(u.uid);
+            const perm = canDmUser(u);
+            return `
+              <button type="button" data-ndm-uid="${u.uid}" class="w-full px-2.5 py-2 rad-sm border flex items-center justify-between gap-2 text-left transition-colors ${on ? "bg-3 border-[var(--accent)]" : "bg-2 b-hair hover:bg-[var(--bg-hover)]"} ${perm.allowed ? "" : "opacity-50"}" ${perm.allowed ? "" : `title="${escapeHtml(perm.reason)}"`}>
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderUserAvatarHtml(u, 30, 9, true)}
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold t-1 truncate">${escapeHtml(u.displayName || u.username)}</div>
+                    <div class="text-[11px] t-3 truncate">@${escapeHtml(u.username || "")}${perm.needsFriend ? " · Friends only" : ""}</div>
+                  </div>
+                </div>
+                <span class="w-4 h-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${on ? "btn-accent border-transparent" : "b-strong"}">${on ? "✓" : ""}</span>
+              </button>
+            `;
+          }).join("");
+
+        listEl.querySelectorAll("[data-ndm-uid]").forEach((btn) => {
+          btn.onclick = () => {
+            const uid = btn.dataset.ndmUid;
+            const perm = canDmUser(state.usersMap[uid]);
+            if (!perm.allowed) return showToast(perm.reason, "error");
+            if (selected.has(uid)) selected.delete(uid);
+            else selected.add(uid);
+            document.getElementById("ndm-group-name-wrap").classList.toggle("hidden", selected.size < 2);
+            document.getElementById("ndm-count").textContent = selected.size === 0 ? "Select 1+ users" : selected.size === 1 ? "Direct Message (1 user)" : `Group DM (${selected.size + 1} members)`;
+            document.getElementById("ndm-start-btn").disabled = selected.size === 0;
+            renderList(document.getElementById("ndm-search").value);
+          };
+        });
+      };
+
+      renderList();
+      document.getElementById("ndm-search").oninput = (e) => renderList(e.target.value);
+      document.getElementById("ndm-start-btn").onclick = async () => {
+        const uids = Array.from(selected);
+        if (uids.length === 0) return;
+        closeModal();
+        if (uids.length === 1) {
+          await openOrCreateDm(uids[0]);
+          return;
+        }
+        const name = (document.getElementById("ndm-group-name")?.value || "").trim();
+        try {
+          const ref = await addDoc(collection(db, "dms"), {
+            isGroup: true,
+            name,
+            ownerId: state.user.uid,
+            participants: [state.user.uid, ...uids],
+            hiddenFor: [],
+            lastMessageText: `${state.profile?.displayName || "Someone"} created a group chat`,
+            lastMessageAt: serverTimestamp(),
+            createdAt: serverTimestamp()
+          });
+          openDm(ref.id);
+          showToast("Group DM created!", "success");
+        } catch (err) {
+          showToast("Failed to create group DM: " + err.message, "error");
+        }
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       8. WEBRTC VOICE CHANNELS, SCREEN SHARE, CAMERA & SOUNDBOARD
+    ------------------------------------------------------------------------- */
+    async function joinVoiceChannel(serverId, channelId) {
+      if (state.activeVoice && state.activeVoice.channelId === channelId) {
+        return showToast("Already connected to this voice channel", "info");
+      }
+      if (state.activeVoice) await leaveVoiceChannel(true);
+
+      const srv = state.servers.find((s) => s.id === serverId);
+      const ch = state.channels.find((c) => c.id === channelId);
+      if (!srv || !ch) return;
+
+      let localStream = null;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch {
+        showToast("Microphone unavailable — joining in listen-only mode", "info");
+      }
+
+      state.localStream = localStream;
+      state.activeVoice = {
+        serverId,
+        channelId,
+        serverName: srv.name,
+        channelName: ch.name,
+        muted: !localStream,
+        deafened: false,
+        screenSharing: false,
+        cameraOn: false,
+        speaking: false,
+        joinedAt: Date.now()
+      };
+
+      // Register presence on channel doc
+      const myPeerObj = {
+        uid: state.user.uid,
+        displayName: state.profile?.displayName || state.profile?.username || "User",
+        muted: state.activeVoice.muted,
+        deafened: false,
+        screenSharing: false,
+        speaking: false
+      };
+      const chRef = doc(db, "servers", serverId, "channels", channelId);
+      const curMembers = (ch.voiceMembers || []).filter((m) => m.uid !== state.user.uid);
+      await updateDoc(chRef, { voiceMembers: [...curMembers, myPeerObj] }).catch(() => {});
+
+      // Listen for WebRTC signals targeted at me
+      const sigCol = collection(db, "servers", serverId, "channels", channelId, "voiceSignals");
+      state.unsubs.voiceSignals = onSnapshot(
+        query(sigCol, where("to", "==", state.user.uid)),
+        async (snap) => {
+          for (const change of snap.docChanges()) {
+            if (change.type !== "added") continue;
+            const sig = change.doc.data();
+            await deleteDoc(change.doc.ref).catch(() => {});
+            await handleIncomingVoiceSignal(serverId, channelId, sig);
+          }
+        }
+      );
+
+      // Listen for Soundboard events
+      state.unsubs.voiceSoundboard = onSnapshot(chRef, (snap) => {
+        const data = snap.data();
+        if (data?.lastSoundboard && data.lastSoundboard.at > (state.activeVoice?.joinedAt || 0) && data.lastSoundboard.id !== state.activeVoice?._lastSbId) {
+          if (state.activeVoice) state.activeVoice._lastSbId = data.lastSoundboard.id;
+          playSoundboardClip(data.lastSoundboard.clipId);
+        }
+      });
+
+      // Initiate offers to peers already in room
+      curMembers.forEach((peer) => {
+        if (peer.uid && peer.uid !== state.user.uid) {
+          createVoicePeerConnection(serverId, channelId, peer.uid, true);
+        }
+      });
+
+      // Local Voice Activity Detector
+      if (localStream) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioCtx();
+          const src = state.audioCtx.createMediaStreamSource(localStream);
+          const analyser = state.audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+          const buf = new Uint8Array(analyser.frequencyBinCount);
+          state.activeVoice._vadTimer = setInterval(() => {
+            if (!state.activeVoice || state.activeVoice.muted) return;
+            analyser.getByteFrequencyData(buf);
+            const avg = buf.reduce((a, b) => a + b, 0) / buf.length;
+            const nowSpeaking = avg > 22;
+            if (nowSpeaking !== state.activeVoice.speaking) {
+              state.activeVoice.speaking = nowSpeaking;
+              syncVoiceMemberState();
+            }
+          }, 300);
+        } catch {}
+      }
+
+      playSoundboardClip("chime");
+      renderVoiceDock();
+      showToast(`Connected to 🔊 ${ch.name}`, "success");
+    }
+
+    async function createVoicePeerConnection(serverId, channelId, remoteUid, initiator) {
+      if (state.peerConnections[remoteUid]) return state.peerConnections[remoteUid];
+      const pc = new RTCPeerConnection(RTC_ICE_CONFIG);
+      state.peerConnections[remoteUid] = pc;
+
+      if (state.localStream) {
+        state.localStream.getTracks().forEach((tr) => pc.addTrack(tr, state.localStream));
+      }
+
+      const sigCol = collection(db, "servers", serverId, "channels", channelId, "voiceSignals");
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          addDoc(sigCol, {
+            from: state.user.uid,
+            to: remoteUid,
+            type: "ice",
+            candidate: ev.candidate.toJSON(),
+            createdAt: Date.now()
+          }).catch(() => {});
+        }
+      };
+
+      pc.ontrack = (ev) => {
+        const stream = ev.streams[0];
+        if (!stream) return;
+        state.remoteStreams[remoteUid] = stream;
+        const bin = document.getElementById("remote-audio-bin");
+        if (bin) {
+          let audio = document.getElementById(`vaudio-${remoteUid}`);
+          if (!audio) {
+            audio = document.createElement("audio");
+            audio.id = `vaudio-${remoteUid}`;
+            audio.autoplay = true;
+            bin.appendChild(audio);
+          }
+          audio.srcObject = stream;
+          audio.muted = Boolean(state.activeVoice?.deafened);
+        }
+      };
+
+      if (initiator) {
+        try {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await addDoc(sigCol, {
+            from: state.user.uid,
+            to: remoteUid,
+            type: "offer",
+            sdp: offer.sdp,
+            createdAt: Date.now()
+          });
+        } catch {}
+      }
+      return pc;
+    }
+
+    async function handleIncomingVoiceSignal(serverId, channelId, sig) {
+      if (!sig || !sig.from || !state.activeVoice) return;
+      const pc = await createVoicePeerConnection(serverId, channelId, sig.from, false);
+      const sigCol = collection(db, "servers", serverId, "channels", channelId, "voiceSignals");
+      try {
+        if (sig.type === "offer") {
+          await pc.setRemoteDescription(new RTCSessionDescription({ type: "offer", sdp: sig.sdp }));
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          await addDoc(sigCol, { from: state.user.uid, to: sig.from, type: "answer", sdp: ans.sdp, createdAt: Date.now() });
+        } else if (sig.type === "answer") {
+          await pc.setRemoteDescription(new RTCSessionDescription({ type: "answer", sdp: sig.sdp }));
+        } else if (sig.type === "ice" && sig.candidate) {
+          await pc.addIceCandidate(new RTCIceCandidate(sig.candidate));
+        }
+      } catch {}
+    }
+
+    async function syncVoiceMemberState() {
+      if (!state.activeVoice || !state.user) return;
+      const { serverId, channelId, muted, deafened, screenSharing, speaking } = state.activeVoice;
+      const chRef = doc(db, "servers", serverId, "channels", channelId);
+      try {
+        const snap = await getDoc(chRef);
+        if (!snap.exists()) return;
+        const list = (snap.data().voiceMembers || []).filter((m) => m.uid !== state.user.uid);
+        list.push({
+          uid: state.user.uid,
+          displayName: state.profile?.displayName || state.profile?.username || "User",
+          muted, deafened, screenSharing, speaking
+        });
+        await updateDoc(chRef, { voiceMembers: list });
+      } catch {}
+    }
+
+    async function leaveVoiceChannel(silent = false) {
+      const av = state.activeVoice;
+      if (!av) return;
+      state.activeVoice = null;
+      if (av._vadTimer) clearInterval(av._vadTimer);
+      if (state.unsubs.voiceSignals) { state.unsubs.voiceSignals(); state.unsubs.voiceSignals = null; }
+      if (state.unsubs.voiceSoundboard) { state.unsubs.voiceSoundboard(); state.unsubs.voiceSoundboard = null; }
+
+      Object.values(state.peerConnections).forEach((pc) => { try { pc.close(); } catch {} });
+      state.peerConnections = {};
+      state.remoteStreams = {};
+      const bin = document.getElementById("remote-audio-bin");
+      if (bin) bin.innerHTML = "";
+
+      if (state.localStream) { state.localStream.getTracks().forEach((tr) => tr.stop()); state.localStream = null; }
+      if (state.screenStream) { state.screenStream.getTracks().forEach((tr) => tr.stop()); state.screenStream = null; }
+      if (state.camStream) { state.camStream.getTracks().forEach((tr) => tr.stop()); state.camStream = null; }
+      if (state.audioCtx) { state.audioCtx.close().catch(() => {}); state.audioCtx = null; }
+
+      try {
+        const chRef = doc(db, "servers", av.serverId, "channels", av.channelId);
+        const snap = await getDoc(chRef);
+        if (snap.exists()) {
+          const remaining = (snap.data().voiceMembers || []).filter((m) => m.uid !== state.user?.uid);
+          await updateDoc(chRef, { voiceMembers: remaining });
+        }
+      } catch {}
+
+      renderVoiceDock();
+      if (!silent) showToast("Disconnected from voice channel");
+    }
+
+    function toggleVoiceMute() {
+      if (!state.activeVoice) return;
+      state.activeVoice.muted = !state.activeVoice.muted;
+      if (state.localStream) {
+        state.localStream.getAudioTracks().forEach((tr) => { tr.enabled = !state.activeVoice.muted; });
+      }
+      if (state.activeVoice.muted) state.activeVoice.speaking = false;
+      syncVoiceMemberState();
+      renderVoiceDock();
+    }
+
+    function toggleVoiceDeafen() {
+      if (!state.activeVoice) return;
+      state.activeVoice.deafened = !state.activeVoice.deafened;
+      document.querySelectorAll("#remote-audio-bin audio").forEach((a) => { a.muted = state.activeVoice.deafened; });
+      if (state.activeVoice.deafened && !state.activeVoice.muted) {
+        state.activeVoice.muted = true;
+        if (state.localStream) state.localStream.getAudioTracks().forEach((tr) => { tr.enabled = false; });
+      }
+      syncVoiceMemberState();
+      renderVoiceDock();
+    }
+
+    async function toggleVoiceScreenShare() {
+      if (!state.activeVoice) return;
+      if (state.screenStream) {
+        state.screenStream.getTracks().forEach((tr) => tr.stop());
+        state.screenStream = null;
+        state.activeVoice.screenSharing = false;
+        syncVoiceMemberState();
+        renderVoiceDock();
+        return showToast("Stopped screen sharing");
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        state.screenStream = stream;
+        state.activeVoice.screenSharing = true;
+        stream.getVideoTracks()[0].onended = () => {
+          state.screenStream = null;
+          if (state.activeVoice) state.activeVoice.screenSharing = false;
+          syncVoiceMemberState();
+          renderVoiceDock();
+        };
+        syncVoiceMemberState();
+        renderVoiceDock();
+        showToast("Screen sharing started!", "success");
+      } catch {
+        showToast("Screen share cancelled or unavailable", "info");
+      }
+    }
+
+    async function broadcastSoundboard(clipId) {
+      if (!state.activeVoice) return;
+      playSoundboardClip(clipId);
+      const { serverId, channelId } = state.activeVoice;
+      const evId = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      state.activeVoice._lastSbId = evId;
+      await updateDoc(doc(db, "servers", serverId, "channels", channelId), {
+        lastSoundboard: { id: evId, clipId, by: state.user.uid, at: Date.now() }
+      }).catch(() => {});
+    }
+
+    function renderVoiceDock() {
+      const dock = document.getElementById("voice-dock");
+      if (!dock) return;
+      const av = state.activeVoice;
+      if (!av) {
+        dock.classList.add("hidden");
+        dock.innerHTML = "";
+        return;
+      }
+      dock.classList.remove("hidden");
+      dock.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold flex items-center gap-1" style="color:var(--success);">
+              <span>●</span><span>Voice Connected</span>
+            </div>
+            <div class="text-[10px] t-3 truncate">🔊 ${escapeHtml(av.channelName)} · ${escapeHtml(av.serverName)}</div>
+          </div>
+          <button id="vd-leave" type="button" class="btn-danger px-2 py-1 text-[10px] font-semibold shrink-0" title="Disconnect">Leave</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button id="vd-mute" type="button" class="py-1 rad-sm text-xs border ${av.muted ? "bg-[var(--danger-subtle)] border-[var(--danger)] text-red-400" : "bg-2 b-hair t-2 hover:t-1"}" title="${av.muted ? "Unmute" : "Mute"}">${av.muted ? "🔇" : "🎙️"}</button>
+          <button id="vd-deafen" type="button" class="py-1 rad-sm text-xs border ${av.deafened ? "bg-[var(--danger-subtle)] border-[var(--danger)] text-red-400" : "bg-2 b-hair t-2 hover:t-1"}" title="${av.deafened ? "Undeafen" : "Deafen"}">${av.deafened ? "🔕" : "🎧"}</button>
+          <button id="vd-screen" type="button" class="py-1 rad-sm text-xs border ${av.screenSharing ? "btn-accent border-transparent" : "bg-2 b-hair t-2 hover:t-1"}" title="Screen Share">🖥️</button>
+          <button id="vd-sb-toggle" type="button" class="py-1 rad-sm text-xs border bg-2 b-hair t-2 hover:t-1" title="Soundboard">🥁</button>
+        </div>
+        <div id="vd-soundboard" class="hidden grid grid-cols-3 gap-1 mt-1.5 pt-1.5 border-t b-hair">
+          ${SOUNDBOARD_CLIPS.map((c) => `
+            <button type="button" data-sb-clip="${c.id}" class="px-1.5 py-1 rad-sm bg-2 hover:bg-[var(--bg-hover)] border b-hair text-[10px] t-2 flex items-center justify-center gap-1">
+              <span>${c.icon}</span><span class="truncate">${c.label}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("vd-leave").onclick = () => leaveVoiceChannel(false);
+      document.getElementById("vd-mute").onclick = toggleVoiceMute;
+      document.getElementById("vd-deafen").onclick = toggleVoiceDeafen;
+      document.getElementById("vd-screen").onclick = toggleVoiceScreenShare;
+      document.getElementById("vd-sb-toggle").onclick = () => document.getElementById("vd-soundboard").classList.toggle("hidden");
+      dock.querySelectorAll("[data-sb-clip]").forEach((btn) => {
+        btn.onclick = () => broadcastSoundboard(btn.dataset.sbClip);
+      });
+    }
+
+    /* ===== END OF PART 2 OF 4 — PASTE PART 3 DIRECTLY BELOW THIS LINE ===== */
