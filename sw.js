@@ -1,32 +1,39 @@
 /* ============================================================================
-   OMNIHUB SERVICE WORKER (sw.js)
-   Cross-OS Background Notifications & Message Management (GitHub Pages Ready)
-   Supports: macOS, Windows, iOS/iPadOS (16.4+ PWA), Android, Linux
+   OMNIHUB SERVICE WORKER & CROSS-OS MESSAGE MANAGEMENT ENGINE (sw.js)
+   Works on GitHub Pages HTTPS for macOS, Windows, iOS/iPadOS 16.4+ PWA, Android
 ============================================================================ */
 const SW_VERSION = "omnihub-sw-v2.0";
-const DB_NAME = "omnihub-msg-manager";
+const DB_NAME = "omnihub_message_manager";
 const DB_VERSION = 1;
-const STORE_INBOX = "inbox";
+const STORE_OUTBOX = "outbox";
+const STORE_INBOX = "inbox_log";
 const STORE_META = "meta";
 
-const DEFAULT_PREFS = {
-  dms: true,
-  mentions: true,
-  serverMessages: true,
-  friendRequests: true,
-  chime: true,
-  respectDnd: true
-};
+const DEFAULT_ICON =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#5865f2"/><text x="96" y="130" text-anchor="middle" font-size="108" font-family="Inter,Arial,sans-serif" font-weight="700" fill="#ffffff">O</text></svg>'
+  );
 
-/* ---------- IndexedDB Persistence for Message Management ---------- */
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+/* ---------------- IndexedDB Helpers ---------------- */
 function openDb() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_OUTBOX)) {
+        db.createObjectStore(STORE_OUTBOX, { keyPath: "id" });
+      }
       if (!db.objectStoreNames.contains(STORE_INBOX)) {
-        const st = db.createObjectStore(STORE_INBOX, { keyPath: "id" });
-        st.createIndex("createdAt", "createdAt", { unique: false });
+        db.createObjectStore(STORE_INBOX, { keyPath: "id" });
       }
       if (!db.objectStoreNames.contains(STORE_META)) {
         db.createObjectStore(STORE_META, { keyPath: "key" });
@@ -37,345 +44,343 @@ function openDb() {
   });
 }
 
-async function dbGetMeta(key, fallback = null) {
+async function dbPut(storeName, value) {
   try {
     const db = await openDb();
-    return await new Promise((resolve) => {
-      const tx = db.transaction(STORE_META, "readonly");
-      const req = tx.objectStore(STORE_META).get(key);
-      req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
-      req.onerror = () => resolve(fallback);
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(value);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
     });
   } catch {
-    return fallback;
+    return false;
   }
 }
 
-async function dbSetMeta(key, value) {
+async function dbDelete(storeName, key) {
   try {
     const db = await openDb();
-    await new Promise((resolve) => {
-      const tx = db.transaction(STORE_META, "readwrite");
-      tx.objectStore(STORE_META).put({ key, value });
-      tx.oncomplete = resolve;
-      tx.onerror = resolve;
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
     });
-  } catch {}
+  } catch {
+    return false;
+  }
 }
 
-async function dbGetAllInbox() {
+async function dbClear(storeName) {
   try {
     const db = await openDb();
-    return await new Promise((resolve) => {
-      const tx = db.transaction(STORE_INBOX, "readonly");
-      const req = tx.objectStore(STORE_INBOX).getAll();
-      req.onsuccess = () => {
-        const items = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        resolve(items);
-      };
-      req.onerror = () => resolve([]);
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).clear();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    return false;
+  }
+}
+
+async function dbGetAll(storeName) {
+  try {
+    const db = await openDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
     });
   } catch {
     return [];
   }
 }
 
-async function dbPutInboxItem(item) {
+async function dbGet(storeName, key) {
   try {
     const db = await openDb();
-    await new Promise((resolve) => {
-      const tx = db.transaction(STORE_INBOX, "readwrite");
-      tx.objectStore(STORE_INBOX).put(item);
-      tx.oncomplete = resolve;
-      tx.onerror = resolve;
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
     });
-    // Trim oldest beyond 120 items to stay lightweight across all mobile OSes
-    const all = await dbGetAllInbox();
-    if (all.length > 120) {
-      const db2 = await openDb();
-      const tx2 = db2.transaction(STORE_INBOX, "readwrite");
-      const st = tx2.objectStore(STORE_INBOX);
-      all.slice(120).forEach((old) => st.delete(old.id));
-    }
-  } catch {}
-}
-
-async function dbMarkRead(id) {
-  try {
-    const db = await openDb();
-    const tx = db.transaction(STORE_INBOX, "readwrite");
-    const st = tx.objectStore(STORE_INBOX);
-    const req = st.get(id);
-    req.onsuccess = () => {
-      if (req.result) {
-        req.result.read = true;
-        st.put(req.result);
-      }
-    };
-  } catch {}
-}
-
-async function dbMarkThreadRead(threadKey) {
-  try {
-    const all = await dbGetAllInbox();
-    const db = await openDb();
-    const tx = db.transaction(STORE_INBOX, "readwrite");
-    const st = tx.objectStore(STORE_INBOX);
-    all.forEach((item) => {
-      if (item.threadKey === threadKey && !item.read) {
-        item.read = true;
-        st.put(item);
-      }
-    });
-  } catch {}
-}
-
-async function dbMarkAllRead() {
-  try {
-    const all = await dbGetAllInbox();
-    const db = await openDb();
-    const tx = db.transaction(STORE_INBOX, "readwrite");
-    const st = tx.objectStore(STORE_INBOX);
-    all.forEach((item) => {
-      if (!item.read) {
-        item.read = true;
-        st.put(item);
-      }
-    });
-  } catch {}
-}
-
-async function dbClearInbox() {
-  try {
-    const db = await openDb();
-    await new Promise((resolve) => {
-      const tx = db.transaction(STORE_INBOX, "readwrite");
-      tx.objectStore(STORE_INBOX).clear();
-      tx.oncomplete = resolve;
-      tx.onerror = resolve;
-    });
-  } catch {}
-}
-
-/* ---------- Cross-OS App Icon Badge Sync ---------- */
-async function syncAppBadge() {
-  const all = await dbGetAllInbox();
-  const unread = all.filter((i) => !i.read).length;
-  try {
-    if (self.navigator && typeof self.navigator.setAppBadge === "function") {
-      if (unread > 0) await self.navigator.setAppBadge(unread);
-      else if (typeof self.navigator.clearAppBadge === "function") await self.navigator.clearAppBadge();
-    }
-  } catch {}
-  return { all, unread };
-}
-
-async function broadcastStateToClients() {
-  const { all, unread } = await syncAppBadge();
-  const prefs = (await dbGetMeta("prefs", DEFAULT_PREFS)) || DEFAULT_PREFS;
-  const mutedThreads = (await dbGetMeta("mutedThreads", {})) || {};
-  const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-  list.forEach((client) => {
-    client.postMessage({
-      type: "INBOX_SYNC",
-      inbox: all,
-      unread,
-      prefs,
-      mutedThreads,
-      swVersion: SW_VERSION
-    });
-  });
-}
-
-/* ---------- Cross-OS Safe Notification Display ---------- */
-async function showCrossOsNotification(payload = {}) {
-  const prefs = { ...DEFAULT_PREFS, ...((await dbGetMeta("prefs", DEFAULT_PREFS)) || {}) };
-  const mutedThreads = (await dbGetMeta("mutedThreads", {})) || {};
-
-  const item = {
-    id: payload.id || `ntf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    title: payload.title || "OmniHub",
-    body: payload.body || "You have a new message",
-    icon: payload.icon || "",
-    category: payload.category || "dm", // dm | mention | server | friend | system
-    threadKey: payload.threadKey || payload.tag || "general",
-    route: payload.route || null,
-    read: Boolean(payload.read),
-    createdAt: payload.createdAt || Date.now()
-  };
-
-  // Always record into inbox unless explicitly marked test-only
-  if (!payload.ephemeral) {
-    await dbPutInboxItem(item);
-  }
-  await broadcastStateToClients();
-
-  // Respect mute & category preferences (unless force-test)
-  if (!payload.force) {
-    if (mutedThreads[item.threadKey]) return;
-    if (item.category === "dm" && !prefs.dms) return;
-    if (item.category === "mention" && !prefs.mentions) return;
-    if (item.category === "server" && !prefs.serverMessages) return;
-    if (item.category === "friend" && !prefs.friendRequests) return;
-    if (payload.userStatus === "dnd" && prefs.respectDnd) return;
-  }
-
-  // Build OS-safe notification options (iOS Safari rejects unknown/unsupported fields if strict)
-  const fullOptions = {
-    body: item.body,
-    icon: item.icon || undefined,
-    tag: item.threadKey,
-    renotify: true,
-    silent: false,
-    data: {
-      id: item.id,
-      threadKey: item.threadKey,
-      route: item.route,
-      url: payload.url || "./"
-    },
-    actions: [
-      { action: "open", title: "Open" },
-      { action: "mark-read", title: "Mark Read" }
-    ]
-  };
-
-  try {
-    await self.registration.showNotification(item.title, fullOptions);
   } catch {
-    // Graceful fallback for Safari iOS/iPadOS/macOS when actions/renotify are restricted
+    return null;
+  }
+}
+
+async function trimInboxLog() {
+  const all = await dbGetAll(STORE_INBOX);
+  if (all.length <= 80) return;
+  all.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const excess = all.slice(0, all.length - 80);
+  for (const item of excess) {
+    await dbDelete(STORE_INBOX, item.id);
+  }
+}
+
+async function broadcastToClients(payload, excludeId = null) {
+  const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  for (const client of list) {
+    if (excludeId && client.id === excludeId) continue;
     try {
-      await self.registration.showNotification(item.title, {
-        body: item.body,
-        tag: item.threadKey,
-        data: fullOptions.data
-      });
+      client.postMessage(payload);
     } catch {}
   }
 }
 
-/* ---------- Service Worker Lifecycle ---------- */
-self.addEventListener("install", () => {
-  self.skipWaiting();
-});
+async function setAppBadgeSafe(count) {
+  try {
+    if (self.navigator && typeof self.navigator.setAppBadge === "function") {
+      if (count > 0) await self.navigator.setAppBadge(count);
+      else if (typeof self.navigator.clearAppBadge === "function") await self.navigator.clearAppBadge();
+    }
+  } catch {}
+}
 
-self.addEventListener("activate", (event) => {
+/* ---------------- Cross-OS Notification Dispatcher ---------------- */
+async function dispatchOsNotification(payload = {}) {
+  const now = Date.now();
+  const muteMeta = await dbGet(STORE_META, "mutedUntil");
+  const mutedUntil = muteMeta && typeof muteMeta.value === "number" ? muteMeta.value : 0;
+
+  // Always record in persistent Notification Inbox Log
+  const logItem = {
+    id: payload.id || "n_" + now + "_" + Math.random().toString(36).slice(2, 7),
+    title: payload.title || "OmniHub",
+    body: payload.body || "New message received",
+    icon: payload.icon || DEFAULT_ICON,
+    tag: payload.tag || "omnihub-msg",
+    route: payload.route || null,
+    priority: payload.priority || "normal",
+    read: false,
+    createdAt: now
+  };
+  await dbPut(STORE_INBOX, logItem);
+  await trimInboxLog();
+  await broadcastToClients({ type: "INBOX_UPDATED", item: logItem });
+
+  if (!payload.force && mutedUntil > now) {
+    return;
+  }
+
+  const options = {
+    body: logItem.body,
+    icon: logItem.icon || DEFAULT_ICON,
+    badge: DEFAULT_ICON,
+    tag: logItem.tag,
+    renotify: true,
+    silent: Boolean(payload.silent),
+    vibrate: [140, 60, 140],
+    timestamp: now,
+    data: {
+      route: logItem.route,
+      logId: logItem.id,
+      url: payload.url || "./"
+    }
+  };
+
+  // Notification action buttons (gracefully ignored on OSes that omit actions)
+  try {
+    options.actions = [
+      { action: "open", title: "Open" },
+      { action: "mute1h", title: "Snooze 1h" }
+    ];
+  } catch {}
+
+  try {
+    await self.registration.showNotification(logItem.title, options);
+  } catch {
+    // Minimal fallback for stricter Safari/iOS/Firefox builds
+    try {
+      await self.registration.showNotification(logItem.title, {
+        body: logItem.body,
+        icon: DEFAULT_ICON,
+        tag: logItem.tag,
+        data: options.data
+      });
+    } catch {}
+  }
+
+  if (typeof payload.badgeCount === "number") {
+    await setAppBadgeSafe(payload.badgeCount);
+  }
+}
+
+/* ---------------- Client <-> Service Worker Message Bus ---------------- */
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  const port = event.ports && event.ports[0];
+
+  const reply = (res) => {
+    if (port) {
+      try { port.postMessage(res); } catch {}
+    } else if (event.source) {
+      try { event.source.postMessage(res); } catch {}
+    }
+  };
+
   event.waitUntil(
     (async () => {
-      await self.clients.claim();
-      await syncAppBadge();
+      switch (data.type) {
+        case "PING":
+          reply({ type: "PONG", version: SW_VERSION });
+          break;
+
+        case "SHOW_NOTIFICATION":
+          await dispatchOsNotification(data.payload || {});
+          reply({ ok: true });
+          break;
+
+        case "SET_BADGE":
+          await setAppBadgeSafe(Number(data.count) || 0);
+          reply({ ok: true });
+          break;
+
+        case "CLEAR_BADGE":
+          await setAppBadgeSafe(0);
+          reply({ ok: true });
+          break;
+
+        case "SET_MUTE_UNTIL":
+          await dbPut(STORE_META, { key: "mutedUntil", value: Number(data.until) || 0 });
+          await broadcastToClients({ type: "MUTE_STATE_CHANGED", until: Number(data.until) || 0 });
+          reply({ ok: true });
+          break;
+
+        case "GET_MANAGER_STATE": {
+          const [inbox, outbox, muteMeta] = await Promise.all([
+            dbGetAll(STORE_INBOX),
+            dbGetAll(STORE_OUTBOX),
+            dbGet(STORE_META, "mutedUntil")
+          ]);
+          inbox.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          outbox.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          reply({
+            type: "MANAGER_STATE",
+            inbox,
+            outbox,
+            mutedUntil: muteMeta ? muteMeta.value : 0
+          });
+          break;
+        }
+
+        case "MARK_INBOX_READ": {
+          const inbox = await dbGetAll(STORE_INBOX);
+          for (const item of inbox) {
+            if (!data.id || item.id === data.id) {
+              item.read = true;
+              await dbPut(STORE_INBOX, item);
+            }
+          }
+          await setAppBadgeSafe(0);
+          await broadcastToClients({ type: "INBOX_CLEARED" });
+          reply({ ok: true });
+          break;
+        }
+
+        case "CLEAR_INBOX_LOG":
+          await dbClear(STORE_INBOX);
+          await setAppBadgeSafe(0);
+          await broadcastToClients({ type: "INBOX_CLEARED" });
+          reply({ ok: true });
+          break;
+
+        case "QUEUE_OUTBOX_MESSAGE": {
+          const entry = {
+            id: data.entry?.id || "ob_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            ...data.entry,
+            createdAt: Date.now()
+          };
+          await dbPut(STORE_OUTBOX, entry);
+          await broadcastToClients({ type: "OUTBOX_UPDATED" });
+          if (self.registration.sync) {
+            try { await self.registration.sync.register("omnihub-flush-outbox"); } catch {}
+          }
+          reply({ ok: true, entry });
+          break;
+        }
+
+        case "REMOVE_OUTBOX_MESSAGE":
+          if (data.id) await dbDelete(STORE_OUTBOX, data.id);
+          await broadcastToClients({ type: "OUTBOX_UPDATED" });
+          reply({ ok: true });
+          break;
+
+        case "SYNC_TABS":
+          await broadcastToClients(data.payload || {}, event.source ? event.source.id : null);
+          reply({ ok: true });
+          break;
+      }
     })()
   );
 });
 
-/* ---------- Push Event (True Background Delivery Across All OSes) ---------- */
-self.addEventListener("push", (event) => {
+/* ---------------- OS Notification Click & Push Events ---------------- */
+self.addEventListener("notificationclick", (event) => {
+  const notif = event.notification;
+  const action = event.action;
+  const info = notif.data || {};
+  notif.close();
+
+  if (action === "mute1h") {
+    event.waitUntil(
+      (async () => {
+        const until = Date.now() + 3600000;
+        await dbPut(STORE_META, { key: "mutedUntil", value: until });
+        await broadcastToClients({ type: "MUTE_STATE_CHANGED", until });
+      })()
+    );
+    return;
+  }
+
   event.waitUntil(
     (async () => {
-      let data = {};
-      if (event.data) {
-        try {
-          data = event.data.json();
-        } catch {
-          data = { title: "OmniHub", body: event.data.text() };
+      if (info.logId) {
+        const existing = await dbGet(STORE_INBOX, info.logId);
+        if (existing) {
+          existing.read = true;
+          await dbPut(STORE_INBOX, existing);
         }
       }
-      await showCrossOsNotification({
-        title: data.title || data.notification?.title || "OmniHub",
-        body: data.body || data.notification?.body || "New activity on OmniHub",
-        icon: data.icon || data.notification?.icon || "",
-        category: data.category || "dm",
-        threadKey: data.tag || data.threadKey || "omnihub-push",
-        route: data.route || null,
-        url: data.url || "./"
-      });
-    })()
-  );
-});
+      await setAppBadgeSafe(0);
 
-/* ---------- Notification Click & Action Routing ---------- */
-self.addEventListener("notificationclick", (event) => {
-  const action = event.action;
-  const data = event.notification.data || {};
-  event.notification.close();
-
-  event.waitUntil(
-    (async () => {
-      if (data.id) await dbMarkRead(data.id);
-      if (data.threadKey) await dbMarkThreadRead(data.threadKey);
-      await broadcastStateToClients();
-
-      if (action === "mark-read") return;
-
-      let hashRoute = "";
-      if (data.route) {
-        if (data.route.type === "dm" && data.route.dmId) hashRoute = `#dm-${data.route.dmId}`;
-        else if (data.route.type === "channel" && data.route.serverId && data.route.channelId) {
-          hashRoute = `#server-${data.route.serverId}-${data.route.channelId}`;
-        } else if (data.route.type === "friends") hashRoute = "#friends";
-      }
-
-      const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      for (const client of clientsList) {
+      const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of allClients) {
         if ("focus" in client) {
           await client.focus();
-          client.postMessage({ type: "NAVIGATE_TO_ROUTE", route: data.route || null });
+          if (info.route) {
+            client.postMessage({ type: "NAVIGATE_TO", route: info.route });
+          }
           return;
         }
       }
-      const baseUrl = new URL(data.url || "./", self.registration.scope).href;
-      await self.clients.openWindow(baseUrl + hashRoute);
+      if (self.clients.openWindow) {
+        await self.clients.openWindow(info.url || "./");
+      }
     })()
   );
 });
 
-/* ---------- Client <-> Worker Message Bus ---------- */
-self.addEventListener("message", (event) => {
-  const msg = event.data || {};
-  event.waitUntil(
-    (async () => {
-      switch (msg.type) {
-        case "SHOW_NOTIFICATION":
-          await showCrossOsNotification(msg.payload || {});
-          break;
-        case "GET_INBOX":
-          await broadcastStateToClients();
-          break;
-        case "MARK_READ":
-          if (msg.id) await dbMarkRead(msg.id);
-          await broadcastStateToClients();
-          break;
-        case "MARK_THREAD_READ":
-          if (msg.threadKey) await dbMarkThreadRead(msg.threadKey);
-          await broadcastStateToClients();
-          break;
-        case "MARK_ALL_READ":
-          await dbMarkAllRead();
-          await broadcastStateToClients();
-          break;
-        case "CLEAR_INBOX":
-          await dbClearInbox();
-          await broadcastStateToClients();
-          break;
-        case "SET_PREFS": {
-          const merged = { ...DEFAULT_PREFS, ...(msg.prefs || {}) };
-          await dbSetMeta("prefs", merged);
-          await broadcastStateToClients();
-          break;
-        }
-        case "TOGGLE_MUTE_THREAD": {
-          const muted = (await dbGetMeta("mutedThreads", {})) || {};
-          if (msg.threadKey) {
-            if (muted[msg.threadKey]) delete muted[msg.threadKey];
-            else muted[msg.threadKey] = true;
-            await dbSetMeta("mutedThreads", muted);
-          }
-          await broadcastStateToClients();
-          break;
-        }
-        case "PING":
-          if (event.source) event.source.postMessage({ type: "PONG", swVersion: SW_VERSION });
-          break;
-      }
-    })()
-  );
+self.addEventListener("push", (event) => {
+  let payload = { title: "OmniHub", body: "You have a new message!" };
+  if (event.data) {
+    try {
+      payload = { ...payload, ...event.data.json() };
+    } catch {
+      payload.body = event.data.text();
+    }
+  }
+  event.waitUntil(dispatchOsNotification(payload));
+});
+
+self.addEventListener("sync", (event) => {
+  if (event.tag === "omnihub-flush-outbox") {
+    event.waitUntil(broadcastToClients({ type: "FLUSH_OUTBOX_NOW" }));
+  }
 });
