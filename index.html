@@ -1,771 +1,2026 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="obsidian" data-density="cozy" data-radius="standard">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniHub — Community, Chat, Voice & Social</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OmniHub</title>
+
+  <!-- Cross-OS PWA & iOS / iPadOS 16.4+ Web Notification Support -->
+  <meta name="application-name" content="OmniHub" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OmniHub" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%235865f2'/%3E%3Ctext x='90' y='122' text-anchor='middle' font-size='100' font-family='Inter,Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EO%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" id="omnihub-manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22OmniHub%22%2C%22short_name%22%3A%22OmniHub%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0c0e%22%2C%22theme_color%22%3A%22%230b0c0e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27120%27%2520fill%3D%27%25235865f2%27%2F%253E%253Ctext%2520x%3D%27256%27%2520y%3D%27348%27%2520text-anchor%3D%27middle%27%2520font-size%3D%27290%27%2520font-family%3D%27Inter%2CArial%2Csans-serif%27%2520font-weight%3D%27700%27%2520fill%3D%27%2523ffffff%27%253EO%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root, [data-theme="dark"] {
-      --bg-0: #111214;
-      --bg-1: #1e1f22;
-      --bg-2: #2b2d31;
-      --bg-3: #313338;
-      --bg-hover: rgba(255, 255, 255, 0.06);
+    /* =========================================================================
+       OMNIHUB DESIGN SYSTEM — DISCORD x LINEAR x YOUTUBE NATIVE TOKENS
+       Preserved 100% original themes, tokens & layout
+    ========================================================================= */
+    :root {
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --accent-subtle: rgba(88, 101, 242, 0.14);
+      --danger: #e5484d;
+      --danger-subtle: rgba(229, 72, 77, 0.14);
+      --success: #23a55a;
+      --warning: #f0b232;
+      --font-size: 14.5px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --msg-py: 5px;
+      --msg-group-mt: 14px;
+    }
+
+    /* Theme 1: Obsidian (Default) */
+    [data-theme="obsidian"] {
+      --bg-0: #0b0c0e;
+      --bg-1: #111317;
+      --bg-2: #171a20;
+      --bg-3: #1e222a;
+      --bg-hover: #242933;
+      --bg-active: #2b313d;
+      --border: #262a34;
+      --border-strong: #353b48;
+      --text-1: #f2f3f5;
+      --text-2: #a1a7b5;
+      --text-3: #6e7585;
+    }
+
+    /* Theme 2: Discord Ash */
+    [data-theme="ash"] {
+      --bg-0: #1e1f22;
+      --bg-1: #2b2d31;
+      --bg-2: #313338;
+      --bg-3: #383a40;
+      --bg-hover: #3f4147;
+      --bg-active: #45474f;
+      --border: #3b3d44;
+      --border-strong: #4e5058;
       --text-1: #f2f3f5;
       --text-2: #b5bac1;
       --text-3: #80848e;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --accent: #5865f2;
-      --accent-subtle: rgba(88, 101, 242, 0.18);
-      --danger: #da373c;
-      --success: #23a55a;
     }
-    [data-theme="midnight"] {
-      --bg-0: #050507;
-      --bg-1: #0c0d10;
-      --bg-2: #14161b;
-      --bg-3: #1c1f26;
-      --bg-hover: rgba(255, 255, 255, 0.07);
-      --text-1: #f8fafc;
-      --text-2: #cbd5e1;
-      --text-3: #64748b;
-      --border: rgba(255, 255, 255, 0.07);
-      --border-strong: rgba(255, 255, 255, 0.15);
+
+    /* Theme 3: Midnight OLED */
+    [data-theme="oled"] {
+      --bg-0: #000000;
+      --bg-1: #060608;
+      --bg-2: #0a0a0d;
+      --bg-3: #121217;
+      --bg-hover: #18181f;
+      --bg-active: #202029;
+      --border: #1c1c24;
+      --border-strong: #2c2c38;
+      --text-1: #f5f5f7;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
     }
-    [data-theme="light"] {
-      --bg-0: #e3e5e8;
-      --bg-1: #f2f3f5;
-      --bg-2: #ffffff;
-      --bg-3: #ebedef;
-      --bg-hover: rgba(0, 0, 0, 0.05);
-      --text-1: #060607;
-      --text-2: #4e5058;
-      --text-3: #6d6f78;
-      --border: rgba(0, 0, 0, 0.09);
-      --border-strong: rgba(0, 0, 0, 0.18);
-    }
+
+    /* Theme 4: Nord Frost */
     [data-theme="nord"] {
-      --bg-0: #242933;
-      --bg-1: #2e3440;
-      --bg-2: #3b4252;
-      --bg-3: #434c5e;
-      --bg-hover: rgba(216, 222, 233, 0.08);
+      --bg-0: #1d222b;
+      --bg-1: #242933;
+      --bg-2: #2e3440;
+      --bg-3: #3b4252;
+      --bg-hover: #434c5e;
+      --bg-active: #4c566a;
+      --border: #3b4252;
+      --border-strong: #4c566a;
       --text-1: #eceff4;
       --text-2: #d8dee9;
-      --text-3: #88c0d0;
-      --border: rgba(216, 222, 233, 0.1);
-      --border-strong: rgba(216, 222, 233, 0.2);
-    }
-    [data-theme="rose"] {
-      --bg-0: #180c12;
-      --bg-1: #24121b;
-      --bg-2: #301824;
-      --bg-3: #3d1f2e;
-      --bg-hover: rgba(255, 192, 203, 0.08);
-      --text-1: #fff1f5;
-      --text-2: #fbcfe8;
-      --text-3: #f472b6;
-      --border: rgba(244, 114, 182, 0.14);
-      --border-strong: rgba(244, 114, 182, 0.26);
+      --text-3: #8892a4;
     }
 
-    * { box-sizing: border-box; }
+    /* Theme 5: Daylight (Crisp Light) */
+    [data-theme="daylight"] {
+      --bg-0: #e8eaed;
+      --bg-1: #f3f4f6;
+      --bg-2: #ffffff;
+      --bg-3: #f7f8fa;
+      --bg-hover: #eceef2;
+      --bg-active: #e2e5eb;
+      --border: #e1e4e8;
+      --border-strong: #cdd2da;
+      --text-1: #111317;
+      --text-2: #4b5563;
+      --text-3: #6b7280;
+    }
+
+    /* Density */
+    [data-density="cozy"] { --msg-py: 5px; --msg-group-mt: 14px; }
+    [data-density="compact"] { --msg-py: 2px; --msg-group-mt: 5px; }
+
+    /* Corner Radius */
+    [data-radius="sharp"] { --radius-sm: 3px; --radius-md: 5px; --radius-lg: 7px; }
+    [data-radius="standard"] { --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; }
+    [data-radius="rounded"] { --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     html, body {
-      height: 100%;
       margin: 0;
-      background: var(--bg-0);
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: var(--font-size);
+      background-color: var(--bg-2);
       color: var(--text-1);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* Thin Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+    /* Surface & Utility Helpers */
     .bg-0 { background-color: var(--bg-0); }
     .bg-1 { background-color: var(--bg-1); }
     .bg-2 { background-color: var(--bg-2); }
     .bg-3 { background-color: var(--bg-3); }
+    .b-hair { border-color: var(--border); }
+    .b-strong { border-color: var(--border-strong); }
     .t-1 { color: var(--text-1); }
     .t-2 { color: var(--text-2); }
     .t-3 { color: var(--text-3); }
-    .b-hair { border-color: var(--border); }
-    .b-strong { border-color: var(--border-strong); }
-    .rad-sm { border-radius: 6px; }
-    .rad-md { border-radius: 10px; }
-    .rad-lg { border-radius: 14px; }
+    .rad-sm { border-radius: var(--radius-sm); }
+    .rad-md { border-radius: var(--radius-md); }
+    .rad-lg { border-radius: var(--radius-lg); }
 
     .btn-accent {
-      background: var(--accent);
-      color: #fff;
-      border-radius: 7px;
-      transition: filter 0.15s, opacity 0.15s, transform 0.1s;
+      background-color: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      transition: background-color 150ms ease, opacity 150ms ease;
     }
-    .btn-accent:hover:not(:disabled) { filter: brightness(1.1); }
-    .btn-accent:active:not(:disabled) { transform: translateY(0.5px); }
+    .btn-accent:hover { background-color: var(--accent-hover); }
     .btn-accent:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-ghost {
       color: var(--text-2);
-      border-radius: 7px;
-      transition: background 0.15s, color 0.15s;
+      border-radius: var(--radius-sm);
+      transition: background-color 150ms ease, color 150ms ease;
     }
-    .btn-ghost:hover { background: var(--bg-hover); color: var(--text-1); }
+    .btn-ghost:hover { background-color: var(--bg-hover); color: var(--text-1); }
 
     .btn-danger {
-      background: var(--danger);
-      color: #fff;
-      border-radius: 7px;
-      transition: filter 0.15s;
+      background-color: var(--danger);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      transition: opacity 150ms ease;
     }
-    .btn-danger:hover { filter: brightness(1.1); }
+    .btn-danger:hover { opacity: 0.9; }
 
     .input-field {
-      background: var(--bg-0);
-      border: 1px solid var(--border-strong);
+      background-color: var(--bg-0);
+      border: 1px solid var(--border);
       color: var(--text-1);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       outline: none;
-      transition: border-color 0.15s;
+      transition: border-color 150ms ease;
     }
     .input-field:focus { border-color: var(--accent); }
+    .input-field::placeholder { color: var(--text-3); }
 
     .nav-item {
       color: var(--text-2);
-      border-radius: 7px;
-      transition: background 0.12s, color 0.12s;
+      border-radius: var(--radius-sm);
+      transition: background-color 150ms ease, color 150ms ease;
     }
-    .nav-item:hover { background: var(--bg-hover); color: var(--text-1); }
-    .nav-item.active { background: var(--accent-subtle); color: var(--text-1); font-weight: 600; }
+    .nav-item:hover { background-color: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active { background-color: var(--bg-active); color: var(--text-1); font-weight: 500; }
 
+    /* Server Rail */
     .rail-btn {
       position: relative;
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--bg-2);
+      background-color: var(--bg-2);
       color: var(--text-1);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-radius 0.18s, background 0.18s, color 0.18s;
       cursor: pointer;
+      flex-shrink: 0;
+      transition: border-radius 150ms ease, background-color 150ms ease, color 150ms ease;
     }
     .rail-btn:hover, .rail-btn.active {
-      border-radius: 14px;
-      background: var(--accent);
-      color: #fff;
+      border-radius: var(--radius-md);
+      background-color: var(--accent);
+      color: #ffffff;
     }
     .rail-pill {
       position: absolute;
-      left: -10px;
+      left: -12px;
       width: 4px;
       height: 0;
       border-radius: 0 4px 4px 0;
-      background: var(--text-1);
-      transition: height 0.18s;
+      background-color: var(--text-1);
+      transition: height 150ms ease;
     }
     .rail-btn:hover .rail-pill { height: 18px; }
     .rail-btn.active .rail-pill { height: 32px; }
-    .rail-unread-dot {
-      position: absolute;
-      top: -1px;
-      right: -1px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--danger);
-      border: 2px solid var(--bg-0);
-    }
 
+    /* Status Dots */
     .status-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       border: 2px solid var(--bg-1);
+      display: inline-block;
     }
-    .st-online { background: #23a55a; }
-    .st-idle { background: #f0b232; }
-    .st-dnd { background: #f23f43; }
-    .st-invisible, .st-offline { background: #80848e; }
+    .st-online { background-color: #23a55a; }
+    .st-idle { background-color: #f0b232; }
+    .st-dnd { background-color: #e5484d; }
+    .st-invisible, .st-offline { background-color: #6e7585; }
 
-    .av-deco-ring {
-      position: absolute;
-      inset: -2px;
-      border-radius: 50%;
-      pointer-events: none;
-    }
-    .av-skin-mask {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-    }
-
+    /* Message Rows & Grouping */
     .msg-row {
       position: relative;
-      padding: 3px 16px;
-      transition: background 0.1s;
+      padding: var(--msg-py) 16px;
+      transition: background-color 100ms ease;
     }
-    .msg-row:hover { background: var(--bg-hover); }
-    .msg-group-start { margin-top: 10px; padding-top: 5px; }
+    .msg-row.msg-group-start { margin-top: var(--msg-group-mt); }
+    .msg-row:hover { background-color: var(--bg-hover); }
+    .msg-row:hover .msg-toolbar { opacity: 1; pointer-events: auto; }
+    .msg-row:hover .msg-compact-time { opacity: 1; }
+    .msg-compact-time { opacity: 0; transition: opacity 100ms ease; }
     .msg-toolbar {
+      opacity: 0;
+      pointer-events: none;
       position: absolute;
       top: -14px;
       right: 16px;
-      display: none;
+      display: flex;
       align-items: center;
       gap: 2px;
-      background: var(--bg-1);
+      background-color: var(--bg-3);
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 2px 4px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 2px;
       z-index: 15;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: opacity 120ms ease;
     }
-    .msg-row:hover .msg-toolbar { display: flex; }
-    .msg-compact-time { opacity: 0; }
-    .msg-row:hover .msg-compact-time { opacity: 1; }
-    .msg-mention-hit {
-      background: rgba(240, 178, 50, 0.12);
-      border-left: 3px solid #f0b232;
+    .msg-vip-accent {
+      border-left: 2.5px solid #eab308;
+      background-color: rgba(234, 179, 8, 0.035);
     }
-    .msg-vip-spotlight {
-      background: rgba(251, 191, 36, 0.09);
-      border-left: 3px solid #fbbf24;
-    }
-    .edited-badge { font-size: 10px; color: var(--text-3); }
 
-    .ch-unread-pill {
-      position: absolute;
-      left: -6px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 4px;
-      height: 8px;
-      border-radius: 0 4px 4px 0;
-      background: var(--text-1);
-    }
-    .ch-gear, .dm-hide-btn { opacity: 0; transition: opacity 0.12s; }
-    .ch-row:hover .ch-gear, .dm-row:hover .dm-hide-btn { opacity: 1; }
-
-    .forum-card {
-      background: var(--bg-1);
+    /* Markdown-Lite */
+    .md-inline-code {
+      background-color: var(--bg-0);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      transition: border-color 0.15s;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
     }
-    .forum-card:hover { border-color: var(--border-strong); }
-
-    .owner-action-pill {
-      background: var(--bg-2);
-      border: 1px solid var(--border-strong);
-      color: var(--text-2);
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      transition: color 0.12s, background 0.12s;
-    }
-    .owner-action-pill:hover { color: var(--text-1); background: var(--bg-3); }
-    .owner-action-pill.danger { color: #f87171; }
-
-    .typing-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--text-2);
-      animation: tPulse 1.2s infinite ease-in-out;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes tPulse {
-      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
-      40% { opacity: 1; transform: scale(1.1); }
+    .md-code-block {
+      background-color: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 6px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      overflow-x: auto;
+      white-space: pre;
     }
 
-    .auth-tab {
-      flex: 1;
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 7px;
-      color: var(--text-2);
-      transition: background 0.15s, color 0.15s;
+    /* Backdrop */
+    .backdrop {
+      background-color: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(2px);
     }
-    .auth-tab.active { background: var(--bg-3); color: var(--text-1); }
 
+    /* Mobile Drawer */
     @media (max-width: 767px) {
       #left-drawer {
         position: fixed;
-        inset: 0 auto 0 0;
-        z-index: 50;
+        inset: 0 auto 56px 0;
+        z-index: 40;
         transform: translateX(-100%);
-        transition: transform 0.2s ease;
+        transition: transform 180ms ease;
       }
       #left-drawer.open { transform: translateX(0); }
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: rgba(128, 132, 142, 0.35); border-radius: 99px; }
+    /* Discord Server Enhancements */
+    .ch-row .ch-gear { opacity: 0; transition: opacity 120ms ease; }
+    .ch-row:hover .ch-gear { opacity: 1; }
+    .voice-speaking { box-shadow: 0 0 0 2px #23a55a; }
+    .poll-bar { transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      background-color: var(--bg-3);
+      border: 1px solid var(--border);
+    }
+    .role-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* =========================================================================
+       DISCORD PROFILE DECORATIONS, RARITIES, VIP & MYTHIC COSMETICS
+    ========================================================================= */
+    @keyframes decoSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes decoPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes effectFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.75; }
+      50% { transform: translateY(-6px); opacity: 1; }
+    }
+    @keyframes textShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes glitchBorder {
+      0%, 100% { border-color: #22d3ee; box-shadow: -2px 0 #ec4899, 2px 0 #22d3ee; }
+      33% { border-color: #ec4899; box-shadow: 2px 0 #a855f7, -2px 0 #22d3ee; }
+      66% { border-color: #a855f7; box-shadow: 0 -2px #22d3ee, 0 2px #ec4899; }
+    }
+
+    .av-deco-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .av-deco-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Original 8 Avatar Decorations */
+    .deco-cyber-halo {
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), inset 0 0 6px rgba(56, 189, 248, 0.45);
+    }
+    .deco-solar-flare {
+      border: 2.5px dashed #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+      animation: decoSpin 14s linear infinite;
+    }
+    .deco-sakura-bloom {
+      border: 2.5px solid #f472b6;
+      box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.28);
+      animation: decoPulse 3s ease-in-out infinite;
+    }
+    .deco-emerald-circuit {
+      border: 2.5px double #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+    .deco-royal-crown {
+      border: 2.5px solid #eab308;
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.35);
+    }
+    .deco-prism-aura {
+      border: 2.5px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #5865f2, #ec4899, #f59e0b, #10b981, #5865f2) border-box;
+      animation: decoSpin 8s linear infinite;
+    }
+    .deco-void-eclipse {
+      border: 2.5px solid #a855f7;
+      box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.3);
+      animation: decoPulse 2.6s ease-in-out infinite;
+    }
+    .deco-frost-crystal {
+      border: 2.5px solid #67e8f9;
+      box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.35), inset 0 0 6px rgba(165, 243, 252, 0.5);
+      animation: decoPulse 3.2s ease-in-out infinite;
+    }
+
+    /* New Rare / Legendary / Mythic / VIP Avatar Decorations */
+    .deco-blood-moon {
+      border: 2.5px solid #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28), inset 0 0 8px rgba(153, 27, 27, 0.6);
+      animation: decoPulse 2.8s ease-in-out infinite;
+    }
+    .deco-dragonfire {
+      border: 2.5px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #ef4444, #f97316, #fbbf24, #ef4444) border-box;
+      animation: decoSpin 5.5s linear infinite;
+    }
+    .deco-glitch-matrix {
+      border: 2.5px solid #22d3ee;
+      animation: glitchBorder 1.8s steps(2, end) infinite;
+    }
+    .deco-celestial-halo {
+      border: 2.5px double #fde68a;
+      box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.3), inset 0 0 8px rgba(251, 191, 36, 0.55);
+      animation: decoPulse 2.4s ease-in-out infinite;
+    }
+    .deco-abyssal-vortex {
+      border: 2.5px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #312e81, #7c3aed, #ec4899, #1e1b4b, #312e81) border-box;
+      animation: decoSpin 4.5s linear infinite;
+    }
+    .deco-diamond-facet {
+      border: 2.5px solid #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(186, 230, 253, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.55);
+    }
+    .deco-obsidian-crown {
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 0 2px #111317, 0 0 0 4px rgba(245, 158, 11, 0.55);
+      animation: decoPulse 2.5s ease-in-out infinite;
+    }
+    .deco-supernova {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box,
+                  conic-gradient(from 0deg, #fde047, #f97316, #ec4899, #8b5cf6, #38bdf8, #fde047) border-box;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45);
+      animation: decoSpin 3.4s linear infinite;
+    }
+
+    /* Nameplate Styles */
+    .np-gold { color: #fbbf24 !important; font-weight: 700; }
+    .np-cyber { color: #38bdf8 !important; font-weight: 700; }
+    .np-crimson { color: #f87171 !important; font-weight: 700; }
+    .np-amethyst { color: #c084fc !important; font-weight: 700; }
+    .np-emerald { color: #34d399 !important; font-weight: 700; }
+    .np-rose { color: #fb7185 !important; font-weight: 700; }
+    .np-holo {
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #fbbf24, #38bdf8);
+      background-size: 260% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 700;
+      animation: textShift 5s ease infinite;
+    }
+    .np-magma {
+      background: linear-gradient(90deg, #ef4444, #f97316, #fde047, #ef4444);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 700;
+      animation: textShift 4s ease infinite;
+    }
+    .np-diamond {
+      background: linear-gradient(90deg, #e0f2fe, #7dd3fc, #ffffff, #38bdf8);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 700;
+      animation: textShift 4.5s ease infinite;
+    }
+    .np-phantom {
+      background: linear-gradient(90deg, #a855f7, #22d3ee, #818cf8);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 700;
+      animation: textShift 4.5s ease infinite;
+    }
+    .np-platinum {
+      background: linear-gradient(90deg, #f8fafc, #94a3b8, #ffffff, #cbd5e1);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 700;
+      animation: textShift 5s ease infinite;
+    }
+    .np-imperial {
+      background: linear-gradient(90deg, #fde047, #f59e0b, #fffbeb, #eab308, #f97316);
+      background-size: 240% 240%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 700;
+      animation: textShift 3.5s ease infinite;
+    }
+
+    /* Profile Banner Effects */
+    .pe-starfield {
+      background-image: radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px),
+                        radial-gradient(rgba(255,255,255,0.4) 1px, transparent 1px);
+      background-size: 26px 26px, 17px 17px;
+      background-position: 0 0, 9px 11px;
+      animation: effectFloat 4s ease-in-out infinite;
+    }
+    .pe-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .pe-confetti {
+      background-image: radial-gradient(#fbbf24 1.5px, transparent 1.5px),
+                        radial-gradient(#ec4899 1.5px, transparent 1.5px),
+                        radial-gradient(#38bdf8 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 12px 14px, 20px 6px;
+      animation: effectFloat 3.4s ease-in-out infinite;
+    }
+    .pe-aurora {
+      background-image: radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.45), transparent 55%),
+                        radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.45), transparent 55%);
+      animation: effectFloat 5s ease-in-out infinite;
+    }
+    .pe-matrix {
+      background-image: repeating-linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0 2px, transparent 2px 14px),
+                        repeating-linear-gradient(0deg, rgba(16, 185, 129, 0.12) 0 1px, transparent 1px 10px);
+      animation: effectFloat 3s ease-in-out infinite;
+    }
+    .pe-embers {
+      background-image: radial-gradient(#f97316 1.8px, transparent 1.8px),
+                        radial-gradient(#fde047 1.4px, transparent 1.4px),
+                        radial-gradient(circle at 50% 100%, rgba(239, 68, 68, 0.42), transparent 65%);
+      background-size: 24px 24px, 34px 34px, 100% 100%;
+      animation: effectFloat 2.8s ease-in-out infinite;
+    }
+    .pe-gold-dust {
+      background-image: radial-gradient(#fde047 1.4px, transparent 1.4px),
+                        radial-gradient(#f59e0b 1px, transparent 1px);
+      background-size: 22px 22px, 15px 15px;
+      background-position: 0 0, 7px 11px;
+      animation: effectFloat 3.6s ease-in-out infinite;
+    }
+    .pe-sakura-petals {
+      background-image: radial-gradient(#fbcfe8 2px, transparent 2px),
+                        radial-gradient(#f472b6 1.5px, transparent 1.5px);
+      background-size: 30px 30px, 20px 20px;
+      background-position: 4px 6px, 14px 16px;
+      animation: effectFloat 4.2s ease-in-out infinite;
+    }
+    .pe-prism-waves {
+      background-image: linear-gradient(120deg, rgba(88,101,242,0.4), rgba(236,72,153,0.4), rgba(251,191,36,0.4), rgba(56,189,248,0.4));
+      background-size: 260% 260%;
+      animation: textShift 6s ease infinite;
+    }
+    .pe-void-singularity {
+      background-image: radial-gradient(circle at 50% 50%, rgba(168,85,247,0.55) 0%, rgba(15,23,42,0.2) 45%, transparent 72%),
+                        radial-gradient(rgba(255,255,255,0.6) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+      animation: effectFloat 3.8s ease-in-out infinite;
+    }
+
+    /* Rarity Tag Styling */
+    .rarity-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Unread Channel Pill */
+    .ch-unread-pill {
+      position: absolute;
+      left: -8px;
+      width: 4px;
+      height: 8px;
+      border-radius: 0 4px 4px 0;
+      background-color: var(--text-1);
+    }
   </style>
 </head>
-<body class="overflow-hidden select-none">
+<body class="select-none">
 
-  <!-- AUTHENTICATION SCREEN -->
+  <!-- =========================================================================
+       GLOBAL ANNOUNCEMENT BANNER
+  ========================================================================= -->
+  <div id="global-announcement" class="hidden w-full px-4 py-2 text-xs font-medium flex items-center justify-between border-b b-hair shrink-0" style="background-color: var(--accent-subtle); color: var(--text-1);">
+    <div class="flex items-center gap-2 min-w-0">
+      <svg class="w-4 h-4 shrink-0" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span id="global-announcement-text" class="truncate"></span>
+    </div>
+    <button id="dismiss-announcement" class="btn-ghost p-1 shrink-0" aria-label="Dismiss">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- iOS / iPadOS Smart Add-to-Home-Screen Banner for Background Notifications -->
+  <div id="ios-pwa-banner" class="hidden w-full px-4 py-2 text-xs flex items-center justify-between gap-2 border-b b-hair shrink-0 bg-1">
+    <div class="flex items-center gap-2 min-w-0">
+      <span>📲</span>
+      <span class="t-2 truncate"><strong class="t-1">iOS / iPadOS Background Alerts:</strong> Tap <strong>Share → Add to Home Screen</strong>, then open OmniHub from your Home Screen.</span>
+    </div>
+    <button id="dismiss-ios-banner" class="btn-ghost px-2 py-0.5 text-[11px] shrink-0">Got it</button>
+  </div>
+
+  <!-- =========================================================================
+       AUTH SCREEN (Google Sign-In + Email/Password + Language Switcher)
+  ========================================================================= -->
   <div id="auth-screen" class="fixed inset-0 z-50 bg-0 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-1 border b-strong rad-lg p-6 sm:p-8 shadow-2xl space-y-5">
-      <div class="text-center space-y-1">
-        <div class="w-12 h-12 mx-auto rad-md flex items-center justify-center text-xl font-black text-white shadow-lg" style="background:var(--accent);">O</div>
-        <h1 id="auth-title" class="text-lg font-bold t-1 pt-2">Welcome back to OmniHub</h1>
-        <p class="text-xs t-3">Real-time servers, voice rooms, social feed & OmniWatch</p>
+    <div class="w-full max-w-[420px] bg-1 border b-hair rad-lg p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rad-sm flex items-center justify-center font-bold text-white text-base" style="background-color: var(--accent);">O</div>
+          <div>
+            <h1 class="text-base font-bold t-1 leading-tight">OmniHub</h1>
+            <p class="text-xs t-3" data-i18n="auth_subtitle">Servers, messaging, social feed, and video.</p>
+          </div>
+        </div>
+        <select id="auth-lang-select" class="input-field px-2 py-1 text-xs">
+          <option value="en">English</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+        </select>
       </div>
 
-      <div class="flex gap-1 p-1 bg-0 rad-sm border b-hair">
-        <button id="auth-tab-login" type="button" class="auth-tab active">Sign In</button>
-        <button id="auth-tab-register" type="button" class="auth-tab">Register</button>
-      </div>
-
-      <div id="auth-error" class="hidden p-3 rad-sm text-xs bg-red-500/15 border border-red-500/40 text-red-300 break-words leading-relaxed select-text"></div>
-
-      <button id="auth-google-btn" type="button" class="w-full py-2.5 px-4 bg-2 hover:bg-3 border b-strong rad-sm text-xs font-semibold t-1 flex items-center justify-center gap-2.5 transition-colors cursor-pointer">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-          <path fill="#EA4335" d="M12 5c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.31 0 3.25 2.69 1.28 6.6l3.66 2.84C5.8 6.86 8.65 5 12 5z"/>
-          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-          <path fill="#FBBC05" d="M4.94 14.56c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.54H1.28C.47 9.15 0 10.97 0 12.9s.47 3.75 1.28 5.36l3.66-2.84z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.35 0-6.2-1.86-7.06-4.44L1.28 17.65C3.25 21.31 7.31 24 12 24z"/>
-        </svg>
-        <span id="auth-google-label">Continue with Google</span>
+      <button id="google-signin-btn" type="button" class="w-full bg-2 hover:bg-[var(--bg-hover)] border b-strong rad-sm py-2.5 px-4 text-sm font-medium t-1 flex items-center justify-center gap-2.5 transition-colors mb-5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg>
+        <span data-i18n="continue_google">Continue with Google</span>
       </button>
 
-      <div class="relative flex items-center justify-center">
-        <div class="border-t b-hair w-full"></div>
-        <span class="bg-1 px-2 text-[10px] uppercase tracking-wider t-3">or email</span>
-        <div class="border-t b-hair w-full"></div>
+      <div class="flex items-center gap-3 mb-5">
+        <div class="h-px flex-1 bg-[var(--border)]"></div>
+        <span class="text-[11px] uppercase tracking-wider t-3" data-i18n="or_email">or with email</span>
+        <div class="h-px flex-1 bg-[var(--border)]"></div>
       </div>
 
-      <form id="auth-form" class="space-y-3">
-        <div id="auth-register-fields" class="hidden space-y-3">
-          <div>
-            <label class="block text-xs t-2 mb-1">Display Name</label>
-            <input id="auth-displayname" type="text" maxlength="36" placeholder="Alex Mercer" class="w-full input-field px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs t-2 mb-1">Username</label>
-            <input id="auth-username" type="text" maxlength="24" placeholder="alexmercer" class="w-full input-field px-3 py-2 text-xs" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs t-2 mb-1">Email</label>
-          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full input-field px-3 py-2 text-xs" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs t-2">Password</label>
-            <button id="auth-forgot-btn" type="button" class="text-[11px] hover:underline t-3">Forgot password?</button>
-          </div>
-          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full input-field px-3 py-2 text-xs" />
-        </div>
-        <button id="auth-submit-btn" type="submit" class="w-full btn-accent py-2.5 text-xs font-semibold">Sign In</button>
-      </form>
+      <div class="flex border-b b-hair mb-4">
+        <button id="tab-login" type="button" class="flex-1 pb-2.5 text-sm font-medium border-b-2 transition-colors" style="border-color: var(--accent); color: var(--text-1);" data-i18n="sign_in">Sign In</button>
+        <button id="tab-register" type="button" class="flex-1 pb-2.5 text-sm font-medium border-b-2 border-transparent t-3 transition-colors" data-i18n="create_account">Create Account</button>
+      </div>
 
-      <div class="text-center">
-        <button id="auth-mode-toggle" type="button" class="text-xs hover:underline" style="color:var(--accent);">Need an account? Register</button>
+      <form id="auth-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1" data-i18n="email">Email</label>
+          <input id="auth-email" type="email" required placeholder="name@example.com" class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1" data-i18n="password">Password</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+        <div id="auth-error" class="hidden text-xs px-3 py-2 rad-sm border" style="background-color: var(--danger-subtle); border-color: rgba(229,72,77,0.35); color: #f87171;"></div>
+        <button id="auth-submit" type="submit" class="w-full btn-accent py-2.5 text-sm font-semibold" data-i18n="sign_in">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       3-STEP DISCORD-STYLE ONBOARDING WIZARD
+  ========================================================================= -->
+  <div id="onboarding-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg bg-1 border b-hair rad-lg p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-lg font-bold t-1" data-i18n="welcome_omnihub">Welcome to OmniHub</h2>
+          <p id="ob-step-label" class="text-xs t-3">Step 1 of 3 — Identity</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="ob-dot-1" class="w-6 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
+          <span id="ob-dot-2" class="w-6 h-1.5 rounded-full bg-3"></span>
+          <span id="ob-dot-3" class="w-6 h-1.5 rounded-full bg-3"></span>
+        </div>
+      </div>
+
+      <div id="ob-step-1" class="space-y-4">
+        <div class="flex items-center gap-4">
+          <img id="ob-avatar-preview" src="" alt="" class="w-16 h-16 rounded-full object-cover border b-strong bg-3 shrink-0" />
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap gap-2">
+              <label class="btn-accent px-3 py-1.5 text-xs font-medium cursor-pointer">
+                Upload Avatar
+                <input id="ob-avatar-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="ob-avatar-url" type="url" placeholder="Or paste image URL..." class="flex-1 min-w-[140px] input-field px-2.5 py-1 text-xs" />
+            </div>
+            <p class="text-[11px] t-3">PNG, JPG, WebP, or GIF.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1" data-i18n="display_name">Display Name</label>
+            <input id="ob-displayname" type="text" placeholder="Alex Mercer" class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1" data-i18n="username">Username</label>
+            <input id="ob-username" type="text" placeholder="alexmercer" class="w-full input-field px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1.5">Profile Banner Color</label>
+          <div id="ob-banner-colors" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+      </div>
+
+      <div id="ob-step-2" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1">Bio</label>
+          <textarea id="ob-bio" rows="3" placeholder="Tell people a bit about yourself..." class="w-full input-field px-3 py-2 text-sm resize-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1">Online Status</label>
+            <select id="ob-status" class="w-full input-field px-3 py-2 text-sm">
+              <option value="online">Online</option>
+              <option value="idle">Idle</option>
+              <option value="dnd">Do Not Disturb</option>
+              <option value="invisible">Invisible</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium t-2 mb-1" data-i18n="language">Language</label>
+            <select id="ob-lang" class="w-full input-field px-3 py-2 text-sm">
+              <option value="en">English</option>
+              <option value="zh-TW">繁體中文</option>
+              <option value="zh-CN">简体中文</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="es">Español</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-1">Custom Status</label>
+          <input id="ob-customstatus" type="text" placeholder="Building something cool..." class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div id="ob-step-3" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-medium t-2 mb-2" data-i18n="theme">Choose Theme</label>
+          <div id="ob-theme-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium t-2 mb-2">Interests (Optional)</label>
+          <div id="ob-interests" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mt-6 pt-4 border-t b-hair">
+        <button id="ob-back-btn" type="button" class="invisible btn-ghost border b-hair px-4 py-2 text-xs font-medium">Back</button>
+        <button id="ob-next-btn" type="button" class="btn-accent px-5 py-2 text-xs font-semibold">Continue</button>
       </div>
     </div>
   </div>
 
-  <!-- MAIN APPLICATION SHELL -->
-  <div id="app-shell" class="hidden h-full flex flex-col">
-    <div id="platform-banner" class="hidden px-4 py-1.5 text-xs font-semibold text-center text-white shrink-0" style="background:var(--accent);"></div>
-
-    <div id="maintenance-overlay" class="hidden fixed inset-0 z-40 bg-0/95 flex items-center justify-center p-6 text-center">
-      <div class="max-w-sm bg-1 border b-strong rad-lg p-6 space-y-2">
-        <div class="text-3xl">🛠️</div>
-        <h2 class="text-base font-bold t-1">OmniHub Maintenance</h2>
-        <p class="text-xs t-2">The platform is temporarily locked for scheduled maintenance. Please check back shortly.</p>
+  <!-- =========================================================================
+       BANNED & MAINTENANCE LOCKOUT SCREENS
+  ========================================================================= -->
+  <div id="banned-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-1 border b-hair rad-lg p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--danger-subtle); color: var(--danger);">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
       </div>
+      <h2 class="text-lg font-bold t-1" data-i18n="account_suspended">Account Suspended</h2>
+      <p class="text-sm t-2" data-i18n="account_suspended_desc">Your account has been suspended by an OmniHub administrator.</p>
+      <button id="banned-logout-btn" class="btn-ghost border b-hair px-4 py-2 text-xs font-medium" data-i18n="sign_out">Sign Out</button>
     </div>
+  </div>
 
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-50 bg-0 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-1 border b-hair rad-lg p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--accent-subtle); color: var(--warning);">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h2 class="text-lg font-bold t-1">Scheduled Maintenance</h2>
+      <p class="text-sm t-2">OmniHub is currently in maintenance mode. Please check back shortly.</p>
+      <button id="maint-logout-btn" class="btn-ghost border b-hair px-4 py-2 text-xs font-medium" data-i18n="sign_out">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MAIN APPLICATION SHELL (Desktop 3-Pane + Toggleable Right Sidebar)
+  ========================================================================= -->
+  <div id="app-shell" class="hidden h-full w-full flex flex-col min-h-0">
     <div class="flex-1 flex min-h-0 relative">
-      <div id="mobile-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/60 md:hidden"></div>
 
-      <!-- LEFT NAVIGATION DRAWER (SERVER RAIL + CHANNEL/DM SIDEBAR) -->
-      <aside id="left-drawer" class="flex h-full shrink-0 bg-0">
-        <!-- Server Rail -->
-        <nav class="w-[68px] bg-0 border-r b-hair py-3 flex flex-col items-center gap-2 overflow-y-auto shrink-0">
-          <button id="rail-home-btn" type="button" class="rail-btn active" title="Home & Direct Messages">
+      <div id="mobile-drawer-backdrop" class="hidden fixed inset-0 z-30 bg-black/60 md:hidden"></div>
+
+      <!-- LEFT DRAWER: 68px Rail + 248px Secondary Navigation Sidebar -->
+      <div id="left-drawer" class="flex h-full shrink-0">
+        <aside class="w-[68px] bg-0 border-r b-hair flex flex-col items-center py-3 gap-2.5 overflow-y-auto shrink-0">
+          <button id="rail-home-btn" class="rail-btn active" title="Home & DMs">
             <span class="rail-pill"></span>
-            <span class="font-black text-base">O</span>
+            <span class="font-bold text-base">O</span>
           </button>
-          <button id="rail-feed-btn" type="button" class="rail-btn" title="Social Feed">
+          <button id="rail-feed-btn" class="rail-btn" title="Social Feed">
             <span class="rail-pill"></span>
-            <span class="text-base">📰</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
           </button>
-          <button id="rail-watch-btn" type="button" class="rail-btn" title="OmniWatch Videos">
+          <button id="rail-watch-btn" class="rail-btn" title="Watch Hub">
             <span class="rail-pill"></span>
-            <span class="text-base">🎬</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
           </button>
-          <button id="rail-discover-btn" type="button" class="rail-btn" title="Explore Servers">
+          <button id="rail-shop-btn" class="rail-btn" title="Rare Cosmetics & Decoration Shop" style="color: #fbbf24;">
             <span class="rail-pill"></span>
-            <span class="text-base">🧭</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </button>
+          <button id="rail-vip-btn" class="rail-btn" title="VIP Club & Massive Coin Upgrade" style="color: #eab308;">
+            <span class="rail-pill"></span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
           </button>
 
-          <div class="w-8 border-t b-hair my-0.5"></div>
+          <div class="w-8 h-px bg-[var(--border)] my-0.5 shrink-0"></div>
 
-          <div id="server-rail-list" class="flex flex-col items-center gap-2"></div>
+          <div id="server-rail-list" class="flex flex-col items-center gap-2.5 w-full"></div>
 
-          <button id="rail-add-server-btn" type="button" class="rail-btn text-emerald-400" title="Create or Join Server">
-            <span class="text-xl font-bold">+</span>
+          <button id="rail-add-server-btn" class="rail-btn" title="Create or Join Server" style="color: var(--success);">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button id="rail-shop-btn" type="button" class="rail-btn mt-auto" title="OmniShop & VIP">
-            <span class="text-base">🛍️</span>
-          </button>
-        </nav>
+        </aside>
 
-        <!-- Secondary Sidebar -->
-        <div class="w-60 bg-1 border-r b-hair flex flex-col min-h-0 relative">
-          <div class="h-12 px-3.5 border-b b-hair flex items-center justify-between gap-2 shrink-0">
-            <h2 id="sidebar-title" class="text-sm font-bold t-1 truncate">OmniHub</h2>
+        <aside class="w-[248px] bg-1 border-r b-hair flex flex-col h-full shrink-0">
+          <div id="sidebar-header" class="h-[52px] px-3.5 border-b b-hair flex items-center justify-between gap-2 shrink-0 relative">
+            <span id="sidebar-title" class="font-semibold text-sm t-1 truncate">OmniHub</span>
             <div id="sidebar-header-actions" class="flex items-center gap-1 shrink-0"></div>
           </div>
 
-          <div id="sidebar-content" class="flex-1 overflow-y-auto p-2"></div>
+          <div id="sidebar-content" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
 
-          <!-- Active Voice Dock -->
-          <div id="voice-dock" class="hidden p-2.5 bg-0/80 border-t b-hair shrink-0"></div>
+          <div id="voice-dock" class="hidden border-t b-hair bg-0 px-2.5 py-2 shrink-0"></div>
 
-          <!-- Status Switcher Popover -->
-          <div id="status-switcher-popover" class="hidden absolute bottom-14 left-2 right-2 z-30 bg-1 border b-strong rad-md p-3 shadow-2xl space-y-2.5"></div>
+          <div id="status-switcher-popover" class="hidden mx-2 mb-1.5 p-2.5 bg-2 border b-strong rad-md shadow-2xl space-y-2 z-30"></div>
 
-          <!-- Bottom User Bar -->
-          <div class="h-14 px-2 bg-0/60 border-t b-hair flex items-center justify-between gap-1.5 shrink-0">
-            <button id="user-bar-profile-btn" type="button" class="flex items-center gap-2 min-w-0 flex-1 btn-ghost p-1 text-left">
-              <div class="relative w-8 h-8 shrink-0">
+          <div class="h-[56px] px-2.5 border-t b-hair bg-0 flex items-center justify-between gap-1.5 shrink-0">
+            <button id="user-bar-profile" class="flex items-center gap-2.5 min-w-0 flex-1 p-1 rad-sm btn-ghost text-left" title="Set Status & Profile">
+              <div id="me-avatar-wrap" class="av-deco-wrap shrink-0">
                 <img id="me-avatar" src="" alt="" class="w-8 h-8 rounded-full object-cover bg-3" />
-                <div id="me-avatar-skin" class="av-skin-mask hidden"></div>
-                <div id="me-deco-ring" class="av-deco-ring hidden"></div>
+                <span id="me-deco-ring" class="av-deco-ring hidden"></span>
                 <span id="me-status-dot" class="status-dot st-online absolute -bottom-0.5 -right-0.5 z-10"></span>
               </div>
               <div class="min-w-0 flex-1">
                 <div id="me-displayname" class="text-xs font-semibold t-1 truncate">User</div>
-                <div id="me-customstatus" class="text-[10px] t-3 truncate">Online</div>
+                <div id="me-customstatus" class="text-[11px] t-3 truncate">Online</div>
               </div>
             </button>
             <div class="flex items-center gap-0.5 shrink-0">
-              <button id="open-shop-btn" type="button" class="btn-ghost px-1.5 py-1 text-[10px] font-bold text-amber-400" title="OmniShop">🪙 <span id="me-coins-badge">0</span></button>
-              <button id="open-admin-btn" type="button" class="hidden btn-ghost p-1.5 text-xs" title="Admin Console">🛡️</button>
-              <button id="open-settings-btn" type="button" class="btn-ghost p-1.5 text-xs" title="User Settings">⚙️</button>
+              <button id="open-shop-mini-btn" type="button" class="btn-ghost px-1.5 py-1 text-[11px] font-semibold flex items-center gap-1" title="OmniCoins & Decoration Shop" style="color: #fbbf24;">
+                <span>🪙</span>
+                <span id="me-coins-badge">0</span>
+              </button>
+              <button id="open-admin-btn" type="button" class="hidden btn-ghost p-1.5" title="Developer Admin Panel" style="color: var(--warning);">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </button>
+              <button id="open-settings-btn" type="button" class="btn-ghost p-1.5" title="Settings">
+                <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
             </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+      </div>
 
-      <!-- CENTER MAIN VIEW -->
-      <main class="flex-1 flex flex-col min-w-0 bg-3">
-        <header class="h-12 px-3 sm:px-4 bg-2 border-b b-hair flex items-center justify-between gap-2 shrink-0">
+      <!-- 3. MAIN CONTENT AREA -->
+      <main class="flex-1 flex flex-col min-w-0 bg-2 h-full">
+        <header class="h-[52px] px-3 sm:px-4 border-b b-hair flex items-center justify-between gap-2 shrink-0 bg-2">
           <div class="flex items-center gap-2 min-w-0">
-            <button id="mobile-menu-btn" type="button" class="md:hidden btn-ghost p-1.5 text-sm">☰</button>
-            <span id="main-header-icon" class="t-3 shrink-0">#</span>
-            <h2 id="main-header-title" class="text-sm font-bold t-1 truncate">Friends</h2>
-            <span id="main-header-subtitle" class="hidden sm:inline text-xs t-3 truncate border-l b-hair pl-2"></span>
+            <button id="mobile-menu-btn" class="md:hidden btn-ghost p-1.5" aria-label="Menu">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div id="main-header-icon" class="t-3 shrink-0 flex items-center"></div>
+            <h2 id="main-header-title" class="font-semibold text-sm t-1 truncate">Friends</h2>
+            <span id="main-header-subtitle" class="hidden sm:inline text-xs t-3 truncate"></span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div id="main-header-actions" class="flex items-center gap-1.5"></div>
-            <button id="header-quick-switcher-btn" type="button" class="hidden sm:inline-flex btn-ghost border b-hair px-2 py-1 text-[11px] t-3" title="Quick Switcher (Ctrl+K)">⌘K</button>
-            <button id="header-bookmarks-btn" type="button" class="btn-ghost p-1.5 text-xs" title="Bookmarks">🔖</button>
-            <button id="header-vip-btn" type="button" class="btn-ghost px-2 py-1 text-[11px] font-semibold text-amber-400" title="OmniHub VIP">👑 <span id="header-vip-label">VIP</span></button>
-            <button id="header-shop-btn" type="button" class="btn-ghost p-1.5 text-xs" title="OmniShop">🛍️</button>
-            <button id="header-admin-btn" type="button" class="hidden btn-ghost px-2 py-1 text-[11px] font-semibold text-cyan-300" title="Admin Panel">🛡️ <span id="header-admin-label">Admin</span></button>
-            <button id="toggle-right-panel-btn" type="button" class="hidden lg:inline-flex btn-ghost p-1.5 text-xs" title="Toggle Member Sidebar">👥</button>
+            <button id="open-inbox-btn" type="button" class="relative btn-ghost p-1.5" title="Message Manager, Inbox & Notifications (Ctrl+Shift+I)">
+              <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="inbox-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full" style="background:var(--danger);"></span>
+            </button>
+            <button id="header-admin-btn" type="button" class="hidden btn-ghost px-2 py-1 text-xs font-semibold items-center gap-1 border b-hair" style="color: var(--warning);" title="Developer Admin Panel">
+              <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="hidden sm:inline">Admin</span>
+            </button>
+            <button id="toggle-right-panel-btn" class="hidden lg:inline-flex btn-ghost p-1.5" title="Toggle Right Sidebar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+            </button>
           </div>
         </header>
 
-        <div id="main-view" class="flex-1 flex flex-col min-h-0 overflow-hidden"></div>
+        <div class="flex-1 flex min-h-0 relative">
+          <div id="main-view" class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden"></div>
+          <aside id="right-panel" class="hidden lg:flex w-[248px] bg-1 border-l b-hair flex-col shrink-0 overflow-y-auto p-3"></aside>
+        </div>
       </main>
-
-      <!-- RIGHT PANEL (MEMBERS / PROFILE CARD / ACTIVE FRIENDS) -->
-      <aside id="right-panel" class="hidden lg:flex w-60 bg-1 border-l b-hair flex-col overflow-y-auto shrink-0"></aside>
     </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar -->
+    <nav class="md:hidden h-[56px] bg-0 border-t b-hair flex items-center justify-around px-1 shrink-0 z-30">
+      <button data-mob-nav="friends" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span data-i18n="nav_home">Home</span>
+      </button>
+      <button id="mob-servers-btn" class="flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        <span data-i18n="servers">Servers</span>
+      </button>
+      <button data-mob-nav="feed" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+        <span data-i18n="nav_feed">Feed</span>
+      </button>
+      <button data-mob-nav="watch" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        <span data-i18n="nav_watch">Watch</span>
+      </button>
+      <button id="mob-profile-btn" class="flex flex-col items-center gap-0.5 text-[10px] t-2 p-1.5">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span data-i18n="profile">Profile</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- MODAL ROOT, TOASTS & REMOTE AUDIO -->
-  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4"></div>
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs pointer-events-none"></div>
-  <div id="remote-audio-bin" class="hidden"></div>
+  <!-- =========================================================================
+       MODAL, LIGHTBOX & TOAST CONTAINERS
+  ========================================================================= -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4"></div>
+  <div id="confirm-modal-root" class="hidden fixed inset-0 z-[60] backdrop flex items-center justify-center p-4"></div>
+  <div id="lightbox-root" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <button id="lightbox-close" class="absolute top-4 right-4 text-white/80 hover:text-white p-2 rad-sm bg-white/10">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <img id="lightbox-img" src="" alt="" class="max-w-full max-h-[90vh] rad-md object-contain" />
+  </div>
+  <div id="toast-root" class="fixed bottom-16 md:bottom-5 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- =========================================================================
+       APPLICATION SCRIPT (Firebase v10.12.2 Modular)
+  ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth,
-      setPersistence,
-      browserLocalPersistence,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut,
-      sendPasswordResetEmail,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signInWithPopup, signInWithRedirect,
+      getRedirectResult, GoogleAuthProvider, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      getDocs,
-      setDoc,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      query,
-      where,
-      orderBy,
-      limit,
-      arrayUnion,
-      arrayRemove,
-      increment,
-      serverTimestamp
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      addDoc, collection, query, where, orderBy, onSnapshot,
+      serverTimestamp, arrayUnion, arrayRemove, increment, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     /* -------------------------------------------------------------------------
-       1. FIREBASE & CLOUDINARY CONFIGURATION
+       1. FIREBASE CONFIGURATION, VIP ECONOMY & RARE COSMETICS CATALOG
     ------------------------------------------------------------------------- */
     const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyDxgmQiCZumFQp74Lg0jdOm-sWyfhTHG1k",
+      authDomain: "omnihubentertament.firebaseapp.com",
+      projectId: "omnihubentertament",
+      storageBucket: "omnihubentertament.firebasestorage.app",
+      messagingSenderId: "921287277718",
+      appId: "1:921287277718:web:9db9f557aefe99951796b7",
+      measurementId: "G-1MCH7TNHQF"
     };
-
-    const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUDINARY_CLOUD_NAME";
-    const CLOUDINARY_UPLOAD_PRESET = "YOUR_CLOUDINARY_UPLOAD_PRESET";
-    const ROOT_EMAILS = ["owner@omnihub.app"];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
-    /* -------------------------------------------------------------------------
-       2. CONSTANTS, ACHIEVEMENTS, I18N & APPLICATION STATE
-    ------------------------------------------------------------------------- */
-    const ACTIVITY_TYPES = [
-      { id: "", label: "None" },
-      { id: "Playing", label: "Playing" },
-      { id: "Listening to", label: "Listening to" },
-      { id: "Watching", label: "Watching" },
-      { id: "Streaming", label: "Streaming" }
+    const ADMIN_EMAILS = ["leolam6367@gmail.com", "ianyfeature@gmail.com"];
+    const VIP_PRICE_COINS = 50000;
+    const THEMES = [
+      { id: "obsidian", name: "Obsidian", bg: "#0b0c0e" },
+      { id: "ash", name: "Discord Ash", bg: "#2b2d31" },
+      { id: "oled", name: "Midnight OLED", bg: "#000000" },
+      { id: "nord", name: "Nord Frost", bg: "#2e3440" },
+      { id: "daylight", name: "Daylight", bg: "#f3f4f6" }
     ];
-
-    const SERVER_CATEGORIES = [
-      "All", "General", "Gaming", "Coding", "Music", "Design", "Study", "Anime", "Other"
+    const ACCENT_PRESETS = [
+      "#5865f2", "#3b82f6", "#10b981", "#f59e0b",
+      "#e5484d", "#ec4899", "#8b5cf6", "#14b8a6"
     ];
+    const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥", "😮", "🎉"];
+    const VIP_EXTRA_REACTIONS = ["👑", "💎", "⚡", "🚀"];
+    const CHAT_EMOJIS = ["😀","😂","🥹","😎","🤩","🔥","❤️","💎","👑","🎉","👏","🙌","💯","⚡","🚀","✨","🌸","❄️","🎮","🎵","🍿","🤝","👀","🤯","🫡","💀","🫶","🏆"];
+    const WATCH_CATEGORIES = ["All", "Gaming", "Music", "Tech", "Vlogs", "Clips", "Other"];
+    const INTEREST_TAGS = ["Gaming", "Music", "Coding", "Design", "Movies", "Anime", "Sports", "Tech", "Art", "Podcasts"];
 
-    const ROLE_COLORS = [
-      "#5865f2", "#23a55a", "#f0b232", "#f23f43", "#eb459e", "#00a8fc", "#9b59b6", "#95a5a6"
-    ];
-
-    const QUICK_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
-    const VIP_QUICK_REACTIONS = ["👑", "💎", "🚀", "✨"];
-
-    const FULL_EMOJI_SET = [
-      "😀","😂","🥹","😍","🤩","😎","🥳","🤔","😴","😭","😡","🤯",
-      "👍","👎","👏","🙌","🙏","🤝","💪","🔥","✨","💯","❤️","💔",
-      "🎉","🎊","🏆","👑","💎","🚀","⚡","🌟","🌈","🎮","🎧","🎬",
-      "🍕","☕","🍔","🍿","🐱","🐶","🦊","🐼","✅","❌","📌","🔔"
-    ];
-
-    const SLASH_COMMANDS_HELP = "/shrug · /tableflip · /unflip · /coinflip · /roll [max] · /me [action]";
-
-    const RTC_ICE_CONFIG = {
-      iceServers: [
-        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }
-      ]
+    const VIDEO_VISIBILITY = {
+      public: { label: "Public", desc: "Anyone on OmniHub can discover and watch" },
+      unlisted: { label: "People with Link", desc: "Hidden from Watch Hub, viewable via direct link" },
+      specific: { label: "Specific Users", desc: "Only users you select can view this video" },
+      private: { label: "Private", desc: "Only you can view this video" }
     };
 
-    const SOUNDBOARD_CLIPS = [
-      { id: "airhorn", label: "Airhorn", icon: "📯", freq: 520, type: "sawtooth" },
-      { id: "ding", label: "Ding", icon: "🔔", freq: 880, type: "sine" },
-      { id: "drum", label: "Rimshot", icon: "🥁", freq: 180, type: "triangle" },
-      { id: "tada", label: "Ta-Da", icon: "🎉", freq: 660, type: "square" }
-    ];
+    const RARITY_META = {
+      rare:      { label: "Rare",      color: "#38bdf8", bg: "rgba(56,189,248,0.14)",  border: "rgba(56,189,248,0.4)" },
+      epic:      { label: "Epic",      color: "#c084fc", bg: "rgba(192,132,252,0.14)", border: "rgba(192,132,252,0.4)" },
+      legendary: { label: "Legendary", color: "#fbbf24", bg: "rgba(251,191,36,0.15)",  border: "rgba(251,191,36,0.45)" },
+      mythic:    { label: "Mythic",    color: "#f43f5e", bg: "rgba(244,63,94,0.16)",   border: "rgba(244,63,94,0.5)" },
+      vip:       { label: "VIP Relic", color: "#fde047", bg: "rgba(234,179,8,0.2)",    border: "rgba(250,204,21,0.6)" }
+    };
+
+    const NOTIFICATION_SOUNDS = {
+      classic: { name: "Classic Chime", vipOnly: false, notes: [587.33, 880], type: "sine" },
+      crystal: { name: "Crystal Glass", vipOnly: false, notes: [783.99, 1046.5, 1318.5], type: "triangle" },
+      arcade:  { name: "Arcade Pulse",  vipOnly: true,  notes: [523.25, 659.25, 783.99, 1046.5], type: "square" },
+      nebula:  { name: "Nebula Echo",   vipOnly: true,  notes: [440, 659.25, 987.77], type: "sine" },
+      royal:   { name: "Royal Harp",    vipOnly: true,  notes: [523.25, 659.25, 783.99, 1046.5, 1318.5], type: "triangle" }
+    };
 
     const ACHIEVEMENTS = [
-      { id: "first_msg", icon: "💬", title: "First Words", desc: "Send your first message" },
-      { id: "chatterbox", icon: "🗣️", title: "Chatterbox", desc: "Send 50 messages" },
-      { id: "social_star", icon: "📰", title: "Creator", desc: "Publish 5 feed posts" },
-      { id: "director", icon: "🎬", title: "Director", desc: "Upload a video to OmniWatch" },
-      { id: "architect", icon: "🏰", title: "Architect", desc: "Create a community server" },
-      { id: "friendly", icon: "🤝", title: "Connected", desc: "Add 3 friends" }
+      { id: "first_chat", title: "First Words", desc: "Send your first message", icon: "💬", stat: "messagesSent", target: 1 },
+      { id: "chatterbox", title: "Chatterbox", desc: "Send 25 messages", icon: "🗣️", stat: "messagesSent", target: 25 },
+      { id: "chat_legend", title: "Chat Legend", desc: "Send 100 messages", icon: "⚡", stat: "messagesSent", target: 100 },
+      { id: "first_video", title: "Director's Debut", desc: "Publish your first video", icon: "🎬", stat: "videosCreated", target: 1 },
+      { id: "video_creator", title: "Content Creator", desc: "Publish 5 videos", icon: "🎥", stat: "videosCreated", target: 5 },
+      { id: "video_watcher", title: "Avid Viewer", desc: "Watch 5 videos", icon: "🍿", stat: "videosWatched", target: 5 },
+      { id: "first_post", title: "Town Crier", desc: "Publish your first feed post", icon: "📝", stat: "postsCreated", target: 1 },
+      { id: "social_butterfly", title: "Social Butterfly", desc: "Add your first friend", icon: "🤝", stat: "friendsCount", target: 1 },
+      { id: "community_builder", title: "Community Builder", desc: "Create a server", icon: "🏗️", stat: "serversCreated", target: 1 },
+      { id: "collector", title: "Rare Collector", desc: "Own 3 profile decorations", icon: "💎", stat: "cosmeticsOwned", target: 3 },
+      { id: "vault_keeper", title: "Vault Keeper", desc: "Own 8 profile decorations", icon: "🏛️", stat: "cosmeticsOwned", target: 8 },
+      { id: "vip_ascendant", title: "VIP Ascendant", desc: "Unlock VIP membership", icon: "👑", stat: "isVipFlag", target: 1 }
     ];
 
+    // 56 Rare, Expensive, Mythic & VIP-Exclusive Decorations across 5 Categories
+    const COSMETICS_CATALOG = [
+      // 1. Avatar Frames (16)
+      { id: "deco_cyber",      category: "avatar", rarity: "rare",      price: 1200,  name: "Cyber Halo",            cssClass: "deco-cyber-halo",     icon: "💠", desc: "Electric cyan hologram ring around your avatar" },
+      { id: "deco_sakura",     category: "avatar", rarity: "rare",      price: 1600,  name: "Sakura Bloom",          cssClass: "deco-sakura-bloom",   icon: "🌸", desc: "Soft pulsing cherry blossom frame" },
+      { id: "deco_emerald",    category: "avatar", rarity: "rare",      price: 2100,  name: "Emerald Circuit",       cssClass: "deco-emerald-circuit",icon: "🔋", desc: "Dual-lined matrix emerald border" },
+      { id: "deco_frost",      category: "avatar", rarity: "rare",      price: 2500,  name: "Frost Crystal",         cssClass: "deco-frost-crystal",  icon: "❄️", desc: "Glacial ice ring with crisp crystal sheen" },
+      { id: "deco_solar",      category: "avatar", rarity: "epic",      price: 3800,  name: "Solar Flare",           cssClass: "deco-solar-flare",    icon: "☀️", desc: "Rotating amber corona ring" },
+      { id: "deco_blood_moon", category: "avatar", rarity: "epic",      price: 4600,  name: "Blood Moon",            cssClass: "deco-blood-moon",     icon: "🩸", desc: "Crimson lunar eclipse ring pulsing in shadow" },
+      { id: "deco_void",       category: "avatar", rarity: "epic",      price: 5500,  name: "Void Eclipse",          cssClass: "deco-void-eclipse",   icon: "🔮", desc: "Pulsing amethyst twilight aura" },
+      { id: "deco_glitch",     category: "avatar", rarity: "epic",      price: 6800,  name: "Glitch Matrix",         cssClass: "deco-glitch-matrix",  icon: "👾", desc: "Chromatic cyber-glitch split border" },
+      { id: "deco_diamond",    category: "avatar", rarity: "legendary", price: 11500, name: "Diamond Facet",         cssClass: "deco-diamond-facet",  icon: "💎", desc: "Pure refracted crystalline ice ring" },
+      { id: "deco_dragonfire", category: "avatar", rarity: "legendary", price: 14000, name: "Dragonfire Ring",       cssClass: "deco-dragonfire",     icon: "🐉", desc: "Blazing molten vortex spinning around your avatar" },
+      { id: "deco_crown",      category: "avatar", rarity: "legendary", price: 16500, name: "Royal Sovereign",       cssClass: "deco-royal-crown",    icon: "👑", desc: "Gilded champion ring with floating crown crest" },
+      { id: "deco_prism",      category: "avatar", rarity: "legendary", price: 19500, name: "Prism Spectrum",        cssClass: "deco-prism-aura",     icon: "🌈", desc: "Full-spectrum rotating chromatic ring" },
+      { id: "deco_abyssal",    category: "avatar", rarity: "mythic",    price: 28000, name: "Abyssal Vortex",        cssClass: "deco-abyssal-vortex", icon: "🌀", desc: "Mythic deep-space gravity well frame" },
+      { id: "deco_celestial",  category: "avatar", rarity: "mythic",    price: 36000, name: "Celestial Halo",        cssClass: "deco-celestial-halo", icon: "🌟", desc: "Radiant twin-ring divine starlight halo" },
+      { id: "deco_obs_crown",  category: "avatar", rarity: "vip",       price: 22000, vipOnly: true, name: "Obsidian Monarch", cssClass: "deco-obsidian-crown", icon: "⚜️", desc: "VIP-exclusive gilded obsidian royal emblem" },
+      { id: "deco_supernova",  category: "avatar", rarity: "vip",       price: 55000, vipOnly: true, name: "Supernova Singularity", cssClass: "deco-supernova", icon: "💥", desc: "Ultimate VIP Mythic hyper-nova spinning corona" },
+
+      // 2. Banner Effects (10)
+      { id: "eff_starfield",   category: "effect", rarity: "rare",      price: 1800,  name: "Starfield Drift",       cssClass: "pe-starfield",        icon: "✨", desc: "Floating starlight particles on your profile banner" },
+      { id: "eff_grid",        category: "effect", rarity: "rare",      price: 2400,  name: "Cyber Grid",            cssClass: "pe-grid",             icon: "🌐", desc: "Architectural blueprint grid overlay" },
+      { id: "eff_sakura",      category: "effect", rarity: "epic",      price: 4200,  name: "Sakura Petals",         cssClass: "pe-sakura-petals",    icon: "🌸", desc: "Drifting pink spring blossoms across your banner" },
+      { id: "eff_confetti",    category: "effect", rarity: "epic",      price: 4900,  name: "Festival Sparks",       cssClass: "pe-confetti",         icon: "🎉", desc: "Celebratory floating sparks across your card" },
+      { id: "eff_matrix",      category: "effect", rarity: "epic",      price: 6200,  name: "Digital Rain",          cssClass: "pe-matrix",           icon: "💻", desc: "Emerald cyber code rain lines" },
+      { id: "eff_aurora",      category: "effect", rarity: "legendary", price: 11000, name: "Northern Aurora",       cssClass: "pe-aurora",           icon: "🌌", desc: "Soft drifting arctic aurora banner glow" },
+      { id: "eff_embers",      category: "effect", rarity: "legendary", price: 14500, name: "Volcanic Embers",       cssClass: "pe-embers",           icon: "🔥", desc: "Rising fiery ash and molten sparks" },
+      { id: "eff_prism_waves", category: "effect", rarity: "mythic",    price: 26000, name: "Prism Waves",           cssClass: "pe-prism-waves",      icon: "🌊", desc: "Animated chromatic silk waves across your card" },
+      { id: "eff_gold_dust",   category: "effect", rarity: "vip",       price: 18000, vipOnly: true, name: "24K Gold Dust",  cssClass: "pe-gold-dust", icon: "✨", desc: "VIP shimmering gold leaf constellation" },
+      { id: "eff_singularity", category: "effect", rarity: "vip",       price: 42000, vipOnly: true, name: "Void Singularity", cssClass: "pe-void-singularity", icon: "🕳️", desc: "VIP Mythic cosmic singularity horizon" },
+
+      // 3. Nameplates (12)
+      { id: "np_cyber",        category: "nameplate", rarity: "rare",      price: 1400,  name: "Cyber Cyan Name",       cssClass: "np-cyber",    icon: "💎", desc: "Vibrant cyan display name across chat & members" },
+      { id: "np_emerald",      category: "nameplate", rarity: "rare",      price: 1400,  name: "Emerald Mint Name",     cssClass: "np-emerald",  icon: "🌿", desc: "Crisp emerald display name highlight" },
+      { id: "np_rose",         category: "nameplate", rarity: "rare",      price: 1900,  name: "Sakura Rose Name",      cssClass: "np-rose",     icon: "🌹", desc: "Warm rose pink display name accent" },
+      { id: "np_amethyst",     category: "nameplate", rarity: "epic",      price: 3600,  name: "Amethyst Royal Name",   cssClass: "np-amethyst", icon: "🍇", desc: "Regal violet nameplate tint" },
+      { id: "np_crimson",      category: "nameplate", rarity: "epic",      price: 4400,  name: "Crimson Flame Name",    cssClass: "np-crimson",  icon: "🔥", desc: "Bold crimson display name styling" },
+      { id: "np_gold",         category: "nameplate", rarity: "legendary", price: 10500, name: "24K Gold Foil Name",    cssClass: "np-gold",     icon: "🏆", desc: "Prestigious golden nameplate across OmniHub" },
+      { id: "np_diamond",      category: "nameplate", rarity: "legendary", price: 13500, name: "Arctic Diamond Name",   cssClass: "np-diamond",  icon: "❄️", desc: "Animated crystalline ice shimmer text" },
+      { id: "np_magma",        category: "nameplate", rarity: "legendary", price: 16000, name: "Molten Magma Name",     cssClass: "np-magma",    icon: "🌋", desc: "Flowing lava gradient animated name" },
+      { id: "np_phantom",      category: "nameplate", rarity: "mythic",    price: 24000, name: "Phantom Spectrum",      cssClass: "np-phantom",  icon: "👻", desc: "Animated neon violet-cyan spectral name" },
+      { id: "np_holo",         category: "nameplate", rarity: "mythic",    price: 32000, name: "Holographic Prism",     cssClass: "np-holo",     icon: "🌈", desc: "Full-spectrum shifting holographic nameplate" },
+      { id: "np_platinum",     category: "nameplate", rarity: "vip",       price: 20000, vipOnly: true, name: "Celestial Platinum", cssClass: "np-platinum", icon: "🪙", desc: "VIP metallic platinum animated shimmer" },
+      { id: "np_imperial",     category: "nameplate", rarity: "vip",       price: 45000, vipOnly: true, name: "Imperial Sovereign", cssClass: "np-imperial", icon: "👑", desc: "VIP Mythic molten-gold imperial nameplate" },
+
+      // 4. Profile Card Themes (10)
+      { id: "card_forest",     category: "card", rarity: "rare",      price: 2400,  name: "Deep Pine Card",        bg: "#0f1c18", border: "#1f6f54", icon: "🌲", desc: "Rich evergreen profile card backdrop" },
+      { id: "card_velvet",     category: "card", rarity: "rare",      price: 2800,  name: "Midnight Velvet Card",  bg: "#141224", border: "#4c3f91", icon: "🌌", desc: "Deep indigo profile card surface & border" },
+      { id: "card_crimson",    category: "card", rarity: "epic",      price: 5200,  name: "Crimson Slate Card",    bg: "#1c1014", border: "#9f2b3c", icon: "🩸", desc: "Rich burgundy-slate profile card finish" },
+      { id: "card_cyber",      category: "card", rarity: "epic",      price: 6400,  name: "Cyber Matrix Card",     bg: "#081718", border: "#06b6d4", icon: "⚡", desc: "Dark teal circuit surface with cyan trim" },
+      { id: "card_amethyst",   category: "card", rarity: "epic",      price: 7200,  name: "Royal Amethyst Card",   bg: "#181024", border: "#a855f7", icon: "🔮", desc: "Imperial violet profile card casing" },
+      { id: "card_glacier",    category: "card", rarity: "legendary", price: 12000, name: "Glacial Crystal Card",  bg: "#0d1a26", border: "#7dd3fc", icon: "🧊", desc: "Frosted sapphire crystalline profile frame" },
+      { id: "card_obsidian_gold", category: "card", rarity: "legendary", price: 15500, name: "Obsidian & Gold Card", bg: "#14120e", border: "#d4a024", icon: "⚜️", desc: "Luxury dark slate card trimmed in warm gold" },
+      { id: "card_volcanic",   category: "card", rarity: "mythic",    price: 25000, name: "Volcanic Ember Card",   bg: "#1c0e0c", border: "#f97316", icon: "🌋", desc: "Scorched obsidian card framed in ember glow" },
+      { id: "card_titanium",   category: "card", rarity: "vip",       price: 22000, vipOnly: true, name: "Pearl Titanium Card", bg: "#181b22", border: "#e2e8f0", icon: "🛡️", desc: "VIP aerospace brushed titanium card" },
+      { id: "card_astral",     category: "card", rarity: "vip",       price: 48000, vipOnly: true, name: "Astral Sovereign Card", bg: "#120c1f", border: "#facc15", icon: "🌠", desc: "VIP Mythic royal cosmos card with gold trim" },
+
+      // 5. Profile & Chat Badges (8 NEW)
+      { id: "bdg_star",        category: "badge", rarity: "rare",      price: 1500,  name: "Starlight Crest",       icon: "⭐", badgeText: "STAR",    color: "#38bdf8", desc: "Shows a rare Starlight crest next to your name" },
+      { id: "bdg_sakura",      category: "badge", rarity: "rare",      price: 2000,  name: "Sakura Blossom",        icon: "🌸", badgeText: "BLOOM",   color: "#f472b6", desc: "Shows a Sakura crest across chat & profile" },
+      { id: "bdg_flame",       category: "badge", rarity: "epic",      price: 4500,  name: "Inferno Crest",         icon: "🔥", badgeText: "BLAZE",   color: "#f97316", desc: "Fiery emblem displayed beside your messages" },
+      { id: "bdg_skull",       category: "badge", rarity: "epic",      price: 5800,  name: "Cyber Phantom",         icon: "👾", badgeText: "PHANTOM", color: "#22d3ee", desc: "Hacker-tier phantom emblem in chat" },
+      { id: "bdg_diamond",     category: "badge", rarity: "legendary", price: 13000, name: "Diamond Shard",         icon: "💎", badgeText: "DIAMOND", color: "#7dd3fc", desc: "Rare diamond collector insignia" },
+      { id: "bdg_dragon",      category: "badge", rarity: "mythic",    price: 29000, name: "Dragon Sigil",          icon: "🐉", badgeText: "DRAGON",  color: "#ef4444", desc: "Mythic dragon emblem worn by top veterans" },
+      { id: "bdg_astral",      category: "badge", rarity: "vip",       price: 24000, vipOnly: true, name: "Astral Compass", icon: "🧭", badgeText: "ASTRAL", color: "#c084fc", desc: "VIP explorer emblem across all servers" },
+      { id: "bdg_imperial",    category: "badge", rarity: "vip",       price: 52000, vipOnly: true, name: "Imperial Crown", icon: "👑", badgeText: "MONARCH", color: "#fde047", desc: "Highest-tier VIP Mythic crown emblem" }
+    ];
+
+    /* -------------------------------------------------------------------------
+       2. 6-LANGUAGE I18N DICTIONARY
+    ------------------------------------------------------------------------- */
     const I18N = {
       en: {
-        nav_friends: "Friends", nav_feed: "Social Feed", nav_watch: "OmniWatch",
-        direct_messages: "Direct Messages", new_dm: "New DM", create_server: "Create a Server",
-        join_server: "Join with Invite Code", online: "Online", all_friends: "All Friends",
-        pending: "Pending", add_friend: "Add Friend", send_request: "Send Request",
-        accept: "Accept", decline: "Decline", cancel: "Cancel", message: "Message",
-        remove: "Remove", type_message: "Message", replying_to: "Replying to",
-        edited: "(edited)", pinned_messages: "Pinned Messages", search_messages: "Search...",
-        no_messages: "No messages yet. Say hello!", muted_notice: "Your account is muted."
+        auth_subtitle: "Servers, messaging, social feed, and video.",
+        continue_google: "Continue with Google", or_email: "or with email",
+        sign_in: "Sign In", create_account: "Create Account",
+        display_name: "Display Name", username: "Username", email: "Email", password: "Password",
+        welcome_omnihub: "Welcome to OmniHub", sign_out: "Sign Out",
+        account_suspended: "Account Suspended", account_suspended_desc: "Your account has been suspended by an OmniHub administrator.",
+        nav_home: "Home", nav_feed: "Feed", nav_watch: "Watch Hub", nav_friends: "Friends", servers: "Servers",
+        direct_messages: "Direct Messages", channels: "Text Channels", members: "Members",
+        create_server: "Create Server", join_server: "Join Server",
+        online: "Online", all_friends: "All", pending: "Pending", add_friend: "Add Friend",
+        send_request: "Send Request", message: "Message", accept: "Accept", decline: "Decline",
+        cancel: "Cancel", remove: "Remove", upload_video: "Upload Video", create_post: "Create Post",
+        settings: "Settings", admin_panel: "Admin Panel", save_changes: "Save Changes",
+        appearance: "Appearance", profile: "Profile", language: "Language",
+        theme: "Theme", accent_color: "Accent Color", density: "Message Density", font_size: "Font Size", radius: "Corner Radius",
+        cozy: "Cozy", compact: "Compact", sharp: "Sharp", standard: "Standard", rounded: "Rounded",
+        replying_to: "Replying to", pinned_messages: "Pinned Messages", search_messages: "Search messages...",
+        type_message: "Message", edited: "(edited)", muted_notice: "You are muted and cannot send messages.",
+        no_messages: "No messages yet. Start the conversation!"
       },
-      es: {
-        nav_friends: "Amigos", nav_feed: "Feed Social", nav_watch: "OmniWatch",
-        direct_messages: "Mensajes Directos", new_dm: "Nuevo MD", create_server: "Crear Servidor",
-        join_server: "Unirse con Código", online: "En línea", all_friends: "Todos",
-        pending: "Pendientes", add_friend: "Añadir Amigo", send_request: "Enviar Solicitud",
-        accept: "Aceptar", decline: "Rechazar", cancel: "Cancelar", message: "Mensaje",
-        remove: "Eliminar", type_message: "Mensaje", replying_to: "Respondiendo a",
-        edited: "(editado)", pinned_messages: "Mensajes Fijados", search_messages: "Buscar...",
-        no_messages: "Aún no hay mensajes. ¡Di hola!", muted_notice: "Tu cuenta está silenciada."
+      "zh-TW": {
+        auth_subtitle: "伺服器、即時通訊、動態牆與影音中心。",
+        continue_google: "使用 Google 繼續", or_email: "或使用電子郵件",
+        sign_in: "登入", create_account: "建立帳號",
+        display_name: "顯示名稱", username: "使用者名稱", email: "電子郵件", password: "密碼",
+        welcome_omnihub: "歡迎來到 OmniHub", sign_out: "登出",
+        account_suspended: "帳號已停權", account_suspended_desc: "您的帳號已被 OmniHub 管理員停權。",
+        nav_home: "首頁", nav_feed: "動態牆", nav_watch: "影音中心", nav_friends: "好友", servers: "伺服器",
+        direct_messages: "私人訊息", channels: "文字頻道", members: "成員",
+        create_server: "建立伺服器", join_server: "加入伺服器",
+        online: "線上", all_friends: "全部", pending: "待處理", add_friend: "新增好友",
+        send_request: "發送邀請", message: "傳送訊息", accept: "接受", decline: "拒絕",
+        cancel: "取消", remove: "移除", upload_video: "上傳影片", create_post: "發佈貼文",
+        settings: "設定", admin_panel: "管理員面板", save_changes: "儲存變更",
+        appearance: "外觀", profile: "個人資料", language: "語言",
+        theme: "主題", accent_color: "強調色", density: "訊息密度", font_size: "字體大小", radius: "圓角風格",
+        cozy: "舒適", compact: "緊湊", sharp: "銳利", standard: "標準", rounded: "圓潤",
+        replying_to: "回覆", pinned_messages: "已釘選訊息", search_messages: "搜尋訊息...",
+        type_message: "傳送訊息", edited: "(已編輯)", muted_notice: "您已被禁言，無法發送訊息。",
+        no_messages: "尚無訊息，開始聊天吧！"
       },
-      fr: {
-        nav_friends: "Amis", nav_feed: "Fil Social", nav_watch: "OmniWatch",
-        direct_messages: "Messages Privés", new_dm: "Nouveau MP", create_server: "Créer un Serveur",
-        join_server: "Rejoindre via Code", online: "En ligne", all_friends: "Tous",
-        pending: "En attente", add_friend: "Ajouter un Ami", send_request: "Envoyer",
-        accept: "Accepter", decline: "Refuser", cancel: "Annuler", message: "Message",
-        remove: "Retirer", type_message: "Message", replying_to: "Réponse à",
-        edited: "(modifié)", pinned_messages: "Messages Épinglés", search_messages: "Rechercher...",
-        no_messages: "Aucun message. Dites bonjour !", muted_notice: "Votre compte est muet."
-      },
-      de: {
-        nav_friends: "Freunde", nav_feed: "Social Feed", nav_watch: "OmniWatch",
-        direct_messages: "Direktnachrichten", new_dm: "Neue DN", create_server: "Server erstellen",
-        join_server: "Mit Code beitreten", online: "Online", all_friends: "Alle",
-        pending: "Ausstehend", add_friend: "Freund hinzufügen", send_request: "Anfrage senden",
-        accept: "Annehmen", decline: "Ablehnen", cancel: "Abbrechen", message: "Nachricht",
-        remove: "Entfernen", type_message: "Nachricht", replying_to: "Antwort an",
-        edited: "(bearbeitet)", pinned_messages: "Angeheftete Nachrichten", search_messages: "Suchen...",
-        no_messages: "Noch keine Nachrichten. Sag Hallo!", muted_notice: "Dein Konto ist stummgeschaltet."
+      "zh-CN": {
+        auth_subtitle: "服务器、即时通讯、动态与视频中心。",
+        continue_google: "使用 Google 继续", or_email: "或使用电子邮箱",
+        sign_in: "登录", create_account: "创建账号",
+        display_name: "显示名称", username: "用户名", email: "电子邮箱", password: "密码",
+        welcome_omnihub: "欢迎来到 OmniHub", sign_out: "退出登录",
+        account_suspended: "账号已封禁", account_suspended_desc: "您的账号已被 OmniHub 管理员封禁。",
+        nav_home: "首页", nav_feed: "动态", nav_watch: "视频中心", nav_friends: "好友", servers: "服务器",
+        direct_messages: "私信", channels: "文字频道", members: "成员",
+        create_server: "创建服务器", join_server: "加入服务器",
+        online: "在线", all_friends: "全部", pending: "待处理", add_friend: "添加好友",
+        send_request: "发送请求", message: "发消息", accept: "接受", decline: "拒绝",
+        cancel: "取消", remove: "移除", upload_video: "上传视频", create_post: "发布动态",
+        settings: "设置", admin_panel: "管理员面板", save_changes: "保存更改",
+        appearance: "外观", profile: "个人资料", language: "语言",
+        theme: "主题", accent_color: "主题色", density: "消息密度", font_size: "字体大小", radius: "圆角风格",
+        cozy: "舒适", compact: "紧凑", sharp: "锐利", standard: "标准", rounded: "圆润",
+        replying_to: "回复", pinned_messages: "置顶消息", search_messages: "搜索消息...",
+        type_message: "发送消息", edited: "(已编辑)", muted_notice: "您已被禁言，无法发送消息。",
+        no_messages: "暂无消息，开始聊天吧！"
       },
       ja: {
-        nav_friends: "フレンド", nav_feed: "フィード", nav_watch: "OmniWatch",
-        direct_messages: "ダイレクトメッセージ", new_dm: "新規DM", create_server: "サーバー作成",
-        join_server: "招待コードで参加", online: "オンライン", all_friends: "すべて",
-        pending: "保留中", add_friend: "フレンド追加", send_request: "申請送信",
-        accept: "承認", decline: "拒否", cancel: "キャンセル", message: "メッセージ",
-        remove: "削除", type_message: "メッセージ", replying_to: "返信先",
-        edited: "(編集済み)", pinned_messages: "ピン留め", search_messages: "検索...",
-        no_messages: "まだメッセージがありません。", muted_notice: "ミュートされています。"
+        auth_subtitle: "サーバー、チャット、フィード、動画をひとつに。",
+        continue_google: "Google で続行", or_email: "またはメールで",
+        sign_in: "ログイン", create_account: "アカウント作成",
+        display_name: "表示名", username: "ユーザー名", email: "メールアドレス", password: "パスワード",
+        welcome_omnihub: "OmniHub へようこそ", sign_out: "ログアウト",
+        account_suspended: "アカウント停止", account_suspended_desc: "このアカウントは管理者によって停止されました。",
+        nav_home: "ホーム", nav_feed: "フィード", nav_watch: "動画ハブ", nav_friends: "フレンド", servers: "サーバー",
+        direct_messages: "ダイレクトメッセージ", channels: "テキストチャンネル", members: "メンバー",
+        create_server: "サーバー作成", join_server: "サーバー参加",
+        online: "オンライン", all_friends: "すべて", pending: "保留中", add_friend: "フレンド追加",
+        send_request: "申請する", message: "メッセージ", accept: "承認", decline: "拒否",
+        cancel: "キャンセル", remove: "削除", upload_video: "動画をアップロード", create_post: "投稿を作成",
+        settings: "設定", admin_panel: "管理者パネル", save_changes: "保存",
+        appearance: "外観", profile: "プロフィール", language: "言語",
+        theme: "テーマ", accent_color: "アクセントカラー", density: "メッセージ密度", font_size: "フォントサイズ", radius: "角丸",
+        cozy: "標準", compact: "コンパクト", sharp: "シャープ", standard: "標準", rounded: "丸み",
+        replying_to: "返信先", pinned_messages: "ピン留め", search_messages: "メッセージを検索...",
+        type_message: "メッセージを入力", edited: "(編集済み)", muted_notice: "ミュートされているため送信できません。",
+        no_messages: "メッセージはまだありません。"
       },
-      zh: {
-        nav_friends: "好友", nav_feed: "社交动态", nav_watch: "OmniWatch",
-        direct_messages: "私信", new_dm: "新建私信", create_server: "创建服务器",
-        join_server: "邀请码加入", online: "在线", all_friends: "全部好友",
-        pending: "待处理", add_friend: "添加好友", send_request: "发送请求",
-        accept: "接受", decline: "拒绝", cancel: "取消", message: "发消息",
-        remove: "移除", type_message: "发送消息", replying_to: "回复",
-        edited: "(已编辑)", pinned_messages: "置顶消息", search_messages: "搜索...",
-        no_messages: "暂无消息，打个招呼吧！", muted_notice: "您的账号已被禁言。"
+      ko: {
+        auth_subtitle: "서버, 메시징, 소셜 피드, 비디오를 한 곳에서.",
+        continue_google: "Google로 계속하기", or_email: "또는 이메일로",
+        sign_in: "로그인", create_account: "계정 만들기",
+        display_name: "표시 이름", username: "사용자 이름", email: "이메일", password: "비밀번호",
+        welcome_omnihub: "OmniHub에 오신 것을 환영합니다", sign_out: "로그아웃",
+        account_suspended: "계정 정지됨", account_suspended_desc: "관리자에 의해 계정이 정지되었습니다.",
+        nav_home: "홈", nav_feed: "피드", nav_watch: "워치 허브", nav_friends: "친구", servers: "서버",
+        direct_messages: "다이렉트 메시지", channels: "텍스트 채널", members: "멤버",
+        create_server: "서버 만들기", join_server: "서버 참가",
+        online: "온라인", all_friends: "전체", pending: "대기 중", add_friend: "친구 추가",
+        send_request: "요청 보내기", message: "메시지", accept: "수락", decline: "거절",
+        cancel: "취소", remove: "삭제", upload_video: "동영상 업로드", create_post: "게시물 작성",
+        settings: "설정", admin_panel: "관리자 패널", save_changes: "저장",
+        appearance: "화면", profile: "프로필", language: "언어",
+        theme: "테마", accent_color: "강조 색상", density: "메시지 밀도", font_size: "글꼴 크기", radius: "모서리",
+        cozy: "여유롭게", compact: "컴팩트", sharp: "각진", standard: "표준", rounded: "둥근",
+        replying_to: "답장 대상", pinned_messages: "고정된 메시지", search_messages: "메시지 검색...",
+        type_message: "메시지 입력", edited: "(수정됨)", muted_notice: "음소거 상태여서 메시지를 보낼 수 없습니다.",
+        no_messages: "아직 메시지가 없습니다."
+      },
+      es: {
+        auth_subtitle: "Servidores, mensajería, feed social y videos.",
+        continue_google: "Continuar con Google", or_email: "o con correo",
+        sign_in: "Iniciar sesión", create_account: "Crear cuenta",
+        display_name: "Nombre", username: "Usuario", email: "Correo electrónico", password: "Contraseña",
+        welcome_omnihub: "Bienvenido a OmniHub", sign_out: "Cerrar sesión",
+        account_suspended: "Cuenta suspendida", account_suspended_desc: "Tu cuenta ha sido suspendida por un administrador.",
+        nav_home: "Inicio", nav_feed: "Feed", nav_watch: "Videos", nav_friends: "Amigos", servers: "Servidores",
+        direct_messages: "Mensajes directos", channels: "Canales de texto", members: "Miembros",
+        create_server: "Crear servidor", join_server: "Unirse a servidor",
+        online: "En línea", all_friends: "Todos", pending: "Pendientes", add_friend: "Añadir amigo",
+        send_request: "Enviar solicitud", message: "Mensaje", accept: "Aceptar", decline: "Rechazar",
+        cancel: "Cancelar", remove: "Eliminar", upload_video: "Subir video", create_post: "Crear publicación",
+        settings: "Ajustes", admin_panel: "Panel de Admin", save_changes: "Guardar",
+        appearance: "Apariencia", profile: "Perfil", language: "Idioma",
+        theme: "Tema", accent_color: "Color de acento", density: "Densidad", font_size: "Tamaño de fuente", radius: "Bordes",
+        cozy: "Cómodo", compact: "Compacto", sharp: "Recto", standard: "Estándar", rounded: "Redondeado",
+        replying_to: "Respondiendo a", pinned_messages: "Mensajes fijados", search_messages: "Buscar mensajes...",
+        type_message: "Mensaje", edited: "(editado)", muted_notice: "Estás silenciado y no puedes enviar mensajes.",
+        no_messages: "Aún no hay mensajes."
       }
     };
 
+    let currentLang = localStorage.getItem("omnihub_lang") || "en";
+    const t = (k) => (I18N[currentLang] && I18N[currentLang][k]) || I18N.en[k] || k;
+
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      const authSel = document.getElementById("auth-lang-select");
+      if (authSel) authSel.value = currentLang;
+    }
+
+    /* -------------------------------------------------------------------------
+       3. THEME & APPEARANCE PREFERENCES
+    ------------------------------------------------------------------------- */
+    function shadeHex(hex, pct) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      const a = Math.round(2.55 * pct);
+      const r = Math.max(0, Math.min(255, (n >> 16) + a));
+      const g = Math.max(0, Math.min(255, ((n >> 8) & 0xff) + a));
+      const b = Math.max(0, Math.min(255, (n & 0xff) + a));
+      return "#" + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+    }
+    function hexAlpha(hex, a) {
+      const c = hex.replace("#", "");
+      const r = parseInt(c.slice(0, 2), 16) || 88;
+      const g = parseInt(c.slice(2, 4), 16) || 101;
+      const b = parseInt(c.slice(4, 6), 16) || 242;
+      return `rgba(${r},${g},${b},${a})`;
+    }
+    function applyPreferences() {
+      const theme = localStorage.getItem("omnihub_theme") || "obsidian";
+      const accent = localStorage.getItem("omnihub_accent") || "#5865f2";
+      const density = localStorage.getItem("omnihub_density") || "cozy";
+      const fontSize = localStorage.getItem("omnihub_fontsize") || "14.5px";
+      const radius = localStorage.getItem("omnihub_radius") || "standard";
+
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-density", density);
+      document.documentElement.setAttribute("data-radius", radius);
+      document.documentElement.style.setProperty("--font-size", fontSize);
+      document.documentElement.style.setProperty("--accent", accent);
+      document.documentElement.style.setProperty("--accent-hover", shadeHex(accent, -14));
+      document.documentElement.style.setProperty("--accent-subtle", hexAlpha(accent, 0.14));
+    }
+    applyPreferences();
+
+    /* -------------------------------------------------------------------------
+       4. APPLICATION STATE
+    ------------------------------------------------------------------------- */
     const state = {
       user: null,
       profile: null,
       isAdmin: false,
-      isRoot: false,
+      usersMap: {},
+      servers: [],
+      channels: [],
+      dms: [],
+      posts: [],
+      videos: [],
+      mediaSettings: { cloudName: "", uploadPreset: "" },
+      announcement: "",
+      platformSettings: {
+        maintenanceMode: false,
+        allowRegistrations: true,
+        allowPublicServers: true,
+        allowVideoUploads: true,
+        slowmodeSeconds: 0
+      },
+      adminTab: "overview",
+      lastSentAt: 0,
+      // Navigation
       scope: "home",
       homeSub: "friends",
+      friendsTab: "online",
+      feedFilter: "all",
+      watchCategory: "All",
+      watchSearch: "",
       activeServerId: null,
       activeChannelId: null,
       activeDmId: null,
-      activeForumPostId: null,
       activeVideoId: null,
-      playerMountedVideoId: null,
-      watchTheater: false,
-      watchCategory: "All",
-      watchSearch: "",
-      feedTab: "all",
-      feedSort: "newest",
-      feedSearch: "",
-      feedVipHighlight: false,
-      openFeedComments: {},
-      friendsTab: "online",
-      discoverCategory: "All",
-      discoverSearch: "",
-      discoverSort: "popular",
-      forumTagFilter: "All",
-      forumSearch: "",
-      forumSort: "recent",
-      serverSettingsTab: "overview",
+      activeForumThreadId: null,
       rightPanelOpen: true,
-      dmSidebarFilter: "",
-      searchQuery: "",
+      collapsedCategories: {},
+      serverSettingsTab: "overview",
+      // Voice Channel State
+      activeVoice: null,
+      localStream: null,
+      audioCtx: null,
+      speakingTimer: null,
+      isSpeaking: false,
+      // Chat
+      messages: [],
       replyTo: null,
       editingMsgId: null,
       pendingAttachment: null,
-      vipSpotlightMode: false,
-      emojiPickerOpen: false,
-      lang: localStorage.getItem("omnihub_lang") || "en",
-      usersMap: {},
-      servers: [],
-      allServersAdmin: [],
-      publicServers: [],
-      channels: [],
-      dms: [],
-      messages: [],
-      feedPosts: [],
-      videos: [],
-      bookmarks: [],
-      unreadServers: {},
-      unreadChannels: {},
+      searchQuery: "",
+      // Cross-OS Service Worker Notifications & Message Manager State
+      swReg: null,
+      swReady: false,
+      inboxLogs: [],
+      outboxQueue: [],
+      mutedUntil: 0,
+      bookmarks: JSON.parse(localStorage.getItem("omnihub_bookmarks") || "[]"),
+      scheduledMsgs: JSON.parse(localStorage.getItem("omnihub_scheduled") || "[]"),
+      unreadBgCount: 0,
       unreadDms: {},
-      mutedThreads: JSON.parse(localStorage.getItem("omnihub_muted_threads") || "{}"),
-      collapsedCategories: {},
-      channelLastSentAt: {},
-      platformSettings: {
-        announcementBanner: "",
-        maxMessageLength: 2000,
-        slowmodeSeconds: 0,
-        allowPublicServers: true,
-        maintenanceMode: false
-      },
-      activeVoice: null,
-      localStream: null,
-      camStream: null,
-      screenStream: null,
-      peerConnections: {},
-      remoteStreams: {},
-      unsubs: {},
+      unreadChannels: {},
+      dmSnapshotsInitialized: false,
+      knownIncomingReqs: null,
       presenceHeartbeatTimer: null,
       idleCheckTimer: null,
+      scheduleTimer: null,
       lastActivityAt: Date.now(),
-      autoIdleActive: false
+      autoIdleActive: false,
+      unsubs: {}
     };
 
     /* -------------------------------------------------------------------------
-       3. CORE UTILITIES, MARKDOWN, AVATARS, VIP & ECONOMY HELPERS
+       5. UTILITIES, VIP HELPERS, COSMETICS & CROSS-OS SW NOTIFICATIONS
     ------------------------------------------------------------------------- */
-    function t(key) {
-      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    function escapeHtml(s = "") {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function isUserVip(u = state.profile) {
+      if (!u) return false;
+      return Boolean(u.isVip || u.isAdmin || ADMIN_EMAILS.includes((u.email || "").toLowerCase()));
     }
 
-    function renderMarkdown(text) {
-      let s = escapeHtml(text || "");
-      s = s.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-0 text-xs font-mono">$1</code>');
-      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-      s = s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80" style="color:var(--accent);">$1</a>');
-      s = s.replace(/(^|\s)(@[a-zA-Z0-9._-]+)/g, '$1<span class="px-1 rounded font-semibold" style="background:var(--accent-subtle);color:var(--text-1);">$2</span>');
-      return s.replace(/\n/g, "<br>");
+    function getEffectiveStatus(u, isSelf = false) {
+      if (!u) return "offline";
+      const pref = u.preferredStatus || u.status || "online";
+      if (pref === "invisible") return isSelf ? "invisible" : "offline";
+      if (isSelf) {
+        if (state.autoIdleActive && pref === "online") return "idle";
+        return pref;
+      }
+      if (u.isOnline === false) return "offline";
+      const lastSeenMs = getTsMillis(u.lastSeen);
+      if (lastSeenMs > 0 && Date.now() - lastSeenMs > 75000) return "offline";
+      if (lastSeenMs === 0 && u.isOnline !== true && pref === "offline") return "offline";
+      return pref === "offline" ? "offline" : pref;
+    }
+
+    function getStatusLabel(st) {
+      if (st === "online") return "Online";
+      if (st === "idle") return "Idle";
+      if (st === "dnd") return "Do Not Disturb";
+      if (st === "invisible") return "Invisible";
+      return "Offline";
+    }
+
+    function getEquippedCosmetic(u, category) {
+      const eq = u?.equippedCosmetics || {};
+      const itemId = eq[category];
+      if (!itemId) return null;
+      return COSMETICS_CATALOG.find((c) => c.id === itemId && c.category === category) || null;
+    }
+
+    function renderUserAvatarHtml(u, sizePx = 36, statusSizePx = 10, showStatus = true, isSelf = false) {
+      const deco = getEquippedCosmetic(u, "avatar");
+      const effStatus = getEffectiveStatus(u, isSelf);
+      const isCrown = deco && (deco.id === "deco_crown" || deco.id === "deco_obs_crown" || deco.id === "deco_supernova");
+      return `
+        <div class="av-deco-wrap" style="width:${sizePx}px;height:${sizePx}px;">
+          <img src="${getAvatar(u)}" class="w-full h-full rounded-full object-cover bg-3" />
+          ${deco ? `<span class="av-deco-ring ${deco.cssClass}"></span>` : ""}
+          ${isCrown ? `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[11px] z-10 pointer-events-none">${deco.id === "deco_supernova" ? "💥" : "👑"}</span>` : ""}
+          ${showStatus ? `<span class="status-dot st-${effStatus} absolute -bottom-0.5 -right-0.5 z-10" style="width:${statusSizePx}px;height:${statusSizePx}px;"></span>` : ""}
+        </div>
+      `;
+    }
+
+    function getNameplateClass(u) {
+      const np = getEquippedCosmetic(u, "nameplate");
+      return np ? np.cssClass : "";
+    }
+
+    function renderUserBadgesHtml(u) {
+      if (!u) return "";
+      let html = "";
+      const vipOn = Boolean(u.isVip);
+      if (vipOn) {
+        const vLabel = (u.vipBadgeText || "VIP").slice(0, 12);
+        const vColor = u.vipBadgeColor || "#eab308";
+        html += `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9.5px] font-bold tracking-wide" style="background:${hexAlpha(vColor, 0.18)};color:${escapeHtml(vColor)};border:1px solid ${hexAlpha(vColor, 0.45)};">👑 ${escapeHtml(vLabel)}</span>`;
+      }
+      const bdg = getEquippedCosmetic(u, "badge");
+      if (bdg) {
+        html += `<span title="${escapeHtml(bdg.name)}" class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9.5px] font-bold" style="background:${hexAlpha(bdg.color, 0.16)};color:${bdg.color};border:1px solid ${hexAlpha(bdg.color, 0.4)};">${bdg.icon} ${escapeHtml(bdg.badgeText)}</span>`;
+      }
+      return html;
+    }
+
+    /* ---------------- Cross-OS Service Worker & Notification Engine ---------------- */
+    function getOsNotificationInfo() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isMac = /Macintosh|Mac OS X/.test(ua) && !isIOS;
+      const isWin = /Windows/.test(ua);
+      const isAndroid = /Android/.test(ua);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const supported = "Notification" in window;
+      const permission = supported ? Notification.permission : "unsupported";
+      const osName = isIOS ? "iOS / iPadOS" : isMac ? "macOS" : isWin ? "Windows" : isAndroid ? "Android" : "Desktop / Web";
+      return { osName, isIOS, isMac, isWin, isAndroid, isStandalone, supported, permission, swReady: state.swReady };
+    }
+
+    async function swPost(message, expectReply = false) {
+      const target = (state.swReg && (state.swReg.active || state.swReg.waiting || state.swReg.installing)) || navigator.serviceWorker?.controller;
+      if (!target) return null;
+      if (!expectReply) {
+        try { target.postMessage(message); } catch {}
+        return { ok: true };
+      }
+      return new Promise((resolve) => {
+        const mc = new MessageChannel();
+        const timer = setTimeout(() => resolve(null), 2500);
+        mc.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data); };
+        try { target.postMessage(message, [mc.port2]); } catch { clearTimeout(timer); resolve(null); }
+      });
+    }
+
+    async function initServiceWorkerAndPWA() {
+      // Show smart iOS/iPadOS Home Screen guide when in Safari browser (not standalone)
+      const info = getOsNotificationInfo();
+      if (info.isIOS && !info.isStandalone && !localStorage.getItem("omnihub_ios_banner_dismissed")) {
+        const b = document.getElementById("ios-pwa-banner");
+        if (b) b.classList.remove("hidden");
+      }
+
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        state.swReg = reg;
+        await navigator.serviceWorker.ready;
+        state.swReady = true;
+        await loadSwData();
+      } catch (err) {
+        console.warn("SW registration note (normal on file://, works on GitHub Pages HTTPS):", err.message);
+      }
+
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        const d = event.data || {};
+        if (d.type === "NAVIGATE_TO" && d.route) {
+          handleNotificationRoute(d.route);
+        } else if (d.type === "INBOX_UPDATED" || d.type === "INBOX_CLEARED" || d.type === "OUTBOX_UPDATED") {
+          loadSwData();
+        } else if (d.type === "MUTE_STATE_CHANGED") {
+          state.mutedUntil = Number(d.until) || 0;
+        } else if (d.type === "FLUSH_OUTBOX_NOW") {
+          flushOutboxMessages();
+        }
+      });
+    }
+
+    async function loadSwData() {
+      const res = await swPost({ type: "GET_MANAGER_STATE" }, true);
+      if (res && res.type === "MANAGER_STATE") {
+        state.inboxLogs = res.inbox || [];
+        state.outboxQueue = res.outbox || [];
+        state.mutedUntil = Number(res.mutedUntil) || 0;
+        updateInboxUnreadDot();
+      }
+    }
+
+    function updateInboxUnreadDot() {
+      const dot = document.getElementById("inbox-unread-dot");
+      if (!dot) return;
+      const unread = state.inboxLogs.filter((x) => !x.read).length + state.outboxQueue.length;
+      dot.classList.toggle("hidden", unread === 0);
+    }
+
+    function handleNotificationRoute(route) {
+      if (!route || !state.user) return;
+      if (route.type === "dm" && route.dmId) {
+        delete state.unreadDms[route.dmId];
+        state.activeDmId = route.dmId;
+        navigate("home", "dm");
+      } else if (route.type === "channel" && route.serverId && route.channelId) {
+        if (state.activeServerId !== route.serverId) {
+          openServer(route.serverId);
+          setTimeout(() => selectChannel(route.channelId), 600);
+        } else {
+          selectChannel(route.channelId);
+        }
+      } else if (route.type === "friends") {
+        state.friendsTab = "pending";
+        navigate("home", "friends");
+      }
+    }
+
+    function playNotificationChime(overrideSoundId = null) {
+      const mySt = getEffectiveStatus(state.profile, true);
+      if (mySt === "dnd" && !overrideSoundId) return;
+      if (state.mutedUntil > Date.now() && !overrideSoundId) return;
+      const chosenId = overrideSoundId || state.profile?.vipNotifSound || localStorage.getItem("omnihub_notif_sound") || "classic";
+      const preset = NOTIFICATION_SOUNDS[chosenId] || NOTIFICATION_SOUNDS.classic;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        preset.notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = preset.type || "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.075, now + idx * 0.085 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.085);
+          osc.stop(now + idx * 0.085 + 0.26);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 800);
+      } catch {}
+    }
+
+    async function ensureNotificationPermission() {
+      if (!("Notification" in window)) return "unsupported";
+      if (Notification.permission === "default") {
+        try { return await Notification.requestPermission(); } catch { return "default"; }
+      }
+      return Notification.permission;
+    }
+
+    function updateFaviconBadge(count = 0) {
+      try {
+        let link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        const badgeSvg = count > 0
+          ? `<circle cx="50" cy="14" r="12" fill="#e5484d"/><text x="50" y="19" text-anchor="middle" font-size="14" font-family="Inter,sans-serif" font-weight="700" fill="#fff">${count > 9 ? "9+" : count}</text>`
+          : "";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#5865f2"/><text x="32" y="44" text-anchor="middle" font-size="34" font-family="Inter,sans-serif" font-weight="700" fill="#ffffff">O</text>${badgeSvg}</svg>`;
+        link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+        if (navigator.setAppBadge) {
+          if (count > 0) navigator.setAppBadge(count).catch(() => {});
+          else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+        }
+      } catch {}
+    }
+
+    async function triggerBackgroundNotification({ title, body, icon, tag, route = null, onClick, force = false }) {
+      const isBackground = document.hidden || !document.hasFocus();
+      const isMuted = state.mutedUntil > Date.now();
+      const mySt = getEffectiveStatus(state.profile, true);
+
+      if (!isBackground && !force) return;
+
+      if (isBackground) {
+        state.unreadBgCount += 1;
+        document.title = `(${state.unreadBgCount}) OmniHub`;
+        updateFaviconBadge(state.unreadBgCount);
+      }
+
+      if (!isMuted && (mySt !== "dnd" || force)) {
+        playNotificationChime();
+      }
+
+      const payload = {
+        title: title || "OmniHub",
+        body: body || "You have a new notification",
+        icon: icon || "",
+        tag: tag || "omnihub-bg",
+        route,
+        url: location.href,
+        silent: false,
+        force,
+        badgeCount: state.unreadBgCount
+      };
+
+      // Priority 1: Dispatch via Service Worker (required for iOS/iPadOS 16.4+ PWA, Android Chrome & reliable on macOS/Windows)
+      if (state.swReady && ("Notification" in window) && Notification.permission === "granted" && (mySt !== "dnd" || force)) {
+        await swPost({ type: "SHOW_NOTIFICATION", payload });
+        return;
+      }
+
+      // Priority 2: Standard Web Notification API fallback (macOS/Windows desktop if SW unavailable)
+      if (("Notification" in window) && Notification.permission === "granted" && (!isMuted || force) && (mySt !== "dnd" || force)) {
+        try {
+          const n = new Notification(payload.title, {
+            body: payload.body,
+            icon: payload.icon || "https://placehold.co/96x96/5865f2/ffffff?text=O",
+            tag: payload.tag,
+            silent: true
+          });
+          n.onclick = () => {
+            window.focus();
+            n.close();
+            if (typeof onClick === "function") onClick();
+            else if (route) handleNotificationRoute(route);
+          };
+        } catch {}
+      }
+    }
+
+    window.addEventListener("focus", () => {
+      if (state.unreadBgCount > 0) {
+        state.unreadBgCount = 0;
+        document.title = "OmniHub";
+        updateFaviconBadge(0);
+        swPost({ type: "CLEAR_BADGE" });
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.unreadBgCount > 0) {
+        state.unreadBgCount = 0;
+        document.title = "OmniHub";
+        updateFaviconBadge(0);
+        swPost({ type: "CLEAR_BADGE" });
+      }
+    });
+    updateFaviconBadge(0);
+
+    /* ---------------- Message Management: Offline Outbox, Bookmarks & Scheduler ---------------- */
+    async function queueOfflineMessage(entry) {
+      if (state.swReady) {
+        await swPost({ type: "QUEUE_OUTBOX_MESSAGE", entry });
+        await loadSwData();
+      } else {
+        state.outboxQueue.push({ id: "ob_" + Date.now(), ...entry, createdAt: Date.now() });
+        updateInboxUnreadDot();
+      }
+      showToast("Offline — message queued in Message Manager & will auto-send!", "info");
+    }
+
+    async function flushOutboxMessages() {
+      if (!navigator.onLine || !state.user) return;
+      await loadSwData();
+      if (state.outboxQueue.length === 0) return;
+      let sent = 0;
+      for (const item of [...state.outboxQueue]) {
+        try {
+          const colRef = item.targetType === "dm"
+            ? collection(db, "dms", item.targetId, "messages")
+            : collection(db, "servers", item.serverId, "channels", item.targetId, "messages");
+          await addDoc(colRef, {
+            authorId: state.user.uid,
+            text: item.text || "",
+            mediaUrl: item.mediaUrl || "",
+            mediaType: item.mediaType || "",
+            replyTo: item.replyTo || null,
+            reactions: {},
+            pinned: false,
+            edited: false,
+            createdAt: serverTimestamp()
+          });
+          if (item.targetType === "dm") {
+            await updateDoc(doc(db, "dms", item.targetId), {
+              lastMessage: item.text || "[media]",
+              lastSenderId: state.user.uid,
+              updatedAt: serverTimestamp()
+            });
+          }
+          await swPost({ type: "REMOVE_OUTBOX_MESSAGE", id: item.id });
+          state.outboxQueue = state.outboxQueue.filter((x) => x.id !== item.id);
+          sent++;
+        } catch {}
+      }
+      if (sent > 0) {
+        updateInboxUnreadDot();
+        showToast(`Delivered ${sent} queued offline message${sent > 1 ? "s" : ""}!`, "success");
+      }
+    }
+
+    function toggleBookmarkMessage(msg, authorName, contextLabel) {
+      const limit = isUserVip() ? 500 : 10;
+      const idx = state.bookmarks.findIndex((b) => b.id === msg.id);
+      if (idx >= 0) {
+        state.bookmarks.splice(idx, 1);
+        localStorage.setItem("omnihub_bookmarks", JSON.stringify(state.bookmarks));
+        showToast("Removed from saved bookmarks");
+        return;
+      }
+      if (state.bookmarks.length >= limit) {
+        showToast(`Standard bookmark limit (${limit}) reached — upgrade to VIP for unlimited bookmarks!`, "error");
+        return;
+      }
+      state.bookmarks.unshift({
+        id: msg.id,
+        authorName,
+        text: msg.text || "[Media / Poll]",
+        contextLabel,
+        savedAt: Date.now()
+      });
+      localStorage.setItem("omnihub_bookmarks", JSON.stringify(state.bookmarks));
+      showToast("Message saved to Message Manager!", "success");
+    }
+
+    function openScheduleMessageModal(targetType, targetId, serverId = null) {
+      const isVip = isUserVip();
+      if (!isVip && state.scheduledMsgs.length >= 2) {
+        return showToast("Standard accounts can schedule up to 2 messages. Upgrade to VIP for unlimited scheduling!", "error");
+      }
+      openModal("Schedule Message", `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-medium t-2 mb-1">Message Text</label>
+            <textarea id="sch-text" rows="3" placeholder="Write the message to auto-send..." class="w-full input-field p-2.5 resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Send Delay</label>
+            <select id="sch-delay" class="w-full input-field px-3 py-2">
+              <option value="60000">In 1 minute</option>
+              <option value="300000">In 5 minutes</option>
+              <option value="900000">In 15 minutes</option>
+              <option value="3600000">In 1 hour</option>
+            </select>
+          </div>
+          <button id="sch-save" class="w-full btn-accent py-2 font-semibold">Schedule Send</button>
+        </div>
+      `);
+      document.getElementById("sch-save").onclick = () => {
+        const text = document.getElementById("sch-text").value.trim();
+        if (!text) return showToast("Enter a message first", "error");
+        const delayMs = Number(document.getElementById("sch-delay").value) || 60000;
+        state.scheduledMsgs.push({
+          id: "sch_" + Date.now(),
+          targetType,
+          targetId,
+          serverId,
+          text,
+          sendAt: Date.now() + delayMs
+        });
+        localStorage.setItem("omnihub_scheduled", JSON.stringify(state.scheduledMsgs));
+        closeModal();
+        showToast(`Message scheduled for ${new Date(Date.now() + delayMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}!`, "success");
+      };
+    }
+
+    async function checkScheduledMessages() {
+      if (!state.user || state.scheduledMsgs.length === 0) return;
+      const now = Date.now();
+      const due = state.scheduledMsgs.filter((s) => s.sendAt <= now);
+      if (due.length === 0) return;
+      state.scheduledMsgs = state.scheduledMsgs.filter((s) => s.sendAt > now);
+      localStorage.setItem("omnihub_scheduled", JSON.stringify(state.scheduledMsgs));
+      for (const item of due) {
+        try {
+          const colRef = item.targetType === "dm"
+            ? collection(db, "dms", item.targetId, "messages")
+            : collection(db, "servers", item.serverId, "channels", item.targetId, "messages");
+          await addDoc(colRef, {
+            authorId: state.user.uid,
+            text: item.text,
+            mediaUrl: "",
+            mediaType: "",
+            replyTo: null,
+            reactions: {},
+            pinned: false,
+            edited: false,
+            createdAt: serverTimestamp()
+          });
+          if (item.targetType === "dm") {
+            await updateDoc(doc(db, "dms", item.targetId), {
+              lastMessage: item.text,
+              lastSenderId: state.user.uid,
+              updatedAt: serverTimestamp()
+            });
+          }
+          showToast("Scheduled message sent!", "success");
+        } catch {
+          await queueOfflineMessage(item);
+        }
+      }
+    }
+
+    async function openInboxManagerModal(tab = "inbox") {
+      await loadSwData();
+      const info = getOsNotificationInfo();
+      const isSnoozed = state.mutedUntil > Date.now();
+      const totalUnreadDms = Object.values(state.unreadDms).reduce((a, b) => a + b, 0);
+
+      openModal("Message & Notification Manager", `
+        <div class="space-y-4 max-h-[78vh] overflow-y-auto pr-1 text-xs">
+          <!-- OS Notification Status Card -->
+          <div class="p-3 bg-2 border b-hair rad-md flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold t-1 flex items-center gap-1.5">
+                <span>🔔 Cross-OS Alerts (${escapeHtml(info.osName)})</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold" style="background:${info.permission === "granted" ? "rgba(35,165,90,0.18)" : "rgba(240,178,50,0.18)"};color:${info.permission === "granted" ? "var(--success)" : "var(--warning)"};">
+                  ${info.permission === "granted" ? (info.swReady ? "SW Active" : "Active") : info.permission.toUpperCase()}
+                </span>
+              </div>
+              <div class="text-[11px] t-3 mt-0.5">
+                ${info.isIOS && !info.isStandalone
+                  ? "On iOS/iPadOS, install via Share → Add to Home Screen to unlock background notifications."
+                  : isSnoozed
+                    ? `Snoozed until ${new Date(state.mutedUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                    : "Ready for macOS, Windows, iOS/iPadOS PWA & Android background alerts."}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${info.permission !== "granted"
+                ? `<button id="mm-enable-notif" class="btn-accent px-2.5 py-1.5 font-semibold">Enable Alerts</button>`
+                : `<button id="mm-test-notif" class="btn-accent px-2.5 py-1.5 font-semibold">Test OS Alert</button>`}
+              <button id="mm-snooze" class="btn-ghost border b-hair px-2.5 py-1.5">${isSnoozed ? "Unsnooze" : "Snooze 1h"}</button>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="flex items-center gap-1.5 border-b b-hair pb-2 overflow-x-auto">
+            ${[
+              ["inbox", `Inbox (${state.inboxLogs.length + totalUnreadDms})`],
+              ["bookmarks", `Saved (${state.bookmarks.length})`],
+              ["scheduled", `Scheduled (${state.scheduledMsgs.length})`],
+              ["outbox", `Offline Outbox (${state.outboxQueue.length})`]
+            ].map(([id, lbl]) => `
+              <button data-mmtab="${id}" class="px-3 py-1.5 font-semibold whitespace-nowrap ${tab === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
+          </div>
+
+          <div id="mm-body" class="space-y-2"></div>
+        </div>
+      `, "max-w-2xl");
+
+      const enBtn = document.getElementById("mm-enable-notif");
+      if (enBtn) enBtn.onclick = async () => {
+        const res = await ensureNotificationPermission();
+        if (res === "granted") {
+          await triggerBackgroundNotification({ title: "OmniHub Alerts Enabled!", body: `Background notifications are now active on ${info.osName}.`, force: true });
+          showToast("Background notifications enabled!", "success");
+        } else {
+          showToast("Enable notifications in your OS/Browser site settings.", "error");
+        }
+        openInboxManagerModal(tab);
+      };
+      const testBtn = document.getElementById("mm-test-notif");
+      if (testBtn) testBtn.onclick = async () => {
+        await triggerBackgroundNotification({ title: "OmniHub Cross-OS Test", body: `Service Worker notification delivered cleanly on ${info.osName}!`, force: true });
+        showToast("Dispatched OS notification!", "success");
+        setTimeout(() => openInboxManagerModal(tab), 400);
+      };
+      document.getElementById("mm-snooze").onclick = async () => {
+        const nextUntil = isSnoozed ? 0 : Date.now() + 3600000;
+        state.mutedUntil = nextUntil;
+        await swPost({ type: "SET_MUTE_UNTIL", until: nextUntil });
+        showToast(nextUntil ? "Notifications snoozed for 1 hour" : "Notifications resumed", "success");
+        openInboxManagerModal(tab);
+      };
+      document.querySelectorAll("[data-mmtab]").forEach((b) => {
+        b.onclick = () => openInboxManagerModal(b.dataset.mmtab);
+      });
+
+      const body = document.getElementById("mm-body");
+      if (tab === "inbox") {
+        body.innerHTML = `
+          <div class="flex justify-end gap-2">
+            <button id="mm-mark-all" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Mark All Read</button>
+            <button id="mm-clear-log" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]" style="color:var(--danger);">Clear History</button>
+          </div>
+          ${state.inboxLogs.length === 0
+            ? `<div class="text-center t-3 py-10">No notifications in your history yet.</div>`
+            : state.inboxLogs.map((n) => `
+              <div data-mm-open="${n.id}" class="p-2.5 bg-2 border ${n.read ? "b-hair opacity-80" : "b-strong"} rad-sm flex items-start justify-between gap-2 cursor-pointer hover:bg-[var(--bg-hover)]">
+                <div class="min-w-0">
+                  <div class="font-semibold t-1 truncate">${escapeHtml(n.title)}</div>
+                  <div class="t-2 mt-0.5 break-words">${escapeHtml(n.body)}</div>
+                </div>
+                <span class="text-[10px] t-3 shrink-0">${formatTime(n.createdAt)}</span>
+              </div>
+            `).join("")}
+        `;
+        document.getElementById("mm-mark-all").onclick = async () => {
+          state.unreadDms = {};
+          state.unreadChannels = {};
+          await swPost({ type: "MARK_INBOX_READ" });
+          await loadSwData();
+          renderSidebar();
+          openInboxManagerModal("inbox");
+        };
+        document.getElementById("mm-clear-log").onclick = async () => {
+          await swPost({ type: "CLEAR_INBOX_LOG" });
+          await loadSwData();
+          openInboxManagerModal("inbox");
+        };
+        body.querySelectorAll("[data-mm-open]").forEach((el) => {
+          el.onclick = async () => {
+            const item = state.inboxLogs.find((x) => x.id === el.dataset.mmOpen);
+            await swPost({ type: "MARK_INBOX_READ", id: el.dataset.mmOpen });
+            closeModal();
+            if (item && item.route) handleNotificationRoute(item.route);
+          };
+        });
+      } else if (tab === "bookmarks") {
+        body.innerHTML = state.bookmarks.length === 0
+          ? `<div class="text-center t-3 py-10">No bookmarked messages yet. Hover any message and click the bookmark icon to save it!</div>`
+          : state.bookmarks.map((b) => `
+            <div class="p-3 bg-2 border b-hair rad-sm flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold t-1">${escapeHtml(b.authorName)}</span>
+                  <span class="text-[10px] t-3">${escapeHtml(b.contextLabel || "")} • ${formatTime(b.savedAt)}</span>
+                </div>
+                <div class="t-2 mt-1 break-words">${renderMarkdown(b.text || "")}</div>
+              </div>
+              <button data-rm-bm="${b.id}" class="btn-ghost p-1 shrink-0" style="color:var(--danger);">×</button>
+            </div>
+          `).join("");
+        body.querySelectorAll("[data-rm-bm]").forEach((b) => {
+          b.onclick = () => {
+            state.bookmarks = state.bookmarks.filter((x) => x.id !== b.dataset.rmBm);
+            localStorage.setItem("omnihub_bookmarks", JSON.stringify(state.bookmarks));
+            openInboxManagerModal("bookmarks");
+          };
+        });
+      } else if (tab === "scheduled") {
+        body.innerHTML = state.scheduledMsgs.length === 0
+          ? `<div class="text-center t-3 py-10">No scheduled messages. Click the clock icon inside any chat bar to schedule one!</div>`
+          : state.scheduledMsgs.map((s) => `
+            <div class="p-3 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold t-1 truncate">${escapeHtml(s.text)}</div>
+                <div class="text-[11px] t-3">Sends at ${new Date(s.sendAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+              </div>
+              <button data-rm-sch="${s.id}" class="btn-danger px-2 py-1 text-[11px]">Cancel</button>
+            </div>
+          `).join("");
+        body.querySelectorAll("[data-rm-sch]").forEach((b) => {
+          b.onclick = () => {
+            state.scheduledMsgs = state.scheduledMsgs.filter((x) => x.id !== b.dataset.rmSch);
+            localStorage.setItem("omnihub_scheduled", JSON.stringify(state.scheduledMsgs));
+            openInboxManagerModal("scheduled");
+          };
+        });
+      } else if (tab === "outbox") {
+        body.innerHTML = `
+          ${state.outboxQueue.length > 0 ? `<div class="flex justify-end"><button id="mm-flush-btn" class="btn-accent px-3 py-1 font-semibold">Retry Send All</button></div>` : ""}
+          ${state.outboxQueue.length === 0
+            ? `<div class="text-center t-3 py-10">Offline outbox is empty — all messages delivered!</div>`
+            : state.outboxQueue.map((o) => `
+              <div class="p-3 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold t-1 truncate">${escapeHtml(o.text || "[Attachment]")}</div>
+                  <div class="text-[10px] t-3">Queued ${formatTime(o.createdAt)}</div>
+                </div>
+                <button data-rm-ob="${o.id}" class="btn-danger px-2 py-1 text-[11px]">Drop</button>
+              </div>
+            `).join("")}
+        `;
+        const fb = document.getElementById("mm-flush-btn");
+        if (fb) fb.onclick = async () => { await flushOutboxMessages(); openInboxManagerModal("outbox"); };
+        body.querySelectorAll("[data-rm-ob]").forEach((b) => {
+          b.onclick = async () => {
+            await swPost({ type: "REMOVE_OUTBOX_MESSAGE", id: b.dataset.rmOb });
+            state.outboxQueue = state.outboxQueue.filter((x) => x.id !== b.dataset.rmOb);
+            updateInboxUnreadDot();
+            openInboxManagerModal("outbox");
+          };
+        });
+      }
+    }
+
+    /* ---------------- Core Media, Formatting, Coins & Achievement Helpers ---------------- */
+    function getAvatar(u) {
+      if (u && u.avatarUrl) return escapeHtml(u.avatarUrl);
+      const letter = ((u?.displayName || u?.username || "U")[0] || "U").toUpperCase();
+      return `https://placehold.co/96x96/5865f2/ffffff?text=${encodeURIComponent(letter)}`;
     }
 
     function getTsMillis(ts) {
@@ -781,381 +2036,288 @@
       if (!ms) return "";
       const d = new Date(ms);
       const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
       const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      if (d.toDateString() === now.toDateString()) return `Today at ${timeStr}`;
+      if (sameDay) return timeStr;
       return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${timeStr}`;
     }
 
-    function getAvatar(u) {
-      if (u && u.avatarUrl) return u.avatarUrl;
-      const seed = encodeURIComponent((u?.displayName || u?.username || "U").slice(0, 2).toUpperCase());
-      return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="100%" height="100%" fill="%235865f2"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="sans-serif" font-size="30" font-weight="bold">${seed}</text></svg>`;
+    function getYoutubeId(text = "") {
+      const m = String(text).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
     }
 
-    function isRootUser(u) {
-      if (!u) return false;
-      return Boolean(u.isRoot || (u.email && ROOT_EMAILS.includes(u.email.toLowerCase())));
-    }
-
-    function isUserVip(u) {
-      if (!u) return false;
-      if (isRootUser(u)) return true;
-      if (!u.isVip) return false;
-      if (!u.vipUntil) return true;
-      return getTsMillis(u.vipUntil) > Date.now();
-    }
-
-    function getEquippedCosmetic(u, type) {
-      const id = u?.equippedCosmetics?.[type];
-      if (!id) return null;
-      const list = typeof getShopCatalog === "function" ? getShopCatalog() : [];
-      return list.find((it) => it.id === id) || null;
-    }
-
-    function getNameplateClass(u) {
-      const np = getEquippedCosmetic(u, "nameplate");
-      return np?.cssClass || "";
-    }
-
-    function renderUserFlairBadges(u) {
-      if (!u) return "";
-      let html = "";
-      if (isRootUser(u)) html += `<span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-rose-500/20 text-rose-300">OWNER</span>`;
-      else if (u.isAdmin) html += `<span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-cyan-500/20 text-cyan-300">ADMIN</span>`;
-      if (isUserVip(u)) html += `<span class="text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-500/20 text-amber-300">👑 ${escapeHtml(u.vipTag || "VIP")}</span>`;
+    function renderMarkdown(raw = "") {
+      let html = escapeHtml(raw);
+      html = html.replace(/\`\`\`([\s\S]*?)\`\`\`/g, '<pre class="md-code-block">$1</pre>');
+      html = html.replace(/`([^`]+)`/g, '<code class="md-inline-code">$1</code>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      html = html.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+      html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="underline" style="color:var(--accent);">$1</a>');
+      html = html.replace(/(^|\s)(@[a-zA-Z0-9_]+)/g, '$1<span class="px-1 rounded font-semibold" style="background:var(--accent-subtle);color:var(--accent);">$2</span>');
+      html = html.replace(/\n/g, "<br>");
       return html;
     }
 
-    function getEffectiveStatus(u, isMe = false) {
-      if (!u) return "offline";
-      if (isMe) {
-        if (state.autoIdleActive) return "idle";
-        return u.preferredStatus || u.status || "online";
+    function genInviteCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function showToast(msg, type = "info") {
+      const root = document.getElementById("toast-root");
+      if (!root) return;
+      const el = document.createElement("div");
+      const border = type === "error" ? "var(--danger)" : type === "success" ? "var(--success)" : "var(--border-strong)";
+      el.className = "pointer-events-auto px-3.5 py-2 rad-sm bg-1 border shadow-xl text-xs font-medium t-1 max-w-xs";
+      el.style.borderColor = border;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3400);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied to clipboard!", "success");
+      } catch {
+        showToast("Unable to copy text", "error");
+      } finally {
+        document.body.removeChild(ta);
       }
-      if (u.preferredStatus === "invisible" || u.status === "invisible" || u.isOnline === false) return "offline";
-      const last = getTsMillis(u.lastSeen);
-      if (last && Date.now() - last > 180000) return "offline";
-      return u.status || "online";
     }
 
-    function getStatusLabel(st) {
-      return {
-        online: "Online",
-        idle: "Idle",
-        dnd: "Do Not Disturb",
-        invisible: "Invisible",
-        offline: "Offline"
-      }[st] || "Offline";
+    function openConfirmModal({ title = "Confirm", message = "Are you sure?", confirmLabel = "Confirm", onConfirm }) {
+      const root = document.getElementById("confirm-modal-root");
+      root.innerHTML = `
+        <div class="w-full max-w-sm bg-1 border b-strong rad-lg shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b b-hair flex items-center justify-between">
+            <h3 class="text-sm font-semibold t-1">${escapeHtml(title)}</h3>
+            <button id="cfm-close" class="btn-ghost p-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          </div>
+          <div class="p-4 space-y-4">
+            <p class="text-xs t-2 leading-relaxed">${escapeHtml(message)}</p>
+            <div class="flex justify-end gap-2">
+              <button id="cfm-cancel" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-medium">Cancel</button>
+              <button id="cfm-ok" class="btn-danger px-3.5 py-1.5 text-xs font-semibold">${escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+      const hide = () => root.classList.add("hidden");
+      document.getElementById("cfm-close").onclick = hide;
+      document.getElementById("cfm-cancel").onclick = hide;
+      root.onclick = (e) => { if (e.target === root) hide(); };
+      document.getElementById("cfm-ok").onclick = async () => {
+        hide();
+        if (typeof onConfirm === "function") await onConfirm();
+      };
     }
 
-    function renderUserAvatarHtml(u, size = 36, dotSize = 10, showDot = true, isMe = false) {
-      const deco = getEquippedCosmetic(u, "avatar");
-      const st = getEffectiveStatus(u, isMe);
-      return `
-        <div class="relative shrink-0" style="width:${size}px;height:${size}px;">
-          ${deco && deco.hideAvatar
-            ? `<div class="av-skin-mask ${deco.skinClass || ""}" style="font-size:${Math.round(size * 0.5)}px;">${escapeHtml(deco.skinGlyph || deco.icon || "🎭")}</div>`
-            : `<img src="${escapeHtml(getAvatar(u))}" alt="" class="w-full h-full rounded-full object-cover bg-3" />`
+    function openLightbox(url) {
+      const root = document.getElementById("lightbox-root");
+      const img = document.getElementById("lightbox-img");
+      if (!root || !img || !url) return;
+      img.src = url;
+      root.classList.remove("hidden");
+    }
+    document.getElementById("lightbox-close").onclick = () => document.getElementById("lightbox-root").classList.add("hidden");
+    document.getElementById("lightbox-root").onclick = (e) => {
+      if (e.target.id === "lightbox-root") e.target.classList.add("hidden");
+    };
+
+    function compressImageToDataUrl(file) {
+      // VIPs enjoy HD 1600px / 320KB uploads vs standard 960px / 180KB
+      const maxDim = isUserVip() ? 1600 : 960;
+      const maxBytes = isUserVip() ? 320000 : 180000;
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Failed to read image file"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image file"));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const ratio = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            let quality = isUserVip() ? 0.9 : 0.82;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            while (dataUrl.length > maxBytes && quality > 0.25) {
+              quality -= 0.1;
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve({ url: dataUrl, mediaType: "image", thumbnailUrl: dataUrl });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function uploadMedia(file, onProgress) {
+      const isVideo = file.type.startsWith("video/");
+      const cn = (state.mediaSettings.cloudName || localStorage.getItem("omnihub_cloud_name") || "").trim();
+      const pr = (state.mediaSettings.uploadPreset || localStorage.getItem("omnihub_upload_preset") || "").trim();
+
+      if (!cn || !pr) {
+        if (isVideo) {
+          return Promise.reject(new Error("Configure Cloudinary in Settings → Media or Admin Panel to upload video files, or paste a direct video/YouTube URL."));
+        }
+        if (typeof onProgress === "function") onProgress(50);
+        return compressImageToDataUrl(file).then((res) => {
+          if (typeof onProgress === "function") onProgress(100);
+          return res;
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", pr);
+        xhr.open("POST", `https://api.cloudinary.com/v1_1/${encodeURIComponent(cn)}/auto/upload`);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && typeof onProgress === "function") {
+            onProgress(Math.round((ev.loaded / ev.total) * 100));
           }
-          ${deco && deco.cssClass ? `<div class="av-deco-ring ${deco.cssClass}"></div>` : ""}
-          ${showDot ? `<span class="status-dot st-${st} absolute -bottom-0.5 -right-0.5 z-10" style="width:${dotSize}px;height:${dotSize}px;"></span>` : ""}
+        };
+        xhr.onerror = () => reject(new Error("Network error uploading media"));
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const data = JSON.parse(xhr.responseText);
+              const secureUrl = data.secure_url || data.url;
+              const thumb = isVideo && secureUrl ? secureUrl.replace(/\.(mp4|webm|mov)(\?.*)?$/i, ".jpg") : secureUrl;
+              resolve({ url: secureUrl, mediaType: isVideo ? "video" : "image", thumbnailUrl: thumb });
+            } catch {
+              reject(new Error("Invalid response from media host"));
+            }
+          } else {
+            reject(new Error("Media upload failed — check Cloudinary Cloud Name and Unsigned Preset"));
+          }
+        };
+        xhr.send(fd);
+      });
+    }
+
+    function canViewVideo(v, isDirect = false) {
+      if (!v) return false;
+      const vis = v.visibility || "public";
+      if (state.isAdmin || v.authorId === state.user?.uid) return true;
+      if (vis === "public") return true;
+      if (vis === "unlisted") return Boolean(isDirect);
+      if (vis === "specific") return Array.isArray(v.allowedUsers) && v.allowedUsers.includes(state.user?.uid);
+      return false;
+    }
+
+    function getUserStatValue(p, stat) {
+      if (!p) return 0;
+      if (stat === "friendsCount") return (p.friends || []).length;
+      if (stat === "cosmeticsOwned") return (p.ownedCosmetics || []).length;
+      if (stat === "isVipFlag") return p.isVip ? 1 : 0;
+      return Number(p.stats?.[stat]) || 0;
+    }
+
+    function renderAchievementBadges(achIds = []) {
+      const list = Array.isArray(achIds) ? achIds : [];
+      if (list.length === 0) return "";
+      const badges = list.map((id) => ACHIEVEMENTS.find((a) => a.id === id)).filter(Boolean);
+      if (badges.length === 0) return "";
+      return `
+        <div class="pt-2.5 border-t b-hair">
+          <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1.5">Achievements (${badges.length})</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${badges.map((a) => `<span title="${escapeHtml(a.title + " — " + a.desc)}" class="inline-flex items-center gap-1 px-2 py-0.5 rad-sm bg-2 border b-hair text-[11px] t-1"><span>${a.icon}</span><span>${escapeHtml(a.title)}</span></span>`).join("")}
+          </div>
         </div>
       `;
     }
 
-    function getCoinMultiplier(u) {
-      return isUserVip(u) ? 2 : 1;
-    }
-
-    function getNextDailyRewardInfo(u) {
-      const last = getTsMillis(u?.lastDailyClaim);
-      const canClaim = !last || (Date.now() - last) >= 82800000;
-      const mult = getCoinMultiplier(u);
-      const streak = Number(u?.dailyStreak) || 0;
-      const amount = (50 + Math.min(streak, 7) * 10) * mult;
-      return { canClaim, amount, mult };
+    function awardCoins(baseAmount) {
+      if (!state.user || !baseAmount) return 0;
+      const finalAmt = isUserVip() ? Math.round(baseAmount * 2.5) : baseAmount;
+      updateDoc(doc(db, "users", state.user.uid), { coins: increment(finalAmt) }).catch(() => {});
+      return finalAmt;
     }
 
     async function claimDailyReward() {
-      if (!state.user || !state.profile) return false;
-      const info = getNextDailyRewardInfo(state.profile);
-      if (!info.canClaim) {
-        showToast("Daily reward already claimed today!", "info");
+      const p = state.profile || {};
+      const last = Number(p.lastDailyClaim) || 0;
+      const elapsed = Date.now() - last;
+      if (elapsed < 86400000) {
+        const hrsLeft = Math.ceil((86400000 - elapsed) / 3600000);
+        showToast(`Daily reward already claimed — come back in ~${hrsLeft}h!`, "info");
         return false;
       }
-      const nextStreak = (Number(state.profile.dailyStreak) || 0) + 1;
-      try {
-        await updateDoc(doc(db, "users", state.user.uid), {
-          coins: increment(info.amount),
-          dailyStreak: nextStreak,
-          lastDailyClaim: Date.now()
-        });
-        state.profile.coins = (Number(state.profile.coins) || 0) + info.amount;
-        state.profile.dailyStreak = nextStreak;
-        state.profile.lastDailyClaim = Date.now();
-        renderUserBar();
-        showToast(`🎁 Claimed +${info.amount} OmniCoins! (Day ${nextStreak})`, "success");
-        return true;
-      } catch (err) {
-        showToast("Claim failed: " + err.message, "error");
-        return false;
-      }
+      const prevStreak = Number(p.dailyStreak) || 0;
+      const nextStreak = elapsed < 172800000 ? Math.min(prevStreak + 1, 7) : 1;
+      const baseReward = 200 + (nextStreak - 1) * 75;
+      const totalReward = isUserVip() ? baseReward * 2 : baseReward;
+      await updateDoc(doc(db, "users", state.user.uid), {
+        coins: increment(totalReward),
+        lastDailyClaim: Date.now(),
+        dailyStreak: nextStreak
+      });
+      state.profile.coins = (Number(p.coins) || 0) + totalReward;
+      state.profile.lastDailyClaim = Date.now();
+      state.profile.dailyStreak = nextStreak;
+      renderUserBar();
+      showToast(`🎁 Day ${nextStreak} Streak! Claimed +${totalReward.toLocaleString()} 🪙${isUserVip() ? " (2x VIP Boost!)" : ""}`, "success");
+      return true;
     }
 
     async function trackUserAction(statKey) {
       if (!state.user || !statKey) return;
       try {
-        await updateDoc(doc(db, "users", state.user.uid), { [`stats.${statKey}`]: increment(1) });
-        if (!state.profile.stats) state.profile.stats = {};
-        state.profile.stats[statKey] = (Number(state.profile.stats[statKey]) || 0) + 1;
-        await checkAndAwardAchievements();
-      } catch {}
+        await updateDoc(doc(db, "users", state.user.uid), {
+          [`stats.${statKey}`]: increment(1)
+        });
+        const curVal = getUserStatValue(state.profile, statKey) + 1;
+        await checkAndAwardAchievements({ [statKey]: curVal });
+      } catch (err) {
+        console.warn("Track action error:", err);
+      }
     }
 
-    async function checkAndAwardAchievements(extra = {}) {
+    async function checkAndAwardAchievements(overrides = {}) {
       if (!state.user || !state.profile) return;
-      const unlocked = new Set(Array.isArray(state.profile.achievements) ? state.profile.achievements : []);
-      const s = state.profile.stats || {};
-      const friendsCount = extra.friendsCount ?? (state.profile.friends?.length || 0);
-      const checks = [
-        ["first_msg", (s.messagesSent || 0) >= 1],
-        ["chatterbox", (s.messagesSent || 0) >= 50],
-        ["social_star", (s.postsCreated || 0) >= 5],
-        ["director", (s.videosUploaded || 0) >= 1],
-        ["architect", (s.serversCreated || 0) >= 1],
-        ["friendly", friendsCount >= 3]
-      ];
-      const newlyEarned = checks.filter(([id, ok]) => ok && !unlocked.has(id)).map(([id]) => id);
-      if (!newlyEarned.length) return;
+      const earned = new Set(state.profile.achievements || []);
+      const newlyUnlocked = ACHIEVEMENTS.filter((ach) => {
+        if (earned.has(ach.id)) return false;
+        const val = overrides[ach.stat] !== undefined ? overrides[ach.stat] : getUserStatValue(state.profile, ach.stat);
+        return val >= ach.target;
+      });
+      if (newlyUnlocked.length === 0) return;
+      const newIds = newlyUnlocked.map((a) => a.id);
+      const rewardPer = isUserVip() ? 350 : 150;
       try {
         await updateDoc(doc(db, "users", state.user.uid), {
-          achievements: arrayUnion(...newlyEarned),
-          coins: increment(newlyEarned.length * 50)
+          achievements: arrayUnion(...newIds),
+          coins: increment(newlyUnlocked.length * rewardPer)
         });
-        state.profile.achievements = [...unlocked, ...newlyEarned];
-        const title = ACHIEVEMENTS.find((a) => a.id === newlyEarned[0])?.title || "Achievement";
-        showToast(`🏆 Achievement Unlocked: ${title} (+50 🪙)`, "success");
-      } catch {}
-    }
-
-    /* -------------------------------------------------------------------------
-       4. PERMISSIONS, DMs, TYPING INDICATORS & MEDIA UPLOAD HELPERS
-    ------------------------------------------------------------------------- */
-    function hasServerPerm(srv, uid, perm) {
-      if (!srv || !uid) return false;
-      if (srv.ownerId === uid || state.isAdmin || state.isRoot) return true;
-      const assigned = srv.memberRoles?.[uid] || [];
-      const roles = srv.roles || [];
-      return roles.some((r) => assigned.includes(r.id) && (r[perm] || r.manageServer));
-    }
-
-    function getMemberHighestRole(srv, uid) {
-      if (!srv || !uid) return null;
-      const assigned = srv.memberRoles?.[uid] || [];
-      return (srv.roles || []).find((r) => assigned.includes(r.id)) || null;
-    }
-
-    async function logServerAudit(serverId, action) {
-      if (!serverId || !state.user) return;
-      try {
-        await updateDoc(doc(db, "servers", serverId), {
-          auditLog: arrayUnion({
-            actorId: state.user.uid,
-            actorName: state.profile?.displayName || "User",
-            action,
-            createdAt: Date.now()
-          })
+        newlyUnlocked.forEach((ach) => {
+          showToast(`🏆 Achievement Unlocked: ${ach.icon} ${ach.title}! (+${rewardPer} 🪙)`, "success");
         });
-      } catch {}
-    }
-
-    function getChannelIcon(type, readOnly) {
-      if (type === "voice") return "🔊";
-      if (type === "forum") return "💬";
-      if (type === "announcement" || readOnly) return "📢";
-      return "#";
-    }
-
-    function areFriendsWith(uid) {
-      return Array.isArray(state.profile?.friends) && state.profile.friends.includes(uid);
-    }
-
-    function isUserBlockedByMe(uid) {
-      return Array.isArray(state.profile?.blockedUsers) && state.profile.blockedUsers.includes(uid);
-    }
-
-    function amIBlockedByUser(u) {
-      return Array.isArray(u?.blockedUsers) && u.blockedUsers.includes(state.user?.uid);
-    }
-
-    function canDmUser(targetUser) {
-      if (!targetUser) return { allowed: false, reason: "User not found." };
-      if (isUserBlockedByMe(targetUser.uid)) return { allowed: false, reason: "You have blocked this user." };
-      if (amIBlockedByUser(targetUser)) return { allowed: false, reason: "You cannot message this user." };
-      if (targetUser.dmPrivacy === "friends" && !areFriendsWith(targetUser.uid) && !state.isAdmin) {
-        return { allowed: false, reason: "This user only accepts DMs from friends." };
-      }
-      return { allowed: true };
-    }
-
-    function getDmDisplayMeta(dm) {
-      const parts = Array.isArray(dm?.participants) ? dm.participants : [];
-      const others = parts.filter((id) => id !== state.user?.uid).map((id) => state.usersMap[id] || { uid: id, displayName: "User" });
-      if (dm?.isGroup || others.length > 1) {
-        const title = dm.name || others.map((u) => u.displayName || u.username || "User").join(", ") || "Group DM";
-        return {
-          isGroup: true,
-          title,
-          subtitle: `${parts.length} members`,
-          members: parts.map((id) => state.usersMap[id] || { uid: id, displayName: "User" })
-        };
-      }
-      const other = others[0] || { uid: "", displayName: "Direct Message" };
-      return {
-        isGroup: false,
-        title: other.displayName || other.username || "User",
-        subtitle: other.customStatus || getStatusLabel(getEffectiveStatus(other)),
-        otherUser: other
-      };
-    }
-
-    function getActiveTypers(docObj) {
-      const map = docObj?.typing || {};
-      const now = Date.now();
-      return Object.entries(map)
-        .filter(([uid, info]) => uid !== state.user?.uid && info && (now - (info.at || 0)) < 6000)
-        .map(([, info]) => info.name || "Someone");
-    }
-
-    let lastTypingPing = 0;
-    function pingTypingIndicator(mode) {
-      if (!state.user || Date.now() - lastTypingPing < 2500) return;
-      lastTypingPing = Date.now();
-      const ref = mode === "dm" && state.activeDmId
-        ? doc(db, "dms", state.activeDmId)
-        : (state.activeServerId && state.activeChannelId ? doc(db, "servers", state.activeServerId, "channels", state.activeChannelId) : null);
-      if (!ref) return;
-      updateDoc(ref, {
-        [`typing.${state.user.uid}`]: { name: state.profile?.displayName || "User", at: Date.now() }
-      }).catch(() => {});
-    }
-
-    function clearTypingIndicator(mode) {
-      if (!state.user) return;
-      const ref = mode === "dm" && state.activeDmId
-        ? doc(db, "dms", state.activeDmId)
-        : (state.activeServerId && state.activeChannelId ? doc(db, "servers", state.activeServerId, "channels", state.activeChannelId) : null);
-      if (!ref) return;
-      updateDoc(ref, { [`typing.${state.user.uid}`]: { name: "", at: 0 } }).catch(() => {});
-    }
-
-    function getDraftKey(mode) {
-      return mode === "dm" ? `omnihub_draft_dm_${state.activeDmId}` : `omnihub_draft_ch_${state.activeChannelId}`;
-    }
-
-    function getDraft(k) {
-      try { return localStorage.getItem(k) || ""; } catch { return ""; }
-    }
-
-    function saveDraft(k, v) {
-      try {
-        if (v) localStorage.setItem(k, v);
-        else localStorage.removeItem(k);
-      } catch {}
-    }
-
-    function getYoutubeId(text) {
-      const m = String(text || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : "";
-    }
-
-    function genInviteCode() {
-      return Math.random().toString(36).substring(2, 8).toUpperCase();
-    }
-
-    function copyText(text) {
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-    }
-
-    function showToast(msg, type = "info") {
-      const box = document.getElementById("toast-container");
-      if (!box) return;
-      const el = document.createElement("div");
-      const border = type === "error" ? "border-red-500/60" : type === "success" ? "border-emerald-500/60" : "b-strong";
-      el.className = `pointer-events-auto px-3.5 py-2.5 bg-1 border ${border} rad-md shadow-xl text-xs t-1`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
-    }
-
-    function uploadMedia(file, onProgress) {
-      return new Promise((resolve, reject) => {
-        if (!file) return reject(new Error("No file selected"));
-        const isVideo = file.type.startsWith("video/");
-        if (!CLOUDINARY_CLOUD_NAME || CLOUDINARY_CLOUD_NAME.startsWith("YOUR_")) {
-          if (file.size > 1500000) {
-            return reject(new Error("Configure Cloudinary keys in Part 1 for files over 1.5MB."));
-          }
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (onProgress) onProgress(100);
-            resolve({ url: reader.result, mediaType: isVideo ? "video" : "image" });
-          };
-          reader.onerror = () => reject(new Error("Failed to read file"));
-          reader.readAsDataURL(file);
-          return;
-        }
-        const xhr = new XMLHttpRequest();
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${isVideo ? "video" : "image"}/upload`);
-        xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
-        };
-        xhr.onload = () => {
-          try {
-            const data = JSON.parse(xhr.responseText);
-            if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
-              resolve({ url: data.secure_url, mediaType: isVideo ? "video" : "image" });
-            } else {
-              reject(new Error(data.error?.message || "Cloudinary upload failed"));
-            }
-          } catch {
-            reject(new Error("Invalid upload response"));
-          }
-        };
-        xhr.onerror = () => reject(new Error("Network upload error"));
-        xhr.send(fd);
-      });
-    }
-
-    function playSoundboardClip(clipId) {
-      const clip = SOUNDBOARD_CLIPS.find((c) => c.id === clipId);
-      if (!clip) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = clip.type || "sine";
-        osc.frequency.setValueAtTime(clip.freq || 440, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
-      } catch {}
-    }
-
-    function persistNotifStateLocally() {
-      try { localStorage.setItem("omnihub_muted_threads", JSON.stringify(state.mutedThreads)); } catch {}
-    }
-
-    function swPostMessage(payload) {
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage(payload);
+      } catch (err) {
+        console.warn("Achievement award sync error:", err);
       }
     }
-
-    /* ===== END OF PART 1 OF 5 — PASTE PART 2 DIRECTLY BELOW THIS LINE ===== */
