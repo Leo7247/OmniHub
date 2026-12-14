@@ -4550,3 +4550,1209 @@
     }
 
     /* ===== END OF PART 2 OF 5 — PASTE PART 3 DIRECTLY BELOW THIS LINE ===== */
+    /* -------------------------------------------------------------------------
+       11. REAL-TIME MESSAGING ENGINE (CHANNELS, DMS, POLLS, REACTIONS, SLASH)
+    ------------------------------------------------------------------------- */
+    function getMessageCollectionRef(mode) {
+      if (mode === "dm") return collection(db, "dms", state.activeDmId, "messages");
+      return collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages");
+    }
+
+    function getMessageDocRef(mode, msgId) {
+      if (mode === "dm") return doc(db, "dms", state.activeDmId, "messages", msgId);
+      return doc(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages", msgId);
+    }
+
+    function renderTypingBarOnly(mode) {
+      const bar = document.getElementById("chat-typing-bar");
+      if (!bar) return;
+      const docObj = mode === "dm"
+        ? state.dms.find((d) => d.id === state.activeDmId)
+        : state.channels.find((c) => c.id === state.activeChannelId);
+      const typers = getActiveTypers(docObj);
+      if (!typers.length) {
+        bar.innerHTML = "";
+        return;
+      }
+      const label = typers.length === 1
+        ? `${typers[0]} is typing`
+        : typers.length === 2
+          ? `${typers[0]} and ${typers[1]} are typing`
+          : `${typers.slice(0, 2).join(", ")} and ${typers.length - 2} others are typing`;
+      bar.innerHTML = `
+        <span class="inline-flex items-center gap-1 mr-1.5">
+          <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+        </span>
+        <span class="truncate">${escapeHtml(label)}...</span>
+      `;
+    }
+
+    function renderChatView(mode) {
+      const isDm = mode === "dm";
+      const dm = isDm ? state.dms.find((d) => d.id === state.activeDmId) : null;
+      const srv = !isDm ? state.servers.find((s) => s.id === state.activeServerId) : null;
+      const ch = !isDm ? state.channels.find((c) => c.id === state.activeChannelId) : null;
+
+      if (isDm && !dm) { navigate("home", "friends"); return; }
+      if (!isDm && (!srv || !ch)) return;
+
+      const dmMeta = isDm ? getDmDisplayMeta(dm) : null;
+      const threadKey = isDm ? `dm-${dm.id}` : `srv-${srv.id}-${ch.id}`;
+      const isMutedThread = Boolean(state.mutedThreads[threadKey]);
+      const draftKey = getDraftKey(mode);
+      const savedDraft = getDraft(draftKey);
+      const canPost = (() => {
+        if (state.profile?.isMuted && !state.isRoot) return { ok: false, msg: t("muted_notice") };
+        if (isDm && !dmMeta.isGroup && dmMeta.otherUser) {
+          const check = canDmUser(dmMeta.otherUser);
+          if (!check.allowed) return { ok: false, msg: check.reason };
+        }
+        if (!isDm && ch.readOnly && !hasServerPerm(srv, state.user.uid, "manageMessages")) {
+          return { ok: false, msg: "This channel is read-only. Only moderators can post here." };
+        }
+        return { ok: true, msg: "" };
+      })();
+
+      // Header Setup
+      document.getElementById("main-header-icon").innerHTML = isDm
+        ? (dmMeta.isGroup ? `<span>👥</span>` : renderUserAvatarHtml(dmMeta.otherUser, 24, 7, true))
+        : `<span>${getChannelIcon(ch.type, ch.readOnly)}</span>`;
+      document.getElementById("main-header-title").textContent = isDm ? dmMeta.title : ch.name;
+      document.getElementById("main-header-subtitle").textContent = isDm
+        ? (dmMeta.subtitle || "")
+        : (ch.topic || (ch.slowmodeSeconds ? `Slowmode: ${ch.slowmodeSeconds}s` : ""));
+
+      const hdrActions = document.getElementById("main-header-actions");
+      hdrActions.innerHTML = `
+        <button id="chat-mute-thread-btn" type="button" class="btn-ghost p-1.5 text-xs" title="${isMutedThread ? "Unmute Notifications" : "Mute Thread Notifications"}">${isMutedThread ? "🔕" : "🔔"}</button>
+        <button id="chat-pins-btn" type="button" class="btn-ghost p-1.5 text-xs" title="${escapeHtml(t("pinned_messages"))}">📌</button>
+        <input id="chat-search-input" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="${escapeHtml(t("search_messages"))}" class="hidden sm:block input-field px-2.5 py-1 text-xs w-36 lg:w-44" />
+      `;
+
+      document.getElementById("chat-mute-thread-btn").onclick = () => {
+        if (state.mutedThreads[threadKey]) delete state.mutedThreads[threadKey];
+        else state.mutedThreads[threadKey] = true;
+        persistNotifStateLocally();
+        swPostMessage({ type: "SET_MUTED_THREADS", mutedThreads: state.mutedThreads });
+        showToast(state.mutedThreads[threadKey] ? "Thread muted" : "Thread unmuted");
+        renderChatView(mode);
+      };
+      document.getElementById("chat-pins-btn").onclick = () => openPinnedMessagesModal(mode);
+      document.getElementById("chat-search-input").oninput = (e) => {
+        state.searchQuery = e.target.value;
+        renderMessagesList(mode);
+      };
+
+      const view = document.getElementById("main-view");
+      const vipUser = isUserVip(state.profile);
+      const placeholder = isDm ? `Message ${dmMeta.title}...` : `Message #${ch.name}... (${SLASH_COMMANDS_HELP})`;
+
+      view.innerHTML = `
+        <div id="chat-messages-scroll" class="flex-1 overflow-y-auto py-3 select-text">
+          <div id="chat-messages-list" class="min-h-full flex flex-col justify-end"></div>
+        </div>
+
+        <div id="chat-typing-bar" class="h-5 px-4 text-[11px] t-3 flex items-center shrink-0"></div>
+
+        <div class="px-3 sm:px-4 pb-3 pt-1 shrink-0 relative">
+          <div id="chat-reply-banner" class="hidden mb-1.5 px-3 py-1.5 bg-1 border b-hair rad-sm flex items-center justify-between text-xs">
+            <span id="chat-reply-text" class="t-2 truncate"></span>
+            <button id="chat-reply-cancel" type="button" class="btn-ghost px-1.5 text-xs">✕</button>
+          </div>
+
+          <div id="chat-attach-preview" class="hidden mb-1.5 px-3 py-2 bg-1 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+            <div id="chat-attach-info" class="flex items-center gap-2 min-w-0"></div>
+            <button id="chat-attach-remove" type="button" class="btn-ghost px-1.5 text-xs shrink-0">✕</button>
+          </div>
+
+          <div id="chat-upload-prog" class="hidden mb-1.5 w-full h-1.5 bg-0 rounded overflow-hidden">
+            <div id="chat-upload-bar" class="upload-bar h-full" style="width:0%;background:var(--accent);"></div>
+          </div>
+
+          <div id="chat-emoji-picker" class="hidden absolute bottom-16 right-4 z-30 w-72 bg-1 border b-strong rad-md p-2.5 shadow-2xl">
+            <div class="flex items-center justify-between mb-1.5 pb-1 border-b b-hair">
+              <span class="text-[11px] font-semibold t-2">Emoji Picker</span>
+              <button id="chat-emoji-close" type="button" class="btn-ghost px-1 text-xs">✕</button>
+            </div>
+            <div class="grid grid-cols-10 gap-1 max-h-44 overflow-y-auto">
+              ${FULL_EMOJI_SET.map((em) => `<button type="button" data-pick-emoji="${em}" class="hover:bg-[var(--bg-hover)] rounded p-1 text-base leading-none">${em}</button>`).join("")}
+            </div>
+          </div>
+
+          ${canPost.ok ? `
+            <div class="bg-3 border b-hair rad-md px-2 py-1.5 flex items-end gap-1.5 focus-within:border-[var(--accent)] transition-colors">
+              <label class="btn-ghost p-1.5 cursor-pointer shrink-0" title="Upload Image or Video">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <input id="chat-file-input" type="file" accept="image/*,video/*" class="hidden" />
+              </label>
+              <button id="chat-poll-btn" type="button" class="btn-ghost p-1.5 shrink-0 text-sm leading-none" title="Create Poll">📊</button>
+              <textarea id="chat-input" rows="1" placeholder="${escapeHtml(placeholder)}" class="flex-1 bg-transparent border-0 outline-none resize-none text-sm t-1 py-1 max-h-36 leading-snug">${escapeHtml(savedDraft)}</textarea>
+              ${vipUser ? `
+                <button id="chat-vip-spot-btn" type="button" class="btn-ghost px-1.5 py-1 text-xs shrink-0 rounded ${state.vipSpotlightMode ? "ring-1 ring-amber-400 bg-amber-500/20" : ""}" style="color:#fbbf24;" title="VIP Golden Spotlight Message">✦</button>
+              ` : ""}
+              <button id="chat-emoji-btn" type="button" class="btn-ghost p-1.5 shrink-0 text-sm leading-none" title="Emoji">😀</button>
+              <button id="chat-send-btn" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold shrink-0">Send</button>
+            </div>
+          ` : `
+            <div class="bg-1 border b-hair rad-md px-3.5 py-2.5 text-xs t-3 text-center">${escapeHtml(canPost.msg)}</div>
+          `}
+        </div>
+      `;
+
+      syncReplyAndAttachUI();
+
+      if (canPost.ok) {
+        const input = document.getElementById("chat-input");
+        const autoGrow = () => {
+          input.style.height = "auto";
+          input.style.height = Math.min(140, input.scrollHeight) + "px";
+        };
+        autoGrow();
+
+        input.oninput = () => {
+          autoGrow();
+          saveDraft(draftKey, input.value);
+          if (input.value.trim()) pingTypingIndicator(mode);
+        };
+        input.onkeydown = (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendChatMessage(mode);
+          }
+        };
+        document.getElementById("chat-send-btn").onclick = () => sendChatMessage(mode);
+        document.getElementById("chat-poll-btn").onclick = () => openCreatePollModal(mode);
+        document.getElementById("chat-reply-cancel").onclick = () => { state.replyTo = null; syncReplyAndAttachUI(); };
+        document.getElementById("chat-attach-remove").onclick = () => { state.pendingAttachment = null; syncReplyAndAttachUI(); };
+
+        const spotBtn = document.getElementById("chat-vip-spot-btn");
+        if (spotBtn) {
+          spotBtn.onclick = () => {
+            state.vipSpotlightMode = !state.vipSpotlightMode;
+            spotBtn.classList.toggle("ring-1", state.vipSpotlightMode);
+            spotBtn.classList.toggle("ring-amber-400", state.vipSpotlightMode);
+            spotBtn.classList.toggle("bg-amber-500/20", state.vipSpotlightMode);
+            showToast(state.vipSpotlightMode ? "✦ VIP Spotlight enabled for next message" : "VIP Spotlight off");
+          };
+        }
+
+        const picker = document.getElementById("chat-emoji-picker");
+        document.getElementById("chat-emoji-btn").onclick = () => picker.classList.toggle("hidden");
+        document.getElementById("chat-emoji-close").onclick = () => picker.classList.add("hidden");
+        picker.querySelectorAll("[data-pick-emoji]").forEach((btn) => {
+          btn.onclick = () => {
+            const em = btn.dataset.pickEmoji;
+            const start = input.selectionStart || input.value.length;
+            const end = input.selectionEnd || input.value.length;
+            input.value = input.value.slice(0, start) + em + input.value.slice(end);
+            input.focus();
+            saveDraft(draftKey, input.value);
+            picker.classList.add("hidden");
+          };
+        });
+
+        document.getElementById("chat-file-input").onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          e.target.value = "";
+          const prog = document.getElementById("chat-upload-prog");
+          const bar = document.getElementById("chat-upload-bar");
+          prog.classList.remove("hidden");
+          bar.style.width = "10%";
+          try {
+            const res = await uploadMedia(file, (pct) => { bar.style.width = `${pct}%`; });
+            state.pendingAttachment = { url: res.url, mediaType: res.mediaType, name: file.name };
+            syncReplyAndAttachUI();
+            showToast("Attachment ready!", "success");
+          } catch (err) {
+            showToast(err.message, "error");
+          } finally {
+            setTimeout(() => prog.classList.add("hidden"), 400);
+          }
+        };
+      }
+
+      // Subscribe to messages
+      if (state.unsubs.messages) state.unsubs.messages();
+      state.messages = [];
+      state.unsubs.messages = onSnapshot(
+        query(getMessageCollectionRef(mode), orderBy("createdAt", "asc"), limit(150)),
+        (snap) => {
+          state.messages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderMessagesList(mode, true);
+        }
+      );
+      renderTypingBarOnly(mode);
+    }
+
+    function syncReplyAndAttachUI() {
+      const rb = document.getElementById("chat-reply-banner");
+      const rt = document.getElementById("chat-reply-text");
+      if (rb && rt) {
+        if (state.replyTo) {
+          rt.textContent = `${t("replying_to")} ${state.replyTo.authorName}: ${state.replyTo.preview}`;
+          rb.classList.remove("hidden");
+        } else {
+          rb.classList.add("hidden");
+        }
+      }
+
+      const ap = document.getElementById("chat-attach-preview");
+      const ai = document.getElementById("chat-attach-info");
+      if (ap && ai) {
+        if (state.pendingAttachment) {
+          const a = state.pendingAttachment;
+          ai.innerHTML = a.mediaType === "video"
+            ? `<span>🎬</span><span class="truncate t-1">${escapeHtml(a.name || "Video attachment")}</span>`
+            : `<img src="${escapeHtml(a.url)}" class="w-8 h-8 object-cover rounded" /><span class="truncate t-1">${escapeHtml(a.name || "Image attachment")}</span>`;
+          ap.classList.remove("hidden");
+        } else {
+          ap.classList.add("hidden");
+        }
+      }
+    }
+
+    function renderMessagesList(mode, scrollBottom = false) {
+      const container = document.getElementById("chat-messages-list");
+      const scroller = document.getElementById("chat-messages-scroll");
+      if (!container) return;
+
+      const srv = mode === "channel" ? state.servers.find((s) => s.id === state.activeServerId) : null;
+      const canModMsgs = mode === "channel" ? hasServerPerm(srv, state.user.uid, "manageMessages") : (state.isRoot || state.isAdmin);
+      const q = (state.searchQuery || "").trim().toLowerCase();
+      const myHandle = (state.profile?.username || "").toLowerCase();
+      const isCompact = (localStorage.getItem("omnihub_density") || "cozy") === "compact";
+      const quickReacts = isUserVip(state.profile) ? [...QUICK_REACTIONS.slice(0, 4), ...VIP_QUICK_REACTIONS.slice(0, 2)] : QUICK_REACTIONS;
+
+      const filtered = state.messages.filter((m) => {
+        if (isUserBlockedByMe(m.authorId)) return false;
+        if (!q) return true;
+        const author = state.usersMap[m.authorId];
+        return (m.text || "").toLowerCase().includes(q)
+          || (author?.displayName || "").toLowerCase().includes(q)
+          || (m.poll?.question || "").toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-10 text-center text-xs t-3">${q ? "No messages match your search." : escapeHtml(t("no_messages"))}</div>`;
+        return;
+      }
+
+      const contextLabel = mode === "dm"
+        ? `DM · ${getDmDisplayMeta(state.dms.find((d) => d.id === state.activeDmId)).title}`
+        : `${srv?.name || "Server"} #${state.channels.find((c) => c.id === state.activeChannelId)?.name || "chat"}`;
+
+      let html = "";
+      filtered.forEach((m, idx) => {
+        const prev = filtered[idx - 1];
+        const sameAuthor = prev && prev.authorId === m.authorId && !m.replyTo && (getTsMillis(m.createdAt) - getTsMillis(prev.createdAt) < 300000);
+        const author = state.usersMap[m.authorId] || { uid: m.authorId, displayName: m.authorName || "User" };
+        const topRole = srv ? getMemberHighestRole(srv, m.authorId) : null;
+        const npCls = getNameplateClass(author);
+        const nameStyle = (!npCls && topRole?.color) ? `style="color:${escapeHtml(topRole.color)};"` : "";
+        const isOwn = m.authorId === state.user.uid;
+        const canDelete = isOwn || canModMsgs || state.isAdmin;
+        const isEditing = state.editingMsgId === m.id;
+        const txtLower = (m.text || "").toLowerCase();
+        const isMentionHit = !isOwn && ((myHandle && txtLower.includes(`@${myHandle}`)) || txtLower.includes("@everyone") || txtLower.includes("@here"));
+        const ytId = m.text ? getYoutubeId(m.text) : "";
+        const isBookmarked = state.bookmarks.some((b) => b.id === m.id);
+
+        const rowClasses = [
+          "msg-row group",
+          sameAuthor ? "" : "msg-group-start",
+          m.vipSpotlight ? "msg-vip-spotlight" : "",
+          isMentionHit ? "msg-mention-hit" : ""
+        ].filter(Boolean).join(" ");
+
+        // Poll block
+        let pollHtml = "";
+        if (m.poll && Array.isArray(m.poll.options)) {
+          const totalVotes = m.poll.options.reduce((acc, o) => acc + (o.votes?.length || 0), 0);
+          pollHtml = `
+            <div class="mt-2 max-w-md bg-1 border b-hair rad-md p-3 space-y-2">
+              <div class="text-xs font-bold t-1 flex items-center gap-1.5"><span>📊</span><span>${escapeHtml(m.poll.question)}</span></div>
+              <div class="space-y-1.5">
+                ${m.poll.options.map((opt, oi) => {
+                  const votes = Array.isArray(opt.votes) ? opt.votes : [];
+                  const pct = totalVotes > 0 ? Math.round((votes.length / totalVotes) * 100) : 0;
+                  const voted = votes.includes(state.user.uid);
+                  return `
+                    <button type="button" data-vote-poll="${m.id}|${oi}" class="w-full relative overflow-hidden bg-2 border ${voted ? "border-[var(--accent)]" : "b-hair"} rad-sm px-2.5 py-1.5 text-left text-xs hover:bg-[var(--bg-hover)]">
+                      <div class="poll-bar absolute inset-y-0 left-0 pointer-events-none" style="width:${pct}%;background:${voted ? "var(--accent-subtle)" : "rgba(255,255,255,0.05)"};"></div>
+                      <div class="relative flex items-center justify-between gap-2">
+                        <span class="t-1 ${voted ? "font-semibold" : ""}">${voted ? "✓ " : ""}${escapeHtml(opt.text)}</span>
+                        <span class="text-[11px] t-3 shrink-0">${votes.length} (${pct}%)</span>
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="text-[10px] t-3">${totalVotes} total vote${totalVotes === 1 ? "" : "s"}</div>
+            </div>
+          `;
+        }
+
+        // Reactions block
+        const reactions = m.reactions && typeof m.reactions === "object" ? Object.entries(m.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length > 0) : [];
+        const reactionsHtml = reactions.length ? `
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            ${reactions.map(([em, uids]) => {
+              const mine = uids.includes(state.user.uid);
+              return `
+                <button type="button" data-react-msg="${m.id}" data-react-em="${escapeHtml(em)}" class="px-2 py-0.5 rad-sm text-xs border flex items-center gap-1 transition-colors ${mine ? "border-[var(--accent)] bg-[var(--accent-subtle)] t-1" : "b-hair bg-1 t-2 hover:bg-[var(--bg-hover)]"}">
+                  <span>${escapeHtml(em)}</span><span class="text-[11px] font-medium">${uids.length}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
+        // Attachment block
+        let attachHtml = "";
+        if (m.attachment && m.attachment.url) {
+          attachHtml = m.attachment.mediaType === "video"
+            ? `<div class="mt-2 max-w-md"><video src="${escapeHtml(m.attachment.url)}" controls preload="metadata" class="w-full max-h-80 rad-md bg-0 border b-hair"></video></div>`
+            : `<div class="mt-2"><img src="${escapeHtml(m.attachment.url)}" data-lightbox="${escapeHtml(m.attachment.url)}" alt="" class="max-w-xs sm:max-w-sm max-h-72 rad-md border b-hair cursor-zoom-in object-cover" /></div>`;
+        }
+
+        // YouTube inline embed
+        const ytHtml = ytId ? `
+          <div class="mt-2 max-w-md aspect-video rad-md overflow-hidden border b-hair bg-0">
+            <iframe src="https://www.youtube.com/embed/${escapeHtml(ytId)}" class="w-full h-full" frameborder="0" allowfullscreen loading="lazy"></iframe>
+          </div>
+        ` : "";
+
+        html += `
+          <div class="${rowClasses}" data-msg-id="${m.id}">
+            <!-- Hover Action Toolbar -->
+            <div class="msg-toolbar">
+              ${quickReacts.slice(0, 3).map((em) => `
+                <button type="button" data-react-msg="${m.id}" data-react-em="${em}" class="btn-ghost px-1.5 py-0.5 text-xs" title="React ${em}">${em}</button>
+              `).join("")}
+              <button type="button" data-reply-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="Reply">↩️</button>
+              <button type="button" data-bm-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="${isBookmarked ? "Remove Bookmark" : "Bookmark"}">${isBookmarked ? "★" : "🔖"}</button>
+              ${canModMsgs || mode === "dm" ? `<button type="button" data-pin-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="${m.pinned ? "Unpin" : "Pin"}">📌</button>` : ""}
+              ${isOwn && !m.poll ? `<button type="button" data-edit-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" title="Edit">✏️</button>` : ""}
+              ${canDelete ? `<button type="button" data-del-msg="${m.id}" class="btn-ghost px-1.5 py-0.5 text-xs" style="color:var(--danger);" title="Delete">🗑️</button>` : ""}
+            </div>
+
+            ${m.replyTo ? `
+              <div class="flex items-center gap-1.5 text-[11px] t-3 mb-1 ml-11 truncate">
+                <span>↱</span>
+                <span class="font-semibold t-2">${escapeHtml(m.replyTo.authorName || "User")}</span>
+                <span class="truncate">${escapeHtml(m.replyTo.preview || "")}</span>
+              </div>
+            ` : ""}
+
+            <div class="flex items-start gap-3">
+              ${sameAuthor ? `
+                <div class="w-9 shrink-0 text-[10px] t-3 text-right pt-0.5 msg-compact-time">${formatTime(m.createdAt).split(" ").pop()}</div>
+              ` : `
+                <button type="button" data-open-prof="${m.authorId}" class="shrink-0 mt-0.5 cursor-pointer">
+                  ${renderUserAvatarHtml(author, isCompact ? 30 : 36, 9, false, isOwn)}
+                </button>
+              `}
+
+              <div class="min-w-0 flex-1">
+                ${!sameAuthor ? `
+                  <div class="flex items-center flex-wrap gap-1.5 mb-0.5">
+                    <button type="button" data-open-prof="${m.authorId}" class="text-sm font-semibold hover:underline ${npCls || "t-1"}" ${nameStyle}>${escapeHtml(author.displayName || author.username || "User")}</button>
+                    ${renderUserFlairBadges(author)}
+                    ${m.pinned ? `<span class="text-[10px] px-1.5 rounded bg-3 t-3">📌 Pinned</span>` : ""}
+                    ${m.vipSpotlight ? `<span class="text-[10px] px-1.5 rounded font-semibold" style="background:rgba(251,191,36,0.16);color:#fbbf24;">✦ Spotlight</span>` : ""}
+                    <span class="text-[11px] t-3">${formatTime(m.createdAt)}</span>
+                  </div>
+                ` : ""}
+
+                ${isEditing ? `
+                  <div class="space-y-1.5 mt-1 max-w-xl">
+                    <textarea id="edit-msg-ta-${m.id}" rows="2" class="w-full input-field px-2.5 py-1.5 text-sm resize-none">${escapeHtml(m.text || "")}</textarea>
+                    <div class="flex gap-1.5">
+                      <button type="button" data-save-edit="${m.id}" class="btn-accent px-3 py-1 text-xs font-semibold">Save</button>
+                      <button type="button" data-cancel-edit="${m.id}" class="btn-ghost border b-hair px-3 py-1 text-xs">Cancel</button>
+                    </div>
+                  </div>
+                ` : `
+                  ${m.text ? `<div class="text-sm t-1 break-words leading-relaxed">${renderMarkdown(m.text)} ${m.editedAt ? `<span class="edited-badge ml-1">${escapeHtml(t("edited"))}</span>` : ""}</div>` : ""}
+                `}
+
+                ${attachHtml}
+                ${ytHtml}
+                ${pollHtml}
+                ${reactionsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      // Bind message actions
+      container.querySelectorAll("[data-open-prof]").forEach((el) => {
+        el.onclick = () => openProfileModal(el.dataset.openProf);
+      });
+      container.querySelectorAll("[data-lightbox]").forEach((img) => {
+        img.onclick = () => openLightbox(img.dataset.lightbox);
+      });
+      container.querySelectorAll("[data-react-msg]").forEach((btn) => {
+        btn.onclick = () => toggleMessageReaction(mode, btn.dataset.reactMsg, btn.dataset.reactEm);
+      });
+      container.querySelectorAll("[data-reply-msg]").forEach((btn) => {
+        btn.onclick = () => {
+          const msg = state.messages.find((x) => x.id === btn.dataset.replyMsg);
+          if (!msg) return;
+          const a = state.usersMap[msg.authorId] || { displayName: "User" };
+          state.replyTo = {
+            msgId: msg.id,
+            authorName: a.displayName || a.username || "User",
+            preview: (msg.text || (msg.poll ? `Poll: ${msg.poll.question}` : "[Attachment]")).slice(0, 90)
+          };
+          syncReplyAndAttachUI();
+          document.getElementById("chat-input")?.focus();
+        };
+      });
+      container.querySelectorAll("[data-bm-msg]").forEach((btn) => {
+        btn.onclick = () => {
+          const msg = state.messages.find((x) => x.id === btn.dataset.bmMsg);
+          if (msg) toggleBookmarkMessage(msg, contextLabel);
+        };
+      });
+      container.querySelectorAll("[data-pin-msg]").forEach((btn) => {
+        btn.onclick = async () => {
+          const msg = state.messages.find((x) => x.id === btn.dataset.pinMsg);
+          if (!msg) return;
+          await updateDoc(getMessageDocRef(mode, msg.id), { pinned: !msg.pinned });
+          showToast(msg.pinned ? "Unpinned message" : "Pinned message!", "success");
+        };
+      });
+      container.querySelectorAll("[data-edit-msg]").forEach((btn) => {
+        btn.onclick = () => {
+          state.editingMsgId = btn.dataset.editMsg;
+          renderMessagesList(mode);
+          document.getElementById(`edit-msg-ta-${state.editingMsgId}`)?.focus();
+        };
+      });
+      container.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
+        btn.onclick = () => { state.editingMsgId = null; renderMessagesList(mode); };
+      });
+      container.querySelectorAll("[data-save-edit]").forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.saveEdit;
+          const ta = document.getElementById(`edit-msg-ta-${id}`);
+          const nextText = (ta?.value || "").trim();
+          if (!nextText) return showToast("Message cannot be empty", "error");
+          await updateDoc(getMessageDocRef(mode, id), { text: nextText, editedAt: serverTimestamp() });
+          state.editingMsgId = null;
+          showToast("Message updated", "success");
+        };
+      });
+      container.querySelectorAll("[data-del-msg]").forEach((btn) => {
+        btn.onclick = () => openConfirmModal({
+          title: "Delete Message",
+          message: "Permanently delete this message?",
+          confirmLabel: "Delete",
+          onConfirm: async () => {
+            await deleteDoc(getMessageDocRef(mode, btn.dataset.delMsg));
+            showToast("Message deleted");
+          }
+        });
+      });
+      container.querySelectorAll("[data-vote-poll]").forEach((btn) => {
+        btn.onclick = () => voteInPoll(mode, ...btn.dataset.votePoll.split("|"));
+      });
+
+      if (scrollBottom && scroller) {
+        requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
+      }
+    }
+
+    // Cloned reactions map write (avoids Firestore dot-path breakage on complex emojis)
+    async function toggleMessageReaction(mode, msgId, emoji) {
+      const msg = state.messages.find((m) => m.id === msgId);
+      if (!msg || !state.user) return;
+      const nextReactions = {};
+      if (msg.reactions && typeof msg.reactions === "object") {
+        Object.entries(msg.reactions).forEach(([k, v]) => {
+          nextReactions[k] = Array.isArray(v) ? [...v] : [];
+        });
+      }
+      const cur = nextReactions[emoji] || [];
+      if (cur.includes(state.user.uid)) {
+        nextReactions[emoji] = cur.filter((id) => id !== state.user.uid);
+        if (nextReactions[emoji].length === 0) delete nextReactions[emoji];
+      } else {
+        nextReactions[emoji] = [...cur, state.user.uid];
+      }
+      try {
+        await updateDoc(getMessageDocRef(mode, msgId), { reactions: nextReactions });
+      } catch (err) {
+        showToast("Reaction failed: " + err.message, "error");
+      }
+    }
+
+    async function voteInPoll(mode, msgId, optIdxStr) {
+      const msg = state.messages.find((m) => m.id === msgId);
+      const idx = Number(optIdxStr);
+      if (!msg || !msg.poll || !Array.isArray(msg.poll.options) || !msg.poll.options[idx]) return;
+      const nextOpts = msg.poll.options.map((o, i) => {
+        const votes = Array.isArray(o.votes) ? o.votes.filter((u) => u !== state.user.uid) : [];
+        const wasVoted = Array.isArray(o.votes) && o.votes.includes(state.user.uid);
+        if (i === idx && !wasVoted) votes.push(state.user.uid);
+        return { text: o.text, votes };
+      });
+      try {
+        await updateDoc(getMessageDocRef(mode, msgId), { "poll.options": nextOpts });
+      } catch (err) {
+        showToast("Vote failed: " + err.message, "error");
+      }
+    }
+
+    function processSlashCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed.startsWith("/")) return { handled: false, text: trimmed };
+      const [cmdRaw, ...rest] = trimmed.split(/\s+/);
+      const cmd = cmdRaw.toLowerCase();
+      const arg = rest.join(" ");
+      if (cmd === "/shrug") return { handled: true, text: `${arg ? arg + " " : ""}¯\\_(ツ)_/¯` };
+      if (cmd === "/tableflip") return { handled: true, text: `${arg ? arg + " " : ""}(╯°□°)╯︵ ┻━┻` };
+      if (cmd === "/unflip") return { handled: true, text: `${arg ? arg + " " : ""}┬─┬ノ( º _ ºノ)` };
+      if (cmd === "/coinflip") return { handled: true, text: `🪙 Flipped a coin: **${Math.random() < 0.5 ? "Heads" : "Tails"}**!` };
+      if (cmd === "/roll") {
+        const max = Math.max(2, Math.min(10000, parseInt(arg, 10) || 100));
+        const val = Math.floor(Math.random() * max) + 1;
+        return { handled: true, text: `🎲 Rolled a **${val}** (1–${max})` };
+      }
+      if (cmd === "/me" && arg) return { handled: true, text: `*${state.profile?.displayName || "User"} ${arg}*` };
+      if (cmd === "/help") {
+        showToast(SLASH_COMMANDS_HELP, "info");
+        return { handled: true, cancel: true };
+      }
+      return { handled: false, text: trimmed };
+    }
+
+    async function sendChatMessage(mode) {
+      const input = document.getElementById("chat-input");
+      if (!input) return;
+      const rawText = input.value.trim();
+      if (!rawText && !state.pendingAttachment) return;
+
+      const parsed = processSlashCommand(rawText);
+      if (parsed.cancel) { input.value = ""; return; }
+      const text = parsed.text;
+
+      const maxLen = Number(state.platformSettings.maxMessageLength) || 2000;
+      if (text.length > maxLen) return showToast(`Message exceeds ${maxLen} characters.`, "error");
+
+      // Slowmode check (VIP & Admins bypass)
+      const bypassSlow = isUserVip(state.profile) || state.isAdmin || state.isRoot;
+      if (!bypassSlow) {
+        const globalSlow = Number(state.platformSettings.slowmodeSeconds) || 0;
+        const ch = mode === "channel" ? state.channels.find((c) => c.id === state.activeChannelId) : null;
+        const chSlow = Number(ch?.slowmodeSeconds) || 0;
+        const effectiveSlow = Math.max(globalSlow, chSlow);
+        if (effectiveSlow > 0) {
+          const key = mode === "dm" ? state.activeDmId : state.activeChannelId;
+          const last = state.channelLastSentAt[key] || 0;
+          const wait = Math.ceil((effectiveSlow * 1000 - (Date.now() - last)) / 1000);
+          if (wait > 0) return showToast(`Slowmode active — wait ${wait}s (VIPs bypass slowmode).`, "error");
+          state.channelLastSentAt[key] = Date.now();
+        }
+      }
+
+      const payload = {
+        authorId: state.user.uid,
+        authorName: state.profile?.displayName || state.profile?.username || "User",
+        text,
+        attachment: state.pendingAttachment ? { ...state.pendingAttachment } : null,
+        replyTo: state.replyTo ? { ...state.replyTo } : null,
+        vipSpotlight: Boolean(state.vipSpotlightMode && isUserVip(state.profile)),
+        reactions: {},
+        pinned: false,
+        createdAt: serverTimestamp()
+      };
+
+      const draftKey = getDraftKey(mode);
+      input.value = "";
+      input.style.height = "auto";
+      saveDraft(draftKey, "");
+      state.replyTo = null;
+      state.pendingAttachment = null;
+      state.vipSpotlightMode = false;
+      syncReplyAndAttachUI();
+      clearTypingIndicator(mode);
+
+      // Immediately clear VIP Spotlight button highlight
+      const spotBtn = document.getElementById("chat-vip-spot-btn");
+      if (spotBtn) {
+        spotBtn.classList.remove("ring-1", "ring-amber-400", "bg-amber-500/20");
+      }
+
+      try {
+        await addDoc(getMessageCollectionRef(mode), payload);
+        const preview = text || (payload.attachment ? `[${payload.attachment.mediaType}]` : "");
+        if (mode === "dm") {
+          await updateDoc(doc(db, "dms", state.activeDmId), {
+            lastMessageText: preview.slice(0, 120),
+            lastMessageAuthorId: state.user.uid,
+            lastMessageAt: serverTimestamp()
+          });
+        } else {
+          await updateDoc(doc(db, "servers", state.activeServerId, "channels", state.activeChannelId), {
+            lastMessageText: preview.slice(0, 120),
+            lastMessageAuthorId: state.user.uid,
+            lastMessageAt: serverTimestamp()
+          });
+        }
+        // Earn coins per message (5 base, 10 for VIP)
+        const earned = 5 * getCoinMultiplier(state.profile);
+        await updateDoc(doc(db, "users", state.user.uid), { coins: increment(earned) }).catch(() => {});
+        await trackUserAction("messagesSent");
+      } catch (err) {
+        showToast("Send failed: " + err.message, "error");
+      }
+    }
+
+    function openCreatePollModal(mode) {
+      openModal("Create Poll", `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs t-2 mb-1">Question</label>
+            <input id="poll-q" type="text" maxlength="140" placeholder="What should we play tonight?" class="w-full input-field px-3 py-2 text-xs" />
+          </div>
+          <div id="poll-opts" class="space-y-2">
+            <input type="text" placeholder="Option 1" class="poll-opt-in w-full input-field px-3 py-1.5 text-xs" />
+            <input type="text" placeholder="Option 2" class="poll-opt-in w-full input-field px-3 py-1.5 text-xs" />
+            <input type="text" placeholder="Option 3 (optional)" class="poll-opt-in w-full input-field px-3 py-1.5 text-xs" />
+            <input type="text" placeholder="Option 4 (optional)" class="poll-opt-in w-full input-field px-3 py-1.5 text-xs" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="poll-cancel" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+            <button id="poll-send" type="button" class="btn-accent px-4 py-1.5 text-xs font-semibold">Post Poll</button>
+          </div>
+        </div>
+      `, "max-w-sm");
+
+      document.getElementById("poll-cancel").onclick = closeModal;
+      document.getElementById("poll-send").onclick = async () => {
+        const question = document.getElementById("poll-q").value.trim();
+        const options = Array.from(document.querySelectorAll(".poll-opt-in"))
+          .map((el) => el.value.trim()).filter(Boolean)
+          .map((text) => ({ text, votes: [] }));
+        if (!question || options.length < 2) return showToast("Enter a question and at least 2 options.", "error");
+        try {
+          await addDoc(getMessageCollectionRef(mode), {
+            authorId: state.user.uid,
+            authorName: state.profile?.displayName || "User",
+            text: "",
+            poll: { question, options },
+            reactions: {},
+            pinned: false,
+            createdAt: serverTimestamp()
+          });
+          closeModal();
+          showToast("Poll posted!", "success");
+        } catch (err) { showToast("Poll failed: " + err.message, "error"); }
+      };
+    }
+
+    function openPinnedMessagesModal(mode) {
+      const pinned = state.messages.filter((m) => m.pinned);
+      openModal(t("pinned_messages"), `
+        <div class="space-y-2.5">
+          ${pinned.length ? pinned.map((m) => {
+            const a = state.usersMap[m.authorId] || { displayName: m.authorName || "User" };
+            return `
+              <div class="bg-2 border b-hair rad-md p-3 space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold t-1">${escapeHtml(a.displayName || "User")}</span>
+                  <span class="text-[10px] t-3">${formatTime(m.createdAt)}</span>
+                </div>
+                <div class="text-xs t-2 break-words">${renderMarkdown(m.text || (m.poll ? `Poll: ${m.poll.question}` : "[Attachment]"))}</div>
+              </div>
+            `;
+          }).join("") : `<div class="p-6 text-center text-xs t-3">No pinned messages in this conversation yet.</div>`}
+        </div>
+      `, "max-w-md");
+    }
+
+    /* -------------------------------------------------------------------------
+       12. FORUM CHANNELS (THREADED DISCUSSIONS)
+    ------------------------------------------------------------------------- */
+    function renderForumChannelView(ch) {
+      const srv = state.servers.find((s) => s.id === state.activeServerId);
+      if (!srv || !ch) return;
+
+      document.getElementById("main-header-icon").innerHTML = `<span>💬</span>`;
+      document.getElementById("main-header-title").textContent = ch.name;
+      document.getElementById("main-header-subtitle").textContent = ch.topic || "Forum Discussions";
+      document.getElementById("main-header-actions").innerHTML = `
+        <button id="forum-new-post-btn" type="button" class="btn-accent px-3 py-1 text-xs font-semibold">+ New Thread</button>
+      `;
+      document.getElementById("forum-new-post-btn").onclick = () => openCreateForumPostModal(srv.id, ch.id);
+
+      const view = document.getElementById("main-view");
+      view.innerHTML = `<div id="forum-stage" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>`;
+
+      if (state.unsubs.messages) state.unsubs.messages();
+      state.unsubs.messages = onSnapshot(
+        query(collection(db, "servers", srv.id, "channels", ch.id, "threads"), orderBy("createdAt", "desc"), limit(80)),
+        (snap) => {
+          const threads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (state.activeForumPostId) {
+            const activeThread = threads.find((x) => x.id === state.activeForumPostId);
+            if (activeThread) renderForumPostThread(srv, ch, activeThread);
+            else { state.activeForumPostId = null; renderForumList(srv, ch, threads); }
+          } else {
+            renderForumList(srv, ch, threads);
+          }
+        }
+      );
+    }
+
+    function renderForumList(srv, ch, threads) {
+      const stage = document.getElementById("forum-stage");
+      if (!stage) return;
+      const tags = ["All", "Discussion", "Question", "Showcase", "Guide", "Feedback"];
+      const q = (state.forumSearch || "").toLowerCase();
+
+      const filtered = threads
+        .filter((th) => {
+          if (state.forumTagFilter !== "All" && (th.tag || "Discussion") !== state.forumTagFilter) return false;
+          if (!q) return true;
+          return (th.title || "").toLowerCase().includes(q) || (th.body || "").toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          if (state.forumSort === "top") return (b.upvotes?.length || 0) - (a.upvotes?.length || 0);
+          return getTsMillis(b.createdAt) - getTsMillis(a.createdAt);
+        });
+
+      stage.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="forum-search-in" type="text" value="${escapeHtml(state.forumSearch)}" placeholder="Search threads..." class="flex-1 min-w-[180px] input-field px-3 py-1.5 text-xs" />
+            <select id="forum-sort-sel" class="input-field px-2.5 py-1.5 text-xs">
+              <option value="recent" ${state.forumSort === "recent" ? "selected" : ""}>Newest</option>
+              <option value="top" ${state.forumSort === "top" ? "selected" : ""}>Top Upvoted</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${tags.map((tag) => `
+              <button type="button" data-ftag="${tag}" class="px-2.5 py-1 rad-sm text-xs border ${state.forumTagFilter === tag ? "btn-accent border-transparent" : "bg-1 b-hair t-2"}">${tag}</button>
+            `).join("")}
+          </div>
+
+          <div class="space-y-2.5">
+            ${filtered.length ? filtered.map((th) => {
+              const author = state.usersMap[th.authorId] || { displayName: "User" };
+              const votes = Array.isArray(th.upvotes) ? th.upvotes.length : 0;
+              const replies = Array.isArray(th.replies) ? th.replies.length : 0;
+              return `
+                <div data-open-thread="${th.id}" class="forum-card p-4 cursor-pointer flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1 space-y-1.5">
+                    <div class="flex items-center flex-wrap gap-1.5">
+                      ${th.pinned ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-3 t-2">📌 Pinned</span>` : ""}
+                      ${th.locked ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-3 t-3">🔒 Locked</span>` : ""}
+                      <span class="text-[10px] px-2 py-0.5 rounded font-semibold" style="background:var(--accent-subtle);color:var(--accent);">${escapeHtml(th.tag || "Discussion")}</span>
+                      <h4 class="text-sm font-semibold t-1 truncate">${escapeHtml(th.title)}</h4>
+                    </div>
+                    <p class="text-xs t-2 line-clamp-2">${escapeHtml(th.body || "")}</p>
+                    <div class="text-[11px] t-3 flex items-center gap-3">
+                      <span>By ${escapeHtml(author.displayName || "User")}</span>
+                      <span>· ${formatTime(th.createdAt)}</span>
+                      <span>· 💬 ${replies}</span>
+                    </div>
+                  </div>
+                  <button type="button" data-upv-thread="${th.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold shrink-0 flex flex-col items-center">
+                    <span>▲</span><span>${votes}</span>
+                  </button>
+                </div>
+              `;
+            }).join("") : `
+              <div class="bg-1 border b-hair rad-lg p-10 text-center space-y-2">
+                <div class="text-2xl">💬</div>
+                <div class="text-sm font-semibold t-1">No forum threads yet</div>
+                <div class="text-xs t-3">Start a discussion using the + New Thread button above.</div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("forum-search-in").oninput = (e) => { state.forumSearch = e.target.value; renderForumList(srv, ch, threads); };
+      document.getElementById("forum-sort-sel").onchange = (e) => { state.forumSort = e.target.value; renderForumList(srv, ch, threads); };
+      stage.querySelectorAll("[data-ftag]").forEach((b) => {
+        b.onclick = () => { state.forumTagFilter = b.dataset.ftag; renderForumList(srv, ch, threads); };
+      });
+      stage.querySelectorAll("[data-open-thread]").forEach((card) => {
+        card.onclick = (e) => {
+          if (e.target.closest("[data-upv-thread]")) return;
+          state.activeForumPostId = card.dataset.openThread;
+          const tObj = threads.find((x) => x.id === state.activeForumPostId);
+          if (tObj) renderForumPostThread(srv, ch, tObj);
+        };
+      });
+      stage.querySelectorAll("[data-upv-thread]").forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.stopPropagation();
+          const tObj = threads.find((x) => x.id === btn.dataset.upvThread);
+          if (!tObj) return;
+          const voted = Array.isArray(tObj.upvotes) && tObj.upvotes.includes(state.user.uid);
+          await updateDoc(doc(db, "servers", srv.id, "channels", ch.id, "threads", tObj.id), {
+            upvotes: voted ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+          });
+        };
+      });
+    }
+
+    function renderForumPostThread(srv, ch, thread) {
+      const stage = document.getElementById("forum-stage");
+      if (!stage) return;
+      const author = state.usersMap[thread.authorId] || { displayName: "User" };
+      const canMod = hasServerPerm(srv, state.user.uid, "manageMessages") || thread.authorId === state.user.uid;
+      const replies = Array.isArray(thread.replies) ? thread.replies : [];
+      const voted = Array.isArray(thread.upvotes) && thread.upvotes.includes(state.user.uid);
+
+      stage.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <button id="ft-back" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs">← Back to Forum</button>
+            ${canMod ? `
+              <div class="flex gap-1.5">
+                <button id="ft-pin" type="button" class="owner-action-pill">${thread.pinned ? "Unpin" : "📌 Pin"}</button>
+                <button id="ft-lock" type="button" class="owner-action-pill">${thread.locked ? "Unlock" : "🔒 Lock"}</button>
+                <button id="ft-del" type="button" class="owner-action-pill danger">Delete</button>
+              </div>` : ""}
+          </div>
+
+          <div class="bg-1 border b-hair rad-lg p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <span class="text-[10px] px-2 py-0.5 rounded font-semibold" style="background:var(--accent-subtle);color:var(--accent);">${escapeHtml(thread.tag || "Discussion")}</span>
+                <h3 class="text-lg font-bold t-1">${escapeHtml(thread.title)}</h3>
+                <div class="flex items-center gap-2 text-xs t-3">
+                  ${renderUserAvatarHtml(author, 22, 6, false)}
+                  <span class="t-2 font-medium">${escapeHtml(author.displayName || "User")}</span>
+                  <span>· ${formatTime(thread.createdAt)}</span>
+                </div>
+              </div>
+              <button id="ft-upv" type="button" class="${voted ? "btn-accent" : "btn-ghost border b-hair"} px-3 py-1.5 text-xs font-semibold">▲ ${(thread.upvotes || []).length}</button>
+            </div>
+            <div class="text-sm t-1 leading-relaxed pt-2 border-t b-hair select-text">${renderMarkdown(thread.body || "")}</div>
+            ${thread.imageUrl ? `<img src="${escapeHtml(thread.imageUrl)}" data-lightbox="${escapeHtml(thread.imageUrl)}" class="max-h-80 rad-md border b-hair cursor-zoom-in" />` : ""}
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold t-2">Replies (${replies.length})</div>
+            ${replies.map((r) => {
+              const ra = state.usersMap[r.authorId] || { displayName: r.authorName || "User" };
+              return `
+                <div class="bg-1 border b-hair rad-md p-3.5 flex items-start gap-2.5">
+                  ${renderUserAvatarHtml(ra, 30, 8, false)}
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 text-xs">
+                      <span class="font-semibold t-1">${escapeHtml(ra.displayName || "User")}</span>
+                      <span class="text-[10px] t-3">${formatTime(r.createdAt)}</span>
+                    </div>
+                    <div class="text-xs t-2 mt-1 leading-relaxed select-text">${renderMarkdown(r.text || "")}</div>
+                  </div>
+                </div>
+              `;
+            }).join("") || `<div class="text-xs t-3 p-3">No replies yet. Be the first!</div>`}
+          </div>
+
+          ${!thread.locked ? `
+            <div class="bg-1 border b-hair rad-md p-3 flex gap-2">
+              <input id="ft-reply-in" type="text" placeholder="Write a reply..." class="flex-1 input-field px-3 py-2 text-xs" />
+              <button id="ft-reply-send" type="button" class="btn-accent px-4 py-2 text-xs font-semibold">Reply</button>
+            </div>
+          ` : `<div class="text-xs t-3 text-center p-2">🔒 This thread is locked.</div>`}
+        </div>
+      `;
+
+      const ref = doc(db, "servers", srv.id, "channels", ch.id, "threads", thread.id);
+      document.getElementById("ft-back").onclick = () => { state.activeForumPostId = null; renderForumChannelView(ch); };
+      document.getElementById("ft-upv").onclick = async () => {
+        await updateDoc(ref, { upvotes: voted ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) });
+      };
+      stage.querySelectorAll("[data-lightbox]").forEach((img) => { img.onclick = () => openLightbox(img.dataset.lightbox); });
+
+      if (canMod) {
+        document.getElementById("ft-pin").onclick = () => updateDoc(ref, { pinned: !thread.pinned });
+        document.getElementById("ft-lock").onclick = () => updateDoc(ref, { locked: !thread.locked });
+        document.getElementById("ft-del").onclick = () => openConfirmModal({
+          title: "Delete Thread",
+          message: `Permanently delete "${thread.title}"?`,
+          confirmLabel: "Delete",
+          onConfirm: async () => { await deleteDoc(ref); state.activeForumPostId = null; showToast("Thread deleted"); }
+        });
+      }
+
+      const sendReply = async () => {
+        const inp = document.getElementById("ft-reply-in");
+        const txt = (inp?.value || "").trim();
+        if (!txt) return;
+        inp.value = "";
+        await updateDoc(ref, {
+          replies: arrayUnion({
+            authorId: state.user.uid,
+            authorName: state.profile?.displayName || "User",
+            text: txt,
+            createdAt: Date.now()
+          })
+        });
+      };
+      const sendBtn = document.getElementById("ft-reply-send");
+      if (sendBtn) sendBtn.onclick = sendReply;
+      const repIn = document.getElementById("ft-reply-in");
+      if (repIn) repIn.onkeydown = (e) => { if (e.key === "Enter") sendReply(); };
+    }
+
+    function openCreateForumPostModal(serverId, channelId) {
+      let uploadedImg = "";
+      openModal("New Forum Thread", `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs t-2 mb-1">Thread Title</label>
+            <input id="nf-title" type="text" maxlength="100" placeholder="Enter a clear title..." class="w-full input-field px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs t-2 mb-1">Tag</label>
+            <select id="nf-tag" class="w-full input-field px-3 py-2 text-xs">
+              <option value="Discussion">Discussion</option>
+              <option value="Question">Question</option>
+              <option value="Showcase">Showcase</option>
+              <option value="Guide">Guide</option>
+              <option value="Feedback">Feedback</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs t-2 mb-1">Details (Markdown supported)</label>
+            <textarea id="nf-body" rows="4" placeholder="Write your post..." class="w-full input-field px-3 py-2 text-xs resize-none"></textarea>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">
+              Attach Image
+              <input id="nf-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <span id="nf-img-status" class="text-[11px] t-3 truncate"></span>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="nf-cancel" type="button" class="btn-ghost border b-hair px-3 py-1.5 text-xs">Cancel</button>
+            <button id="nf-post" type="button" class="btn-accent px-4 py-1.5 text-xs font-semibold">Publish Thread</button>
+          </div>
+        </div>
+      `, "max-w-md");
+
+      document.getElementById("nf-cancel").onclick = closeModal;
+      document.getElementById("nf-file").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        document.getElementById("nf-img-status").textContent = "Uploading...";
+        try {
+          const res = await uploadMedia(f);
+          uploadedImg = res.url;
+          document.getElementById("nf-img-status").textContent = "✓ Image attached";
+        } catch (err) {
+          document.getElementById("nf-img-status").textContent = "Upload failed";
+          showToast(err.message, "error");
+        }
+      };
+      document.getElementById("nf-post").onclick = async () => {
+        const title = document.getElementById("nf-title").value.trim();
+        const body = document.getElementById("nf-body").value.trim();
+        const tag = document.getElementById("nf-tag").value;
+        if (!title) return showToast("Enter a thread title", "error");
+        const ref = await addDoc(collection(db, "servers", serverId, "channels", channelId, "threads"), {
+          title, body, tag,
+          imageUrl: uploadedImg,
+          authorId: state.user.uid,
+          upvotes: [state.user.uid],
+          replies: [],
+          pinned: false,
+          locked: false,
+          createdAt: serverTimestamp()
+        });
+        closeModal();
+        state.activeForumPostId = ref.id;
+        showToast("Thread published!", "success");
+      };
+    }
+
+    /* -------------------------------------------------------------------------
+       13. CONTEXTUAL RIGHT PANEL (MEMBERS, DM PROFILE CARD WITH EFFECTS, FEED)
+    ------------------------------------------------------------------------- */
+    function renderRightPanel() {
+      const rp = document.getElementById("right-panel");
+      if (!rp) return;
+      syncRightPanelVisibility();
+      if (!state.rightPanelOpen) return;
+
+      // 1. Server Member List
+      if (state.scope === "server" && state.activeServerId) {
+        const srv = state.servers.find((s) => s.id === state.activeServerId);
+        if (!srv) { rp.innerHTML = ""; return; }
+        const members = (srv.members || []).map((uid) => state.usersMap[uid] || { uid, displayName: "User" });
+        const online = [];
+        const offline = [];
+        members.forEach((m) => {
+          const st = getEffectiveStatus(m, m.uid === state.user.uid);
+          if (st === "offline" || st === "invisible") offline.push(m);
+          else online.push(m);
+        });
+        const sortFn = (a, b) => (a.displayName || "").localeCompare(b.displayName || "");
+        online.sort(sortFn); offline.sort(sortFn);
+
+        const renderRow = (m) => {
+          const role = getMemberHighestRole(srv, m.uid);
+          const npCls = getNameplateClass(m);
+          const styleAttr = (!npCls && role?.color) ? `style="color:${escapeHtml(role.color)};"` : "";
+          const isMe = m.uid === state.user.uid;
+          return `
+            <button type="button" data-rp-prof="${m.uid}" class="w-full nav-item px-2 py-1.5 flex items-center gap-2 text-left">
+              ${renderUserAvatarHtml(m, 30, 9, true, isMe)}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="text-xs font-medium truncate ${npCls || "t-1"}" ${styleAttr}>${escapeHtml(m.displayName || m.username || "User")}</span>
+                  ${m.uid === srv.ownerId ? `<span class="text-[10px]" title="Server Owner">👑</span>` : ""}
+                  ${renderUserFlairBadges(m)}
+                </div>
+                <div class="text-[10px] t-3 truncate">${escapeHtml(m.customStatus || (m.activityType && m.activityText ? `${m.activityType} ${m.activityText}` : (role?.name || "")))}</div>
+              </div>
+            </button>
+          `;
+        };
+
+        rp.innerHTML = `
+          <div class="p-3 space-y-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 px-2 mb-1.5">${escapeHtml(t("online"))} — ${online.length}</div>
+              <div class="space-y-0.5">${online.map(renderRow).join("") || `<div class="px-2 text-[11px] t-3">None online</div>`}</div>
+            </div>
+            ${offline.length ? `
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider t-3 px-2 mb-1.5">Offline — ${offline.length}</div>
+                <div class="space-y-0.5 opacity-65">${offline.map(renderRow).join("")}</div>
+              </div>` : ""}
+          </div>
+        `;
+        rp.querySelectorAll("[data-rp-prof]").forEach((b) => { b.onclick = () => openProfileModal(b.dataset.rpProf); });
+        return;
+      }
+
+      // 2. DM Profile Card (with equipped banner effect & card theme!) or Group DM Members
+      if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+        const dm = state.dms.find((d) => d.id === state.activeDmId);
+        if (!dm) { rp.innerHTML = ""; return; }
+        const meta = getDmDisplayMeta(dm);
+
+        if (meta.isGroup) {
+          rp.innerHTML = `
+            <div class="p-3 space-y-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 px-1">Group Members — ${meta.members.length}</div>
+              <div class="space-y-1">
+                ${meta.members.map((m) => `
+                  <button type="button" data-rp-prof="${m.uid}" class="w-full nav-item px-2 py-1.5 flex items-center gap-2 text-left">
+                    ${renderUserAvatarHtml(m, 30, 9, true, m.uid === state.user.uid)}
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-medium truncate ${getNameplateClass(m) || "t-1"}">${escapeHtml(m.displayName || m.username || "User")}</div>
+                      <div class="text-[10px] t-3 truncate">@${escapeHtml(m.username || "")}</div>
+                    </div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `;
+          rp.querySelectorAll("[data-rp-prof]").forEach((b) => { b.onclick = () => openProfileModal(b.dataset.rpProf); });
+          return;
+        }
+
+        const u = meta.otherUser;
+        if (!u) { rp.innerHTML = ""; return; }
+        const effect = getEquippedCosmetic(u, "effect");
+        const cardTheme = getEquippedCosmetic(u, "card");
+        const cardStyle = cardTheme ? `background:${cardTheme.bg};border-color:${cardTheme.border};` : "";
+        const blocked = isUserBlockedByMe(u.uid);
+
+        rp.innerHTML = `
+          <div class="p-3">
+            <div class="bg-2 border b-hair rad-lg overflow-hidden" style="${cardStyle}">
+              <div class="h-20 relative" style="background:${escapeHtml(u.bannerColor || "#5865f2")};">
+                ${effect ? `<div class="absolute inset-0 ${effect.cssClass} pointer-events-none"></div>` : ""}
+              </div>
+              <div class="px-3 pb-3 -mt-8 relative">
+                <div class="inline-block rounded-full p-1 bg-2" style="${cardTheme ? `background:${cardTheme.bg};` : ""}">
+                  ${renderUserAvatarHtml(u, 54, 13, true, u.uid === state.user.uid)}
+                </div>
+                <div class="mt-2">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <span class="text-sm font-bold ${getNameplateClass(u) || "t-1"}">${escapeHtml(u.displayName || u.username || "User")}</span>
+                    ${renderUserFlairBadges(u)}
+                  </div>
+                  <div class="text-xs t-3">@${escapeHtml(u.username || "")}</div>
+                  ${u.customStatus ? `<div class="text-xs t-2 mt-1.5">${escapeHtml(u.customStatus)}</div>` : ""}
+                </div>
+                ${u.bio ? `<div class="mt-3 pt-2.5 border-t b-hair text-xs t-2 leading-relaxed">${escapeHtml(u.bio)}</div>` : ""}
+                <div class="mt-3 pt-2.5 border-t b-hair flex flex-col gap-1.5">
+                  <button id="rp-full-prof" type="button" class="w-full btn-accent py-1.5 text-xs font-semibold">View Full Profile</button>
+                  ${!isRootUser(u) && u.uid !== state.user.uid ? `
+                    <button id="rp-block-btn" type="button" class="w-full btn-ghost border b-hair py-1.5 text-xs" style="color:${blocked ? "var(--success)" : "var(--danger)"};">${blocked ? "Unblock User" : "Block User"}</button>
+                  ` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("rp-full-prof").onclick = () => openProfileModal(u.uid);
+        const blkBtn = document.getElementById("rp-block-btn");
+        if (blkBtn) blkBtn.onclick = async () => { await toggleBlockUser(u.uid); renderRightPanel(); };
+        return;
+      }
+
+      // 3. Social Feed Sidebar (Suggested Creators & Quick Stats)
+      if (state.scope === "home" && state.homeSub === "feed") {
+        const creators = Object.values(state.usersMap)
+          .filter((u) => u.uid !== state.user.uid && !u.isBanned && !isUserBlockedByMe(u.uid))
+          .slice(0, 8);
+        rp.innerHTML = `
+          <div class="p-3 space-y-4">
+            <div class="bg-2 border b-hair rad-md p-3 space-y-1.5">
+              <div class="text-xs font-bold t-1">Community Pulse</div>
+              <div class="text-[11px] t-3">📝 ${state.posts.length} Posts · 🎬 ${state.videos.length} Videos</div>
+              <div class="text-[11px] t-3">🪙 Balance: ${(Number(state.profile?.coins) || 0).toLocaleString()}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 px-1 mb-2">Creators to Follow</div>
+              <div class="space-y-1.5">
+                ${creators.map((c) => {
+                  const following = isFollowingUser(c.uid);
+                  return `
+                    <div class="flex items-center justify-between gap-2 px-1.5 py-1">
+                      <button type="button" data-rp-prof="${c.uid}" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+                        ${renderUserAvatarHtml(c, 28, 8, true)}
+                        <div class="min-w-0">
+                          <div class="text-xs font-medium t-1 truncate">${escapeHtml(c.displayName || c.username)}</div>
+                          <div class="text-[10px] t-3 truncate">@${escapeHtml(c.username || "")}</div>
+                        </div>
+                      </button>
+                      <button type="button" data-rp-follow="${c.uid}" class="${following ? "btn-ghost border b-hair" : "btn-accent"} px-2 py-1 text-[10px] font-semibold shrink-0">${following ? "Following" : "Follow"}</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        rp.querySelectorAll("[data-rp-prof]").forEach((b) => { b.onclick = () => openProfileModal(b.dataset.rpProf); });
+        rp.querySelectorAll("[data-rp-follow]").forEach((b) => {
+          b.onclick = async () => { await toggleFollowUser(b.dataset.rpFollow); renderRightPanel(); };
+        });
+        return;
+      }
+
+      rp.innerHTML = "";
+    }
+
+    /* ===== END OF PART 3 OF 5 — PASTE PART 4 DIRECTLY BELOW THIS LINE ===== */
