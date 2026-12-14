@@ -7018,3 +7018,1314 @@
     }
 
     /* ===== END OF PART 4 OF 5 — PASTE PART 5 DIRECTLY BELOW THIS LINE ===== */
+    /* -------------------------------------------------------------------------
+       16. COSMETICS SHOP & VIP MEMBERSHIP MODAL
+    ------------------------------------------------------------------------- */
+    const DEFAULT_SHOP_CATALOG = [
+      // Avatar Frames & Skins
+      { id: "av_aurora", type: "avatar", name: "Aurora Halo", icon: "🌌", price: 180, cssClass: "ring-2 ring-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.75)]", desc: "Luminous cyan-violet orbital ring." },
+      { id: "av_inferno", type: "avatar", name: "Solar Flare", icon: "🔥", price: 240, cssClass: "ring-2 ring-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.75)]", desc: "Blazing ember avatar border." },
+      { id: "av_crown", type: "avatar", name: "Royal Gold", icon: "👑", price: 320, vipOnly: true, cssClass: "ring-2 ring-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.85)]", desc: "VIP-exclusive gilded avatar aura." },
+      { id: "av_cyber", type: "avatar", name: "Cyber Phantom Mask", icon: "🤖", price: 420, hideAvatar: true, skinGlyph: "🤖", skinClass: "bg-gradient-to-br from-indigo-600 to-cyan-500 text-white", desc: "Replaces avatar with an animated cyber mask." },
+      // Nameplates
+      { id: "np_neon", type: "nameplate", name: "Neon Pulse", icon: "⚡", price: 200, cssClass: "text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.7)]", desc: "Electric cyan glow on your display name." },
+      { id: "np_gold", type: "nameplate", name: "Gilded Legend", icon: "✨", price: 350, cssClass: "text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.7)]", desc: "Radiant golden nameplate across chat & feed." },
+      { id: "np_rose", type: "nameplate", name: "Sakura Bloom", icon: "🌸", price: 220, cssClass: "text-pink-300 drop-shadow-[0_0_6px_rgba(244,114,182,0.7)]", desc: "Soft rose-pink luminous name style." },
+      // Profile Cards
+      { id: "card_obsidian", type: "card", name: "Obsidian Glass", icon: "🖤", price: 250, bg: "linear-gradient(160deg,#11131a,#1b1f2e)", border: "rgba(148,163,184,0.35)", desc: "Sleek deep-obsidian profile card theme." },
+      { id: "card_nebula", type: "card", name: "Nebula Dusk", icon: "🪐", price: 320, bg: "linear-gradient(160deg,#1c1230,#121c33)", border: "rgba(167,139,250,0.45)", desc: "Cosmic violet-indigo profile backdrop." },
+      { id: "card_emerald", type: "card", name: "Emerald Vault", icon: "💎", price: 300, bg: "linear-gradient(160deg,#0c221d,#111827)", border: "rgba(52,211,153,0.45)", desc: "Deep forest-emerald profile surface." },
+      // Banner Effects
+      { id: "eff_shimmer", type: "effect", name: "Starlight Shimmer", icon: "🌟", price: 260, cssClass: "animate-pulse", desc: "Subtle pulsing banner sheen on your profile." },
+      { id: "eff_vip_glow", type: "effect", name: "Crown Radiance", icon: "💫", price: 0, vipOnly: true, cssClass: "shadow-[inset_0_0_40px_rgba(251,191,36,0.45)]", desc: "Free golden banner glow for VIP members." }
+    ];
+
+    function getShopCatalog() {
+      if (typeof COSMETICS_CATALOG !== "undefined" && Array.isArray(COSMETICS_CATALOG)) return COSMETICS_CATALOG;
+      if (typeof SHOP_ITEMS !== "undefined" && Array.isArray(SHOP_ITEMS)) return SHOP_ITEMS;
+      if (typeof COSMETICS !== "undefined" && Array.isArray(COSMETICS)) return COSMETICS;
+      return DEFAULT_SHOP_CATALOG;
+    }
+
+    function openShopModal(tab = "avatar") {
+      const p = state.profile || {};
+      const coins = Number(p.coins) || 0;
+      const isVip = isUserVip(p);
+      const owned = new Set(Array.isArray(p.ownedCosmetics) ? p.ownedCosmetics : []);
+      const equipped = p.equippedCosmetics || {};
+      const catalog = getShopCatalog();
+      const daily = getNextDailyRewardInfo(p);
+
+      const tabs = [
+        { id: "avatar", label: "Frames & Skins" },
+        { id: "nameplate", label: "Nameplates" },
+        { id: "card", label: "Profile Cards" },
+        { id: "effect", label: "Effects" },
+        { id: "vip", label: "👑 OmniHub VIP" }
+      ];
+
+      let bodyHtml = "";
+      if (tab === "vip") {
+        const vipUntilStr = p.vipUntil ? new Date(getTsMillis(p.vipUntil)).toLocaleDateString() : "Lifetime";
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="p-5 rad-lg border border-amber-400/40 bg-gradient-to-br from-amber-500/15 via-purple-500/10 to-transparent space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <div class="text-base font-bold text-amber-300 flex items-center gap-2"><span>👑</span><span>OmniHub VIP Membership</span></div>
+                  <p class="text-xs t-2 mt-1">${isVip ? `Active VIP Status (${escapeHtml(vipUntilStr)}) — enjoy all perks!` : "Unlock 2× OmniCoins, Server Boosts, Golden Spotlight messages, custom VIP tags & slowmode bypass."}</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${isVip ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">${isVip ? "ACTIVE ✓" : "UPGRADE"}</span>
+              </div>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs t-2 pt-1">
+                <li>✓ 2× OmniCoins on messages, posts & daily check-ins</li>
+                <li>✓ Boost any community server with 🚀 badge</li>
+                <li>✓ ✨ Golden Spotlight messages & Gold Feed posts</li>
+                <li>✓ Bypass channel slowmode & custom VIP profile tag</li>
+              </ul>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 bg-2 border b-hair rad-md flex flex-col justify-between gap-3">
+                <div>
+                  <div class="text-sm font-bold t-1">30-Day VIP Pass</div>
+                  <div class="text-xs t-3 mt-0.5">Full VIP benefits for 30 days using OmniCoins.</div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-amber-400">🪙 500</span>
+                  <button id="vip-buy-30" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">Redeem 30d</button>
+                </div>
+              </div>
+              <div class="p-4 bg-2 border border-amber-400/40 rad-md flex flex-col justify-between gap-3">
+                <div>
+                  <div class="text-sm font-bold text-amber-300">Lifetime VIP Crown</div>
+                  <div class="text-xs t-3 mt-0.5">Permanent VIP status + exclusive Crown cosmetics.</div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-amber-400">🪙 1,500</span>
+                  <button id="vip-buy-life" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">Redeem Forever</button>
+                </div>
+              </div>
+            </div>
+
+            ${isVip ? `
+              <form id="vip-tag-form" class="p-3.5 bg-2 border b-hair rad-md flex items-center gap-2">
+                <label class="text-xs t-2 shrink-0">Custom VIP Tag:</label>
+                <input id="vip-tag-input" type="text" maxlength="14" value="${escapeHtml(p.vipTag || "VIP")}" placeholder="VIP" class="flex-1 input-field px-2.5 py-1 text-xs" />
+                <button type="submit" class="btn-accent px-3 py-1 text-xs font-semibold">Save Tag</button>
+              </form>
+            ` : ""}
+          </div>
+        `;
+      } else {
+        const items = catalog.filter((it) => it.type === tab);
+        const curEquippedId = equipped[tab] || "";
+        bodyHtml = `
+          <div class="space-y-3">
+            ${curEquippedId ? `
+              <div class="flex items-center justify-between px-3 py-2 bg-2 border b-hair rad-sm text-xs">
+                <span class="t-2">Equipped: <strong class="t-1">${escapeHtml(catalog.find((x) => x.id === curEquippedId)?.name || curEquippedId)}</strong></span>
+                <button id="shop-unequip-btn" type="button" class="btn-ghost px-2 py-0.5 text-[11px]" style="color:#f87171;">Unequip</button>
+              </div>
+            ` : ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${items.length === 0 ? `<div class="col-span-full text-xs t-3 text-center py-8">No items in this category yet.</div>` : items.map((it) => {
+                const isOwned = owned.has(it.id) || (it.vipOnly && isVip && Number(it.price) === 0);
+                const isEq = curEquippedId === it.id;
+                const lockedVip = Boolean(it.vipOnly && !isVip);
+                return `
+                  <div class="p-3.5 bg-2 border ${isEq ? "border-[var(--accent)]" : "b-hair"} rad-md flex flex-col justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                      <div class="w-10 h-10 rad-sm bg-1 border b-hair flex items-center justify-center text-lg shrink-0 ${it.type === "avatar" && it.cssClass ? it.cssClass : ""}">${escapeHtml(it.icon || "✨")}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-bold t-1 ${it.type === "nameplate" && it.cssClass ? it.cssClass : ""}">${escapeHtml(it.name)}</span>
+                          ${it.vipOnly ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">VIP</span>` : ""}
+                        </div>
+                        <p class="text-[11px] t-3 mt-0.5">${escapeHtml(it.desc || "")}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t b-hair">
+                      <span class="text-xs font-semibold ${isOwned ? "text-emerald-400" : "text-amber-400"}">${isOwned ? "Owned" : `🪙 ${Number(it.price) || 0}`}</span>
+                      <button type="button" data-shop-act="${it.id}" ${lockedVip ? "disabled" : ""} class="${isEq ? "btn-ghost border b-hair" : "btn-accent"} px-3 py-1 text-xs font-semibold ${lockedVip ? "opacity-50 cursor-not-allowed" : ""}">
+                        ${lockedVip ? "VIP Only" : isEq ? "Equipped ✓" : isOwned ? "Equip" : "Buy"}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-sm font-bold t-1">🛍️ OmniShop</h3>
+            <span class="px-2 py-0.5 rounded-full bg-2 border b-hair text-xs font-bold text-amber-400">🪙 ${coins.toLocaleString()}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="shop-daily-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold rad-sm border b-hair ${daily.canClaim ? "btn-accent border-transparent" : "btn-ghost"}">
+              ${daily.canClaim ? `🎁 Daily +${daily.amount}` : "✓ Daily Claimed"}
+            </button>
+            <button id="shop-close" type="button" class="btn-ghost p-1">✕</button>
+          </div>
+        </div>
+        <div class="px-5 pt-2.5 border-b b-hair flex gap-2 shrink-0 overflow-x-auto">
+          ${tabs.map((tb) => `
+            <button type="button" data-shop-tab="${tb.id}" class="pb-2 px-1 text-xs font-semibold border-b-2 whitespace-nowrap ${tab === tb.id ? "t-1" : "border-transparent t-3 hover:t-1"}" style="${tab === tb.id ? "border-color:var(--accent);" : ""}">${tb.label}</button>
+          `).join("")}
+        </div>
+        <div class="p-5 overflow-y-auto flex-1">${bodyHtml}</div>
+      `, "max-w-2xl");
+
+      document.getElementById("shop-close").onclick = closeModal;
+      document.getElementById("shop-daily-btn").onclick = async () => {
+        const ok = await claimDailyReward();
+        if (ok) openShopModal(tab);
+      };
+      document.querySelectorAll("[data-shop-tab]").forEach((btn) => {
+        btn.onclick = () => openShopModal(btn.dataset.shopTab);
+      });
+
+      const unqBtn = document.getElementById("shop-unequip-btn");
+      if (unqBtn) {
+        unqBtn.onclick = async () => {
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), { [`equippedCosmetics.${tab}`]: "" });
+            if (!state.profile.equippedCosmetics) state.profile.equippedCosmetics = {};
+            state.profile.equippedCosmetics[tab] = "";
+            renderUserBar();
+            openShopModal(tab);
+            showToast("Cosmetic unequipped");
+          } catch (err) { showToast(err.message, "error"); }
+        };
+      }
+
+      document.querySelectorAll("[data-shop-act]").forEach((btn) => {
+        btn.onclick = () => purchaseOrEquipCosmetic(btn.dataset.shopAct, tab);
+      });
+
+      const buy30 = document.getElementById("vip-buy-30");
+      if (buy30) buy30.onclick = () => activateVipPlan(500, 30);
+      const buyLife = document.getElementById("vip-buy-life");
+      if (buyLife) buyLife.onclick = () => activateVipPlan(1500, 0);
+
+      const tagForm = document.getElementById("vip-tag-form");
+      if (tagForm) {
+        tagForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const tag = document.getElementById("vip-tag-input").value.trim() || "VIP";
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), { vipTag: tag });
+            state.profile.vipTag = tag;
+            renderUserBar();
+            showToast(`VIP tag updated to "${tag}"`, "success");
+          } catch (err) { showToast(err.message, "error"); }
+        };
+      }
+    }
+
+    async function purchaseOrEquipCosmetic(itemId, returnTab) {
+      const catalog = getShopCatalog();
+      const item = catalog.find((x) => x.id === itemId);
+      if (!item || !state.user || !state.profile) return;
+
+      const isVip = isUserVip(state.profile);
+      if (item.vipOnly && !isVip) return showToast("This cosmetic requires OmniHub VIP.", "error");
+
+      const owned = Array.isArray(state.profile.ownedCosmetics) ? state.profile.ownedCosmetics : [];
+      const alreadyOwned = owned.includes(item.id) || (item.vipOnly && isVip && Number(item.price) === 0);
+
+      if (alreadyOwned) {
+        const curEq = state.profile.equippedCosmetics?.[item.type];
+        const nextVal = curEq === item.id ? "" : item.id;
+        try {
+          await updateDoc(doc(db, "users", state.user.uid), { [`equippedCosmetics.${item.type}`]: nextVal });
+          if (!state.profile.equippedCosmetics) state.profile.equippedCosmetics = {};
+          state.profile.equippedCosmetics[item.type] = nextVal;
+          renderUserBar();
+          openShopModal(returnTab);
+          showToast(nextVal ? `Equipped ${item.name}!` : `Unequipped ${item.name}`, "success");
+        } catch (err) { showToast(err.message, "error"); }
+        return;
+      }
+
+      const cost = Number(item.price) || 0;
+      const balance = Number(state.profile.coins) || 0;
+      if (balance < cost) {
+        return showToast(`Need 🪙 ${(cost - balance).toLocaleString()} more OmniCoins.`, "error");
+      }
+
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          coins: increment(-cost),
+          ownedCosmetics: arrayUnion(item.id),
+          [`equippedCosmetics.${item.type}`]: item.id
+        });
+        state.profile.coins = balance - cost;
+        state.profile.ownedCosmetics = [...owned, item.id];
+        if (!state.profile.equippedCosmetics) state.profile.equippedCosmetics = {};
+        state.profile.equippedCosmetics[item.type] = item.id;
+        renderUserBar();
+        openShopModal(returnTab);
+        showToast(`Purchased & equipped ${item.name}! 🎉`, "success");
+      } catch (err) {
+        showToast("Purchase failed: " + err.message, "error");
+      }
+    }
+
+    async function activateVipPlan(cost, days) {
+      if (!state.user || !state.profile) return;
+      const balance = Number(state.profile.coins) || 0;
+      if (balance < cost) {
+        return showToast(`You need 🪙 ${(cost - balance).toLocaleString()} more OmniCoins for this VIP plan.`, "error");
+      }
+      const updates = {
+        coins: increment(-cost),
+        isVip: true,
+        vipTag: state.profile.vipTag || "VIP"
+      };
+      if (days > 0) {
+        const base = Math.max(Date.now(), getTsMillis(state.profile.vipUntil));
+        updates.vipUntil = base + days * 86400000;
+      } else {
+        updates.vipUntil = null;
+      }
+      try {
+        await updateDoc(doc(db, "users", state.user.uid), updates);
+        state.profile.coins = balance - cost;
+        state.profile.isVip = true;
+        state.profile.vipUntil = updates.vipUntil;
+        renderUserBar();
+        openShopModal("vip");
+        showToast(days > 0 ? `👑 OmniHub VIP activated for ${days} days!` : "👑 Lifetime OmniHub VIP unlocked!", "success");
+      } catch (err) {
+        showToast("VIP activation failed: " + err.message, "error");
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       17. USER SETTINGS MODAL (PROFILE, APPEARANCE, PRIVACY, ACCOUNT)
+    ------------------------------------------------------------------------- */
+    function openSettingsModal(tab = "profile") {
+      const p = state.profile || {};
+      const tabs = [
+        { id: "profile", label: "My Profile" },
+        { id: "appearance", label: "Appearance" },
+        { id: "privacy", label: "Privacy & Alerts" },
+        { id: "account", label: "Account" }
+      ];
+
+      const curTheme = localStorage.getItem("omnihub_theme") || document.documentElement.dataset.theme || "dark";
+      const curLang = localStorage.getItem("omnihub_lang") || state.lang || "en";
+      const curAccent = localStorage.getItem("omnihub_accent") || "#5865f2";
+      const blockedList = Array.isArray(p.blockedUsers) ? p.blockedUsers : [];
+
+      let bodyHtml = "";
+      if (tab === "profile") {
+        bodyHtml = `
+          <form id="set-prof-form" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs t-2 mb-1">Display Name</label>
+                <input id="sp-dname" type="text" required maxlength="36" value="${escapeHtml(p.displayName || "")}" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs t-2 mb-1">Username</label>
+                <input id="sp-uname" type="text" required maxlength="24" value="${escapeHtml(p.username || "")}" class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs t-2 mb-1">Pronouns</label>
+                <input id="sp-pronouns" type="text" maxlength="24" value="${escapeHtml(p.pronouns || "")}" placeholder="they/them, he/him..." class="w-full input-field px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs t-2 mb-1">Banner Accent Color</label>
+                <input id="sp-bcolor" type="color" value="${escapeHtml(p.bannerColor || "#5865f2")}" class="w-full h-9 input-field px-1 py-1 cursor-pointer" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs t-2 mb-1">Bio / About Me</label>
+              <textarea id="sp-bio" rows="3" maxlength="260" placeholder="Tell the community about yourself..." class="w-full input-field px-3 py-2 text-xs resize-none">${escapeHtml(p.bio || "")}</textarea>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">
+                Upload Avatar
+                <input id="sp-av-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="btn-ghost border b-hair px-3 py-1.5 text-xs cursor-pointer">
+                Upload Banner
+                <input id="sp-bn-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <span id="sp-up-stat" class="text-[11px] t-3"></span>
+            </div>
+            <div class="flex justify-end pt-3 border-t b-hair">
+              <button type="submit" class="btn-accent px-5 py-2 text-xs font-semibold">Save Profile</button>
+            </div>
+          </form>
+        `;
+      } else if (tab === "appearance") {
+        const themes = [
+          { id: "dark", label: "Dark (Default)" },
+          { id: "midnight", label: "Midnight OLED" },
+          { id: "light", label: "Light" },
+          { id: "nord", label: "Nord Slate" },
+          { id: "rose", label: "Crimson Dusk" }
+        ];
+        const accents = ["#5865f2", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#ef4444"];
+        bodyHtml = `
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold t-2 mb-2">Theme</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${themes.map((th) => `
+                  <button type="button" data-pick-theme="${th.id}" class="px-3 py-2 text-xs rad-sm border ${curTheme === th.id ? "btn-accent border-transparent font-semibold" : "bg-2 b-hair t-2 hover:t-1"}">${th.label}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold t-2 mb-2">Accent Color</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${accents.map((hex) => `
+                  <button type="button" data-pick-accent="${hex}" class="w-7 h-7 rounded-full border-2 ${curAccent === hex ? "border-white scale-110" : "border-transparent"}" style="background:${hex};" title="${hex}"></button>
+                `).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold t-2 mb-1.5">Language</label>
+              <select id="set-lang-sel" class="w-full sm:w-56 input-field px-3 py-2 text-xs">
+                ${[
+                  { id: "en", label: "English" },
+                  { id: "es", label: "Español" },
+                  { id: "fr", label: "Français" },
+                  { id: "de", label: "Deutsch" },
+                  { id: "ja", label: "日本語" },
+                  { id: "zh", label: "中文" }
+                ].map((l) => `<option value="${l.id}" ${curLang === l.id ? "selected" : ""}>${l.label}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+      } else if (tab === "privacy") {
+        const dmPolicy = p.dmPrivacy || "everyone";
+        const notifPerm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="p-3.5 bg-2 border b-hair rad-md space-y-2">
+              <label class="block text-xs font-semibold t-1">Who can send you Direct Messages?</label>
+              <select id="set-dm-privacy" class="w-full input-field px-3 py-2 text-xs">
+                <option value="everyone" ${dmPolicy === "everyone" ? "selected" : ""}>Everyone on OmniHub</option>
+                <option value="friends" ${dmPolicy === "friends" ? "selected" : ""}>Friends Only</option>
+              </select>
+            </div>
+
+            <div class="p-3.5 bg-2 border b-hair rad-md flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold t-1">Desktop Notifications</div>
+                <div class="text-[11px] t-3">Current permission: ${escapeHtml(notifPerm)}</div>
+              </div>
+              <button id="set-req-notif" type="button" class="btn-accent px-3 py-1.5 text-xs font-semibold">Enable Alerts</button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold t-2">Blocked Users (${blockedList.length})</div>
+              ${blockedList.length === 0 ? `<div class="text-xs t-3 p-3 bg-2 border b-hair rad-sm">You haven't blocked anyone.</div>` : blockedList.map((buid) => {
+                const bu = state.usersMap[buid] || { uid: buid, displayName: buid.slice(0, 8) };
+                return `
+                  <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                    <span class="text-xs t-1">${escapeHtml(bu.displayName || bu.username || "User")}</span>
+                    <button type="button" data-unblock-uid="${buid}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Unblock</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="p-4 bg-2 border b-hair rad-md space-y-1.5 text-xs">
+              <div><span class="t-3">Signed in as:</span> <strong class="t-1">${escapeHtml(state.user?.email || "—")}</strong></div>
+              <div><span class="t-3">User ID:</span> <code class="t-2">${escapeHtml(state.user?.uid || "")}</code></div>
+              <div><span class="t-3">Role:</span> <strong class="t-1">${state.isRoot ? "Root Owner" : state.isAdmin ? "Administrator" : isUserVip(p) ? "VIP Member" : "Member"}</strong></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="set-open-bm" type="button" class="btn-ghost border b-hair px-3 py-2 text-xs font-medium">🔖 View Saved Bookmarks</button>
+              ${typeof sendPasswordResetEmail === "function" ? `<button id="set-reset-pw" type="button" class="btn-ghost border b-hair px-3 py-2 text-xs font-medium">🔑 Send Password Reset Email</button>` : ""}
+              <button id="set-signout" type="button" class="btn-danger px-4 py-2 text-xs font-semibold ml-auto">Log Out</button>
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between shrink-0">
+          <h3 class="text-sm font-bold t-1">⚙️ User Settings</h3>
+          <button id="set-close" type="button" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="px-5 pt-2.5 border-b b-hair flex gap-2 shrink-0 overflow-x-auto">
+          ${tabs.map((tb) => `
+            <button type="button" data-set-tab="${tb.id}" class="pb-2 px-1 text-xs font-semibold border-b-2 whitespace-nowrap ${tab === tb.id ? "t-1" : "border-transparent t-3 hover:t-1"}" style="${tab === tb.id ? "border-color:var(--accent);" : ""}">${tb.label}</button>
+          `).join("")}
+        </div>
+        <div class="p-5 overflow-y-auto flex-1">${bodyHtml}</div>
+      `, "max-w-lg");
+
+      document.getElementById("set-close").onclick = closeModal;
+      document.querySelectorAll("[data-set-tab]").forEach((btn) => {
+        btn.onclick = () => openSettingsModal(btn.dataset.setTab);
+      });
+
+      if (tab === "profile") {
+        let newAvatar = p.avatarUrl || "";
+        let newBanner = p.bannerUrl || "";
+        const statEl = document.getElementById("sp-up-stat");
+
+        document.getElementById("sp-av-file").onchange = async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          statEl.textContent = "Uploading avatar...";
+          try {
+            const res = await uploadMedia(f);
+            newAvatar = res.url;
+            statEl.textContent = "✓ Avatar ready — click Save Profile";
+          } catch (err) { statEl.textContent = "Upload failed"; showToast(err.message, "error"); }
+        };
+        document.getElementById("sp-bn-file").onchange = async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          statEl.textContent = "Uploading banner...";
+          try {
+            const res = await uploadMedia(f);
+            newBanner = res.url;
+            statEl.textContent = "✓ Banner ready — click Save Profile";
+          } catch (err) { statEl.textContent = "Upload failed"; showToast(err.message, "error"); }
+        };
+        document.getElementById("set-prof-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const uname = document.getElementById("sp-uname").value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+          const updates = {
+            displayName: document.getElementById("sp-dname").value.trim() || p.displayName || "User",
+            username: uname || p.username || "user",
+            pronouns: document.getElementById("sp-pronouns").value.trim(),
+            bannerColor: document.getElementById("sp-bcolor").value,
+            bio: document.getElementById("sp-bio").value.trim(),
+            avatarUrl: newAvatar,
+            bannerUrl: newBanner
+          };
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), updates);
+            Object.assign(state.profile, updates);
+            renderUserBar();
+            closeModal();
+            showToast("Profile saved!", "success");
+          } catch (err) { showToast("Save failed: " + err.message, "error"); }
+        };
+      } else if (tab === "appearance") {
+        document.querySelectorAll("[data-pick-theme]").forEach((btn) => {
+          btn.onclick = () => {
+            const th = btn.dataset.pickTheme;
+            document.documentElement.dataset.theme = th;
+            localStorage.setItem("omnihub_theme", th);
+            if (typeof applyTheme === "function") applyTheme(th);
+            openSettingsModal("appearance");
+            showToast(`Theme set to ${th}`, "success");
+          };
+        });
+        document.querySelectorAll("[data-pick-accent]").forEach((btn) => {
+          btn.onclick = () => {
+            const hex = btn.dataset.pickAccent;
+            document.documentElement.style.setProperty("--accent", hex);
+            localStorage.setItem("omnihub_accent", hex);
+            openSettingsModal("appearance");
+          };
+        });
+        document.getElementById("set-lang-sel").onchange = (e) => {
+          const lang = e.target.value;
+          state.lang = lang;
+          localStorage.setItem("omnihub_lang", lang);
+          renderSidebar();
+          renderMainView();
+          showToast("Language updated", "success");
+        };
+      } else if (tab === "privacy") {
+        document.getElementById("set-dm-privacy").onchange = async (e) => {
+          const val = e.target.value;
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), { dmPrivacy: val });
+            state.profile.dmPrivacy = val;
+            showToast("DM privacy updated", "success");
+          } catch (err) { showToast(err.message, "error"); }
+        };
+        document.getElementById("set-req-notif").onclick = async () => {
+          if (typeof Notification === "undefined") return showToast("Browser notifications not supported.", "error");
+          const perm = await Notification.requestPermission();
+          openSettingsModal("privacy");
+          showToast(perm === "granted" ? "Desktop notifications enabled!" : `Permission: ${perm}`, perm === "granted" ? "success" : "info");
+        };
+        document.querySelectorAll("[data-unblock-uid]").forEach((btn) => {
+          btn.onclick = async () => {
+            await toggleBlockUser(btn.dataset.unblockUid);
+            openSettingsModal("privacy");
+          };
+        });
+      } else {
+        document.getElementById("set-open-bm").onclick = () => openBookmarksModal();
+        const rpw = document.getElementById("set-reset-pw");
+        if (rpw) {
+          rpw.onclick = async () => {
+            try {
+              await sendPasswordResetEmail(auth, state.user.email);
+              showToast("Password reset email sent!", "success");
+            } catch (err) { showToast(err.message, "error"); }
+          };
+        }
+        document.getElementById("set-signout").onclick = async () => {
+          closeModal();
+          if (state.activeVoice) await leaveVoiceChannel(true);
+          if (state.user) {
+            await updateDoc(doc(db, "users", state.user.uid), { isOnline: false, lastSeen: serverTimestamp() }).catch(() => {});
+          }
+          await signOut(auth);
+        };
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       18. ADMIN & ROOT COMMAND CONSOLE
+    ------------------------------------------------------------------------- */
+    function openAdminModal(tab = "overview") {
+      if (!state.isAdmin && !state.isRoot) return showToast("Admin privileges required.", "error");
+      const allUsers = Object.values(state.usersMap);
+      const onlineCount = allUsers.filter((u) => getEffectiveStatus(u) !== "offline").length;
+      const allServers = state.allServersAdmin.length ? state.allServersAdmin : state.servers;
+      const ps = state.platformSettings || {};
+
+      const tabs = [
+        { id: "overview", label: "Platform" },
+        { id: "users", label: `Users (${allUsers.length})` },
+        { id: "servers", label: `Servers (${allServers.length})` },
+        { id: "content", label: "Moderation" }
+      ];
+
+      let bodyHtml = "";
+      if (tab === "overview") {
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 bg-2 border b-hair rad-md text-center">
+                <div class="text-lg font-bold t-1">${allUsers.length}</div>
+                <div class="text-[10px] t-3">Total Users</div>
+              </div>
+              <div class="p-3 bg-2 border b-hair rad-md text-center">
+                <div class="text-lg font-bold text-emerald-400">${onlineCount}</div>
+                <div class="text-[10px] t-3">Online Now</div>
+              </div>
+              <div class="p-3 bg-2 border b-hair rad-md text-center">
+                <div class="text-lg font-bold t-1">${allServers.length}</div>
+                <div class="text-[10px] t-3">Servers</div>
+              </div>
+              <div class="p-3 bg-2 border b-hair rad-md text-center">
+                <div class="text-lg font-bold t-1">${(state.feedPosts || []).length + (state.videos || []).length}</div>
+                <div class="text-[10px] t-3">Posts & Videos</div>
+              </div>
+            </div>
+
+            <form id="adm-settings-form" class="p-4 bg-2 border b-hair rad-md space-y-3">
+              <div class="text-xs font-bold t-1">Global Platform Controls</div>
+              <div>
+                <label class="block text-[11px] t-2 mb-1">Global Announcement Banner (leave blank to hide)</label>
+                <input id="adm-banner" type="text" maxlength="160" value="${escapeHtml(ps.announcementBanner || "")}" placeholder="e.g. Welcome to OmniHub v2! Double coins weekend active." class="w-full input-field px-3 py-1.5 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] t-2 mb-1">Max Message Length</label>
+                  <input id="adm-maxlen" type="number" min="100" max="8000" value="${Number(ps.maxMessageLength) || 2000}" class="w-full input-field px-3 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] t-2 mb-1">Global Slowmode (sec)</label>
+                  <input id="adm-slow" type="number" min="0" max="300" value="${Number(ps.slowmodeSeconds) || 0}" class="w-full input-field px-3 py-1.5 text-xs" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-4 text-xs t-2 pt-1">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="adm-pubsrv" type="checkbox" ${ps.allowPublicServers !== false ? "checked" : ""} />
+                  <span>Allow Public Servers</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer text-amber-300">
+                  <input id="adm-maint" type="checkbox" ${ps.maintenanceMode ? "checked" : ""} />
+                  <span>Maintenance Mode (Non-Admins Locked)</span>
+                </label>
+              </div>
+              <div class="flex justify-end pt-2 border-t b-hair">
+                <button type="submit" class="btn-accent px-4 py-1.5 text-xs font-semibold">Save Platform Settings</button>
+              </div>
+            </form>
+          </div>
+        `;
+      } else if (tab === "users") {
+        bodyHtml = `
+          <div class="space-y-3">
+            <input id="adm-user-q" type="text" placeholder="Filter users by name, @username or email..." class="w-full input-field px-3 py-1.5 text-xs" />
+            <div id="adm-user-list" class="space-y-2"></div>
+          </div>
+        `;
+      } else if (tab === "servers") {
+        bodyHtml = `
+          <div class="space-y-2">
+            ${allServers.length === 0 ? `<div class="text-xs t-3 py-6 text-center">No servers found.</div>` : allServers.map((s) => `
+              <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold t-1 truncate">${escapeHtml(s.name || "Server")} ${s.isPublic ? `<span class="text-[10px] text-emerald-400">· Public</span>` : ""}</div>
+                  <div class="text-[10px] t-3">Members: ${(s.members || []).length} · Invite: ${escapeHtml(s.inviteCode || "—")}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-adm-srv-set="${s.id}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Manage</button>
+                  <button type="button" data-adm-srv-del="${s.id}" class="btn-danger px-2.5 py-1 text-[11px]">Delete</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        const recentPosts = (state.feedPosts || []).slice(0, 15);
+        const recentVids = (state.videos || []).slice(0, 10);
+        bodyHtml = `
+          <div class="space-y-4">
+            <div>
+              <div class="text-xs font-semibold t-2 mb-2">Recent Feed Posts (${recentPosts.length})</div>
+              <div class="space-y-1.5">
+                ${recentPosts.map((p) => {
+                  const a = state.usersMap[p.authorId] || { displayName: "User" };
+                  return `
+                    <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <span class="font-semibold t-1">${escapeHtml(a.displayName || "User")}:</span>
+                        <span class="t-2 truncate">${escapeHtml((p.text || "[Media]").slice(0, 90))}</span>
+                      </div>
+                      <button type="button" data-adm-del-post="${p.id}" class="btn-ghost px-2 py-0.5 text-[11px] shrink-0" style="color:#f87171;">Remove</button>
+                    </div>
+                  `;
+                }).join("") || `<div class="text-xs t-3">No posts.</div>`}
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold t-2 mb-2">Recent OmniWatch Videos (${recentVids.length})</div>
+              <div class="space-y-1.5">
+                ${recentVids.map((v) => `
+                  <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2 text-xs">
+                    <span class="t-1 truncate">${escapeHtml(v.title || "Video")}</span>
+                    <button type="button" data-adm-del-vid="${v.id}" class="btn-ghost px-2 py-0.5 text-[11px] shrink-0" style="color:#f87171;">Remove</button>
+                  </div>
+                `).join("") || `<div class="text-xs t-3">No videos.</div>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="px-5 py-3.5 border-b b-hair flex items-center justify-between shrink-0">
+          <h3 class="text-sm font-bold t-1">🛡️ ${state.isRoot ? "Root Owner Console" : "Admin Panel"}</h3>
+          <button id="adm-close" type="button" class="btn-ghost p-1">✕</button>
+        </div>
+        <div class="px-5 pt-2.5 border-b b-hair flex gap-2 shrink-0 overflow-x-auto">
+          ${tabs.map((tb) => `
+            <button type="button" data-adm-tab="${tb.id}" class="pb-2 px-1 text-xs font-semibold border-b-2 whitespace-nowrap ${tab === tb.id ? "t-1" : "border-transparent t-3 hover:t-1"}" style="${tab === tb.id ? "border-color:var(--accent);" : ""}">${tb.label}</button>
+          `).join("")}
+        </div>
+        <div class="p-5 overflow-y-auto flex-1">${bodyHtml}</div>
+      `, "max-w-2xl");
+
+      document.getElementById("adm-close").onclick = closeModal;
+      document.querySelectorAll("[data-adm-tab]").forEach((btn) => {
+        btn.onclick = () => openAdminModal(btn.dataset.admTab);
+      });
+
+      if (tab === "overview") {
+        document.getElementById("adm-settings-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const payload = {
+            announcementBanner: document.getElementById("adm-banner").value.trim(),
+            maxMessageLength: Math.max(100, Number(document.getElementById("adm-maxlen").value) || 2000),
+            slowmodeSeconds: Math.max(0, Number(document.getElementById("adm-slow").value) || 0),
+            allowPublicServers: Boolean(document.getElementById("adm-pubsrv").checked),
+            maintenanceMode: Boolean(document.getElementById("adm-maint").checked),
+            updatedAt: serverTimestamp()
+          };
+          try {
+            await setDoc(doc(db, "settings", "platform"), payload, { merge: true });
+            showToast("Platform settings updated!", "success");
+          } catch (err) { showToast("Save failed: " + err.message, "error"); }
+        };
+      } else if (tab === "users") {
+        const renderAdminUsers = (q = "") => {
+          const lq = q.trim().toLowerCase();
+          const list = allUsers.filter((u) =>
+            !lq ||
+            (u.displayName || "").toLowerCase().includes(lq) ||
+            (u.username || "").toLowerCase().includes(lq) ||
+            (u.email || "").toLowerCase().includes(lq)
+          );
+          const box = document.getElementById("adm-user-list");
+          box.innerHTML = list.slice(0, 50).map((u) => {
+            const targetIsRoot = isRootUser(u);
+            const protectedTarget = targetIsRoot && !state.isRoot;
+            return `
+              <div class="p-2.5 bg-2 border b-hair rad-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${renderUserAvatarHtml(u, 28, 8, true)}
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold t-1 truncate">${escapeHtml(u.displayName || "User")} ${isUserVip(u) ? "👑" : ""} ${u.isAdmin ? "🛡️" : ""} ${u.isMuted ? "🔇" : ""} ${u.isBanned ? "⛔" : ""}</div>
+                    <div class="text-[10px] t-3 truncate">@${escapeHtml(u.username || "user")} · 🪙 ${(Number(u.coins) || 0).toLocaleString()}</div>
+                  </div>
+                </div>
+                ${protectedTarget ? `<span class="text-[10px] t-3">Protected</span>` : `
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <button type="button" data-au-act="coins:${u.uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10px] text-amber-300">+500🪙</button>
+                    <button type="button" data-au-act="vip:${u.uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10px]">${isUserVip(u) ? "Revoke VIP" : "Grant VIP"}</button>
+                    <button type="button" data-au-act="mute:${u.uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10px]">${u.isMuted ? "Unmute" : "Mute"}</button>
+                    ${!targetIsRoot ? `<button type="button" data-au-act="ban:${u.uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10px]" style="color:#f87171;">${u.isBanned ? "Unban" : "Ban"}</button>` : ""}
+                    ${state.isRoot && !targetIsRoot ? `<button type="button" data-au-act="admin:${u.uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10px] text-cyan-300">${u.isAdmin ? "Demote" : "Make Admin"}</button>` : ""}
+                  </div>
+                `}
+              </div>
+            `;
+          }).join("") || `<div class="text-xs t-3 text-center py-6">No users match.</div>`;
+
+          box.querySelectorAll("[data-au-act]").forEach((btn) => {
+            btn.onclick = async () => {
+              const [act, uid] = btn.dataset.auAct.split(":");
+              const target = state.usersMap[uid];
+              if (!target) return;
+              const uRef = doc(db, "users", uid);
+              try {
+                if (act === "coins") await updateDoc(uRef, { coins: increment(500) });
+                else if (act === "vip") await updateDoc(uRef, { isVip: !isUserVip(target), vipUntil: null });
+                else if (act === "mute") await updateDoc(uRef, { isMuted: !target.isMuted });
+                else if (act === "ban") await updateDoc(uRef, { isBanned: !target.isBanned });
+                else if (act === "admin" && state.isRoot) await updateDoc(uRef, { isAdmin: !target.isAdmin });
+                showToast("User updated!", "success");
+                setTimeout(() => openAdminModal("users"), 200);
+              } catch (err) { showToast(err.message, "error"); }
+            };
+          });
+        };
+        document.getElementById("adm-user-q").oninput = (e) => renderAdminUsers(e.target.value);
+        renderAdminUsers();
+      } else if (tab === "servers") {
+        document.querySelectorAll("[data-adm-srv-set]").forEach((btn) => {
+          btn.onclick = () => openServerSettingsModal(btn.dataset.admSrvSet, "overview");
+        });
+        document.querySelectorAll("[data-adm-srv-del]").forEach((btn) => {
+          btn.onclick = () => {
+            const sid = btn.dataset.admSrvDel;
+            openConfirmModal({
+              title: "Admin Delete Server",
+              message: "Permanently remove this server from OmniHub?",
+              confirmLabel: "Delete",
+              onConfirm: async () => {
+                await deleteDoc(doc(db, "servers", sid));
+                showToast("Server deleted");
+                openAdminModal("servers");
+              }
+            });
+          };
+        });
+      } else {
+        document.querySelectorAll("[data-adm-del-post]").forEach((btn) => {
+          btn.onclick = async () => {
+            await deleteDoc(doc(db, "posts", btn.dataset.admDelPost)).catch(() => {});
+            showToast("Post removed");
+            openAdminModal("content");
+          };
+        });
+        document.querySelectorAll("[data-adm-del-vid]").forEach((btn) => {
+          btn.onclick = async () => {
+            await deleteDoc(doc(db, "videos", btn.dataset.admDelVid)).catch(() => {});
+            showToast("Video removed");
+            openAdminModal("content");
+          };
+        });
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       19. QUICK SWITCHER (CTRL+K / CMD+K)
+    ------------------------------------------------------------------------- */
+    function openQuickSwitcherModal() {
+      const items = [
+        { label: "Friends Hub", sub: "Home", icon: "👥", run: () => navigate("home", "friends") },
+        { label: "Social Feed", sub: "Home", icon: "📰", run: () => navigate("home", "feed") },
+        { label: "OmniWatch Videos", sub: "Home", icon: "🎬", run: () => navigate("home", "watch") },
+        { label: "Explore Public Servers", sub: "Discover", icon: "🧭", run: () => navigate("home", "discover") },
+        { label: "OmniShop & VIP", sub: "Cosmetics", icon: "🛍️", run: () => openShopModal("avatar") },
+        { label: "User Settings", sub: "Preferences", icon: "⚙️", run: () => openSettingsModal("profile") },
+        ...state.servers.map((s) => ({
+          label: s.name || "Server",
+          sub: "Server",
+          icon: "🏰",
+          run: () => openServer(s.id)
+        })),
+        ...state.dms.map((d) => {
+          const meta = getDmDisplayMeta(d);
+          return {
+            label: meta.title,
+            sub: meta.isGroup ? "Group DM" : "Direct Message",
+            icon: meta.isGroup ? "👥" : "💬",
+            run: () => { state.activeDmId = d.id; navigate("home", "dm"); }
+          };
+        })
+      ];
+
+      openModal(`
+        <div class="p-3 border-b b-hair">
+          <input id="qs-input" type="text" placeholder="Jump to a server, DM, or page... (Esc to close)" class="w-full input-field px-3 py-2 text-sm" autofocus />
+        </div>
+        <div id="qs-results" class="p-2 max-h-72 overflow-y-auto space-y-0.5"></div>
+      `, "max-w-md");
+
+      const inp = document.getElementById("qs-input");
+      const resBox = document.getElementById("qs-results");
+
+      const renderResults = (q = "") => {
+        const lq = q.trim().toLowerCase();
+        const filtered = items.filter((it) => !lq || it.label.toLowerCase().includes(lq) || it.sub.toLowerCase().includes(lq)).slice(0, 14);
+        resBox.innerHTML = filtered.map((it, idx) => `
+          <button type="button" data-qs-idx="${idx}" class="w-full nav-item px-3 py-2 flex items-center justify-between text-left text-xs">
+            <span class="flex items-center gap-2.5 truncate"><span>${it.icon}</span><span class="font-semibold t-1 truncate">${escapeHtml(it.label)}</span></span>
+            <span class="text-[10px] t-3 shrink-0">${escapeHtml(it.sub)}</span>
+          </button>
+        `).join("") || `<div class="p-4 text-xs t-3 text-center">No matches found.</div>`;
+
+        resBox.querySelectorAll("[data-qs-idx]").forEach((btn) => {
+          btn.onclick = () => {
+            const pick = filtered[Number(btn.dataset.qsIdx)];
+            closeModal();
+            if (pick) pick.run();
+          };
+        });
+      };
+
+      inp.oninput = () => renderResults(inp.value);
+      inp.onkeydown = (e) => {
+        if (e.key === "Enter") {
+          const first = resBox.querySelector("[data-qs-idx]");
+          if (first) first.click();
+        }
+      };
+      renderResults();
+      setTimeout(() => inp.focus(), 20);
+    }
+
+    /* -------------------------------------------------------------------------
+       20. REAL-TIME SUBSCRIPTIONS, AUTH BOOTSTRAP & GLOBAL CHROME WIRING
+    ------------------------------------------------------------------------- */
+    function stopAllSubscriptions() {
+      stopPresenceEngine();
+      Object.keys(state.unsubs).forEach((k) => {
+        try { state.unsubs[k](); } catch {}
+        delete state.unsubs[k];
+      });
+    }
+
+    function renderPlatformBanner() {
+      const bannerEl = document.getElementById("platform-banner");
+      const text = (state.platformSettings?.announcementBanner || "").trim();
+      if (bannerEl) {
+        if (text) {
+          bannerEl.textContent = "📢 " + text;
+          bannerEl.classList.remove("hidden");
+        } else {
+          bannerEl.classList.add("hidden");
+        }
+      }
+      const maintEl = document.getElementById("maintenance-overlay");
+      const locked = Boolean(state.platformSettings?.maintenanceMode && !state.isAdmin && !state.isRoot);
+      if (maintEl) maintEl.classList.toggle("hidden", !locked);
+    }
+
+    function startCoreSubscriptions(uid) {
+      stopAllSubscriptions();
+
+      // 1. Own User Profile
+      state.unsubs.me = onSnapshot(doc(db, "users", uid), (snap) => {
+        if (!snap.exists()) return;
+        const data = { uid: snap.id, ...snap.data() };
+        state.profile = data;
+        state.usersMap[uid] = data;
+        state.isRoot = isRootUser(data);
+        state.isAdmin = Boolean(data.isAdmin || state.isRoot);
+
+        if (data.isBanned && !state.isRoot) {
+          showToast("Your account has been suspended by an administrator.", "error");
+          signOut(auth).catch(() => {});
+          return;
+        }
+
+        renderUserBar();
+        renderPlatformBanner();
+        if (state.scope === "home" && state.homeSub === "friends") renderFriendsView();
+        if (state.scope === "home") renderRightPanel();
+
+        // Start Admin all-servers listener once admin privileges confirmed
+        if ((state.isAdmin || state.isRoot) && !state.unsubs.adminServers) {
+          state.unsubs.adminServers = onSnapshot(collection(db, "servers"), (sSnap) => {
+            state.allServersAdmin = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          }, () => {});
+        }
+      });
+
+      // 2. Platform Settings
+      state.unsubs.platformSettings = onSnapshot(doc(db, "settings", "platform"), (snap) => {
+        if (snap.exists()) {
+          state.platformSettings = { ...state.platformSettings, ...snap.data() };
+          renderPlatformBanner();
+        }
+      }, () => {});
+
+      // 3. Global Users Directory
+      state.unsubs.users = onSnapshot(collection(db, "users"), (snap) => {
+        snap.docs.forEach((d) => {
+          state.usersMap[d.id] = { uid: d.id, ...d.data() };
+        });
+        if (state.scope === "server") renderRightPanel();
+        else if (state.homeSub === "friends") renderFriendsView();
+        else if (state.homeSub === "dm") { renderSidebar(); renderRightPanel(); }
+        else renderRightPanel();
+      }, () => {});
+
+      // 4. Joined Servers
+      const mySrvQ = query(collection(db, "servers"), where("members", "array-contains", uid));
+      state.unsubs.servers = onSnapshot(mySrvQ, (snap) => {
+        state.servers = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getTsMillis(a.createdAt) - getTsMillis(b.createdAt));
+        renderServerRail();
+        if (state.scope === "server") {
+          if (!state.servers.some((s) => s.id === state.activeServerId)) {
+            navigate("home", "friends");
+          } else {
+            renderSidebar();
+            renderRightPanel();
+          }
+        }
+      }, () => {});
+
+      // 5. Public Servers for Discover Hub
+      const pubSrvQ = query(collection(db, "servers"), where("isPublic", "==", true));
+      state.unsubs.publicServers = onSnapshot(pubSrvQ, (snap) => {
+        state.publicServers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "home" && state.homeSub === "discover") renderDiscoverGridOnly();
+      }, () => {});
+
+      // 6. Direct Messages (client-side sort avoids composite index requirement)
+      let dmInitDone = false;
+      const prevDmTimes = {};
+      const dmQ = query(collection(db, "dms"), where("participants", "array-contains", uid));
+      state.unsubs.dms = onSnapshot(dmQ, (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getTsMillis(b.updatedAt) - getTsMillis(a.updatedAt));
+
+        if (dmInitDone) {
+          list.forEach((dm) => {
+            const tMs = getTsMillis(dm.updatedAt);
+            const prev = prevDmTimes[dm.id] || 0;
+            const isViewing = state.scope === "home" && state.homeSub === "dm" && state.activeDmId === dm.id;
+            if (tMs > prev && dm.lastSenderId && dm.lastSenderId !== uid && !isViewing) {
+              state.unreadDms[dm.id] = (state.unreadDms[dm.id] || 0) + 1;
+              const threadKey = `dm:${dm.id}`;
+              if (!state.mutedThreads[threadKey] && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
+                const sender = state.usersMap[dm.lastSenderId]?.displayName || "New message";
+                try { new Notification(sender, { body: dm.lastMessage || "Sent an attachment" }); } catch {}
+              }
+            }
+          });
+        }
+        list.forEach((dm) => { prevDmTimes[dm.id] = getTsMillis(dm.updatedAt); });
+        dmInitDone = true;
+
+        state.dms = list;
+        if (state.scope === "home") {
+          renderSidebar();
+          if (state.homeSub === "dm") updateTypingBarFromCurrentDm();
+        }
+      }, () => {});
+
+      // 7. Social Feed Posts
+      const postsQ = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(80));
+      state.unsubs.posts = onSnapshot(postsQ, (snap) => {
+        state.feedPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "home" && state.homeSub === "feed") renderFeedPostsListOnly();
+      }, () => {});
+
+      // 8. OmniWatch Videos
+      const vidQ = query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(60));
+      state.unsubs.videos = onSnapshot(vidQ, (snap) => {
+        state.videos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.scope === "home" && state.homeSub === "watch") {
+          if (state.activeVideoId) {
+            const curVid = state.videos.find((v) => v.id === state.activeVideoId);
+            if (curVid) renderWatchPlayerView(curVid);
+          } else {
+            renderWatchGridOnly();
+          }
+        }
+      }, () => {});
+    }
+
+    async function ensureUserProfileDoc(firebaseUser, extra = {}) {
+      const uRef = doc(db, "users", firebaseUser.uid);
+      const snap = await getDoc(uRef);
+      if (snap.exists()) {
+        await updateDoc(uRef, { isOnline: true, lastSeen: serverTimestamp() }).catch(() => {});
+        return { uid: snap.id, ...snap.data() };
+      }
+      const baseName = extra.displayName || firebaseUser.displayName || (firebaseUser.email || "user").split("@")[0];
+      const baseHandle = (extra.username || baseName).toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 20) || ("user" + firebaseUser.uid.slice(0, 5));
+      const newProfile = {
+        uid: firebaseUser.uid,
+        email: firebaseUser.email || "",
+        displayName: baseName,
+        username: baseHandle,
+        avatarUrl: firebaseUser.photoURL || "",
+        bannerUrl: "",
+        bannerColor: "#5865f2",
+        bio: "",
+        pronouns: "",
+        status: "online",
+        preferredStatus: "online",
+        customStatus: "",
+        activityType: "",
+        activityText: "",
+        isOnline: true,
+        isAdmin: false,
+        isVip: false,
+        vipTag: "VIP",
+        vipUntil: null,
+        isMuted: false,
+        isBanned: false,
+        dmPrivacy: "everyone",
+        coins: 150,
+        dailyStreak: 0,
+        lastDailyClaim: 0,
+        ownedCosmetics: [],
+        equippedCosmetics: {},
+        achievements: [],
+        stats: { messagesSent: 0, postsCreated: 0, videosUploaded: 0, serversCreated: 0, serversBoosted: 0 },
+        friends: [],
+        friendRequestsIn: [],
+        friendRequestsOut: [],
+        blockedUsers: [],
+        hiddenDms: [],
+        createdAt: serverTimestamp(),
+        lastSeen: serverTimestamp()
+      };
+      await setDoc(uRef, newProfile, { merge: true });
+      return newProfile;
+    }
+
+    function bindAuthScreen() {
+      const form = document.getElementById("auth-form");
+      if (!form) return;
+
+      let authMode = "login";
+      const toggleBtn = document.getElementById("auth-mode-toggle");
+      const tabLogin = document.getElementById("auth-tab-login");
+      const tabReg = document.getElementById("auth-tab-register");
+      const regFields = document.getElementById("auth-register-fields");
+      const titleEl = document.getElementById("auth-title");
+      const submitBtn = document.getElementById("auth-submit-btn");
+      const errEl = document.getElementById("auth-error");
+
+      const setAuthMode = (mode) => {
+        authMode = mode;
+        const isReg = mode === "register";
+        if (regFields) regFields.classList.toggle("hidden", !isReg);
+        if (titleEl) titleEl.textContent = isReg ? "Create your OmniHub account" : "Welcome back to OmniHub";
+        if (submitBtn) submitBtn.textContent = isReg ? "Create Account" : "Sign In";
+        if (toggleBtn) toggleBtn.textContent = isReg ? "Already have an account? Sign In" : "Need an account? Register";
+        if (tabLogin) tabLogin.classList.toggle("active", !isReg);
+        if (tabReg) tabReg.classList.toggle("active", isReg);
+        if (errEl) { errEl.textContent = ""; errEl.classList.add("hidden"); }
+      };
+
+      if (toggleBtn) toggleBtn.onclick = () => setAuthMode(authMode === "login" ? "register" : "login");
+      if (tabLogin) tabLogin.onclick = () => setAuthMode("login");
+      if (tabReg) tabReg.onclick = () => setAuthMode("register");
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("auth-email")?.value.trim();
+        const password = document.getElementById("auth-password")?.value || "";
+        const username = document.getElementById("auth-username")?.value.trim() || "";
+        const displayName = document.getElementById("auth-displayname")?.value.trim() || "";
+        if (!email || !password) return;
+
+        if (errEl) { errEl.textContent = ""; errEl.classList.add("hidden"); }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = authMode === "register" ? "Creating..." : "Signing in..."; }
+
+        try {
+          if (authMode === "register") {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await ensureUserProfileDoc(cred.user, { username, displayName });
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+          }
+        } catch (err) {
+          if (errEl) {
+            errEl.textContent = (err.message || "Authentication failed").replace(/^Firebase:\s*/i, "");
+            errEl.classList.remove("hidden");
+          } else {
+            showToast(err.message, "error");
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = authMode === "register" ? "Create Account" : "Sign In";
+          }
+        }
+      };
+
+      const googleBtn = document.getElementById("auth-google-btn");
+      if (googleBtn && typeof signInWithPopup === "function" && typeof GoogleAuthProvider !== "undefined") {
+        googleBtn.onclick = async () => {
+          try {
+            const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+            await ensureUserProfileDoc(cred.user);
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        };
+      }
+    }
+
+    function bindGlobalChrome() {
+      const bindClick = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = fn;
+      };
+
+      // Server rail navigation
+      bindClick("rail-home-btn", () => { closeMobileDrawer(); navigate("home", "friends"); });
+      bindClick("rail-feed-btn", () => { closeMobileDrawer(); navigate("home", "feed"); });
+      bindClick("rail-watch-btn", () => { closeMobileDrawer(); navigate("home", "watch"); });
+      bindClick("rail-discover-btn", () => { closeMobileDrawer(); navigate("home", "discover"); });
+      bindClick("rail-add-server-btn", () => { closeMobileDrawer(); openCreateJoinServerModal(); });
+      bindClick("rail-shop-btn", () => { closeMobileDrawer(); openShopModal("avatar"); });
+
+      // Mobile drawer
+      bindClick("mobile-menu-btn", openMobileDrawer);
+      bindClick("mobile-drawer-backdrop", closeMobileDrawer);
+
+      // User bar & header controls
+      bindClick("me-status-trigger", toggleStatusSwitcherPopover);
+      bindClick("user-bar-profile-btn", toggleStatusSwitcherPopover);
+      bindClick("open-settings-btn", () => openSettingsModal("profile"));
+      bindClick("open-shop-btn", () => openShopModal("avatar"));
+      bindClick("open-admin-btn", () => openAdminModal("overview"));
+      bindClick("header-admin-btn", () => openAdminModal("overview"));
+      bindClick("header-vip-btn", () => openShopModal("vip"));
+      bindClick("header-shop-btn", () => openShopModal("avatar"));
+      bindClick("header-bookmarks-btn", () => openBookmarksModal());
+      bindClick("header-quick-switcher-btn", () => openQuickSwitcherModal());
+
+      bindClick("toggle-right-panel-btn", () => {
+        state.rightPanelOpen = !state.rightPanelOpen;
+        renderRightPanel();
+      });
+
+      // Dismiss status popover when clicking outside
+      document.addEventListener("click", (e) => {
+        const pop = document.getElementById("status-switcher-popover");
+        if (!pop || pop.classList.contains("hidden")) return;
+        const trig1 = document.getElementById("me-status-trigger");
+        const trig2 = document.getElementById("user-bar-profile-btn");
+        if (!pop.contains(e.target) && !trig1?.contains(e.target) && !trig2?.contains(e.target)) {
+          pop.classList.add("hidden");
+        }
+      });
+
+      // Global keyboard shortcuts (Ctrl/Cmd+K Quick Switcher, Esc closes modals & popovers)
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (state.user) openQuickSwitcherModal();
+        } else if (e.key === "Escape") {
+          const modalRoot = document.getElementById("modal-root");
+          if (modalRoot && !modalRoot.classList.contains("hidden")) {
+            closeModal();
+          } else {
+            const pop = document.getElementById("status-switcher-popover");
+            if (pop) pop.classList.add("hidden");
+          }
+        }
+      });
+
+      // Restore saved theme & accent immediately
+      const savedTheme = localStorage.getItem("omnihub_theme");
+      if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+      const savedAccent = localStorage.getItem("omnihub_accent");
+      if (savedAccent) document.documentElement.style.setProperty("--accent", savedAccent);
+    }
+
+    function bootOmniHub() {
+      bindAuthScreen();
+      bindGlobalChrome();
+
+      onAuthStateChanged(auth, async (firebaseUser) => {
+        const authScreen = document.getElementById("auth-screen");
+        const appShell = document.getElementById("app-shell");
+
+        if (!firebaseUser) {
+          stopAllSubscriptions();
+          if (state.activeVoice) await leaveVoiceChannel(true);
+          state.user = null;
+          state.profile = null;
+          state.isAdmin = false;
+          state.isRoot = false;
+          state.servers = [];
+          state.dms = [];
+          state.channels = [];
+          state.messages = [];
+          if (appShell) appShell.classList.add("hidden");
+          if (authScreen) authScreen.classList.remove("hidden");
+          return;
+        }
+
+        state.user = firebaseUser;
+        try {
+          state.profile = await ensureUserProfileDoc(firebaseUser);
+        } catch (err) {
+          showToast("Profile sync error: " + err.message, "error");
+        }
+
+        state.isRoot = isRootUser(state.profile);
+        state.isAdmin = Boolean(state.profile?.isAdmin || state.isRoot);
+
+        // Load locally saved bookmarks
+        try {
+          const rawBm = localStorage.getItem("omnihub_bookmarks_" + firebaseUser.uid);
+          state.bookmarks = rawBm ? JSON.parse(rawBm) : [];
+        } catch {
+          state.bookmarks = [];
+        }
+
+        if (authScreen) authScreen.classList.add("hidden");
+        if (appShell) appShell.classList.remove("hidden");
+
+        renderUserBar();
+        renderVoiceDock();
+        startPresenceEngine();
+        startCoreSubscriptions(firebaseUser.uid);
+        navigate("home", "friends");
+      });
+    }
+
+    bootOmniHub();
+  </script>
+</body>
+</html>
