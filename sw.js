@@ -1,5 +1,5 @@
 /* OmniHub Cross-OS Service Worker (iOS 16.4+ PWA, Android, macOS, Windows, Linux) */
-const CACHE_NAME = "omnihub-pwa-v3";
+const CACHE_NAME = "omnihub-pwa-v4";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
@@ -18,7 +18,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first for HTML/API so live updates never get stale; cache fallback offline
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
@@ -34,21 +33,16 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Handle real Web Push events (when a VAPID push server is connected)
 self.addEventListener("push", (event) => {
   let payload = { title: "OmniHub", body: "You have a new notification", url: "./index.html", tag: "omnihub-push" };
   try {
-    if (event.data) {
-      const parsed = event.data.json();
-      payload = Object.assign(payload, parsed);
-    }
+    if (event.data) payload = Object.assign(payload, event.data.json());
   } catch (_) {
     if (event.data) payload.body = event.data.text();
   }
   event.waitUntil(showCrossOsNotification(payload));
 });
 
-// Handle direct notification triggers from open tabs / background listeners
 self.addEventListener("message", (event) => {
   const msg = event.data || {};
   if (msg.type === "SHOW_NOTIFICATION") {
@@ -83,7 +77,6 @@ async function showCrossOsNotification(p) {
       channelId: p.channelId || null,
     },
   };
-  // Note: vibrate/actions are ignored gracefully by iOS Safari; supported on Android/Desktop
   if (Array.isArray(p.vibrate)) options.vibrate = p.vibrate;
   if (p.badgeCount && self.navigator && typeof self.navigator.setAppBadge === "function") {
     self.navigator.setAppBadge(p.badgeCount).catch(() => {});
@@ -95,7 +88,6 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const data = event.notification.data || {};
   const targetUrl = data.url || "./index.html";
-
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
@@ -104,9 +96,7 @@ self.addEventListener("notificationclick", (event) => {
           return client.focus();
         }
       }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
-      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })
   );
 });

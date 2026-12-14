@@ -829,6 +829,203 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 }
 
   </style>
+
+  <style id="omnihub-ultimate-css">
+
+/* === OmniHub Ultimate Additive Upgrade Styles === */
+#oh-command-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(15, 18, 30, 0.92);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+#oh-command-dock button {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+#oh-command-dock button:hover {
+  background: rgba(99, 102, 241, 0.28);
+  border-color: rgba(129, 140, 248, 0.7);
+  transform: translateY(-1px);
+}
+#oh-command-dock .oh-badge-dot {
+  display: inline-block;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+#oh-overlay-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 7, 15, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 16px;
+}
+#oh-overlay-root.open { display: flex; }
+.oh-panel {
+  width: min(880px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-2, #111522);
+  color: var(--text-1, #f3f4f6);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  padding: 20px;
+}
+.oh-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+.oh-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.oh-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+}
+.oh-tab.active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-color: transparent;
+  color: #fff;
+}
+.oh-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.oh-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.oh-kpi {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.oh-input, .oh-select, .oh-textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.28);
+  color: inherit;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  outline: none;
+}
+.oh-btn {
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+}
+.oh-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.oh-btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; color: #fff; }
+.oh-btn-vip { background: linear-gradient(135deg, #f59e0b, #eab308); border-color: transparent; color: #111827; }
+.oh-btn-warn { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+.oh-btn-danger { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.48); color: #fca5a5; }
+.oh-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  cursor: pointer;
+}
+.oh-toast-banner {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 10000;
+  width: min(360px, calc(100vw - 28px));
+  background: rgba(15, 18, 32, 0.96);
+  color: #f9fafb;
+  border: 1px solid rgba(99, 102, 241, 0.55);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: ohSlideIn 0.2s ease-out;
+}
+@keyframes ohSlideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html[data-density="compact"] { font-size: 14px; }
+html[data-density="cozy"] { font-size: 15px; }
+html[data-density="spacious"] { font-size: 16.5px; }
+html[data-radius="sharp"] * { --rad-md: 4px; --rad-lg: 6px; }
+html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
+.oh-vip-glow {
+  border-left: 3px solid #f59e0b !important;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), transparent) !important;
+}
+@media (max-width: 640px) {
+  #oh-command-dock { right: 10px; bottom: 10px; padding: 5px 6px; }
+  #oh-command-dock button span.oh-lbl { display: none; }
+}
+
+  </style>
 </head>
 <body class="select-none">
 
@@ -1534,7 +1731,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       dms: [],
       posts: [],
       videos: [],
-      mediaSettings: { cloudName: "", uploadPreset: "" },
+      mediaSettings: { cloudName: "hrps5vph", uploadPreset: "omnihub_media" },
       announcement: "",
       platformSettings: {
         maintenanceMode: false,
@@ -2993,8 +3190,8 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
           const d = snap.data();
           state.platformSettings = { ...state.platformSettings, ...d };
           state.mediaSettings = {
-            cloudName: d.cloudName || "",
-            uploadPreset: d.uploadPreset || ""
+            cloudName: d.cloudName || "hrps5vph",
+            uploadPreset: d.uploadPreset || "omnihub_media"
           };
           state.announcement = d.announcement || "";
           const bar = document.getElementById("global-announcement");
@@ -7313,6 +7510,1633 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
   } else {
     ensureChrome();
   }
+})();
+
+
+
+/* ============================================================================
+   OMNIHUB ULTIMATE ADDITIVE UPGRADE LAYER v2.1 (Injected inside main ES module)
+   - Zero deletions of original code
+   - Built-in Cloudinary defaults: hrps5vph / omnihub_media (unsigned)
+   - Full Restored Admin Panel (Admin -> User actions, Global Website Settings,
+     Content Moderation, Media & Storage Tester)
+   - Firestore Rules-compliant VIP + Non-VIP system
+   - Cross-OS Notification Engine (iOS 16.4+ PWA, Android, macOS, Windows)
+   - Restored OmniHub.html features (Forums, Voice Stage/PTT/Deafen, Events,
+     Roles, Audit Log, Channel Editor, Ctrl+K Quick Switcher, Appearance Studio)
+   ============================================================================ */
+(function initOmniHubUltimateLayer() {
+  if (window.__OMNIHUB_ULTIMATE_READY__) return;
+  window.__OMNIHUB_ULTIMATE_READY__ = true;
+
+  const DEFAULT_CLOUD_NAME = "hrps5vph";
+  const DEFAULT_UPLOAD_PRESET = "omnihub_media";
+  const ROOT_ADMIN_EMAILS = ["leolam6367@gmail.com", "ianyfeature@gmail.com"];
+
+  // Seed default Cloudinary credentials immediately so uploadMedia() works out-of-the-box
+  try {
+    if (!localStorage.getItem("omnihub_cloud_name")) {
+      localStorage.setItem("omnihub_cloud_name", DEFAULT_CLOUD_NAME);
+    }
+    if (!localStorage.getItem("omnihub_upload_preset")) {
+      localStorage.setItem("omnihub_upload_preset", DEFAULT_UPLOAD_PRESET);
+    }
+    if (typeof state !== "undefined" && state.mediaSettings) {
+      if (!state.mediaSettings.cloudName) state.mediaSettings.cloudName = DEFAULT_CLOUD_NAME;
+      if (!state.mediaSettings.uploadPreset) state.mediaSettings.uploadPreset = DEFAULT_UPLOAD_PRESET;
+    }
+  } catch (_) {}
+
+  const esc = (s) =>
+    String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const safeToast = (msg, kind = "info") => {
+    try {
+      if (typeof showToast === "function") return showToast(msg, kind);
+    } catch (_) {}
+    OmniHubNotify.showInAppBanner("OmniHub", msg);
+  };
+
+  const getUid = () => {
+    try { return state?.user?.uid || auth?.currentUser?.uid || null; }
+    catch (_) { return null; }
+  };
+
+  const getProfile = () => {
+    try { return state?.profile || {}; }
+    catch (_) { return {}; }
+  };
+
+  const checkVip = (u) => {
+    try {
+      if (typeof isUserVip === "function") return !!isUserVip(u || getProfile());
+    } catch (_) {}
+    const p = u || getProfile();
+    return !!(p && p.isVip === true);
+  };
+
+  const isRootAdminEmail = (email) =>
+    ROOT_ADMIN_EMAILS.includes(String(email || "").toLowerCase().trim());
+
+  const checkAdmin = () => {
+    const p = getProfile();
+    const email = (state?.user?.email || auth?.currentUser?.email || p?.email || "").toLowerCase();
+    return !!(state?.isAdmin === true || p?.isAdmin === true || isRootAdminEmail(email));
+  };
+
+  const getEffectiveMediaConfig = () => {
+    const cn = (state?.mediaSettings?.cloudName || localStorage.getItem("omnihub_cloud_name") || DEFAULT_CLOUD_NAME).trim();
+    const pr = (state?.mediaSettings?.uploadPreset || localStorage.getItem("omnihub_upload_preset") || DEFAULT_UPLOAD_PRESET).trim();
+    return { cloudName: cn || DEFAULT_CLOUD_NAME, uploadPreset: pr || DEFAULT_UPLOAD_PRESET };
+  };
+
+  // ==========================================================================
+  // 1. REAL CROSS-OS NOTIFICATION ENGINE (iOS 16.4+ PWA, Android, Desktop)
+  // ==========================================================================
+  const NOTIF_LOG_KEY = "omnihub_notif_log_v4";
+  const NOTIF_PREF_KEY = "omnihub_notif_prefs_v4";
+
+  const OmniHubNotify = {
+    swReg: null,
+    audioCtx: null,
+    unreadCount: 0,
+    baseTitle: document.title || "OmniHub",
+    log: [],
+    prefs: { sound: true, osPush: true, snoozeUntil: 0, dnd: false },
+
+    detectEnv() {
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isMac = /Macintosh/i.test(ua) && !isIOS;
+      const isWin = /Windows/i.test(ua);
+      const isStandalone = window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
+      const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      const hasNotificationApi = typeof window.Notification !== "undefined";
+      const hasSW = "serviceWorker" in navigator;
+      const permission = hasNotificationApi ? Notification.permission : "unsupported";
+      return {
+        os: isIOS ? "iOS/iPadOS" : isAndroid ? "Android" : isMac ? "macOS" : isWin ? "Windows" : "Linux/Other",
+        isIOS, isAndroid, isStandalone, isSecure, hasNotificationApi, hasSW, permission,
+        needsIosInstall: isIOS && !isStandalone,
+      };
+    },
+
+    loadState() {
+      try {
+        this.log = JSON.parse(localStorage.getItem(NOTIF_LOG_KEY) || "[]");
+        this.prefs = Object.assign(this.prefs, JSON.parse(localStorage.getItem(NOTIF_PREF_KEY) || "{}"));
+      } catch (_) {}
+    },
+
+    saveState() {
+      try {
+        localStorage.setItem(NOTIF_LOG_KEY, JSON.stringify(this.log.slice(0, 80)));
+        localStorage.setItem(NOTIF_PREF_KEY, JSON.stringify(this.prefs));
+      } catch (_) {}
+    },
+
+    async registerRealSW() {
+      if (!("serviceWorker" in navigator)) return null;
+      try {
+        const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        this.swReg = reg;
+        navigator.serviceWorker.addEventListener("message", (ev) => {
+          const msg = ev.data || {};
+          if (msg.type === "NOTIFICATION_CLICKED" && msg.data) this.handleRoute(msg.data);
+        });
+        return reg;
+      } catch (err) {
+        console.warn("[OmniHubNotify] SW registration skipped:", err?.message || err);
+        return null;
+      }
+    },
+
+    unlockAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!this.audioCtx) this.audioCtx = new AC();
+        if (this.audioCtx.state === "suspended") this.audioCtx.resume().catch(() => {});
+      } catch (_) {}
+    },
+
+    playChime() {
+      if (!this.prefs.sound) return;
+      try {
+        this.unlockAudio();
+        if (!this.audioCtx) return;
+        const now = this.audioCtx.currentTime;
+        [587.33, 880.0].forEach((freq, idx) => {
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.24);
+        });
+      } catch (_) {}
+    },
+
+    async requestPermissionFromGesture() {
+      this.unlockAudio();
+      const env = this.detectEnv();
+      if (env.needsIosInstall) {
+        openUltimateModal("notifications");
+        safeToast("On iOS, tap Share → Add to Home Screen first, then open OmniHub from your Home Screen.", "info");
+        return "ios-install-required";
+      }
+      if (!env.hasNotificationApi) {
+        safeToast("This browser uses In-App + Sound alerts (Notification API unavailable).", "info");
+        return "unsupported";
+      }
+      try {
+        const res = await Notification.requestPermission();
+        if (res === "granted") {
+          await this.registerRealSW();
+          this.playChime();
+          await this.send({
+            title: "OmniHub Notifications Active",
+            body: `Real OS notifications enabled on ${env.os}!`,
+            tag: "omnihub-enabled",
+            forceOs: true,
+          });
+        } else {
+          safeToast("Notification permission was not granted. Check your OS/Browser site settings.", "error");
+        }
+        return res;
+      } catch (e) {
+        safeToast("Could not request notification permission: " + (e?.message || e), "error");
+        return "error";
+      }
+    },
+
+    setBadge(count) {
+      this.unreadCount = Math.max(0, Number(count) || 0);
+      const dot = document.getElementById("oh-dock-notif-dot");
+      if (dot) {
+        dot.style.display = this.unreadCount > 0 ? "inline-block" : "none";
+        dot.textContent = this.unreadCount > 99 ? "99+" : String(this.unreadCount);
+      }
+      try {
+        if (typeof navigator.setAppBadge === "function") {
+          if (this.unreadCount > 0) navigator.setAppBadge(this.unreadCount).catch(() => {});
+          else if (typeof navigator.clearAppBadge === "function") navigator.clearAppBadge().catch(() => {});
+        }
+      } catch (_) {}
+      if (this.swReg?.active) this.swReg.active.postMessage({ type: "SET_BADGE", count: this.unreadCount });
+      if (this.unreadCount === 0) document.title = this.baseTitle;
+      else if (document.hidden) document.title = `(${this.unreadCount}) ${this.baseTitle}`;
+    },
+
+    showInAppBanner(title, body, routeData = null) {
+      document.querySelectorAll(".oh-toast-banner").forEach((el) => el.remove());
+      const el = document.createElement("div");
+      el.className = "oh-toast-banner";
+      el.innerHTML = `
+        <div style="font-size:20px;line-height:1;">🔔</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:2px;">${esc(title)}</div>
+          <div style="font-size:12px;opacity:0.86;word-break:break-word;">${esc(body)}</div>
+        </div>
+        <button style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:15px;">✕</button>
+      `;
+      el.querySelector("button").onclick = (e) => { e.stopPropagation(); el.remove(); };
+      if (routeData) {
+        el.style.cursor = "pointer";
+        el.onclick = () => { this.handleRoute(routeData); el.remove(); };
+      }
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5200);
+    },
+
+    async send({ title = "OmniHub", body = "", tag = "omnihub-msg", route = null, dmId = null, serverId = null, channelId = null, forceOs = false }) {
+      const now = Date.now();
+      this.log.unshift({ id: now + "_" + Math.random().toString(36).slice(2, 6), title, body, at: now, read: false, route, dmId, serverId, channelId });
+      this.saveState();
+      this.setBadge(this.unreadCount + 1);
+      if (this.prefs.dnd || (this.prefs.snoozeUntil && now < this.prefs.snoozeUntil)) return;
+
+      this.playChime();
+      this.showInAppBanner(title, body, { route, dmId, serverId, channelId });
+
+      const env = this.detectEnv();
+      const canOsPush = this.prefs.osPush && env.hasNotificationApi && Notification.permission === "granted";
+      if (!canOsPush || (!document.hidden && !forceOs)) return;
+
+      const payload = { title, body, tag, icon: "./icon-192.png", badgeCount: this.unreadCount, route, dmId, serverId, channelId, vibrate: [120, 60, 120] };
+      try {
+        const reg = this.swReg || (await navigator.serviceWorker?.ready?.catch(() => null));
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png", tag, renotify: true, data: payload });
+          return;
+        }
+      } catch (_) {}
+      try {
+        const n = new Notification(title, { body, icon: "./icon-192.png", tag });
+        n.onclick = () => { window.focus(); this.handleRoute(payload); };
+      } catch (_) {}
+    },
+
+    handleRoute(data = {}) {
+      try {
+        if (typeof handleNotificationRoute === "function") return handleNotificationRoute(data);
+        if (data.route && typeof state !== "undefined") {
+          state.scope = data.route;
+          if (typeof renderAll === "function") renderAll();
+        }
+      } catch (_) {}
+    },
+  };
+
+  OmniHubNotify.loadState();
+  OmniHubNotify.registerRealSW();
+  window.addEventListener("pointerdown", () => OmniHubNotify.unlockAudio(), { once: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) OmniHubNotify.setBadge(0); });
+  window.OmniHubNotify = OmniHubNotify;
+
+  // ==========================================================================
+  // 2. FIRESTORE RULES-COMPLIANT VIP PURCHASE & NON-VIP PROGRESSION SYSTEM
+  // ==========================================================================
+  const QUEST_KEY = () => `omnihub_quests_${new Date().toISOString().slice(0, 10)}_${getUid() || "anon"}`;
+
+  const OmniHubVIP = {
+    PRICE: 50000,
+
+    async purchaseVipCompliant(badgeText = "VIP", badgeColor = "#f59e0b") {
+      const uid = getUid();
+      if (!uid) return safeToast("Please sign in first.", "error");
+      try {
+        const userRef = doc(db, "users", uid);
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) return safeToast("User profile not found.", "error");
+        const data = snap.data() || {};
+        if (data.isVip === true) return safeToast("You already own VIP!", "info");
+
+        const currentCoins = Number(data.coins || 0);
+        if (currentCoins < this.PRICE) {
+          return safeToast(`You need ${(this.PRICE - currentCoins).toLocaleString()} more OmniCoins (current: ${currentCoins.toLocaleString()} / 50,000).`, "error");
+        }
+
+        const cleanLabel = (String(badgeText || "VIP").trim() || "VIP").slice(0, 12);
+        const cleanColor = /^#[0-9a-fA-F]{6}$/.test(badgeColor) ? badgeColor : "#f59e0b";
+
+        await updateDoc(userRef, {
+          isVip: true,
+          coins: currentCoins - this.PRICE,
+          vipSince: serverTimestamp(),
+          vipBadgeText: cleanLabel,
+          vipBadgeColor: cleanColor,
+        });
+
+        safeToast("👑 Welcome to OmniHub VIP! All VIP perks are now unlocked.", "success");
+        OmniHubNotify.send({
+          title: "👑 VIP Unlocked!",
+          body: `Badge "${cleanLabel}" active + 2.5x Coins, 2x Daily Streak, HD Uploads & Slowmode Bypass!`,
+          tag: "omnihub-vip",
+          forceOs: true,
+        });
+        if (typeof renderAll === "function") setTimeout(() => renderAll(), 350);
+      } catch (err) {
+        console.error("[OmniHubVIP] purchase error:", err);
+        safeToast("VIP purchase failed: " + (err?.message || err), "error");
+      }
+    },
+
+    async updateVipBadge(badgeText, badgeColor) {
+      const uid = getUid();
+      if (!uid) return;
+      if (!checkVip()) return safeToast("Unlock VIP first to customize your VIP badge.", "error");
+      const cleanLabel = (String(badgeText || "VIP").trim() || "VIP").slice(0, 12);
+      const cleanColor = /^#[0-9a-fA-F]{6}$/.test(badgeColor) ? badgeColor : "#f59e0b";
+      try {
+        await updateDoc(doc(db, "users", uid), { vipBadgeText: cleanLabel, vipBadgeColor: cleanColor });
+        safeToast(`Saved VIP badge: [${cleanLabel}]`, "success");
+        if (typeof renderAll === "function") renderAll();
+      } catch (err) {
+        safeToast("Failed to save VIP badge: " + (err?.message || err), "error");
+      }
+    },
+
+    getQuests() {
+      const base = [
+        { id: "checkin", title: "Daily Active Check-In", desc: "Open OmniHub Ultimate today", reward: 300, claimed: false },
+        { id: "notif", title: "Enable / Test Notifications", desc: "Keep your cross-OS alerts working", reward: 500, claimed: false },
+        { id: "explore", title: "Explore Restored Hub", desc: "Visit Forums, Events, or Appearance Studio", reward: 400, claimed: false },
+      ];
+      try {
+        const saved = JSON.parse(localStorage.getItem(QUEST_KEY()) || "{}");
+        base.forEach((q) => { if (saved[q.id]) q.claimed = true; });
+      } catch (_) {}
+      return base;
+    },
+
+    async claimQuest(questId) {
+      const uid = getUid();
+      if (!uid) return safeToast("Sign in to claim quest rewards.", "error");
+      const quests = this.getQuests();
+      const q = quests.find((x) => x.id === questId);
+      if (!q || q.claimed) return safeToast("Already claimed today!", "info");
+      const amt = q.reward * (checkVip() ? 2 : 1);
+      try {
+        const userRef = doc(db, "users", uid);
+        const snap = await getDoc(userRef);
+        const cur = Number(snap.data()?.coins || 0);
+        await updateDoc(userRef, { coins: cur + amt });
+        const saved = JSON.parse(localStorage.getItem(QUEST_KEY()) || "{}");
+        saved[questId] = true;
+        localStorage.setItem(QUEST_KEY(), JSON.stringify(saved));
+        safeToast(`🎉 Claimed +${amt.toLocaleString()} 🪙${checkVip() ? " (2x VIP Boost!)" : ""}`, "success");
+        openUltimateModal("vip");
+      } catch (err) {
+        safeToast("Could not claim quest: " + (err?.message || err), "error");
+      }
+    },
+
+    async giftCoinsToUser(targetUid, amount) {
+      const myUid = getUid();
+      const amt = Math.floor(Number(amount) || 0);
+      if (!myUid || !targetUid || targetUid === myUid) return safeToast("Choose another valid user.", "error");
+      if (amt < 50) return safeToast("Minimum gift is 50 OmniCoins.", "error");
+      try {
+        const myRef = doc(db, "users", myUid);
+        const targetRef = doc(db, "users", targetUid);
+        const [mySnap, targetSnap] = await Promise.all([getDoc(myRef), getDoc(targetRef)]);
+        if (!targetSnap.exists()) return safeToast("Recipient user not found.", "error");
+        const myCoins = Number(mySnap.data()?.coins || 0);
+        if (myCoins < amt) return safeToast("Not enough OmniCoins.", "error");
+        const targetCoins = Number(targetSnap.data()?.coins || 0);
+        await updateDoc(myRef, { coins: myCoins - amt });
+        await updateDoc(targetRef, { coins: targetCoins + amt });
+        safeToast(`🎁 Sent ${amt.toLocaleString()} 🪙!`, "success");
+      } catch (err) {
+        safeToast("Gift failed: " + (err?.message || err), "error");
+      }
+    },
+  };
+  window.OmniHubVIP = OmniHubVIP;
+
+  // Intercept built-in VIP buy button & Admin Panel buttons so they open our full restored versions
+  document.addEventListener(
+    "click",
+    (e) => {
+      const vipBtn = e.target?.closest?.("#vip-buy-btn");
+      if (vipBtn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        OmniHubVIP.purchaseVipCompliant();
+        return;
+      }
+      const admBtn = e.target?.closest?.("#open-admin-btn, #header-admin-btn, #set-open-admin");
+      if (admBtn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openUltimateModal("admin");
+      }
+    },
+    true
+  );
+
+  // ==========================================================================
+  // 3. APPEARANCE STUDIO, PRESENCE & REALTIME SYNC WATCHERS
+  // ==========================================================================
+  const APPEAR_KEY = "omnihub_appearance_v3";
+
+  function applyStoredAppearance() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem(APPEAR_KEY) || "{}");
+      if (cfg.density) document.documentElement.setAttribute("data-density", cfg.density);
+      if (cfg.radius) document.documentElement.setAttribute("data-radius", cfg.radius);
+      if (cfg.fontSize) document.documentElement.style.fontSize = cfg.fontSize + "px";
+      if (cfg.accent) {
+        document.documentElement.style.setProperty("--accent", cfg.accent);
+        document.documentElement.style.setProperty("--brand", cfg.accent);
+      }
+    } catch (_) {}
+  }
+  applyStoredAppearance();
+
+  window.addEventListener("pagehide", () => {
+    const uid = getUid();
+    if (!uid) return;
+    try { updateDoc(doc(db, "users", uid), { lastSeen: serverTimestamp() }).catch(() => {}); }
+    catch (_) {}
+  });
+
+  let watchersStarted = false;
+  let lastFriendReqCount = null;
+  let lastAnnId = null;
+
+  function startRealtimeWatchers() {
+    const uid = getUid();
+    if (!uid || watchersStarted) return;
+    watchersStarted = true;
+
+    try {
+      onSnapshot(doc(db, "settings", "media"), (snap) => {
+        const d = snap.exists() ? snap.data() || {} : {};
+        const cn = (d.cloudName || state?.mediaSettings?.cloudName || DEFAULT_CLOUD_NAME).trim();
+        const pr = (d.uploadPreset || state?.mediaSettings?.uploadPreset || DEFAULT_UPLOAD_PRESET).trim();
+        if (typeof state !== "undefined" && state.mediaSettings) {
+          state.mediaSettings.cloudName = cn;
+          state.mediaSettings.uploadPreset = pr;
+        }
+        localStorage.setItem("omnihub_cloud_name", cn);
+        localStorage.setItem("omnihub_upload_preset", pr);
+      });
+    } catch (_) {}
+
+    try {
+      onSnapshot(doc(db, "settings", "platform"), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        if (typeof state !== "undefined") {
+          state.platformSettings = Object.assign({}, state.platformSettings || {}, d);
+          state.mediaSettings = {
+            cloudName: (d.cloudName || localStorage.getItem("omnihub_cloud_name") || DEFAULT_CLOUD_NAME).trim(),
+            uploadPreset: (d.uploadPreset || localStorage.getItem("omnihub_upload_preset") || DEFAULT_UPLOAD_PRESET).trim(),
+          };
+        }
+      });
+    } catch (_) {}
+
+    try {
+      onSnapshot(doc(db, "users", uid), (snap) => {
+        const d = snap.data() || {};
+        const reqs = Array.isArray(d.incomingRequests) ? d.incomingRequests : [];
+        if (lastFriendReqCount !== null && reqs.length > lastFriendReqCount) {
+          OmniHubNotify.send({
+            title: "New Friend Request",
+            body: "Someone sent you a friend request on OmniHub!",
+            tag: "omnihub-friend-req",
+            route: "friends",
+          });
+        }
+        lastFriendReqCount = reqs.length;
+        updateDockAdminVisibility();
+      });
+    } catch (_) {}
+
+    // Uses only already-imported query + collection + orderBy (no limit import required)
+    try {
+      onSnapshot(query(collection(db, "announcements"), orderBy("createdAt", "desc")), (qs) => {
+        if (qs.empty) return;
+        const docSnap = qs.docs[0];
+        const d = docSnap.data() || {};
+        if (lastAnnId !== null && docSnap.id !== lastAnnId && d.text) {
+          OmniHubNotify.send({
+            title: "📢 OmniHub Announcement",
+            body: d.text,
+            tag: "omnihub-ann-" + docSnap.id,
+          });
+        }
+        lastAnnId = docSnap.id;
+      });
+    } catch (_) {}
+  }
+
+  setInterval(() => {
+    if (getUid() && !watchersStarted) startRealtimeWatchers();
+    updateDockAdminVisibility();
+  }, 2200);
+
+  // ==========================================================================
+  // 4. COMMAND DOCK & ULTIMATE SUITE MODAL (WITH FULL RESTORED ADMIN PANEL)
+  // ==========================================================================
+  let overlayRoot = null;
+  let currentTab = "switcher";
+  let adminSubTab = "overview";
+  let adminUserFilter = "all";
+  let adminUserQuery = "";
+  let voicePttActive = false;
+  let voiceDeafened = false;
+
+  function updateDockAdminVisibility() {
+    const btn = document.getElementById("oh-dock-admin-btn");
+    if (btn) btn.style.display = checkAdmin() ? "inline-flex" : "none";
+  }
+
+  function ensureChrome() {
+    if (!document.getElementById("oh-overlay-root")) {
+      overlayRoot = document.createElement("div");
+      overlayRoot.id = "oh-overlay-root";
+      overlayRoot.addEventListener("click", (e) => {
+        if (e.target === overlayRoot) closeUltimateModal();
+      });
+      document.body.appendChild(overlayRoot);
+    } else {
+      overlayRoot = document.getElementById("oh-overlay-root");
+    }
+
+    if (!document.getElementById("oh-command-dock")) {
+      const dock = document.createElement("div");
+      dock.id = "oh-command-dock";
+      dock.innerHTML = `
+        <button data-oh-open="switcher" title="Quick Switcher (Ctrl+K)">🔍 <span class="oh-lbl">Quick</span></button>
+        <button data-oh-open="vip" title="VIP Club & Non-VIP Quests">👑 <span class="oh-lbl">VIP+</span></button>
+        <button data-oh-open="notifications" title="Cross-OS Notifications & iOS Setup">🔔 <span class="oh-lbl">Alerts</span><span id="oh-dock-notif-dot" class="oh-badge-dot" style="display:none;">0</span></button>
+        <button data-oh-open="servertools" title="Restored Forums, Voice Stage, Events, Roles & Channel Editor">🛠️ <span class="oh-lbl">Tools</span></button>
+        <button data-oh-open="appearance" title="Appearance Studio">🎨 <span class="oh-lbl">Studio</span></button>
+        <button id="oh-dock-admin-btn" data-oh-open="admin" title="Full Admin Panel (All User Actions & Global Website Settings)" style="display:none;border-color:rgba(245,158,11,0.55);color:#fcd34d;">🛡️ <span class="oh-lbl">Admin</span></button>
+      `;
+      dock.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-oh-open]");
+        if (b) openUltimateModal(b.getAttribute("data-oh-open"));
+      });
+      document.body.appendChild(dock);
+    }
+    updateDockAdminVisibility();
+  }
+
+  function closeUltimateModal() {
+    if (overlayRoot) overlayRoot.classList.remove("open");
+  }
+
+  function getActiveServer() {
+    try {
+      const sid = state?.activeServerId || state?.currentServerId;
+      const list = state?.servers || [];
+      return list.find((s) => s.id === sid) || list[0] || null;
+    } catch (_) { return null; }
+  }
+
+  function getActiveChannel() {
+    try {
+      const cid = state?.activeChannelId || state?.currentChannelId;
+      const list = state?.channels || [];
+      return list.find((c) => c.id === cid) || list[0] || null;
+    } catch (_) { return null; }
+  }
+
+  async function openUltimateModal(tab = "switcher") {
+    ensureChrome();
+    currentTab = tab;
+    overlayRoot.classList.add("open");
+    await renderUltimateModal();
+  }
+  window.openUltimateModal = openUltimateModal;
+
+  async function renderUltimateModal() {
+    const tabs = [
+      ["switcher", "🔍 Quick Switcher"],
+      ["vip", "👑 VIP & Quests"],
+      ["notifications", "🔔 Notifications & iOS"],
+      ["servertools", "🏛️ Forums / Events / Voice / Roles"],
+      ["appearance", "🎨 Appearance"],
+    ];
+    if (checkAdmin()) tabs.push(["admin", "🛡️ Full Admin Panel"]);
+
+    overlayRoot.innerHTML = `
+      <div class="oh-panel">
+        <div class="oh-panel-header">
+          <div>
+            <div style="font-size:16px;font-weight:800;">OmniHub Ultimate Suite</div>
+            <div style="font-size:11px;opacity:0.72;">All Restored Features • Full Admin Controls • Rules-Safe VIP • Cross-OS Notifications</div>
+          </div>
+          <button id="oh-close-btn" class="oh-btn">✕ Close</button>
+        </div>
+        <div class="oh-tabs">
+          ${tabs.map(([id, label]) => `<button class="oh-tab ${currentTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`).join("")}
+        </div>
+        <div id="oh-tab-body"></div>
+      </div>
+    `;
+
+    overlayRoot.querySelector("#oh-close-btn").onclick = closeUltimateModal;
+    overlayRoot.querySelectorAll(".oh-tab").forEach((btn) => {
+      btn.onclick = () => {
+        currentTab = btn.getAttribute("data-tab");
+        renderUltimateModal();
+      };
+    });
+
+    const body = overlayRoot.querySelector("#oh-tab-body");
+    if (currentTab === "switcher") renderSwitcherTab(body);
+    else if (currentTab === "vip") renderVipTab(body);
+    else if (currentTab === "notifications") renderNotificationsTab(body);
+    else if (currentTab === "servertools") await renderServerToolsTab(body);
+    else if (currentTab === "appearance") renderAppearanceTab(body);
+    else if (currentTab === "admin") await renderFullAdminTab(body);
+  }
+
+  // --- TAB 1: CTRL+K QUICK SWITCHER ---
+  function renderSwitcherTab(container) {
+    container.innerHTML = `
+      <input id="oh-qs-inp" class="oh-input" placeholder="Search servers, Feed, Watch, Shop, VIP, Admin, Tools..." autofocus />
+      <div id="oh-qs-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+    `;
+    const inp = container.querySelector("#oh-qs-inp");
+    const listEl = container.querySelector("#oh-qs-list");
+
+    const buildItems = (q) => {
+      const term = (q || "").trim().toLowerCase();
+      const items = [
+        { label: "🏠 Social Feed", sub: "Navigate to Feed", run: () => { if (typeof state !== "undefined") { state.scope = "feed"; renderAll?.(); } closeUltimateModal(); } },
+        { label: "🎬 Watch Hub", sub: "Browse & upload videos", run: () => { if (typeof state !== "undefined") { state.scope = "watch"; renderAll?.(); } closeUltimateModal(); } },
+        { label: "🛍️ Cosmetics Shop", sub: "Frames, nameplates, banners", run: () => { if (typeof state !== "undefined") { state.scope = "shop"; renderAll?.(); } closeUltimateModal(); } },
+        { label: "👑 VIP Club & Quests", sub: "Buy VIP (50,000 🪙) or claim daily quests", run: () => openUltimateModal("vip") },
+        { label: "🔔 Cross-OS Notification Center", sub: "iOS PWA guide, test push, snooze", run: () => openUltimateModal("notifications") },
+        { label: "🏛️ Forums, Events, Voice Stage & Roles", sub: "Restored server tools", run: () => openUltimateModal("servertools") },
+        { label: "🎨 Appearance Studio", sub: "Density, radius, font size, custom accent", run: () => openUltimateModal("appearance") },
+      ];
+      if (checkAdmin()) {
+        items.push({ label: "🛡️ Full Admin Panel", sub: "All User Actions, Global Website Settings, Content & Cloudinary", run: () => openUltimateModal("admin") });
+      }
+      (state?.servers || []).forEach((s) => {
+        items.push({
+          label: `🌐 Server: ${s.name || s.id}`,
+          sub: "Jump to server",
+          run: () => {
+            if (typeof state !== "undefined") {
+              state.scope = "server";
+              state.activeServerId = s.id;
+              renderAll?.();
+            }
+            closeUltimateModal();
+          },
+        });
+      });
+      const filtered = term ? items.filter((i) => (i.label + " " + i.sub).toLowerCase().includes(term)) : items;
+      listEl.innerHTML = filtered.length
+        ? filtered.map((it, idx) => `
+          <button class="oh-card" data-idx="${idx}" style="text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0;">
+            <div>
+              <div style="font-weight:700;font-size:13px;">${esc(it.label)}</div>
+              <div style="font-size:11px;opacity:0.65;">${esc(it.sub)}</div>
+            </div>
+            <span style="font-size:11px;opacity:0.5;">Enter ↵</span>
+          </button>`).join("")
+        : `<div class="oh-card" style="opacity:0.7;">No matches found.</div>`;
+
+      listEl.querySelectorAll("button[data-idx]").forEach((b) => {
+        b.onclick = () => filtered[Number(b.getAttribute("data-idx"))]?.run();
+      });
+    };
+
+    inp.oninput = () => buildItems(inp.value);
+    buildItems("");
+    setTimeout(() => inp.focus(), 20);
+  }
+
+  // --- TAB 2: VIP & NON-VIP PROGRESSION ---
+  function renderVipTab(container) {
+    const p = getProfile();
+    const vip = checkVip(p);
+    const coins = Number(p.coins || 0);
+    const pct = Math.min(100, Math.round((coins / OmniHubVIP.PRICE) * 100));
+    const quests = OmniHubVIP.getQuests();
+    const users = Object.values(state?.usersMap || {}).filter((u) => u && (u.uid || u.id) !== getUid());
+
+    container.innerHTML = `
+      <div class="oh-card" style="border-color:${vip ? "#f59e0b" : "rgba(148,163,184,0.25)"};">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:800;">${vip ? "👑 VIP Status: ACTIVE" : "⭐ Standard Member (Upgradeable to VIP)"}</div>
+            <div style="font-size:12px;opacity:0.78;">Your Balance: <strong>${coins.toLocaleString()} 🪙</strong> • VIP Cost: <strong>50,000 🪙</strong> (Firestore Rules Verified)</div>
+          </div>
+          ${vip
+            ? `<span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:${esc(p.vipBadgeColor || "#f59e0b")};color:#111;">${esc(p.vipBadgeText || "VIP")}</span>`
+            : `<button id="oh-buy-vip-now" class="oh-btn oh-btn-vip" ${coins < 50000 ? "disabled style='opacity:0.5;cursor:not-allowed;'" : ""}>👑 Buy VIP (50,000 🪙)</button>`
+          }
+        </div>
+        ${!vip ? `
+          <div style="margin-top:10px;">
+            <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+              <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#f59e0b,#eab308);"></div>
+            </div>
+            <div style="font-size:11px;opacity:0.72;margin-top:4px;">Progress to VIP: ${pct}% (${Math.max(0, 50000 - coins).toLocaleString()} 🪙 remaining)</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <input id="oh-vip-init-text" class="oh-input" maxlength="12" value="VIP" placeholder="Starter badge text (max 12)" />
+            <input id="oh-vip-init-color" class="oh-input" type="color" value="#f59e0b" style="height:36px;padding:2px;" />
+          </div>`
+          : `
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Customize Your VIP Badge (Live Firestore Sync)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="oh-vip-edit-text" class="oh-input" style="flex:1;min-width:140px;" maxlength="12" value="${esc(p.vipBadgeText || "VIP")}" />
+              <input id="oh-vip-edit-color" class="oh-input" type="color" value="${esc(p.vipBadgeColor || "#f59e0b")}" style="width:54px;height:36px;padding:2px;" />
+              <button id="oh-vip-save-badge" class="oh-btn oh-btn-vip">Save Badge</button>
+            </div>
+          </div>`
+        }
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🎯 Daily Quests (For Non-VIP & VIP — Earn OmniCoins Fast!)</div>
+        ${quests.map((q) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">${esc(q.title)}</div>
+              <div style="font-size:11px;opacity:0.7;">${esc(q.desc)} • Reward: +${(q.reward * (vip ? 2 : 1)).toLocaleString()} 🪙</div>
+            </div>
+            <button class="oh-btn ${q.claimed ? "" : "oh-btn-primary"}" data-claim-quest="${q.id}" ${q.claimed ? "disabled style='opacity:0.5;'" : ""}>${q.claimed ? "✓ Claimed" : "Claim"}</button>
+          </div>`).join("")}
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">🎁 Gift OmniCoins (Rules-Compliant Transfer)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="oh-gift-uid" class="oh-select" style="flex:2;min-width:160px;">
+            <option value="">Select recipient...</option>
+            ${users.map((u) => `<option value="${esc(u.uid || u.id)}">${esc(u.displayName || u.username || u.uid || u.id)}</option>`).join("")}
+          </select>
+          <input id="oh-gift-amt" class="oh-input" type="number" min="50" step="50" value="250" style="flex:1;min-width:90px;" />
+          <button id="oh-gift-btn" class="oh-btn oh-btn-primary">Send Gift</button>
+        </div>
+      </div>
+    `;
+
+    const buyBtn = container.querySelector("#oh-buy-vip-now");
+    if (buyBtn) buyBtn.onclick = () => OmniHubVIP.purchaseVipCompliant(container.querySelector("#oh-vip-init-text")?.value || "VIP", container.querySelector("#oh-vip-init-color")?.value || "#f59e0b");
+    const saveBadge = container.querySelector("#oh-vip-save-badge");
+    if (saveBadge) saveBadge.onclick = () => OmniHubVIP.updateVipBadge(container.querySelector("#oh-vip-edit-text")?.value || "VIP", container.querySelector("#oh-vip-edit-color")?.value || "#f59e0b");
+    container.querySelectorAll("[data-claim-quest]").forEach((b) => { b.onclick = () => OmniHubVIP.claimQuest(b.getAttribute("data-claim-quest")); });
+    const giftBtn = container.querySelector("#oh-gift-btn");
+    if (giftBtn) giftBtn.onclick = () => OmniHubVIP.giftCoinsToUser(container.querySelector("#oh-gift-uid")?.value, container.querySelector("#oh-gift-amt")?.value);
+  }
+
+  // --- TAB 3: CROSS-OS NOTIFICATIONS & iOS PWA SETUP ---
+  function renderNotificationsTab(container) {
+    const env = OmniHubNotify.detectEnv();
+    const snoozed = OmniHubNotify.prefs.snoozeUntil > Date.now();
+
+    container.innerHTML = `
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📱 Live OS & Notification Diagnostics</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12px;">
+          <div>OS Detected: <strong>${esc(env.os)}</strong></div>
+          <div>PWA Standalone: <strong>${env.isStandalone ? "✅ Yes" : "No (Browser tab)"}</strong></div>
+          <div>HTTPS / Secure: <strong>${env.isSecure ? "✅ Yes" : "⚠️ Needs HTTPS"}</strong></div>
+          <div>Permission: <strong>${esc(env.permission)}</strong></div>
+          <div>Service Worker: <strong>${OmniHubNotify.swReg ? "✅ Active (./sw.js)" : "Pending / Local"}</strong></div>
+          <div>Sound Chime: <strong>${OmniHubNotify.prefs.sound ? "✅ On" : "Muted"}</strong></div>
+        </div>
+      </div>
+
+      ${env.needsIosInstall ? `
+        <div class="oh-card" style="border-color:#f59e0b;background:rgba(245,158,11,0.1);">
+          <div style="font-size:13px;font-weight:800;margin-bottom:4px;">🍎 Required for iPhone / iPad Notifications (iOS 16.4+)</div>
+          <ol style="margin:6px 0 0 18px;font-size:12px;line-height:1.6;">
+            <li>Tap Safari's <strong>Share</strong> button (square with up arrow).</li>
+            <li>Tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+            <li>Close Safari and open <strong>OmniHub</strong> from your Home Screen icon.</li>
+            <li>Tap <strong>Enable OS Notifications</strong> below!</li>
+          </ol>
+        </div>` : ""}
+
+      <div class="oh-card" style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="oh-n-enable" class="oh-btn oh-btn-primary">🔔 Enable OS Notifications</button>
+        <button id="oh-n-test-now" class="oh-btn">🚀 Test Notification Now</button>
+        <button id="oh-n-test-5s" class="oh-btn">⏱️ Test in 5s (Lock Screen Test)</button>
+        <button id="oh-n-toggle-sound" class="oh-btn">${OmniHubNotify.prefs.sound ? "🔊 Sound: ON" : "🔇 Sound: OFF"}</button>
+        <button id="oh-n-snooze" class="oh-btn">${snoozed ? "🔕 Cancel Snooze" : "🌙 Snooze 30m"}</button>
+        <button id="oh-n-clear" class="oh-btn oh-btn-danger">🗑️ Clear Log</button>
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📥 Recent Notification Inbox (${OmniHubNotify.log.length})</div>
+        <div style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+          ${OmniHubNotify.log.length ? OmniHubNotify.log.slice(0, 25).map((it) => `
+            <div style="padding:8px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong>${esc(it.title)}</strong>
+                <span style="opacity:0.55;font-size:10px;">${new Date(it.at).toLocaleTimeString()}</span>
+              </div>
+              <div style="opacity:0.8;margin-top:2px;">${esc(it.body)}</div>
+            </div>`).join("") : `<div style="font-size:12px;opacity:0.6;">No notifications logged yet.</div>`}
+        </div>
+      </div>
+    `;
+
+    container.querySelector("#oh-n-enable").onclick = async () => { await OmniHubNotify.requestPermissionFromGesture(); renderNotificationsTab(container); };
+    container.querySelector("#oh-n-test-now").onclick = () => {
+      OmniHubNotify.send({ title: "OmniHub Live Alert", body: `Delivered via ${env.os} (${OmniHubNotify.swReg ? "Service Worker" : "Direct API"})`, tag: "omnihub-test-" + Date.now(), forceOs: true });
+      setTimeout(() => renderNotificationsTab(container), 250);
+    };
+    container.querySelector("#oh-n-test-5s").onclick = () => {
+      safeToast("Background or lock your screen now — alert fires in 5 seconds!", "info");
+      setTimeout(() => OmniHubNotify.send({ title: "OmniHub Delayed Test", body: "Background/Lock-Screen notification verified!", tag: "omnihub-delay-" + Date.now(), forceOs: true }), 5000);
+    };
+    container.querySelector("#oh-n-toggle-sound").onclick = () => { OmniHubNotify.prefs.sound = !OmniHubNotify.prefs.sound; OmniHubNotify.saveState(); if (OmniHubNotify.prefs.sound) OmniHubNotify.playChime(); renderNotificationsTab(container); };
+    container.querySelector("#oh-n-snooze").onclick = () => { OmniHubNotify.prefs.snoozeUntil = snoozed ? 0 : Date.now() + 30 * 60 * 1000; OmniHubNotify.saveState(); renderNotificationsTab(container); };
+    container.querySelector("#oh-n-clear").onclick = () => { OmniHubNotify.log = []; OmniHubNotify.saveState(); OmniHubNotify.setBadge(0); renderNotificationsTab(container); };
+  }
+
+  // --- TAB 4: RESTORED SERVER TOOLS (FORUMS, EVENTS, VOICE STAGE, ROLES, CHANNEL EDITOR) ---
+  async function renderServerToolsTab(container) {
+    const srv = getActiveServer();
+    const ch = getActiveChannel();
+    if (!srv) {
+      container.innerHTML = `<div class="oh-card">Select or create a server first to use Forums, Events, Voice Stage, Roles & Channel Editor.</div>`;
+      return;
+    }
+
+    const events = Array.isArray(srv.events) ? srv.events : [];
+    const roles = Array.isArray(srv.roles) ? srv.roles : [];
+    const audits = Array.isArray(srv.auditLog) ? srv.auditLog.slice(0, 10) : [];
+    const isOwner = srv.ownerId === getUid() || checkAdmin();
+
+    container.innerHTML = `
+      <div class="oh-card" style="font-size:12px;">
+        Active Server: <strong>${esc(srv.name || srv.id)}</strong>
+        ${ch ? ` • Active Channel: <strong>#${esc(ch.name || ch.id)}</strong>` : ""}
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">🎙️ Voice Stage & Push-to-Talk (Restored)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="oh-vs-join" class="oh-btn oh-btn-primary">Join Voice Stage</button>
+          <button id="oh-vs-leave" class="oh-btn oh-btn-danger">Leave Voice</button>
+          <button id="oh-vs-deaf" class="oh-btn">${voiceDeafened ? "🔇 Deafened" : "🎧 Deafen"}</button>
+          <button id="oh-vs-ptt" class="oh-btn">${voicePttActive ? "🟢 Transmitting..." : "🎤 Hold to Talk (PTT)"}</button>
+        </div>
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">💬 Forum Thread Composer (Restored)</div>
+        <div style="display:grid;gap:6px;">
+          <input id="oh-ft-title" class="oh-input" placeholder="Forum thread title..." />
+          <textarea id="oh-ft-body" class="oh-textarea" rows="2" placeholder="Write discussion details..."></textarea>
+          <div style="display:flex;gap:8px;">
+            <input id="oh-ft-tag" class="oh-input" placeholder="Tag (e.g. Idea, Help, Showcase)" style="max-width:200px;" />
+            <button id="oh-ft-post" class="oh-btn oh-btn-primary">Post Forum Thread</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📅 Server Events (${events.length})</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <input id="oh-ev-title" class="oh-input" style="flex:2;min-width:140px;" placeholder="Event title" />
+          <input id="oh-ev-when" class="oh-input" style="flex:1;min-width:150px;" type="datetime-local" />
+          <button id="oh-ev-add" class="oh-btn oh-btn-primary">Create Event</button>
+        </div>
+        ${events.map((ev, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;">
+            <div><strong>${esc(ev.title)}</strong> <span style="opacity:0.65;">(${esc(ev.when || "TBD")}) • ${(ev.rsvps || []).length} going</span></div>
+            <button class="oh-btn" data-rsvp="${idx}">RSVP</button>
+          </div>`).join("")}
+      </div>
+
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">🛡️ Server Roles (${roles.length}) & Audit Log</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <input id="oh-role-name" class="oh-input" style="flex:2;min-width:140px;" placeholder="New role name" />
+          <input id="oh-role-color" class="oh-input" type="color" value="#38bdf8" style="width:50px;height:36px;padding:2px;" />
+          <button id="oh-role-add" class="oh-btn oh-btn-primary">Add Role</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          ${roles.map((r) => `<span style="padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:${esc(r.color || "#6366f1")}22;border:1px solid ${esc(r.color || "#6366f1")};color:${esc(r.color || "#fff")};">${esc(r.name)}</span>`).join("")}
+        </div>
+        ${audits.length ? `<div style="font-size:11px;opacity:0.7;">Recent Audit: ${audits.map((a) => esc(a.action)).join(" • ")}</div>` : ""}
+      </div>
+
+      ${ch && isOwner ? `
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">⚙️ Channel Editor (#${esc(ch.name || ch.id)})</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <input id="oh-ec-name" class="oh-input" value="${esc(ch.name || "")}" placeholder="Channel name" />
+            <input id="oh-ec-cat" class="oh-input" value="${esc(ch.category || "General")}" placeholder="Category" />
+            <input id="oh-ec-topic" class="oh-input" value="${esc(ch.topic || "")}" placeholder="Channel topic" />
+            <input id="oh-ec-slow" class="oh-input" type="number" min="0" value="${Number(ch.slowmode || 0)}" placeholder="Slowmode (sec)" />
+          </div>
+          <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;margin-right:10px;">
+            <input id="oh-ec-lock" type="checkbox" ${ch.locked ? "checked" : ""} /> Lock Channel
+          </label>
+          <button id="oh-ec-save" class="oh-btn oh-btn-primary">Save Channel</button>
+        </div>` : ""}
+    `;
+
+    const voiceRef = ch ? doc(db, "servers", srv.id, "channels", ch.id) : null;
+    container.querySelector("#oh-vs-join").onclick = async () => {
+      if (!voiceRef || !getUid()) return safeToast("Select a channel first.", "error");
+      try { await updateDoc(voiceRef, { voiceMembers: arrayUnion(getUid()) }); safeToast("🎙️ Joined Voice Stage!", "success"); }
+      catch (e) { safeToast("Voice join error: " + (e?.message || e), "error"); }
+    };
+    container.querySelector("#oh-vs-leave").onclick = async () => {
+      if (!voiceRef || !getUid()) return;
+      try { await updateDoc(voiceRef, { voiceMembers: arrayRemove(getUid()) }); safeToast("Left Voice Stage.", "info"); }
+      catch (e) { safeToast("Voice leave error: " + (e?.message || e), "error"); }
+    };
+    container.querySelector("#oh-vs-deaf").onclick = () => { voiceDeafened = !voiceDeafened; renderServerToolsTab(container); };
+    const pttBtn = container.querySelector("#oh-vs-ptt");
+    pttBtn.onpointerdown = () => { voicePttActive = true; pttBtn.textContent = "🟢 Transmitting..."; };
+    pttBtn.onpointerup = pttBtn.onpointerleave = () => { voicePttActive = false; pttBtn.textContent = "🎤 Hold to Talk (PTT)"; };
+
+    container.querySelector("#oh-ft-post").onclick = async () => {
+      const title = container.querySelector("#oh-ft-title").value.trim();
+      const body = container.querySelector("#oh-ft-body").value.trim();
+      const tag = container.querySelector("#oh-ft-tag").value.trim() || "Discussion";
+      if (!title || !ch) return safeToast("Enter a thread title and select a channel.", "error");
+      try {
+        await addDoc(collection(db, "servers", srv.id, "channels", ch.id, "messages"), {
+          type: "forum_thread", title, tag, text: `📌 [FORUM: ${tag}] **${title}**\n${body}`,
+          authorId: getUid(), authorName: getProfile().displayName || getProfile().username || "Member",
+          createdAt: serverTimestamp(), upvotes: [getUid()],
+        });
+        safeToast("Forum thread published!", "success");
+        closeUltimateModal();
+      } catch (e) { safeToast("Forum post error: " + (e?.message || e), "error"); }
+    };
+
+    container.querySelector("#oh-ev-add").onclick = async () => {
+      const title = container.querySelector("#oh-ev-title").value.trim();
+      const when = container.querySelector("#oh-ev-when").value;
+      if (!title) return safeToast("Enter an event title.", "error");
+      await updateDoc(doc(db, "servers", srv.id), {
+        events: [...events, { title, when, createdBy: getUid(), rsvps: [getUid()] }],
+        auditLog: [{ action: `Created event: ${title}`, at: Date.now() }, ...audits].slice(0, 30),
+      });
+      safeToast("📅 Server event created!", "success");
+      renderServerToolsTab(container);
+    };
+    container.querySelectorAll("[data-rsvp]").forEach((b) => {
+      b.onclick = async () => {
+        const idx = Number(b.getAttribute("data-rsvp"));
+        const next = events.map((ev, i) => {
+          if (i !== idx) return ev;
+          const set = new Set(ev.rsvps || []);
+          if (set.has(getUid())) set.delete(getUid()); else set.add(getUid());
+          return { ...ev, rsvps: Array.from(set) };
+        });
+        await updateDoc(doc(db, "servers", srv.id), { events: next });
+        safeToast("Updated RSVP!", "success");
+        renderServerToolsTab(container);
+      };
+    });
+
+    container.querySelector("#oh-role-add").onclick = async () => {
+      const name = container.querySelector("#oh-role-name").value.trim();
+      const color = container.querySelector("#oh-role-color").value;
+      if (!name) return safeToast("Enter a role name.", "error");
+      await updateDoc(doc(db, "servers", srv.id), {
+        roles: [...roles, { id: "r_" + Date.now(), name, color, hoist: true }],
+        auditLog: [{ action: `Added role: ${name}`, at: Date.now() }, ...audits].slice(0, 30),
+      });
+      safeToast("Role added!", "success");
+      renderServerToolsTab(container);
+    };
+
+    const saveChBtn = container.querySelector("#oh-ec-save");
+    if (saveChBtn && ch) {
+      saveChBtn.onclick = async () => {
+        try {
+          await updateDoc(doc(db, "servers", srv.id, "channels", ch.id), {
+            name: container.querySelector("#oh-ec-name").value.trim() || ch.name,
+            category: container.querySelector("#oh-ec-cat").value.trim() || "General",
+            topic: container.querySelector("#oh-ec-topic").value.trim(),
+            slowmode: Math.max(0, Number(container.querySelector("#oh-ec-slow").value) || 0),
+            locked: !!container.querySelector("#oh-ec-lock").checked,
+          });
+          safeToast("Channel settings saved!", "success");
+        } catch (e) { safeToast("Channel save error: " + (e?.message || e), "error"); }
+      };
+    }
+  }
+
+  // --- TAB 5: APPEARANCE STUDIO ---
+  function renderAppearanceTab(container) {
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem(APPEAR_KEY) || "{}"); } catch (_) {}
+
+    container.innerHTML = `
+      <div class="oh-card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🎨 Appearance Studio (Restored from OmniHub.html)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="font-size:11px;opacity:0.75;">Layout Density</label>
+            <select id="oh-ap-density" class="oh-select">
+              <option value="compact" ${cfg.density === "compact" ? "selected" : ""}>Compact</option>
+              <option value="cozy" ${!cfg.density || cfg.density === "cozy" ? "selected" : ""}>Cozy (Default)</option>
+              <option value="spacious" ${cfg.density === "spacious" ? "selected" : ""}>Spacious</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;opacity:0.75;">Corner Radius</label>
+            <select id="oh-ap-radius" class="oh-select">
+              <option value="sharp" ${cfg.radius === "sharp" ? "selected" : ""}>Sharp</option>
+              <option value="standard" ${!cfg.radius || cfg.radius === "standard" ? "selected" : ""}>Standard</option>
+              <option value="pill" ${cfg.radius === "pill" ? "selected" : ""}>Pill / Rounded</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;opacity:0.75;">Base Font Size (${cfg.fontSize || 15}px)</label>
+            <input id="oh-ap-font" class="oh-input" type="range" min="13" max="18" value="${cfg.fontSize || 15}" />
+          </div>
+          <div>
+            <label style="font-size:11px;opacity:0.75;">Custom Accent Color</label>
+            <input id="oh-ap-accent" class="oh-input" type="color" value="${cfg.accent || "#6366f1"}" style="height:36px;padding:2px;" />
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button id="oh-ap-save" class="oh-btn oh-btn-primary">Apply Appearance</button>
+          <button id="oh-ap-reset" class="oh-btn">Reset Defaults</button>
+        </div>
+      </div>
+    `;
+
+    container.querySelector("#oh-ap-save").onclick = () => {
+      const next = {
+        density: container.querySelector("#oh-ap-density").value,
+        radius: container.querySelector("#oh-ap-radius").value,
+        fontSize: Number(container.querySelector("#oh-ap-font").value) || 15,
+        accent: container.querySelector("#oh-ap-accent").value,
+      };
+      localStorage.setItem(APPEAR_KEY, JSON.stringify(next));
+      applyStoredAppearance();
+      safeToast("Appearance updated!", "success");
+    };
+    container.querySelector("#oh-ap-reset").onclick = () => {
+      localStorage.removeItem(APPEAR_KEY);
+      document.documentElement.setAttribute("data-density", "cozy");
+      document.documentElement.setAttribute("data-radius", "standard");
+      document.documentElement.style.fontSize = "";
+      safeToast("Appearance reset.", "info");
+      renderAppearanceTab(container);
+    };
+  }
+
+  // ==========================================================================
+  // 5. FULL RESTORED ADMIN PANEL (ALL USER ACTIONS + ALL GLOBAL SETTINGS)
+  // ==========================================================================
+  async function renderFullAdminTab(container) {
+    if (!checkAdmin()) {
+      container.innerHTML = `<div class="oh-card" style="color:#fca5a5;">Admin access required.</div>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="oh-card" style="font-size:12px;opacity:0.75;">Loading live platform data from Firestore...</div>`;
+
+    let allUsers = Object.values(state?.usersMap || {});
+    let allServers = [...(state?.servers || [])];
+    let allPosts = [...(state?.posts || [])];
+    let allVideos = [...(state?.videos || [])];
+
+    try {
+      const [uSnap, sSnap, pSnap, vSnap] = await Promise.all([
+        getDocs(collection(db, "users")).catch(() => null),
+        getDocs(collection(db, "servers")).catch(() => null),
+        getDocs(collection(db, "posts")).catch(() => null),
+        getDocs(collection(db, "videos")).catch(() => null),
+      ]);
+      if (uSnap) allUsers = uSnap.docs.map((d) => ({ uid: d.id, id: d.id, ...d.data() }));
+      if (sSnap) allServers = sSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (pSnap) allPosts = pSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (vSnap) allVideos = vSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch (_) {}
+
+    const onlineCount = allUsers.filter((u) => u.status && u.status !== "offline" && u.status !== "invisible").length;
+    const adminCount = allUsers.filter((u) => u.isAdmin === true || isRootAdminEmail(u.email)).length;
+    const vipCount = allUsers.filter((u) => u.isVip === true).length;
+    const bannedCount = allUsers.filter((u) => u.banned === true).length;
+    const mutedCount = allUsers.filter((u) => u.muted === true).length;
+    const ps = state?.platformSettings || {};
+    const ms = getEffectiveMediaConfig();
+
+    const subTabs = [
+      ["overview", "🌐 Global Website Settings"],
+      ["users", `👥 Users & Actions (${allUsers.length})`],
+      ["content", `🗂️ Servers & Content (${allServers.length + allPosts.length + allVideos.length})`],
+      ["media", "☁️ Cloudinary & Media"],
+    ];
+
+    container.innerHTML = `
+      <div class="oh-tabs" style="margin-bottom:12px;">
+        ${subTabs.map(([id, lbl]) => `<button class="oh-tab ${adminSubTab === id ? "active" : ""}" data-asub="${id}">${lbl}</button>`).join("")}
+      </div>
+      <div id="oh-admin-subbody"></div>
+    `;
+
+    container.querySelectorAll("[data-asub]").forEach((b) => {
+      b.onclick = () => {
+        adminSubTab = b.getAttribute("data-asub");
+        renderFullAdminTab(container);
+      };
+    });
+
+    const sub = container.querySelector("#oh-admin-subbody");
+
+    // --- SUB-TAB A: OVERVIEW & ALL GLOBAL WEBSITE SETTINGS ---
+    if (adminSubTab === "overview") {
+      sub.innerHTML = `
+        <div class="oh-kpi-grid">
+          <div class="oh-kpi"><div style="font-size:17px;font-weight:800;">${allUsers.length}</div><div style="font-size:10px;opacity:0.7;">Total Users</div></div>
+          <div class="oh-kpi"><div style="font-size:17px;font-weight:800;color:#4ade80;">${onlineCount}</div><div style="font-size:10px;opacity:0.7;">Online</div></div>
+          <div class="oh-kpi"><div style="font-size:17px;font-weight:800;color:#fcd34d;">${adminCount} / ${vipCount}</div><div style="font-size:10px;opacity:0.7;">Admin / VIP</div></div>
+          <div class="oh-kpi"><div style="font-size:17px;font-weight:800;">${allServers.length}</div><div style="font-size:10px;opacity:0.7;">Servers</div></div>
+          <div class="oh-kpi"><div style="font-size:17px;font-weight:800;">${allPosts.length} / ${allVideos.length}</div><div style="font-size:10px;opacity:0.7;">Posts / Videos</div></div>
+          <div class="oh-kpi"><div style="font-size:17px;font-weight:800;color:#f87171;">${bannedCount} / ${mutedCount}</div><div style="font-size:10px;opacity:0.7;">Ban / Mute</div></div>
+        </div>
+
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:4px;">📢 Global Announcement Banner & Live Push</div>
+          <div style="font-size:11px;opacity:0.72;margin-bottom:8px;">Displays a live site-wide banner at the top of every user's screen and triggers a live alert.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="oh-ga-text" class="oh-input" style="flex:1;min-width:200px;" value="${esc(state?.announcement || ps.announcement || "")}" placeholder="Enter global website announcement..." />
+            <button id="oh-ga-pub" class="oh-btn oh-btn-primary">Publish Banner</button>
+            <button id="oh-ga-clear" class="oh-btn oh-btn-danger">Clear</button>
+          </div>
+        </div>
+
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px;">⚙️ Global Website Governance & Feature Controls</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-bottom:10px;font-size:12px;">
+            <label class="oh-toggle-row">
+              <div><strong>Maintenance Mode</strong><div style="font-size:10.5px;opacity:0.68;">Lock non-admin users out temporarily</div></div>
+              <input id="oh-ps-maint" type="checkbox" ${ps.maintenanceMode ? "checked" : ""} />
+            </label>
+            <label class="oh-toggle-row">
+              <div><strong>Allow New Registrations</strong><div style="font-size:10.5px;opacity:0.68;">Permit new email account signups</div></div>
+              <input id="oh-ps-regs" type="checkbox" ${ps.allowRegistrations !== false ? "checked" : ""} />
+            </label>
+            <label class="oh-toggle-row">
+              <div><strong>Public Server Directory</strong><div style="font-size:10.5px;opacity:0.68;">Allow users to list servers publicly</div></div>
+              <input id="oh-ps-pubsrv" type="checkbox" ${ps.allowPublicServers !== false ? "checked" : ""} />
+            </label>
+            <label class="oh-toggle-row">
+              <div><strong>Watch Hub Video Uploads</strong><div style="font-size:10.5px;opacity:0.68;">Allow users to publish new videos</div></div>
+              <input id="oh-ps-vidup" type="checkbox" ${ps.allowVideoUploads !== false ? "checked" : ""} />
+            </label>
+            <label class="oh-toggle-row">
+              <div><strong>Allow Social Feed Posts</strong><div style="font-size:10.5px;opacity:0.68;">Enable or pause new feed posting</div></div>
+              <input id="oh-ps-feed" type="checkbox" ${ps.allowFeedPosts !== false ? "checked" : ""} />
+            </label>
+            <label class="oh-toggle-row">
+              <div><strong>Allow Direct Messages</strong><div style="font-size:10.5px;opacity:0.68;">Enable or pause private DMs site-wide</div></div>
+              <input id="oh-ps-dms" type="checkbox" ${ps.allowDms !== false ? "checked" : ""} />
+            </label>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
+            <div>
+              <label style="font-size:11px;opacity:0.75;">Global Chat Slowmode (seconds, 0 = Off)</label>
+              <input id="oh-ps-slow" class="oh-input" type="number" min="0" max="600" value="${Number(ps.slowmodeSeconds || 0)}" />
+            </div>
+            <div>
+              <label style="font-size:11px;opacity:0.75;">Website Display Name / MOTD</label>
+              <input id="oh-ps-motd" class="oh-input" value="${esc(ps.siteMotd || "")}" placeholder="Optional welcome / footer note" />
+            </div>
+          </div>
+
+          <button id="oh-ps-save" class="oh-btn oh-btn-primary">💾 Save All Global Website Settings</button>
+        </div>
+      `;
+
+      sub.querySelector("#oh-ga-pub").onclick = async () => {
+        const text = sub.querySelector("#oh-ga-text").value.trim();
+        try {
+          await Promise.all([
+            setDoc(doc(db, "settings", "platform"), { announcement: text, updatedAt: serverTimestamp() }, { merge: true }),
+            setDoc(doc(db, "settings", "announcement"), { text, updatedAt: serverTimestamp() }, { merge: true }),
+            text ? addDoc(collection(db, "announcements"), { text, createdAt: serverTimestamp(), authorId: getUid() }) : Promise.resolve(),
+          ]);
+          localStorage.removeItem("omnihub_dismissed_ann");
+          safeToast("📢 Global announcement published!", "success");
+        } catch (err) { safeToast("Publish failed: " + (err?.message || err), "error"); }
+      };
+
+      sub.querySelector("#oh-ga-clear").onclick = async () => {
+        sub.querySelector("#oh-ga-text").value = "";
+        try {
+          await Promise.all([
+            setDoc(doc(db, "settings", "platform"), { announcement: "", updatedAt: serverTimestamp() }, { merge: true }),
+            setDoc(doc(db, "settings", "announcement"), { text: "", updatedAt: serverTimestamp() }, { merge: true }),
+          ]);
+          safeToast("Announcement cleared.", "success");
+        } catch (err) { safeToast("Clear failed: " + (err?.message || err), "error"); }
+      };
+
+      sub.querySelector("#oh-ps-save").onclick = async () => {
+        const media = getEffectiveMediaConfig();
+        const next = {
+          maintenanceMode: sub.querySelector("#oh-ps-maint").checked,
+          allowRegistrations: sub.querySelector("#oh-ps-regs").checked,
+          allowPublicServers: sub.querySelector("#oh-ps-pubsrv").checked,
+          allowVideoUploads: sub.querySelector("#oh-ps-vidup").checked,
+          allowFeedPosts: sub.querySelector("#oh-ps-feed").checked,
+          allowDms: sub.querySelector("#oh-ps-dms").checked,
+          slowmodeSeconds: Math.max(0, Number(sub.querySelector("#oh-ps-slow").value) || 0),
+          siteMotd: sub.querySelector("#oh-ps-motd").value.trim(),
+          cloudName: media.cloudName,
+          uploadPreset: media.uploadPreset,
+          updatedAt: serverTimestamp(),
+        };
+        try {
+          await setDoc(doc(db, "settings", "platform"), next, { merge: true });
+          if (typeof state !== "undefined") state.platformSettings = Object.assign({}, state.platformSettings || {}, next);
+          safeToast("✅ All global website settings saved!", "success");
+        } catch (err) { safeToast("Save failed: " + (err?.message || err), "error"); }
+      };
+    }
+
+    // --- SUB-TAB B: FULL ADMIN -> USER ACTIONS ---
+    else if (adminSubTab === "users") {
+      sub.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:5px;">
+            ${[
+              ["all", "All"],
+              ["online", "Online"],
+              ["admins", "Admins"],
+              ["vip", "VIP"],
+              ["muted", "Muted"],
+              ["banned", "Banned"],
+            ].map(([id, lbl]) => `<button data-ufilt="${id}" class="oh-tab ${adminUserFilter === id ? "active" : ""}" style="padding:4px 10px;font-size:11px;">${lbl}</button>`).join("")}
+          </div>
+          <input id="oh-au-search" class="oh-input" style="max-width:260px;" value="${esc(adminUserQuery)}" placeholder="Search name, @user, email, UID..." />
+        </div>
+        <div id="oh-au-list" style="display:flex;flex-direction:column;gap:8px;max-height:54vh;overflow-y:auto;"></div>
+      `;
+
+      const listEl = sub.querySelector("#oh-au-list");
+
+      const drawUserRows = () => {
+        const ql = adminUserQuery.trim().toLowerCase();
+        const filtered = allUsers.filter((u) => {
+          const isUAdm = u.isAdmin === true || isRootAdminEmail(u.email);
+          const isOnline = u.status && u.status !== "offline" && u.status !== "invisible";
+          if (adminUserFilter === "online" && !isOnline) return false;
+          if (adminUserFilter === "admins" && !isUAdm) return false;
+          if (adminUserFilter === "vip" && !u.isVip) return false;
+          if (adminUserFilter === "muted" && !u.muted) return false;
+          if (adminUserFilter === "banned" && !u.banned) return false;
+          if (!ql) return true;
+          return (
+            (u.displayName || "").toLowerCase().includes(ql) ||
+            (u.username || "").toLowerCase().includes(ql) ||
+            (u.email || "").toLowerCase().includes(ql) ||
+            (u.uid || "").toLowerCase().includes(ql)
+          );
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="oh-card" style="text-align:center;opacity:0.7;">No matching users found.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((u) => {
+          const isRoot = isRootAdminEmail(u.email);
+          const isUAdm = isRoot || u.isAdmin === true;
+          const avatarUrl = typeof getAvatar === "function" ? getAvatar(u) : (u.avatarUrl || "./icon-192.png");
+          return `
+            <div class="oh-card" style="margin:0;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <img src="${esc(avatarUrl)}" style="width:36px;height:36px;border-radius:999px;object-fit:cover;flex-shrink:0;" />
+                  <div style="min-width:0;">
+                    <div style="font-size:13px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:5px;">
+                      <span>${esc(u.displayName || u.username || u.uid)}</span>
+                      <span style="font-size:11px;color:#fbbf24;">🪙 ${(Number(u.coins) || 0).toLocaleString()}</span>
+                      ${isRoot ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.22);color:#fcd34d;">ROOT ADMIN</span>` : isUAdm ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(99,102,241,0.28);color:#c7d2fe;">ADMIN</span>` : ""}
+                      ${u.isVip ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:${esc(u.vipBadgeColor || "#f59e0b")};color:#111;">${esc(u.vipBadgeText || "VIP")}</span>` : ""}
+                      ${u.role ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.2);color:#7dd3fc;">${esc(u.role)}</span>` : ""}
+                      ${u.muted ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.28);color:#fcd34d;">MUTED</span>` : ""}
+                      ${u.banned ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(239,68,68,0.28);color:#fca5a5;">BANNED</span>` : ""}
+                    </div>
+                    <div style="font-size:11px;opacity:0.68;word-break:break-all;">@${esc(u.username || "")} • ${esc(u.email || "no email")} • UID: ${esc(u.uid)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+                ${!isRoot
+                  ? `<button class="oh-btn ${u.isAdmin ? "oh-btn-primary" : ""}" data-act="admin" data-uid="${esc(u.uid)}">${u.isAdmin ? "🛡️ Revoke Admin" : "🛡️ Make Admin"}</button>`
+                  : `<span style="font-size:11px;opacity:0.6;padding:5px 6px;">Protected Root</span>`}
+                <button class="oh-btn ${u.isVip ? "oh-btn-vip" : ""}" data-act="vip" data-uid="${esc(u.uid)}">${u.isVip ? "👑 Revoke VIP" : "👑 Grant VIP"}</button>
+                <button class="oh-btn" data-act="coins250" data-uid="${esc(u.uid)}" style="color:#fbbf24;">+250 🪙</button>
+                <button class="oh-btn" data-act="coins1k" data-uid="${esc(u.uid)}" style="color:#fbbf24;">+1K 🪙</button>
+                <button class="oh-btn" data-act="coins50k" data-uid="${esc(u.uid)}" style="color:#fbbf24;">+50K 🪙</button>
+                <button class="oh-btn" data-act="coinscustom" data-uid="${esc(u.uid)}">✏️ Set Coins</button>
+                <button class="oh-btn" data-act="role" data-uid="${esc(u.uid)}">🏷️ Set Role</button>
+                <button class="oh-btn ${u.muted ? "oh-btn-warn" : ""}" data-act="mute" data-uid="${esc(u.uid)}">${u.muted ? "🔊 Unmute" : "🔇 Mute"}</button>
+                ${!isRoot ? `<button class="oh-btn ${u.banned ? "oh-btn-danger" : ""}" data-act="ban" data-uid="${esc(u.uid)}" style="${!u.banned ? "color:#fca5a5;" : ""}">${u.banned ? "✅ Unban" : "🚫 Ban"}</button>` : ""}
+                <button class="oh-btn" data-act="resetbio" data-uid="${esc(u.uid)}">🧹 Reset Bio</button>
+                <button class="oh-btn" data-act="resetmedia" data-uid="${esc(u.uid)}">🖼️ Reset Avatar/Banner</button>
+                ${!isRoot ? `<button class="oh-btn oh-btn-danger" data-act="deluser" data-uid="${esc(u.uid)}">🗑️ Delete Doc</button>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+
+        listEl.querySelectorAll("button[data-act]").forEach((btn) => {
+          btn.onclick = async () => {
+            const act = btn.getAttribute("data-act");
+            const uid = btn.getAttribute("data-uid");
+            const u = allUsers.find((x) => x.uid === uid);
+            if (!u) return;
+            const ref = doc(db, "users", uid);
+            try {
+              if (act === "admin") {
+                const next = !u.isAdmin;
+                await updateDoc(ref, { isAdmin: next });
+                u.isAdmin = next;
+                safeToast(next ? `🛡️ Granted Admin to ${u.displayName || u.username}` : `Revoked Admin from ${u.displayName || u.username}`, "success");
+              } else if (act === "vip") {
+                const next = !u.isVip;
+                const payload = next
+                  ? { isVip: true, vipSince: serverTimestamp(), vipBadgeText: u.vipBadgeText || "VIP", vipBadgeColor: u.vipBadgeColor || "#f59e0b" }
+                  : { isVip: false };
+                await updateDoc(ref, payload);
+                u.isVip = next;
+                safeToast(next ? `👑 Granted VIP to ${u.displayName || u.username}` : `Revoked VIP from ${u.displayName || u.username}`, "success");
+              } else if (act === "coins250") {
+                await updateDoc(ref, { coins: increment(250) });
+                u.coins = (Number(u.coins) || 0) + 250;
+                safeToast(`+250 🪙 added to ${u.displayName || u.username}`, "success");
+              } else if (act === "coins1k") {
+                await updateDoc(ref, { coins: increment(1000) });
+                u.coins = (Number(u.coins) || 0) + 1000;
+                safeToast(`+1,000 🪙 added to ${u.displayName || u.username}`, "success");
+              } else if (act === "coins50k") {
+                await updateDoc(ref, { coins: increment(50000) });
+                u.coins = (Number(u.coins) || 0) + 50000;
+                safeToast(`+50,000 🪙 added to ${u.displayName || u.username}`, "success");
+              } else if (act === "coinscustom") {
+                const raw = prompt(`Set exact OmniCoins balance for ${u.displayName || u.username} (current: ${Number(u.coins || 0)}):`, String(Number(u.coins || 0)));
+                if (raw === null) return;
+                const val = Math.max(0, Math.floor(Number(raw)));
+                if (!Number.isFinite(val)) return safeToast("Enter a valid number.", "error");
+                await updateDoc(ref, { coins: val });
+                u.coins = val;
+                safeToast(`Set ${u.displayName || u.username}'s coins to ${val.toLocaleString()} 🪙`, "success");
+              } else if (act === "role") {
+                const raw = prompt(`Set custom role/title for ${u.displayName || u.username} (leave empty to clear):`, u.role || "");
+                if (raw === null) return;
+                const val = raw.trim().slice(0, 24);
+                await updateDoc(ref, { role: val });
+                u.role = val;
+                safeToast(val ? `Role set to "${val}"` : "Role cleared", "success");
+              } else if (act === "mute") {
+                const next = !u.muted;
+                await updateDoc(ref, { muted: next });
+                u.muted = next;
+                safeToast(next ? `🔇 Muted ${u.displayName || u.username}` : `🔊 Unmuted ${u.displayName || u.username}`, "success");
+              } else if (act === "ban") {
+                const next = !u.banned;
+                await updateDoc(ref, { banned: next });
+                u.banned = next;
+                safeToast(next ? `🚫 Banned ${u.displayName || u.username}` : `✅ Unbanned ${u.displayName || u.username}`, "success");
+              } else if (act === "resetbio") {
+                await updateDoc(ref, { bio: "", customStatus: "" });
+                u.bio = "";
+                u.customStatus = "";
+                safeToast("Cleared bio & custom status.", "success");
+              } else if (act === "resetmedia") {
+                await updateDoc(ref, { avatarUrl: "", bannerUrl: "" });
+                u.avatarUrl = "";
+                u.bannerUrl = "";
+                safeToast("Cleared avatar & banner.", "success");
+              } else if (act === "deluser") {
+                if (!confirm(`Permanently delete Firestore profile document for ${u.displayName || u.username} (${u.email || u.uid})?`)) return;
+                await deleteDoc(ref);
+                allUsers = allUsers.filter((x) => x.uid !== uid);
+                safeToast("User profile document deleted.", "success");
+              }
+              drawUserRows();
+            } catch (err) {
+              safeToast("Admin action failed: " + (err?.message || err), "error");
+            }
+          };
+        });
+      };
+
+      sub.querySelectorAll("[data-ufilt]").forEach((b) => {
+        b.onclick = () => {
+          adminUserFilter = b.getAttribute("data-ufilt");
+          sub.querySelectorAll("[data-ufilt]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-ufilt") === adminUserFilter));
+          drawUserRows();
+        };
+      });
+      sub.querySelector("#oh-au-search").oninput = (e) => {
+        adminUserQuery = e.target.value;
+        drawUserRows();
+      };
+      drawUserRows();
+    }
+
+    // --- SUB-TAB C: SERVERS & CONTENT MODERATION ---
+    else if (adminSubTab === "content") {
+      sub.innerHTML = `
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🌐 Servers (${allServers.length})</div>
+          <div style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+            ${allServers.length ? allServers.map((s) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;">
+                <div style="min-width:0;">
+                  <strong>${esc(s.name || s.id)}</strong> <span style="opacity:0.6;font-size:11px;">(${esc(s.inviteCode || "no code")}) • ${(s.members || []).length} members • ${s.isPublic ? "Public" : "Private"}</span>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button class="oh-btn" data-spub="${esc(s.id)}">${s.isPublic ? "Make Private" : "Make Public"}</button>
+                  <button class="oh-btn oh-btn-danger" data-sdel="${esc(s.id)}">Delete</button>
+                </div>
+              </div>`).join("") : `<div style="font-size:12px;opacity:0.65;">No servers found.</div>`}
+          </div>
+        </div>
+
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">📝 Feed Posts (${allPosts.length})</div>
+          <div style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+            ${allPosts.length ? allPosts.slice(0, 30).map((p) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;">
+                <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc((p.text || "[media post]").slice(0, 90))}</div>
+                <button class="oh-btn oh-btn-danger" data-pdel="${esc(p.id)}">Delete</button>
+              </div>`).join("") : `<div style="font-size:12px;opacity:0.65;">No posts found.</div>`}
+          </div>
+        </div>
+
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🎬 Watch Hub Videos (${allVideos.length})</div>
+          <div style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+            ${allVideos.length ? allVideos.slice(0, 30).map((v) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;">
+                <div style="min-width:0;"><strong>${esc(v.title || "Untitled")}</strong> <span style="opacity:0.65;font-size:11px;">• ${Number(v.views || 0)} views • ${esc(v.visibility || "public")}</span></div>
+                <button class="oh-btn oh-btn-danger" data-vdel="${esc(v.id)}">Delete</button>
+              </div>`).join("") : `<div style="font-size:12px;opacity:0.65;">No videos found.</div>`}
+          </div>
+        </div>
+      `;
+
+      sub.querySelectorAll("[data-spub]").forEach((b) => {
+        b.onclick = async () => {
+          const s = allServers.find((x) => x.id === b.getAttribute("data-spub"));
+          if (!s) return;
+          await updateDoc(doc(db, "servers", s.id), { isPublic: !s.isPublic });
+          safeToast(`Server is now ${!s.isPublic ? "Public" : "Private"}`, "success");
+          renderFullAdminTab(container);
+        };
+      });
+      sub.querySelectorAll("[data-sdel]").forEach((b) => {
+        b.onclick = async () => {
+          if (!confirm("Permanently delete this server?")) return;
+          await deleteDoc(doc(db, "servers", b.getAttribute("data-sdel")));
+          safeToast("Server deleted.", "success");
+          renderFullAdminTab(container);
+        };
+      });
+      sub.querySelectorAll("[data-pdel]").forEach((b) => {
+        b.onclick = async () => {
+          if (!confirm("Permanently delete this post?")) return;
+          await deleteDoc(doc(db, "posts", b.getAttribute("data-pdel")));
+          safeToast("Post deleted.", "success");
+          renderFullAdminTab(container);
+        };
+      });
+      sub.querySelectorAll("[data-vdel]").forEach((b) => {
+        b.onclick = async () => {
+          if (!confirm("Permanently delete this video?")) return;
+          await deleteDoc(doc(db, "videos", b.getAttribute("data-vdel")));
+          safeToast("Video deleted.", "success");
+          renderFullAdminTab(container);
+        };
+      });
+    }
+
+    // --- SUB-TAB D: CLOUDINARY & MEDIA STORAGE (PRE-CONFIGURED hrps5vph / omnihub_media) ---
+    else if (adminSubTab === "media") {
+      sub.innerHTML = `
+        <div class="oh-card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:4px;">☁️ Cloudinary 2-in-1 Video & Image Host (Global)</div>
+          <div style="font-size:11.5px;opacity:0.75;margin-bottom:10px;">
+            Pre-configured with your defaults: <strong>${DEFAULT_CLOUD_NAME}</strong> / <strong>${DEFAULT_UPLOAD_PRESET}</strong> (unsigned).
+            Saving here syncs both <code>settings/platform</code> and <code>settings/media</code> in Firestore.
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:11px;opacity:0.75;">Cloud Name</label>
+              <input id="oh-m-cn" class="oh-input" value="${esc(ms.cloudName)}" placeholder="hrps5vph" />
+            </div>
+            <div>
+              <label style="font-size:11px;opacity:0.75;">Unsigned Upload Preset</label>
+              <input id="oh-m-pr" class="oh-input" value="${esc(ms.uploadPreset)}" placeholder="omnihub_media" />
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="oh-m-save" class="oh-btn oh-btn-primary">💾 Save Global Config</button>
+            <button id="oh-m-test" class="oh-btn">🧪 Test Connection</button>
+            <button id="oh-m-reset" class="oh-btn">↩️ Reset to hrps5vph / omnihub_media</button>
+            <button id="oh-m-clear" class="oh-btn oh-btn-danger">🗑️ Clear Config</button>
+          </div>
+        </div>
+      `;
+
+      const saveCloudinary = async (cn, pr) => {
+        await Promise.all([
+          setDoc(doc(db, "settings", "platform"), { cloudName: cn, uploadPreset: pr, updatedAt: serverTimestamp() }, { merge: true }),
+          setDoc(doc(db, "settings", "media"), { cloudName: cn, uploadPreset: pr, updatedAt: serverTimestamp() }, { merge: true }),
+        ]);
+        if (typeof state !== "undefined" && state.mediaSettings) {
+          state.mediaSettings.cloudName = cn;
+          state.mediaSettings.uploadPreset = pr;
+        }
+        localStorage.setItem("omnihub_cloud_name", cn);
+        localStorage.setItem("omnihub_upload_preset", pr);
+      };
+
+      sub.querySelector("#oh-m-save").onclick = async () => {
+        const cn = sub.querySelector("#oh-m-cn").value.trim();
+        const pr = sub.querySelector("#oh-m-pr").value.trim();
+        try {
+          await saveCloudinary(cn, pr);
+          safeToast(`✅ Saved Cloudinary (${cn} / ${pr}) globally!`, "success");
+        } catch (err) { safeToast("Save failed: " + (err?.message || err), "error"); }
+      };
+
+      sub.querySelector("#oh-m-reset").onclick = async () => {
+        sub.querySelector("#oh-m-cn").value = DEFAULT_CLOUD_NAME;
+        sub.querySelector("#oh-m-pr").value = DEFAULT_UPLOAD_PRESET;
+        try {
+          await saveCloudinary(DEFAULT_CLOUD_NAME, DEFAULT_UPLOAD_PRESET);
+          safeToast("Restored hrps5vph / omnihub_media globally!", "success");
+        } catch (err) { safeToast("Reset failed: " + (err?.message || err), "error"); }
+      };
+
+      sub.querySelector("#oh-m-clear").onclick = async () => {
+        sub.querySelector("#oh-m-cn").value = "";
+        sub.querySelector("#oh-m-pr").value = "";
+        try {
+          await saveCloudinary("", "");
+          safeToast("Cleared Cloudinary config.", "info");
+        } catch (err) { safeToast("Clear failed: " + (err?.message || err), "error"); }
+      };
+
+      sub.querySelector("#oh-m-test").onclick = async () => {
+        const cn = sub.querySelector("#oh-m-cn").value.trim();
+        const pr = sub.querySelector("#oh-m-pr").value.trim();
+        if (!cn || !pr) return safeToast("Enter Cloud Name and Unsigned Upload Preset first.", "error");
+        try {
+          const fd = new FormData();
+          fd.append("file", "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+          fd.append("upload_preset", pr);
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cn)}/image/upload`, { method: "POST", body: fd });
+          if (res.ok) safeToast(`✅ Cloudinary (${cn} / ${pr}) connection verified!`, "success");
+          else safeToast("Connection failed: verify preset is set to Unsigned in Cloudinary.", "error");
+        } catch {
+          safeToast("Network error testing Cloudinary.", "error");
+        }
+      };
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openUltimateModal("switcher");
+    } else if (e.key === "Escape" && overlayRoot?.classList.contains("open")) {
+      closeUltimateModal();
+    }
+  });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureChrome);
+  else ensureChrome();
 })();
 
 </script>
