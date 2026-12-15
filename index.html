@@ -1311,6 +1311,105 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <!-- OMNIHUB_ERROR_FIX_ADDONLY_V1_HEAD -->
+  <style id="omnihub-error-fix-v1-css">
+    #oh-fb-recovery-banner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10050;
+      max-width: min(560px, calc(100vw - 24px));
+      background: rgba(17, 19, 23, 0.96);
+      color: #f2f3f5;
+      border: 1px solid rgba(240, 178, 50, 0.55);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    #oh-fb-recovery-banner button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f2f3f5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  </style>
+  <script id="omnihub-error-fix-v1-head-guard">
+    (function () {
+      if (window.__OMNIHUB_HEAD_ERROR_GUARD_V1__) return;
+      window.__OMNIHUB_HEAD_ERROR_GUARD_V1__ = true;
+
+      let permBannerShown = false;
+      let offlineToastAt = 0;
+
+      function ensureBanner(msg, showReload) {
+        try {
+          let el = document.getElementById("oh-fb-recovery-banner");
+          if (!el && document.body) {
+            el = document.createElement("div");
+            el.id = "oh-fb-recovery-banner";
+            document.body.appendChild(el);
+          }
+          if (!el) return;
+          el.innerHTML =
+            '<span style="line-height:1.4;">' + msg + '</span>' +
+            '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+            (showReload ? '<button type="button" id="oh-fb-rec-retry">Retry</button>' : '') +
+            '<button type="button" id="oh-fb-rec-close">Dismiss</button>' +
+            '</div>';
+          el.style.display = "flex";
+          const closeBtn = document.getElementById("oh-fb-rec-close");
+          if (closeBtn) closeBtn.onclick = () => { el.style.display = "none"; };
+          const retryBtn = document.getElementById("oh-fb-rec-retry");
+          if (retryBtn) retryBtn.onclick = () => { location.reload(); };
+        } catch (_) {}
+      }
+
+      window.__ohShowRecoveryBanner = ensureBanner;
+
+      window.addEventListener("unhandledrejection", function (ev) {
+        const reason = ev && ev.reason;
+        const code = String(reason?.code || "").toLowerCase();
+        const msg = String(reason?.message || reason || "");
+        const isFbPerm = code.includes("permission-denied") || /missing or insufficient permissions/i.test(msg);
+        const isFbOffline = code.includes("unavailable") || /client is offline|failed to get document/i.test(msg);
+
+        if (isFbPerm) {
+          ev.preventDefault();
+          console.warn("[OmniHub Guard] Handled Firestore permission error:", msg);
+          if (!permBannerShown) {
+            permBannerShown = true;
+            ensureBanner(
+              "⚠️ <strong>Firestore permission notice:</strong> Some data was blocked by Firebase Security Rules. Ensure your updated <code>firestore.rules</code> is published in Firebase Console and try refreshing.",
+              true
+            );
+          }
+        } else if (isFbOffline) {
+          ev.preventDefault();
+          console.warn("[OmniHub Guard] Handled transient Firestore offline error:", msg);
+          const now = Date.now();
+          if (now - offlineToastAt > 10000) {
+            offlineToastAt = now;
+            ensureBanner(
+              "📡 <strong>Reconnecting to Firestore...</strong> Your connection flickered; OmniHub will automatically sync once online.",
+              true
+            );
+          }
+        }
+      });
+    })();
+  </script>
 </head>
 <body class="select-none">
 
@@ -12371,6 +12470,240 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
   } catch (_) {}
 })();
 
+
+
+    /* =========================================================================
+       OMNIHUB_ERROR_FIX_ADDONLY_V1 (Strictly Additive — Zero Original Code Removed)
+       Fixes: Offline getDoc -> false onboarding/setDoc loop, permission errors,
+              Firestore reconnect, and missing UI control bindings.
+    ========================================================================= */
+    (function initOmniHubErrorFixAddOnlyV1() {
+      if (window.__OMNIHUB_ERROR_FIX_V1__) return;
+      window.__OMNIHUB_ERROR_FIX_V1__ = true;
+
+      let fsHelpersPromise = null;
+      function getFsHelpers() {
+        if (!fsHelpersPromise) {
+          fsHelpersPromise = import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+            .catch(() => ({}));
+        }
+        return fsHelpersPromise;
+      }
+
+      async function forceFirestoreOnline() {
+        try {
+          const fsMod = await getFsHelpers();
+          if (typeof fsMod.enableNetwork === "function") {
+            await fsMod.enableNetwork(db);
+          }
+        } catch (err) {
+          console.warn("[OmniHub Fix] enableNetwork note:", err?.message || err);
+        }
+      }
+
+      // Immediately ensure Firestore network transport is enabled and recover on reconnect
+      forceFirestoreOnline();
+      window.addEventListener("online", () => {
+        forceFirestoreOnline();
+        const b = document.getElementById("oh-fb-recovery-banner");
+        if (b) b.style.display = "none";
+      });
+
+      // Safe getDoc with exponential backoff (prevents offline hiccup from triggering fake new-user setDoc)
+      async function getProfileDocWithRetry(uRef, delays = [400, 1000, 1800, 3000, 4500]) {
+        const fsMod = await getFsHelpers();
+        for (let i = 0; i <= delays.length; i++) {
+          try {
+            if (i > 0) await forceFirestoreOnline();
+            const snap = typeof fsMod.getDocFromServer === "function"
+              ? await fsMod.getDocFromServer(uRef)
+              : await getDoc(uRef);
+            return { ok: true, snap };
+          } catch (err) {
+            const code = String(err?.code || "").toLowerCase();
+            const msg = String(err?.message || "");
+            const isOfflineErr = code.includes("unavailable") || /client is offline|network|failed to get document/i.test(msg);
+            if (!isOfflineErr || i === delays.length) {
+              return { ok: false, err };
+            }
+            await new Promise((r) => setTimeout(r, delays[i]));
+          }
+        }
+        return { ok: false, err: new Error("Retry exhausted") };
+      }
+
+      // Additive Auth & Profile Sync Recovery Listener
+      let ownProfileUnsub = null;
+      onAuthStateChanged(auth, async (user) => {
+        if (ownProfileUnsub) {
+          try { ownProfileUnsub(); } catch (_) {}
+          ownProfileUnsub = null;
+        }
+        if (!user) return;
+
+        // 1. Ensure fresh ID token (so request.auth & email claims are ready for Firestore Rules)
+        try {
+          await user.getIdToken();
+        } catch (tokErr) {
+          console.warn("[OmniHub Fix] getIdToken note:", tokErr?.message || tokErr);
+        }
+
+        await forceFirestoreOnline();
+        const uRef = doc(db, "users", user.uid);
+
+        // 2. Attach an error-safe realtime listener on the user's own profile document
+        ownProfileUnsub = onSnapshot(
+          uRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const realData = snap.data() || {};
+            const merged = { uid: user.uid, ...realData };
+            state.profile = merged;
+            if (state.usersMap) state.usersMap[user.uid] = merged;
+            const autoAdm = typeof isEmailAdmin === "function" ? isEmailAdmin(user.email || "") : false;
+            state.isAdmin = Boolean(merged.isAdmin || autoAdm);
+
+            // Hide recovery banner once Firestore is syncing cleanly
+            const banner = document.getElementById("oh-fb-recovery-banner");
+            if (banner) banner.style.display = "none";
+
+            // CRITICAL FIX: If offline fallback falsely opened #onboarding-screen for an already-onboarded user, restore app shell!
+            const obEl = document.getElementById("onboarding-screen");
+            if (merged.onboarded && obEl && !obEl.classList.contains("hidden")) {
+              if (merged.banned && !state.isAdmin) {
+                if (typeof showScreen === "function") showScreen("banned-screen");
+              } else {
+                if (typeof showScreen === "function") showScreen("app-shell");
+                if (typeof renderAll === "function") renderAll();
+              }
+            } else {
+              if (typeof renderUserBar === "function") renderUserBar();
+            }
+          },
+          (err) => {
+            console.warn("[OmniHub Fix] Own profile snapshot handled error:", err?.code || err?.message);
+          }
+        );
+
+        // 3. Server-verified profile check: ONLY create if genuinely missing while online
+        const res = await getProfileDocWithRetry(uRef);
+        if (res.ok && res.snap) {
+          if (res.snap.exists()) {
+            const realData = res.snap.data() || {};
+            state.profile = { uid: user.uid, ...realData };
+            if (state.usersMap) state.usersMap[user.uid] = state.profile;
+            const autoAdm = typeof isEmailAdmin === "function" ? isEmailAdmin(user.email || "") : false;
+            state.isAdmin = Boolean(state.profile.isAdmin || autoAdm);
+
+            const obEl = document.getElementById("onboarding-screen");
+            if (state.profile.onboarded && obEl && !obEl.classList.contains("hidden")) {
+              if (typeof showScreen === "function") showScreen("app-shell");
+              if (typeof renderAll === "function") renderAll();
+            } else if (typeof renderUserBar === "function") {
+              renderUserBar();
+            }
+          } else if (navigator.onLine) {
+            // Truly a brand-new user doc (allow create: if isSignedIn() && request.auth.uid == userId)
+            const baseName = user.displayName || (user.email || "user").split("@")[0];
+            const cleanProfile = {
+              email: user.email || "",
+              displayName: baseName,
+              username: baseName.toLowerCase().replace(/[^a-z0-9_]/g, "") + Math.floor(100 + Math.random() * 900),
+              avatarUrl: user.photoURL || "",
+              bannerColor: "#5865f2",
+              bio: "",
+              preferredStatus: "online",
+              status: "online",
+              customStatus: "",
+              coins: 500,
+              ownedCosmetics: [],
+              equippedCosmetics: {},
+              achievements: [],
+              friends: [],
+              incomingRequests: [],
+              outgoingRequests: [],
+              stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0 },
+              onboarded: false,
+              isOnline: true,
+              createdAt: serverTimestamp(),
+              lastSeen: serverTimestamp()
+            };
+            try {
+              await setDoc(uRef, cleanProfile);
+            } catch (createErr) {
+              console.warn("[OmniHub Fix] Rules-safe create fallback error:", createErr?.code || createErr?.message);
+            }
+          }
+        }
+      });
+
+      // 4. Bind missing / mismatched UI controls from Section 17 without removing original lines
+      function safeAddClick(id, fn) {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.ohFixBound) {
+          el.dataset.ohFixBound = "1";
+          el.addEventListener("click", fn);
+        }
+      }
+
+      // Fix #dismiss-announcement (original bound wrong ID "global-announcement-close")
+      safeAddClick("dismiss-announcement", () => {
+        if (state?.announcement) {
+          try { localStorage.setItem("omnihub_dismissed_ann", state.announcement); } catch (_) {}
+        }
+        document.getElementById("global-announcement")?.classList.add("hidden");
+      });
+
+      // Bind #dismiss-ios-banner
+      safeAddClick("dismiss-ios-banner", () => {
+        try { localStorage.setItem("omnihub_ios_banner_dismissed", "1"); } catch (_) {}
+        document.getElementById("ios-pwa-banner")?.classList.add("hidden");
+      });
+
+      // Bind #open-inbox-btn -> Message & Notification Manager
+      safeAddClick("open-inbox-btn", () => {
+        if (typeof openInboxManagerModal === "function") openInboxManagerModal("inbox");
+      });
+
+      // Bind #open-shop-mini-btn -> Rare Decoration Shop
+      safeAddClick("open-shop-mini-btn", () => {
+        if (typeof navigate === "function") navigate("shop");
+      });
+
+      // Bind Mobile Bottom Navigation buttons
+      document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+        if (btn.dataset.ohFixBound) return;
+        btn.dataset.ohFixBound = "1";
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.mobNav;
+          if (typeof navigate !== "function") return;
+          if (target === "friends") navigate("home", "friends");
+          else navigate(target);
+        });
+      });
+
+      safeAddClick("mob-servers-btn", () => {
+        document.getElementById("left-drawer")?.classList.toggle("open");
+        document.getElementById("mobile-drawer-backdrop")?.classList.toggle("hidden");
+      });
+
+      safeAddClick("mob-profile-btn", () => {
+        if (typeof openSettingsModal === "function") openSettingsModal("profile");
+      });
+
+      // Ctrl+Shift+I shortcut for Inbox & Notification Manager
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "i") {
+          e.preventDefault();
+          if (typeof openInboxManagerModal === "function") openInboxManagerModal("inbox");
+        }
+      });
+
+      // Initialize PWA & Service Worker safely if defined and not yet run
+      if (typeof initServiceWorkerAndPWA === "function" && !state?.swReg) {
+        try { initServiceWorkerAndPWA(); } catch (_) {}
+      }
+    })();
 </script>
 
   <script id="omnihub-module-boot-guard">
