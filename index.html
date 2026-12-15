@@ -830,7 +830,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 
   </style>
 
-  <style id="omnihub-ultimate-css">
+  <style id="omnihub-ultimate-css-v2">
 
 /* === OmniHub Ultimate Additive Upgrade Styles === */
 #oh-command-dock {
@@ -1265,6 +1265,52 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <style id="omnihub-signin-bugfix-css">
+    /* OMNIHUB_SIGNIN_AND_ALL_BUGS_FIX_V1 */
+    .oh-pw-wrap { position: relative; display: flex; align-items: center; }
+    .oh-pw-wrap input { padding-right: 48px !important; }
+    .oh-pw-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+    }
+    .oh-pw-toggle:hover { color: var(--text-1); background: var(--bg-hover); }
+    .oh-auth-helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 11.5px;
+    }
+    .oh-auth-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .oh-auth-link:hover { text-decoration: underline; }
+    #auth-info {
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(35, 165, 90, 0.4);
+      background-color: rgba(35, 165, 90, 0.14);
+      color: #4ade80;
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -1628,12 +1674,13 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     import {
       getAuth, onAuthStateChanged, signInWithEmailAndPassword,
       createUserWithEmailAndPassword, signInWithPopup, signInWithRedirect,
-      getRedirectResult, GoogleAuthProvider, signOut
+      getRedirectResult, GoogleAuthProvider, signOut,
+      sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
       addDoc, collection, query, where, orderBy, onSnapshot,
-      serverTimestamp, arrayUnion, arrayRemove, increment, getDocs
+      serverTimestamp, arrayUnion, arrayRemove, increment, getDocs, limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     /* -------------------------------------------------------------------------
@@ -3596,7 +3643,8 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 
       state.user = user;
       const uRef = doc(db, "users", user.uid);
-      const snap = await getDoc(uRef);
+      let snap = { exists: () => false, data: () => ({}) };
+      try { snap = await getDoc(uRef); } catch (e) { console.warn("Profile read fallback:", e); }
       const emailLower = (user.email || "").toLowerCase();
       const autoAdmin = isEmailAdmin(emailLower);
 
@@ -3629,7 +3677,13 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
           createdAt: serverTimestamp(),
           lastSeen: serverTimestamp()
         };
-        await setDoc(uRef, fresh);
+        try {
+          await setDoc(uRef, fresh);
+        } catch (setErr) {
+          console.warn("Full profile setDoc blocked, retrying minimal rules-safe profile:", setErr);
+          const { isAdmin: _a, isVip: _v, banned: _b, muted: _m, ...safeFresh } = fresh;
+          try { await setDoc(uRef, { ...safeFresh, coins: 0 }, { merge: true }); } catch (e2) { console.warn("Minimal setDoc fallback:", e2); }
+        }
         state.profile = { uid: user.uid, ...fresh };
       } else {
         state.profile = { uid: user.uid, ...snap.data() };
@@ -5295,8 +5349,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         };
         document.getElementById("vid-share-btn").onclick = () => {
           const url = `${location.origin}${location.pathname}?video=${vid.id}`;
-          navigator.clipboard?.writeText(url);
-          showToast("Video link copied!", "success");
+          if (navigator.clipboard?.writeText) { navigator.clipboard.writeText(url).then(() => showToast("Video link copied!", "success")).catch(() => copyText(url)); } else { copyText(url); }
         };
         const delBtn = document.getElementById("vid-del-btn");
         if (delBtn) {
@@ -5327,6 +5380,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 
       // Catalog Grid Mode
       const filtered = state.videos.filter((v) => {
+        if (typeof canViewVideo === "function" && !canViewVideo(v, false)) return false;
         const catOk = state.watchCategory === "All" || (v.category || "Other") === state.watchCategory;
         const qOk = !state.watchSearch || (v.title || "").toLowerCase().includes(state.watchSearch) || (v.description || "").toLowerCase().includes(state.watchSearch);
         return catOk && qOk;
@@ -5572,7 +5626,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
               } else if (typeKey === "effect") {
                 previewHtml = `<div class="w-28 h-12 rad-sm relative overflow-hidden bg-0 border b-hair"><div class="absolute inset-0 ${escapeHtml(it.cssClass || "")}"></div></div>`;
               } else if (typeKey === "badge") {
-                previewHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-0 border b-hair">${escapeHtml(it.icon || "🏅")} ${escapeHtml(it.label || it.name)}</span>`;
+                previewHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-0 border b-hair">${escapeHtml(it.icon || "🏅")} ${escapeHtml(it.badgeText || it.label || it.name)}</span>`;
               }
 
               return `
@@ -5587,7 +5641,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
                     </div>
                     <div>
                       <div class="text-xs font-bold t-1 truncate">${escapeHtml(it.name)}</div>
-                      <div class="text-[11px] t-3 line-clamp-2 mt-0.5">${escapeHtml(it.description || "Exclusive OmniHub cosmetic.")}</div>
+                      <div class="text-[11px] t-3 line-clamp-2 mt-0.5">${escapeHtml(it.desc || it.description || "Exclusive OmniHub cosmetic.")}</div>
                     </div>
                   </div>
                   <div>
@@ -5618,8 +5672,9 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         b.onclick = async () => {
           const itemId = b.dataset.buyId;
           const price = Number(b.dataset.buyPrice) || 0;
-          if ((Number(state.profile?.coins) || 0) < price) return showToast("Not enough OmniCoins!", "error");
           const item = catalog.find((x) => x.id === itemId);
+          if (item?.vipOnly && !isUserVip()) return showToast("👑 VIP Membership required for this VIP Relic!", "error");
+          if ((Number(state.profile?.coins) || 0) < price) return showToast("Not enough OmniCoins!", "error");
           const typeKey = item?.type || item?.category || "avatar";
           try {
             await updateDoc(doc(db, "users", state.user.uid), {
@@ -5628,6 +5683,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
               [`equippedCosmetics.${typeKey}`]: itemId
             });
             showToast(`Purchased & equipped ${item?.name || "item"}!`, "success");
+            checkAndAwardAchievements({ cosmeticsOwned: (state.profile?.ownedCosmetics?.length || 0) + 1 });
             setTimeout(() => renderShopView(), 250);
           } catch (err) {
             showToast("Purchase failed: " + err.message, "error");
@@ -5738,10 +5794,17 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
             confirmLabel: "Unlock VIP",
             onConfirm: async () => {
               try {
-                await updateDoc(doc(db, "users", state.user.uid), {
-                  coins: increment(-50000),
-                  isVip: true
-                });
+                if (window.OmniHubVIP && typeof window.OmniHubVIP.purchaseVipCompliant === "function") {
+                  await window.OmniHubVIP.purchaseVipCompliant();
+                } else {
+                  await updateDoc(doc(db, "users", state.user.uid), {
+                    coins: Math.max(0, (Number(state.profile?.coins) || 0) - 50000),
+                    isVip: true,
+                    vipSince: serverTimestamp(),
+                    vipBadgeText: "VIP",
+                    vipBadgeColor: "#f59e0b"
+                  });
+                }
                 showToast("👑 Welcome to OmniHub VIP Club!", "success");
                 setTimeout(() => renderVipView(), 300);
               } catch (err) {
@@ -5871,8 +5934,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         </div>
       `);
       document.getElementById("inv-copy-btn").onclick = () => {
-        navigator.clipboard?.writeText(code);
-        showToast("Invite code copied!", "success");
+        if (navigator.clipboard?.writeText) { navigator.clipboard.writeText(code).then(() => showToast("Invite code copied!", "success")).catch(() => copyText(code)); } else { copyText(code); }
       };
       document.querySelectorAll("[data-inv-uid]").forEach((b) => {
         b.onclick = async () => {
@@ -6080,9 +6142,11 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
                 <label class="block font-bold t-1 mb-1">Language</label>
                 <select id="set-lang" class="w-full input-field px-3 py-2">
                   <option value="en" ${currentLang === "en" ? "selected" : ""}>English</option>
-                  <option value="zh" ${currentLang === "zh" ? "selected" : ""}>中文</option>
-                  <option value="es" ${currentLang === "es" ? "selected" : ""}>Español</option>
+                  <option value="zh-TW" ${currentLang === "zh-TW" ? "selected" : ""}>繁體中文</option>
+                  <option value="zh-CN" ${currentLang === "zh-CN" ? "selected" : ""}>简体中文</option>
                   <option value="ja" ${currentLang === "ja" ? "selected" : ""}>日本語</option>
+                  <option value="ko" ${currentLang === "ko" ? "selected" : ""}>한국어</option>
+                  <option value="es" ${currentLang === "es" ? "selected" : ""}>Español</option>
                 </select>
               </div>
             </div>
@@ -11941,6 +12005,410 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
   enhanceDmRequestBannerDom();
 })();
 
+
+/* ============================================================================
+   OMNIHUB_SIGNIN_AND_ALL_BUGS_FIX_V1 — ADD-ONLY SIGN-IN & BUG FIX LAYER
+   ============================================================================ */
+(function initOmniHubSignInAndAllBugsFix() {
+  if (window.__OMNIHUB_SIGNIN_BUGFIX_V1__) return;
+  window.__OMNIHUB_SIGNIN_BUGFIX_V1__ = true;
+  window.__OMNIHUB_MODULE_BOOTED__ = true;
+
+  // 1. Human-readable Firebase Auth error formatter
+  function formatAuthError(err) {
+    const code = err?.code || "";
+    const host = location.hostname || location.origin;
+    const map = {
+      "auth/invalid-credential": "Incorrect email or password. Double-check your credentials or reset your password.",
+      "auth/wrong-password": "Incorrect password. Try again or use Forgot password.",
+      "auth/user-not-found": "No account found with that email. Switch to 'Create Account' to sign up.",
+      "auth/email-already-in-use": "That email is already registered. Switch to 'Sign In' instead.",
+      "auth/weak-password": "Password must be at least 6 characters long.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/too-many-requests": "Too many failed attempts. Please wait a minute and try again.",
+      "auth/network-request-failed": "Network error — check your connection or ad-blocker/firewall.",
+      "auth/popup-blocked": "Popup blocked by browser. Switching to redirect sign-in...",
+      "auth/popup-closed-by-user": "Google sign-in popup was closed before completing.",
+      "auth/cancelled-popup-request": "Sign-in popup was cancelled. Click once and complete sign-in.",
+      "auth/unauthorized-domain": `This domain (${host}) is not authorized in Firebase Console → Authentication → Settings → Authorized domains.`,
+      "auth/operation-not-allowed": "This sign-in method is disabled in Firebase Console → Authentication → Sign-in method.",
+      "auth/operation-not-supported-in-this-environment": location.protocol === "file:"
+        ? "Firebase Sign-In cannot run from file://. Open OmniHub via HTTPS (GitHub Pages) or http://localhost."
+        : "Browser storage/cookies are restricted here. Disable strict cookie blocking or private mode and retry.",
+      "auth/account-exists-with-different-credential": "An account already exists with this email using a different sign-in provider."
+    };
+    return map[code] || (err?.message ? String(err.message).replace(/^Firebase:\s*/i, "") : "Sign-in failed. Please try again.");
+  }
+
+  function showAuthErr(msg) {
+    const el = document.getElementById("auth-error");
+    const info = document.getElementById("auth-info");
+    if (info) info.classList.add("hidden");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function showAuthInfo(msg) {
+    const errEl = document.getElementById("auth-error");
+    if (errEl) errEl.classList.add("hidden");
+    let info = document.getElementById("auth-info");
+    if (!info) {
+      info = document.createElement("div");
+      info.id = "auth-info";
+      info.className = "hidden";
+      if (errEl && errEl.parentNode) errEl.parentNode.insertBefore(info, errEl.nextSibling);
+    }
+    info.textContent = msg;
+    info.classList.remove("hidden");
+  }
+
+  // 2. Auth persistence with automatic fallback for Safari / Private Mode / iOS PWA
+  let persistenceReady = Promise.resolve();
+  try {
+    if (typeof setPersistence === "function") {
+      persistenceReady = setPersistence(auth, browserLocalPersistence)
+        .catch(() => setPersistence(auth, browserSessionPersistence))
+        .catch(() => setPersistence(auth, inMemoryPersistence))
+        .catch(() => {});
+    }
+  } catch (_) {}
+
+  // 3. Surface Google redirect result & errors instead of swallowing them silently
+  (async function checkRedirectSignIn() {
+    try {
+      await persistenceReady;
+      const res = await getRedirectResult(auth);
+      if (res && res.user) {
+        showToast?.("Signed in with Google!", "success");
+      }
+    } catch (err) {
+      if (err && err.code !== "auth/no-current-user") {
+        showAuthErr(formatAuthError(err));
+      }
+    }
+  })();
+
+  // 4. Add Show/Hide Password & Forgot Password to the Auth Form (ADD-ONLY)
+  const pwInput = document.getElementById("auth-password");
+  if (pwInput && !document.getElementById("oh-pw-toggle-btn")) {
+    const wrap = document.createElement("div");
+    wrap.className = "oh-pw-wrap";
+    pwInput.parentNode.insertBefore(wrap, pwInput);
+    wrap.appendChild(pwInput);
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.id = "oh-pw-toggle-btn";
+    toggleBtn.type = "button";
+    toggleBtn.className = "oh-pw-toggle";
+    toggleBtn.setAttribute("aria-label", "Toggle password visibility");
+    toggleBtn.textContent = "Show";
+    toggleBtn.onclick = () => {
+      const showing = pwInput.type === "text";
+      pwInput.type = showing ? "password" : "text";
+      toggleBtn.textContent = showing ? "Show" : "Hide";
+    };
+    wrap.appendChild(toggleBtn);
+
+    const helperRow = document.createElement("div");
+    helperRow.className = "oh-auth-helper-row";
+    helperRow.innerHTML = `
+      <span class="t-3 text-[11px]">Min. 6 characters</span>
+      <button id="oh-forgot-pw-btn" type="button" class="oh-auth-link">Forgot password?</button>
+    `;
+    wrap.parentNode.appendChild(helperRow);
+
+    document.getElementById("oh-forgot-pw-btn").onclick = async () => {
+      const email = (document.getElementById("auth-email")?.value || "").trim();
+      if (!email || !email.includes("@")) {
+        return showAuthErr("Enter your email address above first, then click Forgot password.");
+      }
+      if (typeof sendPasswordResetEmail !== "function") {
+        return showAuthErr("Password reset helper not loaded.");
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthInfo(`Password reset link sent to ${email}. Check your inbox and spam folder.`);
+      } catch (err) {
+        showAuthErr(formatAuthError(err));
+      }
+    };
+  }
+
+  // 5. Hardened Google Sign-In Handler
+  const gBtn = document.getElementById("google-signin-btn");
+  if (gBtn) {
+    let googleSigningIn = false;
+    gBtn.onclick = async () => {
+      if (googleSigningIn) return;
+      document.getElementById("auth-error")?.classList.add("hidden");
+      document.getElementById("auth-info")?.classList.add("hidden");
+
+      if (location.protocol === "file:") {
+        return showAuthErr(formatAuthError({ code: "auth/operation-not-supported-in-this-environment" }));
+      }
+
+      googleSigningIn = true;
+      const origHtml = gBtn.innerHTML;
+      gBtn.disabled = true;
+      gBtn.style.opacity = "0.7";
+
+      try {
+        await persistenceReady;
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        const code = err?.code || "";
+        const shouldRedirect =
+          code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/web-storage-unsupported";
+
+        if (shouldRedirect) {
+          showAuthInfo("Redirecting to Google Sign-In...");
+          try {
+            await signInWithRedirect(auth, googleProvider);
+            return;
+          } catch (e2) {
+            showAuthErr(formatAuthError(e2));
+          }
+        } else if (code !== "auth/popup-closed-by-user") {
+          showAuthErr(formatAuthError(err));
+        }
+      } finally {
+        googleSigningIn = false;
+        gBtn.disabled = false;
+        gBtn.style.opacity = "";
+        gBtn.innerHTML = origHtml;
+      }
+    };
+  }
+
+  // 6. Hardened Email / Password Sign-In & Registration Handler
+  const authForm = document.getElementById("auth-form");
+  const authSubmitBtn = document.getElementById("auth-submit");
+  if (authForm) {
+    authForm.onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById("auth-error")?.classList.add("hidden");
+      document.getElementById("auth-info")?.classList.add("hidden");
+
+      const email = (document.getElementById("auth-email")?.value || "").trim();
+      const pass = document.getElementById("auth-password")?.value || "";
+      if (!email || !email.includes("@")) return showAuthErr("Please enter a valid email address.");
+      if (pass.length < 6) return showAuthErr("Password must be at least 6 characters.");
+
+      const isRegister = typeof authMode !== "undefined" && authMode === "register";
+      if (authSubmitBtn) {
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = isRegister ? "Creating Account..." : "Signing In...";
+      }
+
+      try {
+        await persistenceReady;
+        if (!isRegister) {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          if (state?.platformSettings?.allowRegistrations === false && !isCoreAdminEmail(email)) {
+            throw { code: "custom", message: "New registrations are currently disabled by an administrator." };
+          }
+          await createUserWithEmailAndPassword(auth, email, pass);
+        }
+      } catch (err) {
+        showAuthErr(formatAuthError(err));
+      } finally {
+        if (authSubmitBtn) {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = isRegister ? t("create_account") : t("sign_in");
+        }
+      }
+    };
+  }
+
+  // 7. Failsafe Auth Recovery Watchdog:
+  //    Recovers automatically if Firebase Auth succeeded but Firestore rules blocked initial setDoc/getDoc
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      if (state?.platformSettings) state.platformSettings.allowRegistrations = true;
+      return;
+    }
+    setTimeout(async () => {
+      const authScreen = document.getElementById("auth-screen");
+      const stillOnAuth = authScreen && !authScreen.classList.contains("hidden");
+      if (!stillOnAuth || !auth.currentUser) return;
+
+      console.warn("[OmniHub Fix] Auth succeeded but screen stayed on login — recovering profile...");
+      try {
+        const uRef = doc(db, "users", user.uid);
+        let profileData = null;
+        try {
+          const snap = await getDoc(uRef);
+          if (snap.exists()) profileData = { uid: user.uid, ...snap.data() };
+        } catch (readErr) {
+          console.warn("[OmniHub Fix] getDoc warning:", readErr?.message || readErr);
+        }
+
+        const baseName = user.displayName || (user.email || "user").split("@")[0];
+        const safeUsername =
+          baseName.toLowerCase().replace(/[^a-z0-9_]/g, "") +
+          Math.floor(100 + Math.random() * 900);
+
+        if (!profileData) {
+          const minimalProfile = {
+            email: user.email || "",
+            displayName: baseName,
+            username: safeUsername,
+            avatarUrl: user.photoURL || "",
+            bannerColor: "#5865f2",
+            bio: "",
+            preferredStatus: "online",
+            status: "online",
+            customStatus: "",
+            coins: 0,
+            ownedCosmetics: [],
+            equippedCosmetics: {},
+            achievements: [],
+            friends: [],
+            incomingRequests: [],
+            outgoingRequests: [],
+            stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0 },
+            onboarded: false,
+            isOnline: true,
+            createdAt: serverTimestamp(),
+            lastSeen: serverTimestamp()
+          };
+          try {
+            await setDoc(uRef, minimalProfile, { merge: true });
+          } catch (writeErr) {
+            console.warn("[OmniHub Fix] Minimal setDoc blocked by Firestore rules:", writeErr?.message || writeErr);
+            showToast?.("Signed in, but Firestore rules blocked profile write — check your rules.", "error");
+          }
+          profileData = { uid: user.uid, ...minimalProfile };
+        }
+
+        state.user = user;
+        state.profile = profileData;
+        state.isAdmin = Boolean(profileData.isAdmin || isEmailAdmin(user.email));
+        try { startAppListeners(); } catch (_) {}
+        try { flushOutboxMessages(); } catch (_) {}
+
+        if (profileData.banned && !state.isAdmin) {
+          showScreen("banned-screen");
+        } else if (!profileData.onboarded) {
+          openOnboarding(profileData);
+        } else {
+          showScreen("app-shell");
+          renderAll();
+        }
+      } catch (fatalErr) {
+        showAuthErr("Signed in, but failed to load profile: " + (fatalErr?.message || fatalErr));
+      }
+    }, 1800);
+  });
+
+  // 8. Bind ALL previously unbound buttons, mobile bottom nav, shortcuts & PWA boot
+  const bindSafe = (id, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.onclick = fn;
+  };
+
+  bindSafe("dismiss-announcement", () => {
+    if (state.announcement) localStorage.setItem("omnihub_dismissed_ann", state.announcement);
+    document.getElementById("global-announcement")?.classList.add("hidden");
+  });
+
+  bindSafe("dismiss-ios-banner", () => {
+    localStorage.setItem("omnihub_ios_banner_dismissed", "1");
+    document.getElementById("ios-pwa-banner")?.classList.add("hidden");
+  });
+
+  bindSafe("open-inbox-btn", () => {
+    if (typeof openInboxManagerModal === "function") openInboxManagerModal("inbox");
+  });
+
+  bindSafe("open-shop-mini-btn", () => navigate("shop"));
+
+  document.querySelectorAll("[data-mob-nav]").forEach((btn) => {
+    btn.onclick = () => {
+      const target = btn.dataset.mobNav;
+      if (target === "friends") navigate("home", "friends");
+      else if (target === "feed") navigate("feed");
+      else if (target === "watch") navigate("watch");
+      document.querySelectorAll(".mob-nav-btn").forEach((b) => {
+        b.style.color = b === btn ? "var(--accent)" : "";
+      });
+    };
+  });
+
+  bindSafe("mob-servers-btn", () => {
+    document.getElementById("left-drawer")?.classList.toggle("open");
+    document.getElementById("mobile-drawer-backdrop")?.classList.toggle("hidden");
+  });
+
+  bindSafe("mob-profile-btn", () => {
+    if (state.user) openSettingsModal("profile");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "i" && state.user) {
+      e.preventDefault();
+      if (typeof openInboxManagerModal === "function") openInboxManagerModal("inbox");
+    }
+  });
+
+  // Ensure default Cloudinary credentials exist even when v2.1 was skipped by v1
+  try {
+    if (!localStorage.getItem("omnihub_cloud_name")) localStorage.setItem("omnihub_cloud_name", "hrps5vph");
+    if (!localStorage.getItem("omnihub_upload_preset")) localStorage.setItem("omnihub_upload_preset", "omnihub_media");
+    if (state?.mediaSettings) {
+      state.mediaSettings.cloudName = state.mediaSettings.cloudName || "hrps5vph";
+      state.mediaSettings.uploadPreset = state.mediaSettings.uploadPreset || "omnihub_media";
+    }
+  } catch (_) {}
+
+  // Boot Service Worker & iOS PWA banner detection
+  try {
+    if (typeof initServiceWorkerAndPWA === "function") initServiceWorkerAndPWA();
+  } catch (_) {}
+})();
+
 </script>
+
+  <script id="omnihub-module-boot-guard">
+    /* OMNIHUB_SIGNIN_AND_ALL_BUGS_FIX_V1 - Non-module diagnostics guard */
+    (function () {
+      if (window.__OMNIHUB_GUARD_INSTALLED__) return;
+      window.__OMNIHUB_GUARD_INSTALLED__ = true;
+      window.__OMNIHUB_MODULE_ERRORS__ = window.__OMNIHUB_MODULE_ERRORS__ || [];
+      window.addEventListener("error", function (ev) {
+        if (ev && ev.message) {
+          window.__OMNIHUB_MODULE_ERRORS__.push(
+            ev.message + (ev.lineno ? " (line " + ev.lineno + ")" : "")
+          );
+        }
+      });
+      setTimeout(function () {
+        if (window.__OMNIHUB_MODULE_BOOTED__) return;
+        var errBox = document.getElementById("auth-error");
+        if (!errBox) return;
+        var reasons = [];
+        if (location.protocol === "file:") {
+          reasons.push(
+            "Opened via file://. Browsers block Firebase ES modules on file:// — serve over HTTPS or localhost (e.g. python3 -m http.server 8000)."
+          );
+        }
+        if (window.__OMNIHUB_MODULE_ERRORS__.length) {
+          reasons.push("Script error: " + window.__OMNIHUB_MODULE_ERRORS__[0]);
+        }
+        if (!reasons.length) {
+          reasons.push(
+            "App module did not initialize. Check browser DevTools Console or network access to gstatic.com."
+          );
+        }
+        errBox.textContent = "Sign-In unavailable: " + reasons.join(" | ");
+        errBox.classList.remove("hidden");
+      }, 2600);
+    })();
+  </script>
+
 </body>
 </html>
