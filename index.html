@@ -1026,6 +1026,137 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 }
 
   </style>
+
+  <style id="omnihub-v4-turbo-native-css">
+    /* OMNIHUB_V4_TURBO_NATIVE_CSS */
+    /* Hide legacy bottom-right floating dock without deleting original code (ADD-ONLY) */
+    #oh-command-dock {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      opacity: 0 !important;
+    }
+
+    /* Density & Radius Extensions */
+    html[data-density="spacious"] { --msg-py: 9px; --msg-group-mt: 18px; }
+    html[data-radius="pill"] { --radius-sm: 12px; --radius-md: 18px; --radius-lg: 24px; }
+
+    /* Native Server Hub Strip inside Server Sidebar */
+    .oh-srv-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px 4px 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .oh-srv-hub-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .oh-srv-hub-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+      border-color: var(--accent);
+    }
+
+    /* Turbo Upload Progress Bar & Dropzone */
+    .oh-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-0);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .oh-dropzone.dragover, .oh-dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-subtle);
+    }
+    .oh-prog-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+    .oh-prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #38bdf8, #22c55e);
+      background-size: 200% 100%;
+      transition: width 140ms linear;
+      animation: ohProgShimmer 1.6s linear infinite;
+    }
+    @keyframes ohProgShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Inline Chat / Feed Upload Progress Bar */
+    .oh-inline-upload-bar {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      background: var(--bg-1);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+    }
+
+    /* Native Header Pill Buttons */
+    .oh-hdr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-2);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .oh-hdr-chip:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+      border-color: var(--accent);
+    }
+
+    /* Voice Stage Speaking Ring */
+    .oh-stage-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .oh-stage-card.speaking {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(35, 165, 90, 0.25);
+    }
+  </style>
 </head>
 <body class="select-none">
 
@@ -9245,6 +9376,1583 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureChrome);
   else ensureChrome();
+})();
+
+
+
+/* OMNIHUB_V4_TURBO_NATIVE_JS */
+(function initOmniHubTurboNativeV4() {
+  if (window.__OMNIHUB_V4_TURBO_READY__) return;
+  window.__OMNIHUB_V4_TURBO_READY__ = true;
+
+  const DEFAULT_CLOUD_NAME = "hrps5vph";
+  const DEFAULT_UPLOAD_PRESET = "omnihub_media";
+  const CHUNK_SIZE_BYTES = 6 * 1024 * 1024; // 6 MB Cloudinary optimal chunk size
+  const VIP_COST = 50000;
+
+  // Ensure default Cloudinary credentials exist immediately for fast out-of-the-box uploads
+  try {
+    if (!localStorage.getItem("omnihub_cloud_name")) {
+      localStorage.setItem("omnihub_cloud_name", DEFAULT_CLOUD_NAME);
+    }
+    if (!localStorage.getItem("omnihub_upload_preset")) {
+      localStorage.setItem("omnihub_upload_preset", DEFAULT_UPLOAD_PRESET);
+    }
+    if (state && state.mediaSettings) {
+      if (!state.mediaSettings.cloudName) state.mediaSettings.cloudName = DEFAULT_CLOUD_NAME;
+      if (!state.mediaSettings.uploadPreset) state.mediaSettings.uploadPreset = DEFAULT_UPLOAD_PRESET;
+    }
+  } catch (_) {}
+
+  // Remove any legacy bottom-right dock nodes if already created by earlier layers
+  function hideLegacyDock() {
+    document.querySelectorAll("#oh-command-dock").forEach((el) => {
+      el.style.setProperty("display", "none", "important");
+    });
+  }
+  hideLegacyDock();
+
+  const fmtBytes = (b = 0) => {
+    if (b < 1024) return b + " B";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+    if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + " MB";
+    return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+  };
+
+  const fmtEta = (sec) => {
+    if (!isFinite(sec) || sec <= 0) return "finishing...";
+    if (sec < 60) return `~${Math.ceil(sec)}s left`;
+    const m = Math.floor(sec / 60);
+    const s = Math.ceil(sec % 60);
+    return `~${m}m ${s}s left`;
+  };
+
+  const getCloudConfig = () => ({
+    cloudName: (state?.mediaSettings?.cloudName || localStorage.getItem("omnihub_cloud_name") || DEFAULT_CLOUD_NAME).trim(),
+    uploadPreset: (state?.mediaSettings?.uploadPreset || localStorage.getItem("omnihub_upload_preset") || DEFAULT_UPLOAD_PRESET).trim()
+  });
+
+  // =========================================================================
+  // 1. TURBO VIDEO & MEDIA UPLOAD ENGINE (Zero-Copy Chunked + Retry + Telemetry)
+  // =========================================================================
+  function extractVideoPosterBlob(file) {
+    return new Promise((resolve) => {
+      try {
+        const video = document.createElement("video");
+        const objUrl = URL.createObjectURL(file);
+        let settled = false;
+        const finish = (val) => {
+          if (settled) return;
+          settled = true;
+          URL.revokeObjectURL(objUrl);
+          resolve(val);
+        };
+        const timeout = setTimeout(() => finish(null), 5000);
+        video.preload = "metadata";
+        video.muted = true;
+        video.playsInline = true;
+        video.onloadeddata = () => {
+          try {
+            const targetTime = Math.min(1.2, Math.max(0.1, (video.duration || 2) * 0.15));
+            video.currentTime = targetTime;
+          } catch {
+            clearTimeout(timeout);
+            finish(null);
+          }
+        };
+        video.onseeked = () => {
+          try {
+            const w = Math.min(640, video.videoWidth || 640);
+            const h = Math.round(w * ((video.videoHeight || 360) / (video.videoWidth || 640)));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            clearTimeout(timeout);
+            finish({ dataUrl, duration: video.duration || 0, width: video.videoWidth || 0, height: video.videoHeight || 0 });
+          } catch {
+            clearTimeout(timeout);
+            finish(null);
+          }
+        };
+        video.onerror = () => {
+          clearTimeout(timeout);
+          finish(null);
+        };
+        video.src = objUrl;
+      } catch {
+        resolve(null);
+      }
+    });
+  }
+
+  function turboUploadMedia(file, { onProgress, signal } = {}) {
+    const isVideo = (file.type || "").startsWith("video/");
+    const { cloudName, uploadPreset } = getCloudConfig();
+
+    if (!cloudName || !uploadPreset) {
+      if (isVideo) {
+        return Promise.reject(new Error("Configure Cloudinary in Settings → Studio & Turbo to upload video files."));
+      }
+      if (typeof onProgress === "function") onProgress({ pct: 50, loaded: file.size / 2, total: file.size, speedBps: 0, etaSec: 0, chunkInfo: "Compressing image..." });
+      return compressImageToDataUrl(file).then((res) => {
+        if (typeof onProgress === "function") onProgress({ pct: 100, loaded: file.size, total: file.size, speedBps: 0, etaSec: 0, chunkInfo: "Done" });
+        return res;
+      });
+    }
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${isVideo ? "video" : "auto"}/upload`;
+    const total = file.size || 1;
+    const startTime = performance.now();
+    let smoothedSpeed = 0;
+
+    const emitProgress = (loaded, chunkInfo) => {
+      const elapsedSec = Math.max(0.15, (performance.now() - startTime) / 1000);
+      const instSpeed = loaded / elapsedSec;
+      smoothedSpeed = smoothedSpeed ? smoothedSpeed * 0.65 + instSpeed * 0.35 : instSpeed;
+      const pct = Math.min(99, Math.max(0, Math.round((loaded / total) * 100)));
+      const etaSec = smoothedSpeed > 0 ? (total - loaded) / smoothedSpeed : 0;
+      if (typeof onProgress === "function") {
+        onProgress({ pct, loaded, total, speedBps: smoothedSpeed, etaSec, chunkInfo });
+      }
+    };
+
+    // Fast single-stream direct upload for files <= 6 MB (zero chunk overhead)
+    if (!isVideo || total <= CHUNK_SIZE_BYTES) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", uploadPreset);
+        if (signal) {
+          if (signal.aborted) return reject(new Error("Upload cancelled"));
+          signal.addEventListener("abort", () => {
+            try { xhr.abort(); } catch (_) {}
+            reject(new Error("Upload cancelled"));
+          }, { once: true });
+        }
+        xhr.open("POST", endpoint);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) emitProgress(ev.loaded, "Direct Turbo Stream");
+        };
+        xhr.onerror = () => reject(new Error("Network error uploading media"));
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const data = JSON.parse(xhr.responseText);
+              const secureUrl = data.secure_url || data.url;
+              const thumb = isVideo && secureUrl
+                ? secureUrl.replace(/\.(mp4|webm|mov|mkv|m4v)(\?.*)?$/i, ".jpg")
+                : secureUrl;
+              if (typeof onProgress === "function") {
+                onProgress({ pct: 100, loaded: total, total, speedBps: smoothedSpeed, etaSec: 0, chunkInfo: "Complete!" });
+              }
+              resolve({ url: secureUrl, mediaType: isVideo ? "video" : "image", thumbnailUrl: thumb, duration: data.duration || 0 });
+            } catch {
+              reject(new Error("Invalid response from Cloudinary"));
+            }
+          } else {
+            let msg = "Media upload failed — check Cloudinary Cloud Name & Unsigned Preset.";
+            try {
+              const errJson = JSON.parse(xhr.responseText);
+              if (errJson?.error?.message) msg = errJson.error.message;
+            } catch (_) {}
+            reject(new Error(msg));
+          }
+        };
+        xhr.send(fd);
+      });
+    }
+
+    // Zero-copy Chunked Upload for large videos (> 6 MB) with 3x auto-retry per chunk
+    return (async () => {
+      const uniqueUploadId = "oh_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      const totalChunks = Math.ceil(total / CHUNK_SIZE_BYTES);
+      let finalData = null;
+
+      for (let idx = 0; idx < totalChunks; idx++) {
+        if (signal?.aborted) throw new Error("Upload cancelled");
+        const start = idx * CHUNK_SIZE_BYTES;
+        const end = Math.min(total, start + CHUNK_SIZE_BYTES);
+        const blobSlice = file.slice(start, end);
+
+        let attempt = 0;
+        let chunkResp = null;
+        while (attempt < 3) {
+          attempt++;
+          try {
+            chunkResp = await new Promise((resolve, reject) => {
+              const xhr = new XMLHttpRequest();
+              const fd = new FormData();
+              fd.append("file", blobSlice, file.name || "video.mp4");
+              fd.append("upload_preset", uploadPreset);
+
+              const onAbort = () => {
+                try { xhr.abort(); } catch (_) {}
+                reject(new Error("Upload cancelled"));
+              };
+              if (signal) {
+                if (signal.aborted) return onAbort();
+                signal.addEventListener("abort", onAbort, { once: true });
+              }
+
+              xhr.open("POST", endpoint);
+              xhr.setRequestHeader("X-Unique-Upload-Id", uniqueUploadId);
+              xhr.setRequestHeader("Content-Range", `bytes ${start}-${end - 1}/${total}`);
+
+              xhr.upload.onprogress = (ev) => {
+                if (ev.lengthComputable) {
+                  emitProgress(start + ev.loaded, `Turbo Chunk ${idx + 1}/${totalChunks}`);
+                }
+              };
+              xhr.onerror = () => reject(new Error(`Network blip on chunk ${idx + 1}`));
+              xhr.onload = () => {
+                if (signal) signal.removeEventListener("abort", onAbort);
+                if (xhr.status >= 200 && xhr.status < 300) {
+                  try {
+                    resolve(JSON.parse(xhr.responseText));
+                  } catch {
+                    resolve({});
+                  }
+                } else {
+                  let errMsg = `Chunk ${idx + 1} failed (HTTP ${xhr.status})`;
+                  try {
+                    const ej = JSON.parse(xhr.responseText);
+                    if (ej?.error?.message) errMsg = ej.error.message;
+                  } catch (_) {}
+                  reject(new Error(errMsg));
+                }
+              };
+              xhr.send(fd);
+            });
+            break;
+          } catch (err) {
+            if (signal?.aborted || attempt >= 3) throw err;
+            await new Promise((r) => setTimeout(r, 700 * attempt));
+          }
+        }
+        finalData = chunkResp;
+      }
+
+      const secureUrl = finalData?.secure_url || finalData?.url;
+      if (!secureUrl) throw new Error("Chunked upload finished without returning a media URL.");
+      const thumb = secureUrl.replace(/\.(mp4|webm|mov|mkv|m4v)(\?.*)?$/i, ".jpg");
+      if (typeof onProgress === "function") {
+        onProgress({ pct: 100, loaded: total, total, speedBps: smoothedSpeed, etaSec: 0, chunkInfo: "Complete!" });
+      }
+      return { url: secureUrl, mediaType: "video", thumbnailUrl: thumb, duration: finalData?.duration || 0 };
+    })();
+  }
+  window.turboUploadMedia = turboUploadMedia;
+
+  // =========================================================================
+  // 2. TURBO UPLOAD VIDEO MODAL (Progress Bar, Speed, ETA, Poster, Visibility)
+  // =========================================================================
+  function openTurboUploadVideoModal() {
+    if (state.platformSettings?.allowVideoUploads === false && !state.isAdmin) {
+      return showToast("Video uploads are currently paused by an administrator.", "error");
+    }
+
+    let abortCtrl = null;
+    let extractedPoster = "";
+    const allUsers = Object.values(state.usersMap || {}).filter((u) => u && u.uid !== state.user?.uid);
+
+    openModal("⚡ Turbo Video Uploader", `
+      <div class="space-y-3 text-xs">
+        <div id="tuv-dropzone" class="oh-dropzone">
+          <div class="text-2xl mb-1">🎬</div>
+          <div class="font-bold t-1">Drop a video file here or click to choose</div>
+          <div class="text-[11px] t-3 mt-0.5">Zero-copy 6 MB Turbo Chunked streaming • Auto-retry • MP4 / WebM / MOV</div>
+          <input id="tuv-file" type="file" accept="video/*" class="hidden" />
+        </div>
+
+        <!-- Live Progress Card -->
+        <div id="tuv-prog-box" class="hidden p-3 bg-2 border b-strong rad-md space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="tuv-prog-file" class="font-semibold t-1 truncate">Preparing...</span>
+            <span id="tuv-prog-pct" class="font-bold" style="color:var(--accent);">0%</span>
+          </div>
+          <div class="oh-prog-track"><div id="tuv-prog-fill" class="oh-prog-fill"></div></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] t-3">
+            <span id="tuv-prog-stats">Starting stream...</span>
+            <span id="tuv-prog-chunk"></span>
+          </div>
+          <div class="flex justify-end">
+            <button id="tuv-cancel-upload" type="button" class="btn-danger px-2.5 py-1 text-[11px] font-semibold">Cancel Upload</button>
+          </div>
+        </div>
+
+        <!-- Local Preview -->
+        <div id="tuv-preview-wrap" class="hidden flex items-center gap-3 p-2 bg-2 border b-hair rad-sm">
+          <img id="tuv-poster-img" src="" class="w-24 aspect-video object-cover rad-sm bg-0 border b-hair shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div id="tuv-meta-name" class="font-semibold t-1 truncate"></div>
+            <div id="tuv-meta-info" class="text-[11px] t-3"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Video Title</label>
+          <input id="tuv-title" type="text" placeholder="Give your video a catchy title..." class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium t-2 mb-1">Category</label>
+            <select id="tuv-cat" class="w-full input-field px-2.5 py-2">
+              ${["Gaming", "Music", "Tech", "Education", "Vlogs", "Clips", "Other"].map((c) => `<option value="${c}">${c}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Visibility</label>
+            <select id="tuv-vis" class="w-full input-field px-2.5 py-2">
+              <option value="public">🌍 Public — Discoverable in Watch Hub</option>
+              <option value="unlisted">🔗 People with Link</option>
+              <option value="specific">👥 Specific Users Only</option>
+              <option value="private">🔒 Private — Only Me</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tuv-specific-wrap" class="hidden p-2.5 bg-2 border b-hair rad-sm space-y-1.5">
+          <div class="font-semibold t-2">Select Allowed Viewers</div>
+          <div class="max-h-28 overflow-y-auto space-y-1">
+            ${allUsers.map((u) => `
+              <label class="flex items-center gap-2 text-[11px] t-1 cursor-pointer">
+                <input type="checkbox" class="tuv-allow-u" value="${escapeHtml(u.uid)}" />
+                <span>${escapeHtml(u.displayName || u.username)} (@${escapeHtml(u.username || "")})</span>
+              </label>
+            `).join("") || `<div class="t-3">No other users found.</div>`}
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Video URL (auto-filled on upload, or paste YouTube / MP4 link)</label>
+          <input id="tuv-url" type="url" placeholder="https://..." class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Thumbnail URL (auto-generated or custom)</label>
+          <input id="tuv-thumb" type="url" placeholder="https://..." class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Description</label>
+          <textarea id="tuv-desc" rows="2" placeholder="Describe your video..." class="w-full input-field p-2.5 resize-none"></textarea>
+        </div>
+
+        <button id="tuv-publish" class="w-full btn-accent py-2.5 font-semibold text-xs">Publish Video (+25 🪙)</button>
+      </div>
+    `, "max-w-lg");
+
+    const dz = document.getElementById("tuv-dropzone");
+    const fileInput = document.getElementById("tuv-file");
+    const progBox = document.getElementById("tuv-prog-box");
+    const progFill = document.getElementById("tuv-prog-fill");
+    const progPct = document.getElementById("tuv-prog-pct");
+    const progFile = document.getElementById("tuv-prog-file");
+    const progStats = document.getElementById("tuv-prog-stats");
+    const progChunk = document.getElementById("tuv-prog-chunk");
+    const cancelBtn = document.getElementById("tuv-cancel-upload");
+    const pubBtn = document.getElementById("tuv-publish");
+    const visSel = document.getElementById("tuv-vis");
+
+    visSel.onchange = () => {
+      document.getElementById("tuv-specific-wrap").classList.toggle("hidden", visSel.value !== "specific");
+    };
+
+    const startFileUpload = async (file) => {
+      if (!file) return;
+      if (!file.type.startsWith("video/")) {
+        return showToast("Please pick a video file (MP4, WebM, MOV).", "error");
+      }
+      if (abortCtrl) abortCtrl.abort();
+      abortCtrl = new AbortController();
+
+      const titleInp = document.getElementById("tuv-title");
+      if (!titleInp.value.trim()) {
+        titleInp.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      }
+
+      progBox.classList.remove("hidden");
+      progFile.textContent = file.name;
+      progFill.style.width = "2%";
+      progPct.textContent = "0%";
+      progStats.textContent = `0 B / ${fmtBytes(file.size)}`;
+      progChunk.textContent = "Initializing Turbo Stream...";
+      pubBtn.disabled = true;
+
+      // Extract instant preview thumbnail in parallel while uploading
+      extractVideoPosterBlob(file).then((meta) => {
+        if (!meta) return;
+        extractedPoster = meta.dataUrl;
+        const pw = document.getElementById("tuv-preview-wrap");
+        const pi = document.getElementById("tuv-poster-img");
+        if (pw && pi) {
+          pi.src = meta.dataUrl;
+          document.getElementById("tuv-meta-name").textContent = file.name;
+          const durStr = meta.duration ? `${Math.floor(meta.duration / 60)}:${String(Math.floor(meta.duration % 60)).padStart(2, "0")}` : "";
+          document.getElementById("tuv-meta-info").textContent = `${fmtBytes(file.size)}${durStr ? " • " + durStr : ""}${meta.width ? ` • ${meta.width}x${meta.height}` : ""}`;
+          pw.classList.remove("hidden");
+        }
+      });
+
+      try {
+        const res = await turboUploadMedia(file, {
+          signal: abortCtrl.signal,
+          onProgress: ({ pct, loaded, total, speedBps, etaSec, chunkInfo }) => {
+            progFill.style.width = pct + "%";
+            progPct.textContent = pct + "%";
+            const spd = speedBps > 0 ? `${fmtBytes(speedBps)}/s` : "measuring...";
+            progStats.textContent = `${fmtBytes(loaded)} / ${fmtBytes(total)} • ${spd} • ${fmtEta(etaSec)}`;
+            progChunk.textContent = chunkInfo || "";
+          }
+        });
+        document.getElementById("tuv-url").value = res.url;
+        const thumbInp = document.getElementById("tuv-thumb");
+        if (!thumbInp.value.trim() && res.thumbnailUrl) thumbInp.value = res.thumbnailUrl;
+        progPct.textContent = "100% ✓";
+        progChunk.textContent = "Ready to publish!";
+        cancelBtn.classList.add("hidden");
+        showToast("⚡ Video uploaded at Turbo speed!", "success");
+      } catch (err) {
+        if (err?.message === "Upload cancelled") {
+          showToast("Upload cancelled.", "info");
+        } else {
+          showToast(err?.message || "Upload failed", "error");
+        }
+        progBox.classList.add("hidden");
+      } finally {
+        pubBtn.disabled = false;
+        abortCtrl = null;
+      }
+    };
+
+    dz.onclick = () => fileInput.click();
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("dragover"); };
+    dz.ondragleave = () => dz.classList.remove("dragover");
+    dz.ondrop = (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      const f = e.dataTransfer?.files?.[0];
+      if (f) startFileUpload(f);
+    };
+    fileInput.onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (f) startFileUpload(f);
+      e.target.value = "";
+    };
+    cancelBtn.onclick = () => { if (abortCtrl) abortCtrl.abort(); };
+
+    pubBtn.onclick = async () => {
+      const title = document.getElementById("tuv-title").value.trim();
+      const videoUrl = document.getElementById("tuv-url").value.trim();
+      const thumbnailUrl = document.getElementById("tuv-thumb").value.trim() || extractedPoster || "";
+      const category = document.getElementById("tuv-cat").value;
+      const visibility = visSel.value;
+      const description = document.getElementById("tuv-desc").value.trim();
+      const allowedUsers = visibility === "specific"
+        ? Array.from(document.querySelectorAll(".tuv-allow-u:checked")).map((c) => c.value)
+        : [];
+
+      if (!title || !videoUrl) return showToast("Title and Video URL are required.", "error");
+      pubBtn.disabled = true;
+      try {
+        await addDoc(collection(db, "videos"), {
+          authorId: state.user.uid,
+          title,
+          videoUrl,
+          thumbnailUrl,
+          category,
+          visibility,
+          allowedUsers,
+          description,
+          views: 0,
+          likes: [],
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+        awardCoins(25);
+        trackUserAction("videosCreated");
+        closeModal();
+        showToast("🎬 Video published! (+25 🪙)", "success");
+      } catch (err) {
+        showToast("Publish failed: " + (err?.message || err), "error");
+      } finally {
+        pubBtn.disabled = false;
+      }
+    };
+  }
+  window.openTurboUploadVideoModal = openTurboUploadVideoModal;
+
+  // Intercept Upload Video button so it always opens Turbo Uploader
+  document.addEventListener("click", (e) => {
+    const upBtn = e.target?.closest?.("#watch-upload-btn");
+    if (upBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openTurboUploadVideoModal();
+    }
+  }, true);
+
+  // Intercept Chat & Social Feed file inputs to give them Turbo Upload + Live Progress Bar
+  document.addEventListener("change", async (e) => {
+    const target = e.target;
+    if (!target || (target.id !== "chat-file-input" && target.id !== "feed-file-input")) return;
+    const f = target.files?.[0];
+    if (!f) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    target.value = "";
+
+    const isChat = target.id === "chat-file-input";
+    const anchor = isChat
+      ? document.getElementById("chat-compose-form")
+      : document.getElementById("feed-create-form");
+    const barId = isChat ? "oh-chat-up-bar" : "oh-feed-up-bar";
+    document.getElementById(barId)?.remove();
+
+    const ctrl = new AbortController();
+    const bar = document.createElement("div");
+    bar.id = barId;
+    bar.className = "oh-inline-upload-bar space-y-1.5";
+    bar.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-semibold t-1 truncate">⚡ Uploading ${escapeHtml(f.name)}</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="oh-up-pct font-bold" style="color:var(--accent);">0%</span>
+          <button type="button" class="oh-up-cancel btn-ghost px-1.5 text-[10px]" style="color:var(--danger);">Cancel</button>
+        </div>
+      </div>
+      <div class="oh-prog-track"><div class="oh-prog-fill"></div></div>
+      <div class="oh-up-meta text-[10px] t-3">Starting upload...</div>
+    `;
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(bar, anchor);
+    }
+    bar.querySelector(".oh-up-cancel").onclick = () => ctrl.abort();
+
+    try {
+      const res = await turboUploadMedia(f, {
+        signal: ctrl.signal,
+        onProgress: ({ pct, loaded, total, speedBps, etaSec, chunkInfo }) => {
+          bar.querySelector(".oh-prog-fill").style.width = pct + "%";
+          bar.querySelector(".oh-up-pct").textContent = pct + "%";
+          bar.querySelector(".oh-up-meta").textContent = `${fmtBytes(loaded)} / ${fmtBytes(total)} • ${speedBps > 0 ? fmtBytes(speedBps) + "/s" : ""} • ${fmtEta(etaSec)} (${chunkInfo})`;
+        }
+      });
+      bar.remove();
+      if (isChat) {
+        state.pendingAttachment = res;
+        const lbl = document.getElementById("chat-attach-label");
+        const prev = document.getElementById("chat-attach-preview");
+        if (lbl) lbl.textContent = `Attached ${res.mediaType}: ${f.name}`;
+        if (prev) prev.classList.remove("hidden");
+      } else {
+        state.pendingPostMedia = res;
+        const lbl = document.getElementById("feed-media-label");
+        const prev = document.getElementById("feed-media-preview");
+        if (lbl) lbl.textContent = `Attached ${res.mediaType}: ${f.name}`;
+        if (prev) prev.classList.remove("hidden");
+      }
+      showToast("⚡ Media uploaded & ready!", "success");
+    } catch (err) {
+      bar.remove();
+      if (err?.message !== "Upload cancelled") showToast(err?.message || "Upload failed", "error");
+    }
+  }, true);
+
+  // =========================================================================
+  // 3. SERVER AUDIT LOG, EVENTS, FORUMS, ROLES & CHANNEL EDITOR (NATIVELY INTEGRATED)
+  // =========================================================================
+  async function appendServerAudit(serverId, action, detail) {
+    try {
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        actorId: state.user?.uid || "",
+        actorName: state.profile?.displayName || state.profile?.username || "User",
+        action,
+        detail,
+        at: Date.now()
+      };
+      await updateDoc(doc(db, "servers", serverId), { auditLog: arrayUnion(entry) });
+    } catch (_) {}
+  }
+
+  function openServerEventsModal(srv) {
+    const isOwner = srv.ownerId === state.user?.uid || state.isAdmin;
+    const renderEvents = () => {
+      const latest = state.servers.find((s) => s.id === srv.id) || srv;
+      const events = Array.isArray(latest.events) ? [...latest.events].sort((a, b) => (a.whenMs || 0) - (b.whenMs || 0)) : [];
+      openModal(`📅 Events — ${latest.name}`, `
+        <div class="space-y-4 text-xs">
+          <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+            <div class="font-bold t-1">Create Server Event</div>
+            <input id="ev-title" type="text" placeholder="Event title (e.g. Friday Movie Night)" class="w-full input-field px-2.5 py-1.5" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ev-date" type="datetime-local" class="w-full input-field px-2.5 py-1.5" />
+              <input id="ev-loc" type="text" placeholder="Voice channel or link" class="w-full input-field px-2.5 py-1.5" />
+            </div>
+            <textarea id="ev-desc" rows="2" placeholder="Details..." class="w-full input-field p-2 resize-none"></textarea>
+            <button id="ev-create" class="w-full btn-accent py-1.5 font-semibold">+ Schedule Event</button>
+          </div>
+          <div class="space-y-2 max-h-72 overflow-y-auto">
+            ${events.length === 0 ? `<div class="text-center t-3 py-6">No scheduled events yet.</div>` : events.map((ev) => {
+              const rsvps = Array.isArray(ev.rsvps) ? ev.rsvps : [];
+              const going = rsvps.includes(state.user?.uid);
+              return `
+                <div class="p-3 bg-2 border b-hair rad-md space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-bold t-1">${escapeHtml(ev.title)}</div>
+                      <div class="text-[11px] t-3">🕒 ${ev.whenText || "TBA"} • 📍 ${escapeHtml(ev.location || "Server")}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-ev-rsvp="${ev.id}" class="${going ? "btn-accent" : "btn-ghost border b-hair"} px-2.5 py-1 text-[11px] font-semibold">${going ? "✓ Going" : "RSVP"} (${rsvps.length})</button>
+                      ${(isOwner || ev.creatorId === state.user?.uid) ? `<button data-ev-del="${ev.id}" class="btn-ghost px-1.5 py-1 text-[11px]" style="color:var(--danger);">🗑️</button>` : ""}
+                    </div>
+                  </div>
+                  ${ev.desc ? `<div class="t-2">${escapeHtml(ev.desc)}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `, "max-w-lg");
+
+      document.getElementById("ev-create").onclick = async () => {
+        const title = document.getElementById("ev-title").value.trim();
+        const rawDate = document.getElementById("ev-date").value;
+        const location = document.getElementById("ev-loc").value.trim();
+        const desc = document.getElementById("ev-desc").value.trim();
+        if (!title) return showToast("Enter an event title", "error");
+        const whenMs = rawDate ? new Date(rawDate).getTime() : Date.now() + 3600000;
+        const nextEv = {
+          id: "ev_" + Date.now().toString(36),
+          title,
+          location: location || "Lounge",
+          desc,
+          whenMs,
+          whenText: rawDate ? new Date(rawDate).toLocaleString() : "Soon",
+          creatorId: state.user.uid,
+          rsvps: [state.user.uid]
+        };
+        const updated = [...events, nextEv];
+        await updateDoc(doc(db, "servers", latest.id), { events: updated });
+        await appendServerAudit(latest.id, "Event Created", title);
+        showToast("Event scheduled!", "success");
+        setTimeout(renderEvents, 250);
+      };
+
+      document.querySelectorAll("[data-ev-rsvp]").forEach((b) => {
+        b.onclick = async () => {
+          const id = b.dataset.evRsvp;
+          const updated = events.map((ev) => {
+            if (ev.id !== id) return ev;
+            const set = new Set(ev.rsvps || []);
+            if (set.has(state.user.uid)) set.delete(state.user.uid);
+            else set.add(state.user.uid);
+            return { ...ev, rsvps: Array.from(set) };
+          });
+          await updateDoc(doc(db, "servers", latest.id), { events: updated });
+          setTimeout(renderEvents, 200);
+        };
+      });
+
+      document.querySelectorAll("[data-ev-del]").forEach((b) => {
+        b.onclick = async () => {
+          const updated = events.filter((ev) => ev.id !== b.dataset.evDel);
+          await updateDoc(doc(db, "servers", latest.id), { events: updated });
+          showToast("Event removed");
+          setTimeout(renderEvents, 200);
+        };
+      });
+    };
+    renderEvents();
+  }
+
+  function openServerForumsModal(srv) {
+    let activeThreadId = null;
+    const renderForums = () => {
+      const latest = state.servers.find((s) => s.id === srv.id) || srv;
+      const threads = Array.isArray(latest.forumThreads) ? [...latest.forumThreads].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) : [];
+
+      if (activeThreadId) {
+        const th = threads.find((x) => x.id === activeThreadId);
+        if (!th) { activeThreadId = null; return renderForums(); }
+        const author = state.usersMap[th.authorId];
+        const replies = Array.isArray(th.replies) ? th.replies : [];
+        openModal(`💬 Thread: ${th.title}`, `
+          <div class="space-y-3 text-xs">
+            <button id="fr-back" class="btn-ghost border b-hair px-2.5 py-1">← All Threads</button>
+            <div class="p-3 bg-2 border b-hair rad-md space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold t-1 text-sm">${escapeHtml(th.title)}</span>
+                <span class="px-2 py-0.5 rad-sm bg-0 border b-hair text-[10px] t-3">${escapeHtml(th.tag || "Discussion")}</span>
+              </div>
+              <div class="text-[11px] t-3">by ${escapeHtml(author?.displayName || "Member")} • ${formatTime(th.createdAt)}</div>
+              <div class="t-1 pt-1 whitespace-pre-wrap">${renderMarkdown(th.body || "")}</div>
+            </div>
+            <div class="space-y-2 max-h-60 overflow-y-auto">
+              ${replies.map((r) => {
+                const ra = state.usersMap[r.authorId];
+                return `
+                  <div class="p-2.5 bg-2 border b-hair rad-sm">
+                    <div class="font-semibold t-1">${escapeHtml(ra?.displayName || "Member")} <span class="font-normal text-[10px] t-3">${formatTime(r.at)}</span></div>
+                    <div class="t-2 mt-1">${renderMarkdown(r.text || "")}</div>
+                  </div>
+                `;
+              }).join("") || `<div class="t-3 text-center py-4">No replies yet.</div>`}
+            </div>
+            <form id="fr-reply-form" class="flex gap-2">
+              <input id="fr-reply-inp" type="text" placeholder="Write a reply..." class="flex-1 input-field px-3 py-2" />
+              <button type="submit" class="btn-accent px-3 py-2 font-semibold">Reply</button>
+            </form>
+          </div>
+        `, "max-w-xl");
+        document.getElementById("fr-back").onclick = () => { activeThreadId = null; renderForums(); };
+        document.getElementById("fr-reply-form").onsubmit = async (e) => {
+          e.preventDefault();
+          const txt = document.getElementById("fr-reply-inp").value.trim();
+          if (!txt) return;
+          const updated = threads.map((x) => x.id !== th.id ? x : {
+            ...x,
+            updatedAt: Date.now(),
+            replies: [...(x.replies || []), { id: "r_" + Date.now().toString(36), authorId: state.user.uid, text: txt, at: Date.now() }]
+          });
+          await updateDoc(doc(db, "servers", latest.id), { forumThreads: updated });
+          awardCoins(5);
+          setTimeout(renderForums, 200);
+        };
+        return;
+      }
+
+      openModal(`💬 Forum Threads — ${latest.name}`, `
+        <div class="space-y-4 text-xs">
+          <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+            <div class="font-bold t-1">Start a New Forum Thread</div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="fr-title" type="text" placeholder="Thread title..." class="col-span-2 input-field px-2.5 py-1.5" />
+              <select id="fr-tag" class="input-field px-2 py-1.5">
+                <option value="Discussion">Discussion</option>
+                <option value="Question">Question</option>
+                <option value="Showcase">Showcase</option>
+                <option value="Guide">Guide</option>
+              </select>
+            </div>
+            <textarea id="fr-body" rows="2" placeholder="Write your topic..." class="w-full input-field p-2 resize-none"></textarea>
+            <button id="fr-create" class="w-full btn-accent py-1.5 font-semibold">+ Post Thread (+10 🪙)</button>
+          </div>
+          <div class="space-y-2 max-h-72 overflow-y-auto">
+            ${threads.length === 0 ? `<div class="text-center t-3 py-6">No forum threads yet. Start one above!</div>` : threads.map((th) => {
+              const a = state.usersMap[th.authorId];
+              return `
+                <button data-fr-open="${th.id}" class="w-full p-3 bg-2 hover:bg-[var(--bg-hover)] border b-hair rad-md text-left flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold t-1 truncate">${escapeHtml(th.title)}</div>
+                    <div class="text-[11px] t-3 truncate">${escapeHtml(a?.displayName || "Member")} • ${escapeHtml(th.tag || "Discussion")} • ${(th.replies || []).length} replies</div>
+                  </div>
+                  <span class="t-3 shrink-0">→</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `, "max-w-xl");
+
+      document.getElementById("fr-create").onclick = async () => {
+        const title = document.getElementById("fr-title").value.trim();
+        const body = document.getElementById("fr-body").value.trim();
+        const tag = document.getElementById("fr-tag").value;
+        if (!title) return showToast("Enter a thread title", "error");
+        const nextTh = {
+          id: "th_" + Date.now().toString(36),
+          title,
+          body,
+          tag,
+          authorId: state.user.uid,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          replies: []
+        };
+        await updateDoc(doc(db, "servers", latest.id), { forumThreads: [nextTh, ...threads] });
+        awardCoins(10);
+        showToast("Forum thread created! (+10 🪙)", "success");
+        setTimeout(renderForums, 250);
+      };
+      document.querySelectorAll("[data-fr-open]").forEach((b) => {
+        b.onclick = () => { activeThreadId = b.dataset.frOpen; renderForums(); };
+      });
+    };
+    renderForums();
+  }
+
+  function openServerRolesModal(srv) {
+    const isOwner = srv.ownerId === state.user?.uid || state.isAdmin;
+    const renderRoles = () => {
+      const latest = state.servers.find((s) => s.id === srv.id) || srv;
+      const roles = Array.isArray(latest.roles) ? latest.roles : [];
+      const memberRoles = latest.memberRoles || {};
+      const members = Array.from(new Set([latest.ownerId, ...(latest.members || [])].filter(Boolean)));
+
+      openModal(`🏷️ Server Roles — ${latest.name}`, `
+        <div class="space-y-4 text-xs">
+          ${isOwner ? `
+            <div class="p-3 bg-2 border b-hair rad-md flex items-center gap-2">
+              <input id="rl-name" type="text" placeholder="Role name (e.g. Moderator, VIP, Builder)" class="flex-1 input-field px-2.5 py-1.5" />
+              <input id="rl-color" type="color" value="#5865f2" class="w-9 h-8 bg-transparent border b-hair rad-sm cursor-pointer" />
+              <button id="rl-add" class="btn-accent px-3 py-1.5 font-semibold shrink-0">+ Add</button>
+            </div>
+          ` : `<div class="t-3">Only the server owner or admins can create and assign roles.</div>`}
+
+          <div class="flex flex-wrap gap-1.5">
+            ${roles.length === 0 ? `<div class="t-3">No custom roles yet.</div>` : roles.map((r) => `
+              <span class="role-pill">
+                <span class="role-dot" style="background:${escapeHtml(r.color)};"></span>
+                <span>${escapeHtml(r.name)}</span>
+                ${isOwner ? `<button data-rl-del="${r.id}" class="ml-1 hover:text-red-400">×</button>` : ""}
+              </span>
+            `).join("")}
+          </div>
+
+          <div class="pt-2 border-t b-hair space-y-2 max-h-64 overflow-y-auto">
+            <div class="font-bold t-2">Members (${members.length})</div>
+            ${members.map((uid) => {
+              const u = state.usersMap[uid];
+              const assigned = Array.isArray(memberRoles[uid]) ? memberRoles[uid] : [];
+              return `
+                <div class="p-2 bg-2 border b-hair rad-sm flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <img src="${getAvatar(u)}" class="w-6 h-6 rounded-full object-cover" />
+                    <span class="font-semibold t-1">${escapeHtml(u?.displayName || u?.username || "Member")}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    ${roles.map((r) => {
+                      const has = assigned.includes(r.id);
+                      return `<button data-rl-toggle="${uid}:${r.id}" ${isOwner ? "" : "disabled"} class="px-2 py-0.5 rad-sm text-[10.5px] border" style="border-color:${has ? escapeHtml(r.color) : "var(--border)"};background:${has ? hexAlpha(r.color, 0.2) : "transparent"};color:${has ? escapeHtml(r.color) : "var(--text-3)"};">${escapeHtml(r.name)}</button>`;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `, "max-w-lg");
+
+      const addBtn = document.getElementById("rl-add");
+      if (addBtn) addBtn.onclick = async () => {
+        const name = document.getElementById("rl-name").value.trim().slice(0, 24);
+        const color = document.getElementById("rl-color").value || "#5865f2";
+        if (!name) return showToast("Enter a role name", "error");
+        const nextRole = { id: "rl_" + Date.now().toString(36), name, color };
+        await updateDoc(doc(db, "servers", latest.id), { roles: [...roles, nextRole] });
+        await appendServerAudit(latest.id, "Role Created", name);
+        setTimeout(renderRoles, 200);
+      };
+
+      document.querySelectorAll("[data-rl-del]").forEach((b) => {
+        b.onclick = async () => {
+          const updated = roles.filter((r) => r.id !== b.dataset.rlDel);
+          await updateDoc(doc(db, "servers", latest.id), { roles: updated });
+          setTimeout(renderRoles, 200);
+        };
+      });
+
+      document.querySelectorAll("[data-rl-toggle]").forEach((b) => {
+        b.onclick = async () => {
+          if (!isOwner) return;
+          const [uid, rid] = b.dataset.rlToggle.split(":");
+          const cur = new Set(memberRoles[uid] || []);
+          if (cur.has(rid)) cur.delete(rid); else cur.add(rid);
+          await updateDoc(doc(db, "servers", latest.id), { [`memberRoles.${uid}`]: Array.from(cur) });
+          setTimeout(renderRoles, 200);
+        };
+      });
+    };
+    renderRoles();
+  }
+
+  function openServerAuditModal(srv) {
+    const latest = state.servers.find((s) => s.id === srv.id) || srv;
+    const logs = Array.isArray(latest.auditLog) ? [...latest.auditLog].reverse() : [];
+    openModal(`📜 Audit Log — ${latest.name}`, `
+      <div class="space-y-2 max-h-96 overflow-y-auto text-xs">
+        ${logs.length === 0 ? `<div class="text-center t-3 py-8">No audit log entries recorded yet.</div>` : logs.map((l) => `
+          <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold t-1">${escapeHtml(l.action)} <span class="font-normal t-2">— ${escapeHtml(l.detail || "")}</span></div>
+              <div class="text-[10.5px] t-3">by ${escapeHtml(l.actorName || "Member")}</div>
+            </div>
+            <span class="text-[10px] t-3 shrink-0">${formatTime(l.at)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `, "max-w-lg");
+  }
+
+  function openEditChannelModal(srvId, ch) {
+    openModal(`Edit Channel — ${ch.name}`, `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium t-2 mb-1">Channel Name</label>
+          <input id="ec-name" type="text" value="${escapeHtml(ch.name || "")}" class="w-full input-field px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Channel Topic</label>
+          <input id="ec-topic" type="text" value="${escapeHtml(ch.topic || "")}" placeholder="Describe this channel..." class="w-full input-field px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Channel Type</label>
+          <select id="ec-type" class="w-full input-field px-3 py-2">
+            <option value="text" ${(ch.type || "text") === "text" ? "selected" : ""}># Text Channel</option>
+            <option value="announcement" ${ch.type === "announcement" ? "selected" : ""}>📣 Announcement Channel</option>
+            <option value="voice" ${ch.type === "voice" ? "selected" : ""}>🔊 Voice Channel</option>
+          </select>
+        </div>
+        <button id="ec-save" class="w-full btn-accent py-2 font-semibold">Save Channel</button>
+      </div>
+    `);
+    document.getElementById("ec-save").onclick = async () => {
+      let name = document.getElementById("ec-name").value.trim();
+      const topic = document.getElementById("ec-topic").value.trim();
+      const type = document.getElementById("ec-type").value;
+      if (!name) return showToast("Channel name cannot be empty", "error");
+      if (type !== "voice") name = name.toLowerCase().replace(/\s+/g, "-");
+      await updateDoc(doc(db, "servers", srvId, "channels", ch.id), { name, topic, type });
+      await appendServerAudit(srvId, "Channel Edited", `${ch.name} -> ${name}`);
+      closeModal();
+      showToast("Channel updated!", "success");
+    };
+  }
+
+  // =========================================================================
+  // 4. ENHANCED VOICE DOCK (DEAFEN, PUSH-TO-TALK & VOICE STAGE THEATER)
+  // =========================================================================
+  let pttEnabled = false;
+  let deafened = false;
+
+  function openVoiceStageModal() {
+    if (!state.activeVoice) return showToast("Join a voice channel first", "info");
+    const ch = state.channels.find((c) => c.id === state.activeVoice.channelId);
+    const members = Array.isArray(ch?.voiceMembers) ? ch.voiceMembers : [state.user?.uid].filter(Boolean);
+    openModal(`🔊 Voice Stage — ${state.activeVoice.channelName}`, `
+      <div class="space-y-4 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          ${members.map((uid) => {
+            const u = state.usersMap[uid] || (uid === state.user?.uid ? state.profile : null);
+            const speaking = uid === state.user?.uid && state.isSpeaking;
+            return `
+              <div class="oh-stage-card ${speaking ? "speaking" : ""}">
+                ${renderUserAvatarHtml(u, 52, 11, true, uid === state.user?.uid)}
+                <div class="font-semibold t-1 truncate max-w-full">${escapeHtml(u?.displayName || u?.username || "Member")}</div>
+                <div class="text-[10px] t-3">${speaking ? "🟢 Speaking" : "Connected"}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2 border-t b-hair">
+          <button id="vs-mute" class="btn-ghost border b-hair px-3 py-1.5 font-semibold">${state.activeVoice.muted ? "🔇 Unmute" : "🎙️ Mute"}</button>
+          <button id="vs-deafen" class="btn-ghost border b-hair px-3 py-1.5 font-semibold">${deafened ? "🙉 Undeafen" : "🎧 Deafen"}</button>
+          <button id="vs-ptt" class="${pttEnabled ? "btn-accent" : "btn-ghost border b-hair"} px-3 py-1.5 font-semibold">⌨️ PTT (Hold Space): ${pttEnabled ? "ON" : "OFF"}</button>
+          <button id="vs-leave" class="btn-danger px-3 py-1.5 font-semibold">Leave Voice</button>
+        </div>
+      </div>
+    `, "max-w-lg");
+
+    document.getElementById("vs-mute").onclick = () => {
+      document.getElementById("vc-mute-btn")?.click();
+      openVoiceStageModal();
+    };
+    document.getElementById("vs-deafen").onclick = () => {
+      deafened = !deafened;
+      if (deafened && state.activeVoice && !state.activeVoice.muted) {
+        document.getElementById("vc-mute-btn")?.click();
+      }
+      showToast(deafened ? "Deafened audio" : "Undeafened audio");
+      openVoiceStageModal();
+    };
+    document.getElementById("vs-ptt").onclick = () => {
+      pttEnabled = !pttEnabled;
+      if (pttEnabled && state.localStream) {
+        state.activeVoice.muted = true;
+        state.localStream.getAudioTracks().forEach((tr) => { tr.enabled = false; });
+      }
+      showToast(pttEnabled ? "Push-to-Talk enabled — hold Spacebar to speak" : "Push-to-Talk disabled");
+      openVoiceStageModal();
+    };
+    document.getElementById("vs-leave").onclick = () => {
+      closeModal();
+      leaveVoiceChannel(false);
+    };
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (!pttEnabled || !state.activeVoice || e.code !== "Space") return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    e.preventDefault();
+    if (state.localStream && state.activeVoice.muted) {
+      state.activeVoice.muted = false;
+      state.localStream.getAudioTracks().forEach((tr) => { tr.enabled = true; });
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if (!pttEnabled || !state.activeVoice || e.code !== "Space") return;
+    if (state.localStream && !state.activeVoice.muted) {
+      state.activeVoice.muted = true;
+      state.localStream.getAudioTracks().forEach((tr) => { tr.enabled = false; });
+    }
+  });
+
+  // =========================================================================
+  // 5. NATIVE QUICK SWITCHER (Ctrl+K), APPEARANCE STUDIO & QUESTS MODAL
+  // =========================================================================
+  function openNativeQuickSwitcher() {
+    openModal("🔍 Quick Switcher (Ctrl + K)", `
+      <div class="space-y-3 text-xs">
+        <input id="nqs-input" type="search" placeholder="Jump to server, channel, user, Watch, Feed, Shop, VIP, Settings..." class="w-full input-field px-3 py-2 text-sm" autofocus />
+        <div id="nqs-results" class="space-y-1.5 max-h-80 overflow-y-auto"></div>
+      </div>
+    `, "max-w-md");
+
+    const inp = document.getElementById("nqs-input");
+    const box = document.getElementById("nqs-results");
+
+    const renderList = (rawQ) => {
+      const q = (rawQ || "").trim().toLowerCase();
+      const entries = [
+        { label: "🏠 Friends & Direct Messages", sub: "Home view", run: () => navigate("home", "friends") },
+        { label: "📰 Social Feed", sub: "Posts & updates", run: () => navigate("feed") },
+        { label: "🎬 Watch Hub", sub: "Videos & Theater", run: () => navigate("watch") },
+        { label: "⚡ Upload Video (Turbo)", sub: "Fast chunked video uploader", run: () => { closeModal(); openTurboUploadVideoModal(); } },
+        { label: "💎 Rare Decoration Shop", sub: "Cosmetics & badges", run: () => navigate("shop") },
+        { label: "👑 VIP Club", sub: "50,000 🪙 Lifetime VIP", run: () => navigate("vip") },
+        { label: "🎯 Daily Quests & VIP Studio", sub: "Claim coins & customize VIP badge", run: () => { closeModal(); openQuestsAndVipStudio(); } },
+        { label: "🔔 Message & Notification Manager", sub: "Inbox, bookmarks, scheduled & alerts", run: () => { closeModal(); openInboxManagerModal("inbox"); } },
+        { label: "🎨 Appearance Studio", sub: "Themes, density, font size & accent", run: () => { closeModal(); openAppearanceStudioModal(); } }
+      ];
+      if (state.isAdmin) {
+        entries.push({ label: "🛡️ Developer Admin Panel", sub: "Users, platform & Cloudinary", run: () => { closeModal(); openAdminModal(); } });
+      }
+      (state.servers || []).forEach((s) => {
+        entries.push({ label: `🌐 Server: ${s.name}`, sub: `${(s.members || []).length} members`, run: () => { closeModal(); openServer(s.id); } });
+      });
+      Object.values(state.usersMap || {}).filter((u) => u && u.uid !== state.user?.uid).slice(0, 20).forEach((u) => {
+        entries.push({ label: `💬 DM ${u.displayName || u.username}`, sub: `@${u.username || ""}`, run: () => { closeModal(); startDmWithUser(u.uid); } });
+      });
+
+      const shown = q ? entries.filter((e) => (e.label + " " + e.sub).toLowerCase().includes(q)) : entries.slice(0, 12);
+      box.innerHTML = shown.map((it, i) => `
+        <button data-nqs-i="${i}" class="w-full p-2.5 bg-2 hover:bg-[var(--bg-hover)] border b-hair rad-sm text-left flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold t-1 truncate">${escapeHtml(it.label)}</div>
+            <div class="text-[10.5px] t-3 truncate">${escapeHtml(it.sub)}</div>
+          </div>
+          <span class="text-[10px] t-3 shrink-0">↵</span>
+        </button>
+      `).join("") || `<div class="text-center t-3 py-6">No matching results.</div>`;
+      box.querySelectorAll("[data-nqs-i]").forEach((b) => {
+        b.onclick = () => {
+          const item = shown[Number(b.dataset.nqsI)];
+          closeModal();
+          if (item) item.run();
+        };
+      });
+    };
+    inp.oninput = () => renderList(inp.value);
+    renderList("");
+    setTimeout(() => inp.focus(), 30);
+  }
+
+  function openAppearanceStudioModal() {
+    const curTheme = localStorage.getItem("omnihub_theme") || "obsidian";
+    const curAccent = localStorage.getItem("omnihub_accent") || "#5865f2";
+    const curDensity = localStorage.getItem("omnihub_density") || "cozy";
+    const curRadius = localStorage.getItem("omnihub_radius") || "standard";
+    const curSize = parseFloat(localStorage.getItem("omnihub_fontsize") || "14.5");
+    const info = getOsNotificationInfo();
+
+    openModal("🎨 Appearance Studio & Cross-OS Alerts", `
+      <div class="space-y-4 text-xs">
+        <div>
+          <div class="font-bold t-1 mb-2">Theme</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            ${THEMES.map((th) => `
+              <button data-as-th="${th.id}" class="p-1.5 rad-sm border text-center ${curTheme === th.id ? "border-[var(--accent)]" : "b-hair"}">
+                <div class="w-full h-6 rad-sm mb-1 border b-hair" style="background:${th.bg};"></div>
+                <div class="text-[10px] t-2 truncate">${th.name}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="font-bold t-1 mb-1.5">Message Density</div>
+            <select id="as-density" class="w-full input-field px-2.5 py-1.5">
+              <option value="compact" ${curDensity === "compact" ? "selected" : ""}>Compact</option>
+              <option value="cozy" ${curDensity === "cozy" ? "selected" : ""}>Cozy (Default)</option>
+              <option value="spacious" ${curDensity === "spacious" ? "selected" : ""}>Spacious</option>
+            </select>
+          </div>
+          <div>
+            <div class="font-bold t-1 mb-1.5">Corner Radius</div>
+            <select id="as-radius" class="w-full input-field px-2.5 py-1.5">
+              <option value="sharp" ${curRadius === "sharp" ? "selected" : ""}>Sharp</option>
+              <option value="standard" ${curRadius === "standard" ? "selected" : ""}>Standard</option>
+              <option value="rounded" ${curRadius === "rounded" ? "selected" : ""}>Rounded</option>
+              <option value="pill" ${curRadius === "pill" ? "selected" : ""}>Pill</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-center">
+          <div>
+            <div class="font-bold t-1 mb-1">Font Size: <span id="as-fs-lbl">${curSize}px</span></div>
+            <input id="as-fontsize" type="range" min="12" max="18" step="0.5" value="${curSize}" class="w-full" />
+          </div>
+          <div>
+            <div class="font-bold t-1 mb-1">Custom Accent Color</div>
+            <div class="flex items-center gap-2">
+              <input id="as-accent" type="color" value="${escapeHtml(curAccent)}" class="w-10 h-8 bg-transparent border b-hair rad-sm cursor-pointer" />
+              <div class="flex gap-1 flex-wrap">
+                ${ACCENT_PRESETS.slice(0, 5).map((c) => `<button data-as-acc="${c}" class="w-5 h-5 rounded-full border border-white/20" style="background:${c};"></button>`).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold t-1">🔔 OS Alerts (${escapeHtml(info.osName)})</div>
+            <div class="text-[11px] t-3">Permission: <strong>${info.permission}</strong> • SW: ${info.swReady ? "Ready" : "Standby"}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="as-open-inbox" class="btn-ghost border b-hair px-2.5 py-1.5 font-semibold">Inbox Manager</button>
+            <button id="as-enable-os" class="btn-accent px-2.5 py-1.5 font-semibold">Enable / Test</button>
+          </div>
+        </div>
+      </div>
+    `, "max-w-lg");
+
+    document.querySelectorAll("[data-as-th]").forEach((b) => {
+      b.onclick = () => { localStorage.setItem("omnihub_theme", b.dataset.asTh); applyPreferences(); openAppearanceStudioModal(); };
+    });
+    document.getElementById("as-density").onchange = (e) => { localStorage.setItem("omnihub_density", e.target.value); applyPreferences(); };
+    document.getElementById("as-radius").onchange = (e) => { localStorage.setItem("omnihub_radius", e.target.value); applyPreferences(); };
+    document.getElementById("as-fontsize").oninput = (e) => {
+      document.getElementById("as-fs-lbl").textContent = e.target.value + "px";
+      localStorage.setItem("omnihub_fontsize", e.target.value + "px");
+      applyPreferences();
+    };
+    document.getElementById("as-accent").oninput = (e) => { localStorage.setItem("omnihub_accent", e.target.value); applyPreferences(); };
+    document.querySelectorAll("[data-as-acc]").forEach((b) => {
+      b.onclick = () => { localStorage.setItem("omnihub_accent", b.dataset.asAcc); applyPreferences(); openAppearanceStudioModal(); };
+    });
+    document.getElementById("as-open-inbox").onclick = () => { closeModal(); openInboxManagerModal("inbox"); };
+    document.getElementById("as-enable-os").onclick = async () => {
+      const perm = await ensureNotificationPermission();
+      if (perm === "granted") {
+        await triggerBackgroundNotification({ title: "OmniHub OS Alert Verified", body: `Notifications active on ${info.osName}!`, force: true });
+        showToast("OS Notification sent!", "success");
+      } else {
+        showToast("Please allow notifications in browser/OS settings.", "error");
+      }
+    };
+  }
+
+  function openQuestsAndVipStudio() {
+    const p = state.profile || {};
+    const vip = isUserVip(p);
+    const coins = Number(p.coins) || 0;
+    const questStorageKey = `omnihub_v4_quests_${new Date().toISOString().slice(0, 10)}_${state.user?.uid || "u"}`;
+    const claimedMap = JSON.parse(localStorage.getItem(questStorageKey) || "{}");
+    const quests = [
+      { id: "checkin", title: "Daily Check-In", desc: "Log in and stay active on OmniHub", reward: 300 },
+      { id: "creator", title: "Watch or Share Media", desc: "Engage with Watch Hub or Feed", reward: 400 },
+      { id: "community", title: "Community Explorer", desc: "Use Quick Switcher or Server Hub", reward: 350 }
+    ];
+
+    openModal("🎯 Daily Quests & VIP Studio", `
+      <div class="space-y-4 text-xs">
+        <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold t-1">${vip ? "👑 VIP Active" : "⭐ Standard Account"}</div>
+            <div class="t-3">Balance: <strong style="color:#fbbf24;">🪙 ${coins.toLocaleString()}</strong></div>
+          </div>
+          ${!vip
+            ? `<button id="qv-buy-vip" class="btn-accent px-3 py-1.5 font-semibold" ${coins < VIP_COST ? "disabled" : ""}>Unlock VIP (50,000 🪙)</button>`
+            : `<span class="px-2.5 py-1 rad-sm font-bold" style="background:${escapeHtml(p.vipBadgeColor || "#eab308")};color:#111;">👑 ${escapeHtml(p.vipBadgeText || "VIP")}</span>`}
+        </div>
+
+        ${vip ? `
+          <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+            <div class="font-bold t-1">Customize Your VIP Badge</div>
+            <div class="flex gap-2 items-center">
+              <input id="qv-badge-txt" type="text" maxlength="12" value="${escapeHtml(p.vipBadgeText || "VIP")}" class="flex-1 input-field px-2.5 py-1.5" />
+              <input id="qv-badge-col" type="color" value="${escapeHtml(p.vipBadgeColor || "#eab308")}" class="w-10 h-8 bg-transparent border b-hair rad-sm cursor-pointer" />
+              <button id="qv-badge-save" class="btn-accent px-3 py-1.5 font-semibold">Save</button>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="space-y-2">
+          <div class="font-bold t-2">Today's Quests ${vip ? "(2x VIP Boost!)" : ""}</div>
+          ${quests.map((q) => {
+            const done = Boolean(claimedMap[q.id]);
+            const amt = vip ? q.reward * 2 : q.reward;
+            return `
+              <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-semibold t-1">${escapeHtml(q.title)}</div>
+                  <div class="text-[11px] t-3">${escapeHtml(q.desc)} • +${amt} 🪙</div>
+                </div>
+                <button data-qv-claim="${q.id}" data-qv-amt="${amt}" class="${done ? "btn-ghost border b-hair" : "btn-accent"} px-3 py-1 font-semibold" ${done ? "disabled" : ""}>${done ? "✓ Claimed" : "Claim"}</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `, "max-w-md");
+
+    const buyVipBtn = document.getElementById("qv-buy-vip");
+    if (buyVipBtn) buyVipBtn.onclick = () => purchaseVipRulesSafe();
+
+    const saveBadge = document.getElementById("qv-badge-save");
+    if (saveBadge) saveBadge.onclick = async () => {
+      const txt = (document.getElementById("qv-badge-txt").value.trim() || "VIP").slice(0, 12);
+      const col = document.getElementById("qv-badge-col").value || "#eab308";
+      await updateDoc(doc(db, "users", state.user.uid), { vipBadgeText: txt, vipBadgeColor: col });
+      showToast(`Saved VIP badge [${txt}]!`, "success");
+      openQuestsAndVipStudio();
+    };
+
+    document.querySelectorAll("[data-qv-claim]").forEach((b) => {
+      b.onclick = async () => {
+        const qid = b.dataset.qvClaim;
+        const amt = Number(b.dataset.qvAmt) || 300;
+        const curSnap = await getDoc(doc(db, "users", state.user.uid));
+        const curCoins = Number(curSnap.data()?.coins || 0);
+        await updateDoc(doc(db, "users", state.user.uid), { coins: curCoins + amt });
+        claimedMap[qid] = true;
+        localStorage.setItem(questStorageKey, JSON.stringify(claimedMap));
+        showToast(`🎉 Claimed +${amt.toLocaleString()} 🪙!`, "success");
+        openQuestsAndVipStudio();
+      };
+    });
+  }
+
+  // Strictly Firestore-rules-compliant VIP purchase (exact 5 keys)
+  async function purchaseVipRulesSafe() {
+    if (!state.user) return;
+    try {
+      const ref = doc(db, "users", state.user.uid);
+      const snap = await getDoc(ref);
+      const curCoins = Number(snap.data()?.coins || 0);
+      if (snap.data()?.isVip) return showToast("You already have VIP!", "info");
+      if (curCoins < VIP_COST) return showToast(`Need ${(VIP_COST - curCoins).toLocaleString()} more OmniCoins.`, "error");
+      await updateDoc(ref, {
+        isVip: true,
+        coins: curCoins - VIP_COST,
+        vipSince: serverTimestamp(),
+        vipBadgeText: "VIP",
+        vipBadgeColor: "#eab308"
+      });
+      showToast("👑 Lifetime VIP unlocked!", "success");
+      closeModal();
+      renderAll();
+    } catch (err) {
+      showToast("VIP purchase error: " + (err?.message || err), "error");
+    }
+  }
+
+  // =========================================================================
+  // 6. EDIT VIDEO MODAL (RESTORED FROM OmniHub.html)
+  // =========================================================================
+  function openEditVideoModal(vid) {
+    openModal(`✏️ Edit Video — ${vid.title}`, `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium t-2 mb-1">Title</label>
+          <input id="evd-title" type="text" value="${escapeHtml(vid.title || "")}" class="w-full input-field px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium t-2 mb-1">Category</label>
+            <select id="evd-cat" class="w-full input-field px-2.5 py-2">
+              ${["Gaming", "Music", "Tech", "Education", "Vlogs", "Clips", "Other"].map((c) => `<option value="${c}" ${vid.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Visibility</label>
+            <select id="evd-vis" class="w-full input-field px-2.5 py-2">
+              <option value="public" ${(vid.visibility || "public") === "public" ? "selected" : ""}>Public</option>
+              <option value="unlisted" ${vid.visibility === "unlisted" ? "selected" : ""}>People with Link</option>
+              <option value="private" ${vid.visibility === "private" ? "selected" : ""}>Private</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Thumbnail URL</label>
+          <input id="evd-thumb" type="url" value="${escapeHtml(vid.thumbnailUrl || "")}" class="w-full input-field px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Description</label>
+          <textarea id="evd-desc" rows="3" class="w-full input-field p-2.5 resize-none">${escapeHtml(vid.description || "")}</textarea>
+        </div>
+        <button id="evd-save" class="w-full btn-accent py-2 font-semibold">Save Video Changes</button>
+      </div>
+    `);
+    document.getElementById("evd-save").onclick = async () => {
+      const title = document.getElementById("evd-title").value.trim();
+      if (!title) return showToast("Title cannot be empty", "error");
+      await updateDoc(doc(db, "videos", vid.id), {
+        title,
+        category: document.getElementById("evd-cat").value,
+        visibility: document.getElementById("evd-vis").value,
+        thumbnailUrl: document.getElementById("evd-thumb").value.trim(),
+        description: document.getElementById("evd-desc").value.trim()
+      });
+      closeModal();
+      showToast("Video updated!", "success");
+    };
+  }
+
+  // =========================================================================
+  // 7. INJECT NATIVE UI CONTROLS INTO HEADER, RAIL, SIDEBAR, VOICE DOCK & WATCH
+  // =========================================================================
+  function injectNativeChrome() {
+    hideLegacyDock();
+
+    // A) Top Header Chips (beside #open-inbox-btn) — replaces bottom-right dock cleanly!
+    const inboxBtn = document.getElementById("open-inbox-btn");
+    if (inboxBtn && inboxBtn.parentNode && !document.getElementById("oh-hdr-qs-btn")) {
+      const qsBtn = document.createElement("button");
+      qsBtn.id = "oh-hdr-qs-btn";
+      qsBtn.type = "button";
+      qsBtn.className = "oh-hdr-chip";
+      qsBtn.title = "Quick Switcher (Ctrl+K)";
+      qsBtn.innerHTML = `<span>🔍</span><span class="hidden md:inline">⌘K</span>`;
+      qsBtn.onclick = openNativeQuickSwitcher;
+
+      const studioBtn = document.createElement("button");
+      studioBtn.id = "oh-hdr-studio-btn";
+      studioBtn.type = "button";
+      studioBtn.className = "oh-hdr-chip";
+      studioBtn.title = "Appearance Studio & Cross-OS Alerts";
+      studioBtn.innerHTML = `<span>🎨</span><span class="hidden xl:inline">Studio</span>`;
+      studioBtn.onclick = openAppearanceStudioModal;
+
+      inboxBtn.parentNode.insertBefore(qsBtn, inboxBtn);
+      inboxBtn.parentNode.insertBefore(studioBtn, inboxBtn);
+    }
+
+    // B) Left Rail Quests & VIP Studio Button (native .rail-btn)
+    const vipRail = document.getElementById("rail-vip-btn");
+    if (vipRail && vipRail.parentNode && !document.getElementById("rail-quests-btn")) {
+      const qBtn = document.createElement("button");
+      qBtn.id = "rail-quests-btn";
+      qBtn.className = "rail-btn";
+      qBtn.title = "Daily Quests & VIP Badge Studio";
+      qBtn.style.color = "#38bdf8";
+      qBtn.innerHTML = `<span class="rail-pill"></span><span class="text-base">🎯</span>`;
+      qBtn.onclick = openQuestsAndVipStudio;
+      vipRail.parentNode.insertBefore(qBtn, vipRail.nextSibling);
+    }
+
+    // C) Wire ALL previously unwired core HTML buttons!
+    if (inboxBtn && !inboxBtn.dataset.v4Bound) {
+      inboxBtn.dataset.v4Bound = "1";
+      inboxBtn.onclick = () => openInboxManagerModal("inbox");
+    }
+    const shopMini = document.getElementById("open-shop-mini-btn");
+    if (shopMini && !shopMini.dataset.v4Bound) {
+      shopMini.dataset.v4Bound = "1";
+      shopMini.onclick = () => navigate("shop");
+    }
+    const dismissAnn = document.getElementById("dismiss-announcement");
+    if (dismissAnn && !dismissAnn.dataset.v4Bound) {
+      dismissAnn.dataset.v4Bound = "1";
+      dismissAnn.onclick = () => {
+        if (state.announcement) localStorage.setItem("omnihub_dismissed_ann", state.announcement);
+        document.getElementById("global-announcement")?.classList.add("hidden");
+      };
+    }
+    const dismissIos = document.getElementById("dismiss-ios-banner");
+    if (dismissIos && !dismissIos.dataset.v4Bound) {
+      dismissIos.dataset.v4Bound = "1";
+      dismissIos.onclick = () => {
+        localStorage.setItem("omnihub_ios_banner_dismissed", "1");
+        document.getElementById("ios-pwa-banner")?.classList.add("hidden");
+      };
+    }
+    document.querySelectorAll(".mob-nav-btn").forEach((b) => {
+      if (b.dataset.v4Bound) return;
+      b.dataset.v4Bound = "1";
+      b.onclick = () => {
+        const nav = b.dataset.mobNav;
+        if (nav === "friends") navigate("home", "friends");
+        else if (nav === "feed") navigate("feed");
+        else if (nav === "watch") navigate("watch");
+      };
+    });
+    const mobSrv = document.getElementById("mob-servers-btn");
+    if (mobSrv && !mobSrv.dataset.v4Bound) {
+      mobSrv.dataset.v4Bound = "1";
+      mobSrv.onclick = () => {
+        document.getElementById("left-drawer")?.classList.add("open");
+        document.getElementById("mobile-drawer-backdrop")?.classList.remove("hidden");
+      };
+    }
+    const mobProf = document.getElementById("mob-profile-btn");
+    if (mobProf && !mobProf.dataset.v4Bound) {
+      mobProf.dataset.v4Bound = "1";
+      mobProf.onclick = () => openSettingsModal("profile");
+    }
+  }
+
+  // D) Dynamic Server Sidebar Hub + Channel Editor Observer
+  function enhanceServerSidebarDom() {
+    if (state.scope !== "server" || !state.activeServerId) return;
+    const srv = state.servers.find((s) => s.id === state.activeServerId);
+    const content = document.getElementById("sidebar-content");
+    if (!srv || !content) return;
+
+    if (!content.querySelector(".oh-srv-hub-grid")) {
+      const hub = document.createElement("div");
+      hub.className = "oh-srv-hub-grid";
+      hub.innerHTML = `
+        <button type="button" data-sh="forums" class="oh-srv-hub-btn" title="Server Forums"><span>💬</span><span>Forums</span></button>
+        <button type="button" data-sh="events" class="oh-srv-hub-btn" title="Server Events"><span>📅</span><span>Events</span></button>
+        <button type="button" data-sh="roles" class="oh-srv-hub-btn" title="Server Roles"><span>🏷️</span><span>Roles</span></button>
+        <button type="button" data-sh="audit" class="oh-srv-hub-btn" title="Audit Log"><span>📜</span><span>Audit</span></button>
+      `;
+      hub.querySelector('[data-sh="forums"]').onclick = () => openServerForumsModal(srv);
+      hub.querySelector('[data-sh="events"]').onclick = () => openServerEventsModal(srv);
+      hub.querySelector('[data-sh="roles"]').onclick = () => openServerRolesModal(srv);
+      hub.querySelector('[data-sh="audit"]').onclick = () => openServerAuditModal(srv);
+      content.prepend(hub);
+    }
+
+    // Add Channel Edit (✎) button beside Delete for owners/admins
+    const isOwner = srv.ownerId === state.user?.uid || state.isAdmin;
+    if (isOwner) {
+      content.querySelectorAll(".ch-row").forEach((row) => {
+        if (row.querySelector(".oh-ch-edit-btn")) return;
+        const chBtn = row.querySelector("[data-ch-id]");
+        const delBtn = row.querySelector("[data-ch-del]");
+        if (!chBtn || !delBtn) return;
+        const ch = state.channels.find((c) => c.id === chBtn.dataset.chId);
+        if (!ch) return;
+        const ed = document.createElement("button");
+        ed.type = "button";
+        ed.className = "oh-ch-edit-btn ch-gear btn-ghost p-1 text-[11px]";
+        ed.title = "Edit Channel";
+        ed.textContent = "✎";
+        ed.onclick = (ev) => { ev.stopPropagation(); openEditChannelModal(srv.id, ch); };
+        row.insertBefore(ed, delBtn);
+      });
+    }
+  }
+
+  // E) Dynamic Voice Dock Enhancer (adds Stage Theater & Deafen buttons)
+  function enhanceVoiceDockDom() {
+    const dock = document.getElementById("voice-dock");
+    if (!dock || dock.classList.contains("hidden") || !state.activeVoice) return;
+    if (dock.querySelector("#oh-vc-stage-btn")) return;
+    const muteBtn = dock.querySelector("#vc-mute-btn");
+    if (!muteBtn || !muteBtn.parentNode) return;
+
+    const stageBtn = document.createElement("button");
+    stageBtn.id = "oh-vc-stage-btn";
+    stageBtn.type = "button";
+    stageBtn.className = "btn-ghost p-1.5 text-xs";
+    stageBtn.title = "Open Voice Stage, Deafen & Push-to-Talk";
+    stageBtn.textContent = "📺";
+    stageBtn.onclick = openVoiceStageModal;
+    muteBtn.parentNode.insertBefore(stageBtn, muteBtn);
+  }
+
+  // F) Dynamic Watch Hub Enhancer (adds Edit Video button in theater mode)
+  function enhanceWatchTheaterDom() {
+    if (state.scope !== "watch" || !state.activeVideoId) return;
+    const shareBtn = document.getElementById("vid-share-btn");
+    if (!shareBtn || document.getElementById("vid-edit-v4-btn")) return;
+    const vid = state.videos.find((v) => v.id === state.activeVideoId);
+    if (!vid) return;
+    if (vid.authorId !== state.user?.uid && !state.isAdmin) return;
+    const edBtn = document.createElement("button");
+    edBtn.id = "vid-edit-v4-btn";
+    edBtn.type = "button";
+    edBtn.className = "btn-ghost border b-hair px-2.5 py-1.5 text-xs";
+    edBtn.textContent = "✏️ Edit";
+    edBtn.onclick = () => openEditVideoModal(vid);
+    shareBtn.parentNode.insertBefore(edBtn, shareBtn.nextSibling);
+  }
+
+  // G) Dynamic Admin Panel Enhancer (adds Cloudinary Connection Test & Announcement Broadcast)
+  function enhanceAdminModalDom() {
+    const savePlat = document.getElementById("adm-save-platform");
+    if (!savePlat || document.getElementById("adm-test-cloud-v4")) return;
+    const row = document.createElement("div");
+    row.className = "grid grid-cols-2 gap-2 pt-1";
+    row.innerHTML = `
+      <button id="adm-test-cloud-v4" type="button" class="btn-ghost border b-hair py-1.5 font-semibold">🧪 Test Cloudinary</button>
+      <button id="adm-reset-cloud-v4" type="button" class="btn-ghost border b-hair py-1.5 font-semibold">♻️ Default Media Preset</button>
+    `;
+    savePlat.parentNode.insertBefore(row, savePlat);
+
+    document.getElementById("adm-test-cloud-v4").onclick = async () => {
+      const cn = (document.getElementById("adm-cloud")?.value || DEFAULT_CLOUD_NAME).trim();
+      const pr = (document.getElementById("adm-preset")?.value || DEFAULT_UPLOAD_PRESET).trim();
+      try {
+        const fd = new FormData();
+        fd.append("file", "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+        fd.append("upload_preset", pr);
+        const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cn)}/image/upload`, { method: "POST", body: fd });
+        if (r.ok) showToast(`✅ Cloudinary (${cn} / ${pr}) verified!`, "success");
+        else showToast("Cloudinary test failed — verify Unsigned Upload Preset.", "error");
+      } catch {
+        showToast("Network error testing Cloudinary.", "error");
+      }
+    };
+    document.getElementById("adm-reset-cloud-v4").onclick = () => {
+      const c = document.getElementById("adm-cloud");
+      const p = document.getElementById("adm-preset");
+      if (c) c.value = DEFAULT_CLOUD_NAME;
+      if (p) p.value = DEFAULT_UPLOAD_PRESET;
+      showToast("Filled default hrps5vph / omnihub_media — click Save Platform Settings.", "info");
+    };
+  }
+
+  // Observe DOM updates cleanly to apply native enhancements without rewriting original functions
+  const domObs = new MutationObserver(() => {
+    injectNativeChrome();
+    enhanceServerSidebarDom();
+    enhanceVoiceDockDom();
+    enhanceWatchTheaterDom();
+    enhanceAdminModalDom();
+  });
+  domObs.observe(document.body, { childList: true, subtree: true });
+
+  // Keyboard Shortcuts: Ctrl+K (Quick Switcher) & Ctrl+Shift+I (Inbox Manager)
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openNativeQuickSwitcher();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "i") {
+      e.preventDefault();
+      openInboxManagerModal("inbox");
+    }
+  }, true);
+
+  // Boot Service Worker & Native Chrome
+  injectNativeChrome();
+  try {
+    if (typeof initServiceWorkerAndPWA === "function") initServiceWorkerAndPWA();
+  } catch (_) {}
 })();
 
 </script>
