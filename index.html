@@ -1157,6 +1157,114 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       box-shadow: 0 0 0 2px rgba(35, 165, 90, 0.25);
     }
   </style>
+
+  <style id="omnihub-v5-settings-studio-dm-css">
+    /* OMNIHUB_V5_SETTINGS_STUDIO_DM_CSS */
+    /* Fold standalone Studio chip into Settings (ADD-ONLY override) */
+    #oh-hdr-studio-btn {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* Native Settings Toggle Switch */
+    .oh-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 38px;
+      height: 21px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .oh-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .oh-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--bg-0);
+      border: 1px solid var(--border-strong);
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .oh-switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--text-2);
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+    .oh-switch input:checked + .oh-switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .oh-switch input:checked + .oh-switch-track::after {
+      transform: translateX(17px);
+      background: #ffffff;
+    }
+
+    /* Live Appearance Preview Card inside Settings */
+    .oh-preview-box {
+      background: var(--bg-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    /* Non-Friend DM Request Pill & Banner */
+    .oh-dm-req-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(240, 178, 50, 0.18);
+      color: var(--warning);
+      border: 1px solid rgba(240, 178, 50, 0.42);
+      flex-shrink: 0;
+    }
+    .oh-dm-req-banner {
+      margin: 0 12px 10px;
+      padding: 10px 12px;
+      background: var(--bg-1);
+      border: 1px solid var(--warning);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .oh-new-dm-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-2);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .oh-new-dm-mini:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -10953,6 +11061,884 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
   try {
     if (typeof initServiceWorkerAndPWA === "function") initServiceWorkerAndPWA();
   } catch (_) {}
+})();
+
+
+
+/* ============================================================================
+   /* OMNIHUB_V5_SETTINGS_STUDIO_DM_JS */
+   OMNIHUB V5 NATIVE SETTINGS STUDIO & NON-FRIEND DM LAYER
+   - Merges Appearance Studio, Cross-OS Alerts Studio, and VIP Badge Studio
+     directly into openSettingsModal() as essential settings.
+   - Adds Privacy & DMs settings: allow non-friend DMs + instant no-accept
+     toggle (both default ON, configurable anytime in Settings).
+   - Adds "+ New DM" modal in sidebar and direct DM buttons in Discover People.
+   ============================================================================ */
+(function initOmniHubV5SettingsStudioAndDMs() {
+  if (window.__OMNIHUB_V5_READY__) return;
+  window.__OMNIHUB_V5_READY__ = true;
+
+  // -------------------------------------------------------------------------
+  // 1. DM PRIVACY POLICY HELPERS (100% firestore.rules compliant)
+  // -------------------------------------------------------------------------
+  function getUserDmSettings(u) {
+    const s = (u && u.dmSettings) || {};
+    return {
+      allowNonFriendDm: s.allowNonFriendDm !== false,      // Default: true
+      noAcceptNonFriendDm: s.noAcceptNonFriendDm !== false // Default: true (no accept required)
+    };
+  }
+
+  function isFriendWith(uid) {
+    return Array.isArray(state.profile?.friends) && state.profile.friends.includes(uid);
+  }
+
+  function getPendingIncomingDmRequests() {
+    if (!state.user) return [];
+    return (state.dms || []).filter(
+      (dm) => dm.requestStatus === "pending" && dm.requestedTo === state.user.uid
+    );
+  }
+
+  async function acceptDmRequest(dmId, alsoAddFriend = false) {
+    const dm = (state.dms || []).find((d) => d.id === dmId);
+    if (!dm || !state.user) return;
+    const otherId = (dm.participants || []).find((id) => id !== state.user.uid);
+    try {
+      await updateDoc(doc(db, "dms", dmId), {
+        requestStatus: "accepted",
+        acceptedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      if (alsoAddFriend && otherId && !isFriendWith(otherId)) {
+        await updateDoc(doc(db, "users", state.user.uid), {
+          friends: arrayUnion(otherId),
+          incomingRequests: arrayRemove(otherId),
+          outgoingRequests: arrayRemove(otherId)
+        });
+        await updateDoc(doc(db, "users", otherId), {
+          friends: arrayUnion(state.user.uid),
+          incomingRequests: arrayRemove(state.user.uid),
+          outgoingRequests: arrayRemove(state.user.uid)
+        });
+        showToast("DM accepted & added as friend!", "success");
+      } else {
+        showToast("Direct message accepted!", "success");
+      }
+      renderSidebar();
+      if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId === dmId) {
+        renderDmChatView();
+      }
+    } catch (err) {
+      showToast("Failed to accept DM: " + (err?.message || err), "error");
+    }
+  }
+
+  async function declineDmRequest(dmId) {
+    if (!dmId) return;
+    try {
+      await deleteDoc(doc(db, "dms", dmId));
+      if (state.activeDmId === dmId) {
+        state.activeDmId = null;
+        navigate("home", "friends");
+      } else {
+        renderSidebar();
+      }
+      showToast("Message request declined");
+    } catch (err) {
+      showToast("Could not decline request: " + (err?.message || err), "error");
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. UPGRADED startDmWithUser (Allows Non-Friend DM & Respects Settings)
+  // -------------------------------------------------------------------------
+  startDmWithUser = async function startDmWithUserV5(targetUid) {
+    if (!state.user || !targetUid || targetUid === state.user.uid) return;
+    const target = state.usersMap[targetUid];
+    const participants = [state.user.uid, targetUid].sort();
+    const dmId = participants.join("_");
+
+    try {
+      const ref = doc(db, "dms", dmId);
+      const snap = await getDoc(ref);
+
+      if (!snap.exists()) {
+        const friend = isFriendWith(targetUid);
+        const policy = getUserDmSettings(target);
+
+        if (!friend && !state.isAdmin && !policy.allowNonFriendDm) {
+          showToast(
+            `${target?.displayName || target?.username || "This user"} only accepts DMs from friends.`,
+            "error"
+          );
+          return;
+        }
+
+        const needsAccept = !friend && !state.isAdmin && !policy.noAcceptNonFriendDm;
+        await setDoc(ref, {
+          participants,
+          lastMessage: "",
+          lastSenderId: "",
+          isNonFriendDm: !friend,
+          initiatedBy: state.user.uid,
+          requestedTo: needsAccept ? targetUid : "",
+          requestStatus: needsAccept ? "pending" : "accepted",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        if (needsAccept) {
+          showToast(
+            `Started message request with ${target?.displayName || target?.username || "user"} (awaiting their approval).`,
+            "info"
+          );
+        }
+      }
+
+      delete state.unreadDms[dmId];
+      state.activeDmId = dmId;
+      navigate("home", "dm");
+      closeModal();
+    } catch (err) {
+      showToast("Could not open DM: " + (err?.message || err), "error");
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // 3. NEW DIRECT MESSAGE MODAL (Search & DM Anyone — Friends or Non-Friends)
+  // -------------------------------------------------------------------------
+  function openNewDmModal() {
+    if (!state.user) return;
+    let searchVal = "";
+
+    openModal("💬 New Direct Message", `
+      <div class="space-y-3 text-xs">
+        <p class="t-3">Start a direct message with anyone on OmniHub — friends or non-friends (no friend request required if their settings allow it).</p>
+        <input id="ndm-search" type="search" placeholder="Search by @username or display name..." class="w-full input-field px-3 py-2 text-sm" autofocus />
+        <div id="ndm-list" class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5"></div>
+      </div>
+    `, "max-w-md");
+
+    const listEl = document.getElementById("ndm-list");
+    const inp = document.getElementById("ndm-search");
+
+    const renderCandidates = () => {
+      const q = searchVal.trim().toLowerCase().replace(/^@/, "");
+      const users = Object.values(state.usersMap || {})
+        .filter((u) => u && u.uid && u.uid !== state.user.uid && !u.banned)
+        .filter((u) => {
+          if (!q) return true;
+          return (
+            (u.username || "").toLowerCase().includes(q) ||
+            (u.displayName || "").toLowerCase().includes(q)
+          );
+        })
+        .sort((a, b) => {
+          const af = isFriendWith(a.uid) ? 1 : 0;
+          const bf = isFriendWith(b.uid) ? 1 : 0;
+          if (af !== bf) return bf - af;
+          return (a.displayName || a.username || "").localeCompare(b.displayName || b.username || "");
+        })
+        .slice(0, 30);
+
+      if (users.length === 0) {
+        listEl.innerHTML = `<div class="text-center t-3 py-8">No matching users found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = users.map((u) => {
+        const friend = isFriendWith(u.uid);
+        const pol = getUserDmSettings(u);
+        const blocked = !friend && !state.isAdmin && !pol.allowNonFriendDm;
+        const badge = friend
+          ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Friend</span>`
+          : blocked
+            ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30">Friends Only</span>`
+            : pol.noAcceptNonFriendDm
+              ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">Instant DM</span>`
+              : `<span class="oh-dm-req-pill">Request</span>`;
+
+        return `
+          <div class="p-2 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+            <button type="button" data-ndm-prof="${u.uid}" class="flex items-center gap-2.5 min-w-0 text-left flex-1">
+              ${renderUserAvatarHtml(u, 32, 9, true, false)}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold t-1 truncate ${getNameplateClass(u)}">${escapeHtml(u.displayName || u.username || "User")}</span>
+                  ${badge}
+                </div>
+                <div class="text-[10.5px] t-3 truncate">@${escapeHtml(u.username || "user")}</div>
+              </div>
+            </button>
+            <button type="button" data-ndm-go="${u.uid}" class="${blocked ? "btn-ghost border b-hair opacity-50 cursor-not-allowed" : "btn-accent"} px-3 py-1.5 text-[11px] font-semibold shrink-0" ${blocked ? "disabled" : ""}>
+              ${blocked ? "Locked" : "Message"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-ndm-go]").forEach((b) => {
+        b.onclick = () => startDmWithUser(b.dataset.ndmGo);
+      });
+      listEl.querySelectorAll("[data-ndm-prof]").forEach((b) => {
+        b.onclick = () => openUserProfileModal(b.dataset.ndmProf);
+      });
+    };
+
+    inp.oninput = (e) => {
+      searchVal = e.target.value;
+      renderCandidates();
+    };
+    renderCandidates();
+    setTimeout(() => inp.focus(), 30);
+  }
+  window.openNewDmModal = openNewDmModal;
+
+  // -------------------------------------------------------------------------
+  // 4. UNIFIED ESSENTIAL SETTINGS MODAL (Studio + Privacy & DMs Built-In)
+  // -------------------------------------------------------------------------
+  openSettingsModal = function openSettingsModalV5(initialTab = "profile") {
+    let tab = initialTab || "profile";
+
+    const renderSettings = () => {
+      const p = state.profile || {};
+      const vip = isUserVip(p);
+      const coins = Number(p.coins) || 0;
+      const dmPol = getUserDmSettings(p);
+      const curTheme = localStorage.getItem("omnihub_theme") || "obsidian";
+      const curAccent = localStorage.getItem("omnihub_accent") || "#5865f2";
+      const curDensity = localStorage.getItem("omnihub_density") || "cozy";
+      const curRadius = localStorage.getItem("omnihub_radius") || "standard";
+      const curSize = parseFloat(localStorage.getItem("omnihub_fontsize") || "14.5");
+      const curSound = p.vipNotifSound || localStorage.getItem("omnihub_notif_sound") || "classic";
+      const info = getOsNotificationInfo();
+      const isSnoozed = state.mutedUntil > Date.now();
+      const pendingReqs = getPendingIncomingDmRequests();
+
+      let body = "";
+
+      if (tab === "profile") {
+        const vipPct = Math.min(100, Math.round((coins / VIP_PRICE_COINS) * 100));
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center gap-3">
+              <img id="set-av-prev" src="${getAvatar(p)}" class="w-14 h-14 rounded-full object-cover border b-strong" />
+              <div class="flex-1 space-y-1.5">
+                <input id="set-av-url" type="url" value="${escapeHtml(p.avatarUrl || "")}" placeholder="Avatar URL..." class="w-full input-field px-2.5 py-1.5" />
+                <div class="flex flex-wrap gap-1.5">
+                  <label class="inline-block btn-ghost border b-hair px-2.5 py-1 cursor-pointer">Upload Avatar<input id="set-av-file" type="file" accept="image/*" class="hidden" /></label>
+                  <button type="button" id="set-open-shop" class="btn-ghost border b-hair px-2.5 py-1 font-semibold" style="color:#fbbf24;">💎 Deco Shop</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-medium t-2 mb-1">${t("display_name")}</label>
+                <input id="set-dn" type="text" value="${escapeHtml(p.displayName || "")}" class="w-full input-field px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block font-medium t-2 mb-1">${t("username")}</label>
+                <input id="set-un" type="text" value="${escapeHtml(p.username || "")}" class="w-full input-field px-2.5 py-1.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-medium t-2 mb-1">Custom Status</label>
+              <input id="set-cs" type="text" value="${escapeHtml(p.customStatus || "")}" placeholder="What are you up to?" class="w-full input-field px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-medium t-2 mb-1">Banner Color</label>
+              <input id="set-banner" type="color" value="${escapeHtml(p.bannerColor || "#5865f2")}" class="w-12 h-8 bg-transparent border b-hair rad-sm cursor-pointer" />
+            </div>
+            <div>
+              <label class="block font-medium t-2 mb-1">About Me</label>
+              <textarea id="set-bio" rows="3" class="w-full input-field p-2.5 resize-none">${escapeHtml(p.bio || "")}</textarea>
+            </div>
+            <button id="set-save-profile" class="w-full btn-accent py-2 font-semibold">${t("save_changes")}</button>
+
+            <!-- VIP Badge Studio integrated into Profile Settings -->
+            <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold t-1">👑 VIP Badge Studio</span>
+                ${vip
+                  ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background:${escapeHtml(p.vipBadgeColor || "#eab308")};color:#111;">👑 ${escapeHtml(p.vipBadgeText || "VIP")}</span>`
+                  : `<button type="button" id="set-goto-vip" class="btn-ghost border b-hair px-2 py-0.5 text-[11px] font-semibold" style="color:#fbbf24;">Open VIP Club (${vipPct}%)</button>`}
+              </div>
+              ${vip ? `
+                <div class="flex gap-2 items-center">
+                  <input id="set-vip-txt" type="text" maxlength="12" value="${escapeHtml(p.vipBadgeText || "VIP")}" placeholder="Badge text" class="flex-1 input-field px-2.5 py-1.5" />
+                  <input id="set-vip-col" type="color" value="${escapeHtml(p.vipBadgeColor || "#eab308")}" class="w-10 h-8 bg-transparent border b-hair rad-sm cursor-pointer" />
+                  <button type="button" id="set-vip-save" class="btn-accent px-3 py-1.5 font-semibold">Save Badge</button>
+                </div>
+              ` : `<div class="text-[11px] t-3">Unlock Lifetime VIP at 50,000 🪙 to customize your badge text & color across all chats.</div>`}
+            </div>
+          </div>
+        `;
+      } else if (tab === "appearance") {
+        body = `
+          <div class="space-y-4 text-xs">
+            <!-- Live Preview -->
+            <div class="oh-preview-box space-y-2">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold t-3">
+                <span>Live Studio Preview</span>
+                <span>${escapeHtml(curTheme)} • ${escapeHtml(curDensity)} • ${escapeHtml(curRadius)}</span>
+              </div>
+              <div class="flex items-start gap-2.5">
+                ${renderUserAvatarHtml(p, 34, 9, true, true)}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-semibold t-1 ${getNameplateClass(p)}">${escapeHtml(p.displayName || p.username || "You")}</span>
+                    ${renderUserBadgesHtml(p)}
+                    <span class="text-[10px] t-3">Just now</span>
+                  </div>
+                  <div class="t-2 mt-0.5">Previewing your theme, density, corner radius, font size, and <span style="color:var(--accent);font-weight:600;">accent color</span> live.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Theme -->
+            <div>
+              <div class="font-bold t-1 mb-2">${t("theme")}</div>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${THEMES.map((th) => `
+                  <button type="button" data-set-th="${th.id}" class="p-1.5 rad-sm border text-center ${curTheme === th.id ? "border-[var(--accent)]" : "b-hair"}">
+                    <div class="w-full h-6 rad-sm mb-1 border b-hair" style="background:${th.bg};"></div>
+                    <div class="text-[10px] t-2 truncate">${th.name}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Density & Radius -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold t-1 mb-1">${t("density")}</label>
+                <select id="set-density" class="w-full input-field px-2.5 py-1.5">
+                  <option value="compact" ${curDensity === "compact" ? "selected" : ""}>${t("compact")}</option>
+                  <option value="cozy" ${curDensity === "cozy" ? "selected" : ""}>${t("cozy")} (Default)</option>
+                  <option value="spacious" ${curDensity === "spacious" ? "selected" : ""}>Spacious</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold t-1 mb-1">${t("radius")}</label>
+                <select id="set-radius" class="w-full input-field px-2.5 py-1.5">
+                  <option value="sharp" ${curRadius === "sharp" ? "selected" : ""}>${t("sharp")}</option>
+                  <option value="standard" ${curRadius === "standard" ? "selected" : ""}>${t("standard")}</option>
+                  <option value="rounded" ${curRadius === "rounded" ? "selected" : ""}>${t("rounded")}</option>
+                  <option value="pill" ${curRadius === "pill" ? "selected" : ""}>Pill</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Font Size & Custom Accent -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+              <div>
+                <div class="font-bold t-1 mb-1">${t("font_size")}: <span id="set-fs-lbl">${curSize}px</span></div>
+                <input id="set-fontsize" type="range" min="12" max="18" step="0.5" value="${curSize}" class="w-full" />
+              </div>
+              <div>
+                <div class="font-bold t-1 mb-1">${t("accent_color")}</div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input id="set-accent-hex" type="color" value="${escapeHtml(curAccent)}" class="w-9 h-7 bg-transparent border b-hair rad-sm cursor-pointer" title="Custom Hex Accent" />
+                  ${ACCENT_PRESETS.map((c) => `
+                    <button type="button" data-set-acc="${c}" class="w-6 h-6 rounded-full border-2 ${curAccent.toLowerCase() === c.toLowerCase() ? "border-white scale-110" : "border-transparent"}" style="background:${c};"></button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- Language & Reset -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end pt-2 border-t b-hair">
+              <div>
+                <label class="block font-bold t-1 mb-1">${t("language")}</label>
+                <select id="set-lang" class="w-full input-field px-2.5 py-1.5">
+                  <option value="en" ${currentLang === "en" ? "selected" : ""}>English</option>
+                  <option value="zh-TW" ${currentLang === "zh-TW" ? "selected" : ""}>繁體中文</option>
+                  <option value="zh-CN" ${currentLang === "zh-CN" ? "selected" : ""}>简体中文</option>
+                  <option value="ja" ${currentLang === "ja" ? "selected" : ""}>日本語</option>
+                  <option value="ko" ${currentLang === "ko" ? "selected" : ""}>한국어</option>
+                  <option value="es" ${currentLang === "es" ? "selected" : ""}>Español</option>
+                </select>
+              </div>
+              <button type="button" id="set-reset-appear" class="btn-ghost border b-hair py-1.5 font-semibold">Reset Appearance Defaults</button>
+            </div>
+          </div>
+        `;
+      } else if (tab === "privacy") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-2 border b-hair rad-md space-y-3">
+              <div class="font-bold t-1">💬 Direct Message Permissions</div>
+
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div class="font-semibold t-1">Allow DMs from Non-Friends</div>
+                  <div class="text-[11px] t-3">Let users who aren't on your Friends list start a direct message with you.</div>
+                </div>
+                <span class="oh-switch">
+                  <input id="set-dm-nonfriend" type="checkbox" ${dmPol.allowNonFriendDm ? "checked" : ""} />
+                  <span class="oh-switch-track"></span>
+                </span>
+              </label>
+
+              <label class="flex items-center justify-between gap-3 pt-2.5 border-t b-hair cursor-pointer ${dmPol.allowNonFriendDm ? "" : "opacity-50"}">
+                <div>
+                  <div class="font-semibold t-1">Instant DM — No Accept Required</div>
+                  <div class="text-[11px] t-3">When ON, non-friends can message you directly without waiting for approval. Turn OFF to require Accept/Decline first.</div>
+                </div>
+                <span class="oh-switch">
+                  <input id="set-dm-noaccept" type="checkbox" ${dmPol.noAcceptNonFriendDm ? "checked" : ""} ${dmPol.allowNonFriendDm ? "" : "disabled"} />
+                  <span class="oh-switch-track"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold t-1">Start a DM with Anyone</div>
+                <div class="text-[11px] t-3">Message a friend or non-friend directly by searching their @username.</div>
+              </div>
+              <button type="button" id="set-open-newdm" class="btn-accent px-3 py-1.5 font-semibold shrink-0">+ New DM</button>
+            </div>
+
+            ${pendingReqs.length > 0 ? `
+              <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+                <div class="font-bold t-1">Pending Non-Friend DM Requests (${pendingReqs.length})</div>
+                ${pendingReqs.map((dm) => {
+                  const otherId = (dm.participants || []).find((id) => id !== state.user.uid);
+                  const other = state.usersMap[otherId];
+                  return `
+                    <div class="p-2 bg-1 border b-hair rad-sm flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img src="${getAvatar(other)}" class="w-7 h-7 rounded-full object-cover" />
+                        <div class="min-w-0">
+                          <div class="font-semibold t-1 truncate">${escapeHtml(other?.displayName || other?.username || "User")}</div>
+                          <div class="text-[10.5px] t-3 truncate">${escapeHtml(dm.lastMessage || "Wants to message you")}</div>
+                        </div>
+                      </div>
+                      <div class="flex gap-1 shrink-0">
+                        <button type="button" data-set-dmacc="${dm.id}" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Accept</button>
+                        <button type="button" data-set-dmdec="${dm.id}" class="btn-ghost border b-hair px-2 py-1 text-[11px]" style="color:var(--danger);">Decline</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      } else if (tab === "notifications") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <div class="font-bold t-1">🔔 Cross-OS Alerts (${escapeHtml(info.osName)})</div>
+                  <div class="text-[11px] t-3">
+                    Permission: <strong>${escapeHtml(info.permission)}</strong> • Service Worker: <strong>${info.swReady ? "Active" : "Standby"}</strong>
+                  </div>
+                </div>
+                <div class="flex gap-1.5">
+                  ${info.permission !== "granted"
+                    ? `<button type="button" id="set-req-notif" class="btn-accent px-3 py-1.5 font-semibold">Enable Alerts</button>`
+                    : `<button type="button" id="set-test-os" class="btn-accent px-3 py-1.5 font-semibold">Test OS Alert</button>`}
+                  <button type="button" id="set-snooze" class="btn-ghost border b-hair px-2.5 py-1.5 font-semibold">${isSnoozed ? "Resume" : "Snooze 1h"}</button>
+                </div>
+              </div>
+              ${info.isIOS && !info.isStandalone ? `
+                <div class="p-2 bg-1 border b-hair rad-sm text-[11px] t-2">
+                  📲 <strong>iOS / iPadOS tip:</strong> Tap <strong>Share → Add to Home Screen</strong>, then launch OmniHub from your Home Screen to enable background OS alerts.
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+              <div class="font-bold t-1">🎵 Notification Sound</div>
+              <div class="flex gap-2 items-center">
+                <select id="set-sound-sel" class="flex-1 input-field px-2.5 py-1.5">
+                  ${Object.entries(NOTIFICATION_SOUNDS).map(([id, snd]) => `
+                    <option value="${id}" ${curSound === id ? "selected" : ""} ${snd.vipOnly && !vip ? "disabled" : ""}>
+                      ${escapeHtml(snd.name)}${snd.vipOnly ? " (👑 VIP)" : ""}
+                    </option>
+                  `).join("")}
+                </select>
+                <button type="button" id="set-test-chime" class="btn-ghost border b-hair px-3 py-1.5 font-semibold">Preview 🔔</button>
+              </div>
+            </div>
+
+            <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold t-1">📥 Message & Notification Manager</div>
+                <div class="text-[11px] t-3">View alert history, bookmarked messages, scheduled sends & offline outbox.</div>
+              </div>
+              <button type="button" id="set-open-inbox" class="btn-ghost border b-hair px-3 py-1.5 font-semibold">Open Manager</button>
+            </div>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-2 border b-hair rad-sm space-y-1">
+              <div><span class="t-3">Email:</span> <strong class="t-1">${escapeHtml(state.user?.email || "")}</strong></div>
+              <div><span class="t-3">User ID:</span> <code class="t-2">${escapeHtml(state.user?.uid || "")}</code></div>
+              <div><span class="t-3">VIP Status:</span> <strong class="t-1">${vip ? "👑 Active" : "Standard"}</strong></div>
+              <div><span class="t-3">OmniCoins:</span> <strong style="color:#fbbf24;">🪙 ${coins.toLocaleString()}</strong></div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="set-daily-btn" class="flex-1 btn-accent py-2 font-semibold">🎁 Daily Coins</button>
+              <button type="button" id="set-shop-btn" class="flex-1 btn-ghost border b-hair py-2 font-semibold">💎 Deco Shop</button>
+            </div>
+            ${renderAchievementBadges(p.achievements)}
+            <button type="button" id="set-logout-btn" class="w-full btn-danger py-2 font-semibold">${t("sign_out")}</button>
+          </div>
+        `;
+      }
+
+      openModal("⚙️ OmniHub Settings", `
+        <div class="space-y-4">
+          <div class="flex gap-1 border-b b-hair pb-2 overflow-x-auto">
+            ${[
+              ["profile", "Profile"],
+              ["appearance", "🎨 Appearance"],
+              ["privacy", `💬 Privacy & DMs${pendingReqs.length ? ` (${pendingReqs.length})` : ""}`],
+              ["notifications", "🔔 Alerts"],
+              ["account", "Account"]
+            ].map(([id, lbl]) => `
+              <button type="button" data-st-tab="${id}" class="px-3 py-1.5 text-xs font-medium shrink-0 ${tab === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
+          </div>
+          <div>${body}</div>
+        </div>
+      `, "max-w-xl");
+
+      document.querySelectorAll("[data-st-tab]").forEach((b) => {
+        b.onclick = () => { tab = b.dataset.stTab; renderSettings(); };
+      });
+
+      if (tab === "profile") {
+        document.getElementById("set-av-url").oninput = (e) => {
+          document.getElementById("set-av-prev").src = e.target.value.trim() || getAvatar(p);
+        };
+        document.getElementById("set-av-file").onchange = async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try {
+            const res = await uploadMedia(f);
+            document.getElementById("set-av-url").value = res.url;
+            document.getElementById("set-av-prev").src = res.url;
+            showToast("Avatar uploaded!", "success");
+          } catch (err) {
+            showToast(err.message, "error");
+          }
+        };
+        document.getElementById("set-open-shop").onclick = () => { closeModal(); navigate("shop"); };
+        document.getElementById("set-save-profile").onclick = async () => {
+          const dn = document.getElementById("set-dn").value.trim() || "OmniUser";
+          const un = document.getElementById("set-un").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "") || p.username;
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), {
+              displayName: dn,
+              username: un,
+              avatarUrl: document.getElementById("set-av-url").value.trim(),
+              customStatus: document.getElementById("set-cs").value.trim().slice(0, 80),
+              bannerColor: document.getElementById("set-banner").value,
+              bio: document.getElementById("set-bio").value.trim()
+            });
+            closeModal();
+            showToast("Profile saved!", "success");
+          } catch (err) {
+            showToast("Save failed: " + err.message, "error");
+          }
+        };
+        const gotoVip = document.getElementById("set-goto-vip");
+        if (gotoVip) gotoVip.onclick = () => { closeModal(); navigate("vip"); };
+        const vipSave = document.getElementById("set-vip-save");
+        if (vipSave) vipSave.onclick = async () => {
+          const txt = (document.getElementById("set-vip-txt").value.trim() || "VIP").slice(0, 12);
+          const col = document.getElementById("set-vip-col").value || "#eab308";
+          await updateDoc(doc(db, "users", state.user.uid), { vipBadgeText: txt, vipBadgeColor: col });
+          showToast(`Saved VIP badge [${txt}]!`, "success");
+          renderSettings();
+        };
+      } else if (tab === "appearance") {
+        document.querySelectorAll("[data-set-th]").forEach((b) => {
+          b.onclick = () => {
+            localStorage.setItem("omnihub_theme", b.dataset.setTh);
+            applyPreferences();
+            renderSettings();
+          };
+        });
+        document.getElementById("set-density").onchange = (e) => {
+          localStorage.setItem("omnihub_density", e.target.value);
+          applyPreferences();
+          renderSettings();
+        };
+        document.getElementById("set-radius").onchange = (e) => {
+          localStorage.setItem("omnihub_radius", e.target.value);
+          applyPreferences();
+          renderSettings();
+        };
+        document.getElementById("set-fontsize").oninput = (e) => {
+          document.getElementById("set-fs-lbl").textContent = e.target.value + "px";
+          localStorage.setItem("omnihub_fontsize", e.target.value + "px");
+          applyPreferences();
+        };
+        document.getElementById("set-accent-hex").oninput = (e) => {
+          localStorage.setItem("omnihub_accent", e.target.value);
+          applyPreferences();
+        };
+        document.querySelectorAll("[data-set-acc]").forEach((b) => {
+          b.onclick = () => {
+            localStorage.setItem("omnihub_accent", b.dataset.setAcc);
+            applyPreferences();
+            renderSettings();
+          };
+        });
+        document.getElementById("set-lang").onchange = (e) => {
+          currentLang = e.target.value;
+          localStorage.setItem("omnihub_lang", currentLang);
+          applyTranslations();
+          renderAll();
+          renderSettings();
+          showToast("Language updated", "success");
+        };
+        document.getElementById("set-reset-appear").onclick = () => {
+          localStorage.setItem("omnihub_theme", "obsidian");
+          localStorage.setItem("omnihub_accent", "#5865f2");
+          localStorage.setItem("omnihub_density", "cozy");
+          localStorage.setItem("omnihub_radius", "standard");
+          localStorage.setItem("omnihub_fontsize", "14.5px");
+          applyPreferences();
+          renderSettings();
+          showToast("Appearance reset to defaults", "info");
+        };
+      } else if (tab === "privacy") {
+        const nfChk = document.getElementById("set-dm-nonfriend");
+        const naChk = document.getElementById("set-dm-noaccept");
+        const saveDmPolicy = async () => {
+          const next = {
+            allowNonFriendDm: nfChk.checked,
+            noAcceptNonFriendDm: naChk.checked
+          };
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), { dmSettings: next });
+            state.profile = { ...(state.profile || {}), dmSettings: next };
+            showToast(
+              !next.allowNonFriendDm
+                ? "DMs set to Friends Only"
+                : next.noAcceptNonFriendDm
+                  ? "Non-friend DMs enabled (instant, no accept)"
+                  : "Non-friend DMs enabled (require accept)",
+              "success"
+            );
+            renderSettings();
+          } catch (err) {
+            showToast("Failed to save DM setting: " + err.message, "error");
+          }
+        };
+        nfChk.onchange = saveDmPolicy;
+        naChk.onchange = saveDmPolicy;
+        document.getElementById("set-open-newdm").onclick = () => { closeModal(); openNewDmModal(); };
+        document.querySelectorAll("[data-set-dmacc]").forEach((b) => {
+          b.onclick = async () => { await acceptDmRequest(b.dataset.setDmacc, false); renderSettings(); };
+        });
+        document.querySelectorAll("[data-set-dmdec]").forEach((b) => {
+          b.onclick = async () => { await declineDmRequest(b.dataset.setDmdec); renderSettings(); };
+        });
+      } else if (tab === "notifications") {
+        const reqBtn = document.getElementById("set-req-notif");
+        if (reqBtn) reqBtn.onclick = async () => {
+          const res = await ensureNotificationPermission();
+          if (res === "granted") {
+            await triggerBackgroundNotification({ title: "OmniHub Alerts Enabled!", body: `OS alerts active on ${info.osName}.`, force: true });
+            showToast("OS Notifications enabled!", "success");
+          } else {
+            showToast("Allow notifications in your OS/Browser settings.", "error");
+          }
+          renderSettings();
+        };
+        const testOs = document.getElementById("set-test-os");
+        if (testOs) testOs.onclick = async () => {
+          await triggerBackgroundNotification({ title: "OmniHub Cross-OS Test", body: `Alert verified on ${info.osName}!`, force: true });
+          showToast("OS Alert sent!", "success");
+        };
+        document.getElementById("set-snooze").onclick = async () => {
+          const nextUntil = isSnoozed ? 0 : Date.now() + 3600000;
+          state.mutedUntil = nextUntil;
+          await swPost({ type: "SET_MUTE_UNTIL", until: nextUntil });
+          showToast(nextUntil ? "Alerts snoozed for 1 hour" : "Alerts resumed", "success");
+          renderSettings();
+        };
+        document.getElementById("set-sound-sel").onchange = async (e) => {
+          const val = e.target.value;
+          localStorage.setItem("omnihub_notif_sound", val);
+          playNotificationChime(val);
+          try {
+            await updateDoc(doc(db, "users", state.user.uid), { vipNotifSound: val });
+          } catch (_) {}
+          showToast("Notification sound updated!", "success");
+        };
+        document.getElementById("set-test-chime").onclick = () => {
+          const val = document.getElementById("set-sound-sel")?.value || curSound;
+          playNotificationChime(val);
+        };
+        document.getElementById("set-open-inbox").onclick = () => { closeModal(); openInboxManagerModal("inbox"); };
+      } else {
+        document.getElementById("set-daily-btn").onclick = () => claimDailyReward();
+        document.getElementById("set-shop-btn").onclick = () => { closeModal(); navigate("shop"); };
+        document.getElementById("set-logout-btn").onclick = () => { closeModal(); handleLogout(); };
+      }
+    };
+
+    renderSettings();
+  };
+
+  // Rebind settings button cleanly & route any legacy Studio click to Settings → Appearance
+  const openSetBtn = document.getElementById("open-settings-btn");
+  if (openSetBtn) {
+    openSetBtn.title = "Settings — Profile, Appearance Studio, Privacy & DMs, Alerts";
+    openSetBtn.onclick = () => openSettingsModal("profile");
+  }
+  document.addEventListener("click", (e) => {
+    const studioChip = e.target?.closest?.("#oh-hdr-studio-btn");
+    if (studioChip) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openSettingsModal("appearance");
+    }
+  }, true);
+
+  // -------------------------------------------------------------------------
+  // 5. DOM ENHANCERS: "+ New DM" IN SIDEBAR, DISCOVER DM BUTTONS, REQUEST BANNER
+  // -------------------------------------------------------------------------
+  function enhanceDmSidebarDom() {
+    if (state.scope !== "home" && state.scope !== "feed" && state.scope !== "watch" && state.scope !== "shop" && state.scope !== "vip") return;
+    const sc = document.getElementById("sidebar-content");
+    if (!sc) return;
+
+    // A) Inject "+ New DM" button into Direct Messages section header
+    if (!sc.querySelector("#oh-new-dm-btn")) {
+      const dmHeading = Array.from(sc.querySelectorAll("span")).find(
+        (el) => el.textContent && el.textContent.trim().toUpperCase() === t("direct_messages").toUpperCase()
+      );
+      if (dmHeading && dmHeading.parentElement) {
+        const btn = document.createElement("button");
+        btn.id = "oh-new-dm-btn";
+        btn.type = "button";
+        btn.className = "oh-new-dm-mini";
+        btn.title = "Start Direct Message with any user (friend or non-friend)";
+        btn.textContent = "+ New DM";
+        btn.onclick = (ev) => { ev.stopPropagation(); openNewDmModal(); };
+        dmHeading.parentElement.appendChild(btn);
+      }
+    }
+
+    // B) Mark pending incoming non-friend DM requests with a REQ pill
+    sc.querySelectorAll("[data-dm-open]").forEach((row) => {
+      const dmId = row.dataset.dmOpen;
+      const dm = (state.dms || []).find((d) => d.id === dmId);
+      const isPendingIncoming = dm && dm.requestStatus === "pending" && dm.requestedTo === state.user?.uid;
+      const existing = row.querySelector(".oh-dm-req-pill");
+      if (isPendingIncoming && !existing) {
+        const pill = document.createElement("span");
+        pill.className = "oh-dm-req-pill";
+        pill.textContent = "REQ";
+        row.appendChild(pill);
+      } else if (!isPendingIncoming && existing) {
+        existing.remove();
+      }
+    });
+  }
+
+  function enhanceDiscoverPeopleDom() {
+    if (state.scope !== "home" || state.homeSub !== "friends" || state.friendsTab !== "add") return;
+    const view = document.getElementById("main-view");
+    if (!view) return;
+    view.querySelectorAll("[data-fadd]").forEach((addBtn) => {
+      if (addBtn.parentElement?.querySelector("[data-fdir-dm]")) return;
+      const uid = addBtn.dataset.fadd;
+      const u = state.usersMap[uid];
+      const pol = getUserDmSettings(u);
+      if (!pol.allowNonFriendDm && !state.isAdmin) return;
+      const dmBtn = document.createElement("button");
+      dmBtn.type = "button";
+      dmBtn.dataset.fdirDm = uid;
+      dmBtn.className = "btn-ghost border b-hair px-2.5 py-1 text-xs font-semibold shrink-0 mr-1.5";
+      dmBtn.title = pol.noAcceptNonFriendDm ? "Message directly (no accept needed)" : "Send message request";
+      dmBtn.textContent = "💬 DM";
+      dmBtn.onclick = () => startDmWithUser(uid);
+      addBtn.parentElement.insertBefore(dmBtn, addBtn);
+    });
+  }
+
+  function enhanceDmRequestBannerDom() {
+    if (state.scope !== "home" || state.homeSub !== "dm" || !state.activeDmId) return;
+    const dm = (state.dms || []).find((d) => d.id === state.activeDmId);
+    const form = document.getElementById("chat-compose-form");
+    const existing = document.getElementById("oh-dm-req-banner");
+    if (!dm || dm.requestStatus !== "pending") {
+      if (existing) existing.remove();
+      if (form) form.classList.remove("hidden");
+      return;
+    }
+
+    const otherId = (dm.participants || []).find((id) => id !== state.user?.uid);
+    const other = state.usersMap[otherId];
+    const otherName = other?.displayName || other?.username || "User";
+    const isRecipient = dm.requestedTo === state.user?.uid;
+
+    if (isRecipient && form) {
+      form.classList.add("hidden");
+    }
+
+    if (existing && existing.dataset.dmId === dm.id) return;
+    if (existing) existing.remove();
+
+    const anchor = form?.parentElement || document.getElementById("chat-scroll-area")?.parentElement;
+    if (!anchor) return;
+
+    const banner = document.createElement("div");
+    banner.id = "oh-dm-req-banner";
+    banner.dataset.dmId = dm.id;
+    banner.className = "oh-dm-req-banner text-xs";
+
+    if (isRecipient) {
+      banner.innerHTML = `
+        <div class="min-w-0">
+          <div class="font-bold t-1">💬 Message Request from ${escapeHtml(otherName)}</div>
+          <div class="text-[11px] t-3">This user isn't on your Friends list. You can allow instant non-friend DMs anytime in Settings → Privacy & DMs.</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="oh-req-accept" class="btn-accent px-3 py-1.5 font-semibold">Accept DM</button>
+          <button type="button" id="oh-req-addfriend" class="btn-ghost border b-hair px-2.5 py-1.5 font-semibold">Accept & +Friend</button>
+          <button type="button" id="oh-req-decline" class="btn-danger px-2.5 py-1.5 font-semibold">Decline</button>
+        </div>
+      `;
+      anchor.prepend(banner);
+      document.getElementById("oh-req-accept").onclick = () => acceptDmRequest(dm.id, false);
+      document.getElementById("oh-req-addfriend").onclick = () => acceptDmRequest(dm.id, true);
+      document.getElementById("oh-req-decline").onclick = () => declineDmRequest(dm.id);
+    } else {
+      banner.innerHTML = `
+        <div class="min-w-0">
+          <div class="font-semibold t-1">⏳ Message Request Pending</div>
+          <div class="text-[11px] t-3">${escapeHtml(otherName)} requires approval for non-friend DMs. You can still send an introductory message below.</div>
+        </div>
+      `;
+      anchor.prepend(banner);
+    }
+  }
+
+  const v5Obs = new MutationObserver(() => {
+    enhanceDmSidebarDom();
+    enhanceDiscoverPeopleDom();
+    enhanceDmRequestBannerDom();
+  });
+  v5Obs.observe(document.body, { childList: true, subtree: true });
+
+  enhanceDmSidebarDom();
+  enhanceDiscoverPeopleDom();
+  enhanceDmRequestBannerDom();
 })();
 
 </script>
