@@ -1,18 +1,13 @@
 {
-  "name": "OmniHub Ultimate",
+  "name": "OmniHub",
   "short_name": "OmniHub",
-  "description": "OmniHub Social, Chat, Voice, Forums, Watch & VIP Platform",
+  "description": "Servers, messaging, social feed, and video hub.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0d14",
-  "theme_color": "#6366f1",
-  "categories": [
-    "social",
-    "communication",
-    "entertainment"
-  ],
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -25,44 +20,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "./apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Direct Messages",
-      "url": "./index.html#dms",
-      "icons": [
-        {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Social Feed",
-      "url": "./index.html#feed",
-      "icons": [
-        {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "VIP Club",
-      "url": "./index.html#vip",
-      "icons": [
-        {
-          "src": "./icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ]
 }

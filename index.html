@@ -2419,6 +2419,9 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
 
     async function triggerBackgroundNotification({ title, body, icon, tag, route = null, onClick, force = false }) {
+      if (typeof window.ohDispatchNotification === "function") {
+        return window.ohDispatchNotification({ title, body, icon, tag, route, onClick, force });
+      }
       const isBackground = document.hidden || !document.hasFocus();
       const isMuted = state.mutedUntil > Date.now();
       const mySt = getEffectiveStatus(state.profile, true);
@@ -3555,7 +3558,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         localStorage.setItem("omnihub_lang", currentLang);
         applyTranslations();
         try {
-          await updateDoc(doc(db, "users", state.user.uid), {
+          await setDoc(doc(db, "users", state.user.uid), {
             displayName: dn,
             username: un,
             avatarUrl: avUrl.value.trim(),
@@ -3568,7 +3571,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
             onboarded: true,
             isOnline: stInput.value !== "invisible",
             lastSeen: serverTimestamp()
-          });
+          }, { merge: true });
           showScreen("app-shell");
           renderAll();
         } catch (err) {
@@ -3729,6 +3732,113 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       });
     }
 
+    /* === OMNIHUB V6 SAFE LEGACY-ACCOUNT AUTH LOADER === */
+    function normalizeUserProfileDoc(uid, raw, authUser) {
+      const d = raw || {};
+      const email = d.email || authUser?.email || "";
+      const fallbackName = authUser?.displayName || (email ? email.split("@")[0] : "OmniUser");
+      const displayName = d.displayName || d.name || d.nickname || d.fullName || fallbackName;
+      const username =
+        d.username ||
+        d.handle ||
+        d.userName ||
+        (displayName.toLowerCase().replace(/[^a-z0-9_]/g, "") || "user") + uid.slice(0, 4).toLowerCase();
+      const avatarUrl = d.avatarUrl || d.photoURL || d.avatar || d.photo || authUser?.photoURL || "";
+
+      // Detect pre-update legacy accounts so they NEVER get trapped in onboarding
+      const hasLegacyData = Boolean(
+        d.onboarded === true ||
+        d.username ||
+        d.handle ||
+        d.displayName ||
+        d.name ||
+        d.bio ||
+        d.avatarUrl ||
+        d.photoURL ||
+        (Array.isArray(d.friends) && d.friends.length > 0) ||
+        (typeof d.coins === "number" && d.coins > 0) ||
+        d.createdAt
+      );
+
+      const baseStats = {
+        messagesSent: 0,
+        videosCreated: 0,
+        videosWatched: 0,
+        postsCreated: 0,
+        serversCreated: 0,
+      };
+
+      return {
+        ...d,
+        uid,
+        email,
+        displayName,
+        username,
+        avatarUrl,
+        bannerColor: d.bannerColor || "#5865f2",
+        bio: d.bio || "",
+        preferredStatus: d.preferredStatus || d.status || "online",
+        status: d.status || d.preferredStatus || "online",
+        customStatus: d.customStatus || "",
+        isAdmin: Boolean(d.isAdmin || isEmailAdmin(email)),
+        isVip: Boolean(d.isVip || d.isAdmin || isEmailAdmin(email)),
+        banned: Boolean(d.banned),
+        muted: Boolean(d.muted),
+        coins: typeof d.coins === "number" ? d.coins : 500,
+        ownedCosmetics: Array.isArray(d.ownedCosmetics) ? d.ownedCosmetics : [],
+        equippedCosmetics: d.equippedCosmetics && typeof d.equippedCosmetics === "object" ? d.equippedCosmetics : {},
+        achievements: Array.isArray(d.achievements) ? d.achievements : [],
+        friends: Array.isArray(d.friends) ? d.friends : [],
+        incomingRequests: Array.isArray(d.incomingRequests) ? d.incomingRequests : [],
+        outgoingRequests: Array.isArray(d.outgoingRequests) ? d.outgoingRequests : [],
+        stats: { ...baseStats, ...(d.stats && typeof d.stats === "object" ? d.stats : {}) },
+        preferences: d.preferences && typeof d.preferences === "object" ? d.preferences : {},
+        onboarded: d.onboarded === false ? false : hasLegacyData,
+        isOnline: d.isOnline !== false,
+      };
+    }
+
+    function computeLegacyBackfillPatch(raw, normalized) {
+      const patch = {};
+      if (!raw.displayName && normalized.displayName) patch.displayName = normalized.displayName;
+      if (!raw.username && normalized.username) patch.username = normalized.username;
+      if (!raw.email && normalized.email) patch.email = normalized.email;
+      if (!raw.avatarUrl && normalized.avatarUrl) patch.avatarUrl = normalized.avatarUrl;
+      if (!raw.bannerColor) patch.bannerColor = normalized.bannerColor;
+      if (raw.bio === undefined) patch.bio = "";
+      if (!raw.preferredStatus) patch.preferredStatus = normalized.preferredStatus;
+      if (!raw.status) patch.status = normalized.status;
+      if (raw.customStatus === undefined) patch.customStatus = "";
+      if (typeof raw.coins !== "number") patch.coins = 500;
+      if (!Array.isArray(raw.ownedCosmetics)) patch.ownedCosmetics = [];
+      if (!raw.equippedCosmetics || typeof raw.equippedCosmetics !== "object") patch.equippedCosmetics = {};
+      if (!Array.isArray(raw.achievements)) patch.achievements = [];
+      if (!Array.isArray(raw.friends)) patch.friends = [];
+      if (!Array.isArray(raw.incomingRequests)) patch.incomingRequests = [];
+      if (!Array.isArray(raw.outgoingRequests)) patch.outgoingRequests = [];
+      if (!raw.stats || typeof raw.stats !== "object") patch.stats = normalized.stats;
+      if (raw.onboarded === undefined && normalized.onboarded) patch.onboarded = true;
+      return patch;
+    }
+
+    async function readUserDocSafely(uRef, attempts = 4) {
+      let lastErr = null;
+      for (let i = 0; i < attempts; i++) {
+        try {
+          const snap = await getDoc(uRef);
+          return { ok: true, exists: snap.exists(), data: snap.exists() ? snap.data() : null };
+        } catch (err) {
+          lastErr = err;
+          const code = String(err?.code || "").toLowerCase();
+          if (code.includes("permission-denied")) {
+            return { ok: false, exists: false, data: null, err };
+          }
+          await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+        }
+      }
+      return { ok: false, exists: false, data: null, err: lastErr };
+    }
+
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         state.user = null;
@@ -3741,28 +3851,54 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       }
 
       state.user = user;
+      try { await user.getIdToken(); } catch (_) {}
+
       const uRef = doc(db, "users", user.uid);
-      let snap = { exists: () => false, data: () => ({}) };
-      try { snap = await getDoc(uRef); } catch (e) { console.warn("Profile read fallback:", e); }
       const emailLower = (user.email || "").toLowerCase();
       const autoAdmin = isEmailAdmin(emailLower);
 
-      if (!snap.exists()) {
+      const readRes = await readUserDocSafely(uRef, 4);
+
+      if (readRes.ok && readRes.exists) {
+        // EXISTING / OLD ACCOUNT FOUND — NEVER OVERWRITE OR RESET!
+        const raw = readRes.data || {};
+        const normalized = normalizeUserProfileDoc(user.uid, raw, user);
+        state.profile = normalized;
+        state.usersMap[user.uid] = normalized;
+        state.isAdmin = Boolean(normalized.isAdmin || autoAdmin);
+
+        // Gently backfill ONLY missing legacy fields (zero destructive overwrites)
+        const backfill = computeLegacyBackfillPatch(raw, normalized);
+        if (autoAdmin && raw.isAdmin !== true) backfill.isAdmin = true;
+        if (Object.keys(backfill).length > 0) {
+          backfill.lastSeen = serverTimestamp();
+          updateDoc(uRef, backfill).catch((e) => console.warn("[OmniHub V6] Legacy backfill note:", e?.code || e?.message));
+        }
+
+        // Restore cloud-synced user preferences if present
+        if (normalized.preferences && typeof normalized.preferences === "object") {
+          const pr = normalized.preferences;
+          if (pr.theme) localStorage.setItem("omnihub_theme", pr.theme);
+          if (pr.accent) localStorage.setItem("omnihub_accent", pr.accent);
+          if (pr.density) localStorage.setItem("omnihub_density", pr.density);
+          if (pr.fontSize) localStorage.setItem("omnihub_fontsize", pr.fontSize);
+          if (pr.radius) localStorage.setItem("omnihub_radius", pr.radius);
+          if (pr.lang) { currentLang = pr.lang; localStorage.setItem("omnihub_lang", pr.lang); }
+          applyPreferences();
+        }
+      } else if (readRes.ok && !readRes.exists) {
+        // GENUINELY BRAND-NEW ACCOUNT (doc confirmed not to exist)
         const baseName = user.displayName || (user.email || "user").split("@")[0];
         const fresh = {
           email: user.email || "",
           displayName: baseName,
-          username: baseName.toLowerCase().replace(/[^a-z0-9_]/g, "") + Math.floor(100 + Math.random() * 900),
+          username: (baseName.toLowerCase().replace(/[^a-z0-9_]/g, "") || "user") + Math.floor(100 + Math.random() * 900),
           avatarUrl: user.photoURL || "",
           bannerColor: "#5865f2",
           bio: "",
           preferredStatus: "online",
           status: "online",
           customStatus: "",
-          isAdmin: autoAdmin,
-          isVip: autoAdmin,
-          banned: false,
-          muted: false,
           coins: 500,
           ownedCosmetics: [],
           equippedCosmetics: {},
@@ -3771,26 +3907,38 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
           incomingRequests: [],
           outgoingRequests: [],
           stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0 },
+          preferences: {},
           onboarded: false,
           isOnline: true,
           createdAt: serverTimestamp(),
           lastSeen: serverTimestamp()
         };
+        if (autoAdmin) {
+          fresh.isAdmin = true;
+          fresh.isVip = true;
+        }
         try {
           await setDoc(uRef, fresh);
         } catch (setErr) {
-          console.warn("Full profile setDoc blocked, retrying minimal rules-safe profile:", setErr);
-          const { isAdmin: _a, isVip: _v, banned: _b, muted: _m, ...safeFresh } = fresh;
-          try { await setDoc(uRef, { ...safeFresh, coins: 0 }, { merge: true }); } catch (e2) { console.warn("Minimal setDoc fallback:", e2); }
+          console.warn("[OmniHub V6] New account create error:", setErr?.code || setErr?.message);
+          showToast("Profile creation blocked — publish the new firestore.rules in Firebase Console.", "error");
         }
-        state.profile = { uid: user.uid, ...fresh };
+        state.profile = normalizeUserProfileDoc(user.uid, fresh, user);
+        state.usersMap[user.uid] = state.profile;
       } else {
-        state.profile = { uid: user.uid, ...snap.data() };
-        if (autoAdmin && !state.profile.isAdmin) {
-          await updateDoc(uRef, { isAdmin: true }).catch(() => {});
-          state.profile.isAdmin = true;
-        }
+        // READ FAILED (permission-denied or offline): DO NOT OVERWRITE EXISTING DATA!
+        console.warn("[OmniHub V6] Profile read failed — preserving cloud data:", readRes.err);
+        const cached = (() => {
+          try { return JSON.parse(localStorage.getItem("omnihub_profile_cache_" + user.uid) || "null"); } catch { return null; }
+        })();
+        state.profile = normalizeUserProfileDoc(user.uid, cached || { onboarded: true }, user);
+        state.usersMap[user.uid] = state.profile;
+        showToast("Could not load cloud profile — publish updated firestore.rules & refresh.", "error");
       }
+
+      try {
+        localStorage.setItem("omnihub_profile_cache_" + user.uid, JSON.stringify(state.profile));
+      } catch (_) {}
 
       state.isAdmin = Boolean(state.profile.isAdmin || autoAdmin);
       startAppListeners();
@@ -3807,7 +3955,6 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       showScreen("app-shell");
       renderAll();
 
-      // Deep-link ?video=<id>
       const urlParams = new URLSearchParams(location.search);
       const vidParam = urlParams.get("video");
       if (vidParam) {
@@ -12362,7 +12509,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
             preferredStatus: "online",
             status: "online",
             customStatus: "",
-            coins: 0,
+            /* V6: never zero coins on recovery */
             ownedCosmetics: [],
             equippedCosmetics: {},
             achievements: [],
@@ -12704,6 +12851,297 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         try { initServiceWorkerAndPWA(); } catch (_) {}
       }
     })();
+
+
+    /* =========================================================================
+       OMNIHUB_V6_ACCOUNT_SAVE_AND_NOTIF_FIX
+       - Guarantees reliable account & preference saving (old + new accounts)
+       - Prevents any older watchdog from resetting coins or onboarding
+       - Full Cross-OS Notification engine (SW + Web API + Foreground Banner + Audio Unlock)
+    ========================================================================= */
+    (function initOmniHubV6AccountAndNotifFix() {
+      if (window.__OMNIHUB_V6_READY__) return;
+      window.__OMNIHUB_V6_READY__ = true;
+
+      // 1. Safe non-destructive account writer (works for BOTH old & new accounts)
+      const RESTRICTED_KEYS = new Set(["isAdmin", "isVip", "banned", "muted", "role"]);
+
+      window.ohSaveAccountData = async function ohSaveAccountData(patch, opts = {}) {
+        if (!state.user || !state.user.uid) {
+          throw new Error("Not signed in");
+        }
+        const clean = {};
+        for (const [k, v] of Object.entries(patch || {})) {
+          if (v === undefined) continue;
+          if (!state.isAdmin && RESTRICTED_KEYS.has(k)) continue;
+          clean[k] = v;
+        }
+        clean.updatedAt = serverTimestamp();
+
+        const uRef = doc(db, "users", state.user.uid);
+        try {
+          await setDoc(uRef, clean, { merge: true });
+        } catch (err) {
+          console.error("[OmniHub V6] Account save error:", err);
+          if (!opts.silent) {
+            showToast("Failed to save account: " + (err?.message || err?.code || "permission error"), "error");
+          }
+          throw err;
+        }
+
+        // Update local state & local cache immediately
+        const localCopy = { ...clean };
+        delete localCopy.updatedAt;
+        state.profile = { ...(state.profile || { uid: state.user.uid }), ...localCopy };
+        if (state.usersMap) state.usersMap[state.user.uid] = state.profile;
+        try {
+          localStorage.setItem("omnihub_profile_cache_" + state.user.uid, JSON.stringify(state.profile));
+        } catch (_) {}
+        if (typeof renderUserBar === "function") renderUserBar();
+        if (!opts.silent) showToast(opts.toast || "Account data saved!", "success");
+        return state.profile;
+      };
+
+      // Sync Appearance / Language / Notification preferences to Firestore automatically
+      window.ohSyncPreferencesToCloud = async function ohSyncPreferencesToCloud() {
+        if (!state.user) return;
+        const prefs = {
+          theme: localStorage.getItem("omnihub_theme") || "obsidian",
+          accent: localStorage.getItem("omnihub_accent") || "#5865f2",
+          density: localStorage.getItem("omnihub_density") || "cozy",
+          fontSize: localStorage.getItem("omnihub_fontsize") || "14.5px",
+          radius: localStorage.getItem("omnihub_radius") || "standard",
+          lang: localStorage.getItem("omnihub_lang") || "en",
+          notifSound: localStorage.getItem("omnihub_notif_sound") || "classic",
+          alwaysOsNotify: localStorage.getItem("omnihub_always_os_notify") === "1",
+        };
+        try {
+          await window.ohSaveAccountData({ preferences: prefs }, { silent: true });
+        } catch (_) {}
+      };
+
+      // Intercept clicks on Save Profile / Onboarding Finish / Theme / Accent / Language to guarantee cloud save
+      document.addEventListener("click", async (e) => {
+        const tEl = e.target && e.target.closest ? e.target.closest("button") : null;
+        if (!tEl) return;
+
+        // Profile Save button inside Settings Modal
+        if (tEl.id === "set-save-profile" && state.user) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const dn = (document.getElementById("set-dn")?.value || "").trim();
+          const unRaw = (document.getElementById("set-un")?.value || "").trim();
+          const un = unRaw.toLowerCase().replace(/[^a-z0-9_]/g, "");
+          const av = (document.getElementById("set-av-url")?.value || "").trim();
+          const cs = (document.getElementById("set-cs")?.value || "").trim().slice(0, 80);
+          const banner = document.getElementById("set-banner")?.value || "#5865f2";
+          const bio = (document.getElementById("set-bio")?.value || "").trim().slice(0, 400);
+
+          if (!dn) return showToast("Display Name cannot be empty", "error");
+          if (!un || un.length < 2) return showToast("Username must be at least 2 letters/numbers", "error");
+
+          tEl.disabled = true;
+          const prevTxt = tEl.textContent;
+          tEl.textContent = "Saving...";
+          try {
+            await window.ohSaveAccountData({
+              displayName: dn,
+              username: un,
+              avatarUrl: av,
+              customStatus: cs,
+              bannerColor: banner,
+              bio,
+              onboarded: true,
+            }, { toast: "Profile saved to your account!" });
+            if (typeof renderAll === "function") renderAll();
+          } finally {
+            tEl.disabled = false;
+            tEl.textContent = prevTxt;
+          }
+          return;
+        }
+
+        // Sync appearance buttons to Firestore too
+        if (tEl.dataset && (tEl.dataset.setTh || tEl.dataset.setAcc)) {
+          setTimeout(() => window.ohSyncPreferencesToCloud(), 250);
+        }
+
+        // Enable Notifications button in Settings -> Notifications
+        if (tEl.id === "set-req-notif") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const perm = await ensureNotificationPermission();
+          if (perm === "granted") {
+            localStorage.setItem("omnihub_always_os_notify", "1");
+            await window.ohSyncPreferencesToCloud();
+            await window.ohDispatchNotification({
+              title: "OmniHub Notifications Active!",
+              body: "You will now receive alerts for DMs, mentions & friend requests.",
+              force: true,
+            });
+            showToast("OS Notifications enabled!", "success");
+          } else if (perm === "denied") {
+            showToast("Notifications are blocked in your browser/OS site settings.", "error");
+          } else {
+            showToast("On iPhone/iPad: Share → Add to Home Screen first, then tap Enable.", "info");
+          }
+        }
+      }, true);
+
+      document.addEventListener("change", (e) => {
+        if (e.target && e.target.id === "set-lang") {
+          setTimeout(() => window.ohSyncPreferencesToCloud(), 250);
+        }
+      });
+
+      // 2. Unlock Web Audio API on first click/tap so chimes play on Safari/Chrome/iOS
+      let audioUnlocked = false;
+      function unlockAudioOnce() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            const ctx = new AC();
+            if (ctx.state === "suspended") ctx.resume().catch(() => {});
+            setTimeout(() => ctx.close().catch(() => {}), 300);
+          }
+        } catch (_) {}
+      }
+      window.addEventListener("pointerdown", unlockAudioOnce, { once: true, passive: true });
+      window.addEventListener("keydown", unlockAudioOnce, { once: true, passive: true });
+
+      // 3. Upgraded Clickable Foreground Notification Banner + Cross-OS Dispatcher
+      function showForegroundNotifBanner(title, body, route) {
+        try {
+          const old = document.getElementById("oh-v6-notif-banner");
+          if (old) old.remove();
+          const el = document.createElement("div");
+          el.id = "oh-v6-notif-banner";
+          el.className = "oh-toast-banner";
+          el.style.cursor = route ? "pointer" : "default";
+          el.innerHTML =
+            '<div style="font-size:18px;line-height:1;">🔔</div>' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-size:12.5px;font-weight:700;margin-bottom:2px;">' + escapeHtml(title || "OmniHub") + '</div>' +
+              '<div style="font-size:11.5px;opacity:0.86;word-break:break-word;">' + escapeHtml((body || "").slice(0, 140)) + '</div>' +
+            '</div>' +
+            '<button type="button" id="oh-v6-nb-x" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:16px;line-height:1;padding:0 2px;">×</button>';
+          document.body.appendChild(el);
+          const closeBtn = document.getElementById("oh-v6-nb-x");
+          if (closeBtn) closeBtn.onclick = (ev) => { ev.stopPropagation(); el.remove(); };
+          if (route) {
+            el.onclick = () => {
+              el.remove();
+              if (typeof handleNotificationRoute === "function") handleNotificationRoute(route);
+            };
+          }
+          setTimeout(() => { if (el.parentNode) el.remove(); }, 5200);
+        } catch (_) {}
+      }
+
+      window.ohDispatchNotification = async function ohDispatchNotification(opts = {}) {
+        const title = opts.title || "OmniHub";
+        const body = opts.body || "New notification";
+        const route = opts.route || null;
+        const force = Boolean(opts.force);
+        const isBackground = document.hidden || !document.hasFocus();
+        const alwaysOs = localStorage.getItem("omnihub_always_os_notify") === "1";
+        const isMuted = state.mutedUntil > Date.now();
+        const mySt = getEffectiveStatus(state.profile, true);
+        const allowSoundAndAlert = force || (!isMuted && mySt !== "dnd");
+
+        if (isBackground) {
+          state.unreadBgCount = (state.unreadBgCount || 0) + 1;
+          document.title = `(${state.unreadBgCount}) OmniHub`;
+          if (typeof updateFaviconBadge === "function") updateFaviconBadge(state.unreadBgCount);
+        }
+
+        if (allowSoundAndAlert && typeof playNotificationChime === "function") {
+          playNotificationChime();
+        }
+
+        // Foreground clickable banner (always visible when app is open unless muted/DND)
+        if (!isBackground && allowSoundAndAlert) {
+          showForegroundNotifBanner(title, body, route);
+        }
+
+        const shouldShowOs = allowSoundAndAlert && (force || isBackground || alwaysOs);
+        const payload = {
+          title,
+          body,
+          icon: opts.icon || "./icon-192.png",
+          tag: opts.tag || "omnihub-v6",
+          route,
+          url: location.href,
+          silent: false,
+          force,
+          logOnly: !shouldShowOs,
+          badgeCount: state.unreadBgCount || 0,
+        };
+
+        // Always log to SW inbox (and dispatch OS notification via SW if ready & permitted)
+        const hasPerm = ("Notification" in window) && Notification.permission === "granted";
+        if (state.swReady) {
+          await swPost({ type: "SHOW_NOTIFICATION", payload: { ...payload, logOnly: !(shouldShowOs && hasPerm) } });
+          if (typeof loadSwData === "function") loadSwData();
+          if (shouldShowOs && hasPerm) return;
+        }
+
+        // Direct Web Notification fallback if SW not active yet
+        if (shouldShowOs && hasPerm) {
+          try {
+            const n = new Notification(title, {
+              body,
+              icon: "./icon-192.png",
+              tag: payload.tag,
+            });
+            n.onclick = () => {
+              window.focus();
+              n.close();
+              if (route && typeof handleNotificationRoute === "function") handleNotificationRoute(route);
+            };
+          } catch (_) {}
+        }
+      };
+
+      // 4. Keep realtime user profile synced & prevent onboarding trap on old accounts
+      let v6SelfUnsub = null;
+      onAuthStateChanged(auth, (user) => {
+        if (v6SelfUnsub) { try { v6SelfUnsub(); } catch (_) {} v6SelfUnsub = null; }
+        if (!user) return;
+        const uRef = doc(db, "users", user.uid);
+        v6SelfUnsub = onSnapshot(
+          uRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const norm = normalizeUserProfileDoc(user.uid, snap.data(), user);
+            state.profile = norm;
+            if (state.usersMap) state.usersMap[user.uid] = norm;
+            state.isAdmin = Boolean(norm.isAdmin || isEmailAdmin(user.email || ""));
+            try { localStorage.setItem("omnihub_profile_cache_" + user.uid, JSON.stringify(norm)); } catch (_) {}
+
+            const banner = document.getElementById("oh-fb-recovery-banner");
+            if (banner) banner.style.display = "none";
+
+            const ob = document.getElementById("onboarding-screen");
+            if (norm.onboarded && ob && !ob.classList.contains("hidden")) {
+              showScreen(norm.banned && !state.isAdmin ? "banned-screen" : "app-shell");
+              renderAll();
+            } else {
+              renderUserBar();
+            }
+          },
+          (err) => console.warn("[OmniHub V6] Self profile listener warning:", err?.code || err?.message)
+        );
+      });
+
+      // 5. Re-ensure Service Worker registration on boot
+      if (typeof initServiceWorkerAndPWA === "function") {
+        initServiceWorkerAndPWA().catch(() => {});
+      }
+    })();
+
 </script>
 
   <script id="omnihub-module-boot-guard">

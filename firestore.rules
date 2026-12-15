@@ -1,0 +1,256 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function authEmailLower() {
+      return isSignedIn() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function myDocExists() {
+      return isSignedIn() && exists(userPath(request.auth.uid));
+    }
+
+    function myData() {
+      return get(userPath(request.auth.uid)).data;
+    }
+
+    function isCoreAdmin() {
+      return authEmailLower() in [
+        'leolam6367@gmail.com',
+        'ianyfeature@gmail.com'
+      ];
+    }
+
+    function isDynamicAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/settings/platform)
+        && (get(/databases/$(database)/documents/settings/platform).data.get('adminEmails', []) is list)
+        && (
+          request.auth.token.email in get(/databases/$(database)/documents/settings/platform).data.get('adminEmails', [])
+          || authEmailLower() in get(/databases/$(database)/documents/settings/platform).data.get('adminEmails', [])
+        );
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isCoreAdmin()
+        || (myDocExists() && myData().get('isAdmin', false) == true)
+        || isDynamicAdmin()
+      );
+    }
+
+    function isNotBanned() {
+      return isSignedIn() && (
+        isAdmin()
+        || !myDocExists()
+        || myData().get('banned', false) != true
+      );
+    }
+
+    function canSpeak() {
+      return isNotBanned() && (
+        isAdmin()
+        || !myDocExists()
+        || myData().get('muted', false) != true
+      );
+    }
+
+    function restrictedFieldsUnchanged() {
+      return request.resource.data.get('banned', false) == resource.data.get('banned', false)
+        && request.resource.data.get('muted', false) == resource.data.get('muted', false)
+        && request.resource.data.get('isAdmin', false) == resource.data.get('isAdmin', false)
+        && request.resource.data.get('isVip', false) == resource.data.get('isVip', false)
+        && request.resource.data.get('role', 'member') == resource.data.get('role', 'member');
+    }
+
+    function isValidVipPurchase() {
+      return request.resource.data.get('banned', false) == resource.data.get('banned', false)
+        && request.resource.data.get('muted', false) == resource.data.get('muted', false)
+        && request.resource.data.get('isAdmin', false) == resource.data.get('isAdmin', false)
+        && request.resource.data.get('role', 'member') == resource.data.get('role', 'member')
+        && request.resource.data.get('isVip', false) == true
+        && resource.data.get('coins', 0) >= 50000
+        && request.resource.data.get('coins', 0) == resource.data.get('coins', 0) - 50000;
+    }
+
+    function isServerOwner(serverId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/servers/$(serverId))
+        && get(/databases/$(database)/documents/servers/$(serverId)).data.get('ownerId', '') == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn() && (
+        isAdmin() || (
+          request.auth.uid == userId
+          && request.resource.data.get('isAdmin', false) == false
+          && request.resource.data.get('isVip', false) == false
+          && request.resource.data.get('banned', false) == false
+          && request.resource.data.get('muted', false) == false
+          && request.resource.data.get('role', 'member') == 'member'
+        )
+      );
+
+      allow update: if isAdmin() || (
+        isSignedIn() && request.auth.uid == userId
+        && resource.data.get('banned', false) != true
+        && (restrictedFieldsUnchanged() || isValidVipPurchase())
+      ) || (
+        isNotBanned()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['friends', 'incomingRequests', 'outgoingRequests'])
+      ) || (
+        isNotBanned()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins'])
+        && request.resource.data.get('coins', 0) > resource.data.get('coins', 0)
+      );
+
+      allow delete: if isAdmin();
+
+      match /notifications/{notifId} {
+        allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow create: if isNotBanned();
+        allow update, delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if canSpeak();
+      allow update: if isAdmin() || isNotBanned();
+      allow delete: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('authorId', '') == request.auth.uid
+          || resource.data.get('uid', '') == request.auth.uid
+        )
+      );
+    }
+
+    match /videos/{videoId} {
+      allow read: if isSignedIn();
+      allow create: if canSpeak();
+      allow update: if isAdmin() || isNotBanned();
+      allow delete: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('authorId', '') == request.auth.uid
+          || resource.data.get('uid', '') == request.auth.uid
+        )
+      );
+    }
+
+    match /servers/{serverId} {
+      allow read: if isSignedIn();
+      allow create: if isNotBanned();
+      allow update: if isAdmin() || isNotBanned();
+      allow delete: if isAdmin() || (
+        isSignedIn() && resource.data.get('ownerId', '') == request.auth.uid
+      );
+
+      match /channels/{channelId} {
+        allow read: if isSignedIn();
+        allow create, delete: if isAdmin() || (isNotBanned() && isServerOwner(serverId));
+        allow update: if isAdmin() || (
+          isNotBanned() && (
+            isServerOwner(serverId)
+            || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['voiceMembers'])
+          )
+        );
+
+        match /messages/{msgId} {
+          allow read: if isSignedIn();
+          allow create: if canSpeak();
+          allow update: if isAdmin() || isNotBanned();
+          allow delete: if isAdmin() || isServerOwner(serverId) || (
+            isSignedIn() && (
+              resource.data.get('authorId', '') == request.auth.uid
+              || resource.data.get('senderId', '') == request.auth.uid
+            )
+          );
+        }
+
+        match /typing/{typingUid} {
+          allow read, write: if isNotBanned();
+        }
+      }
+    }
+
+    match /channels/{channelId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+
+      match /messages/{msgId} {
+        allow read: if isSignedIn();
+        allow create: if canSpeak();
+        allow update, delete: if isAdmin() || (
+          isSignedIn() && (
+            resource.data.get('authorId', '') == request.auth.uid
+            || resource.data.get('senderId', '') == request.auth.uid
+          )
+        );
+      }
+    }
+
+    match /messages/{msgId} {
+      allow read: if isSignedIn();
+      allow create: if canSpeak();
+      allow update, delete: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.get('authorId', '') == request.auth.uid
+          || resource.data.get('senderId', '') == request.auth.uid
+        )
+      );
+    }
+
+    match /dms/{dmId} {
+      allow read, write: if isAdmin() || isNotBanned();
+
+      match /messages/{msgId} {
+        allow read: if isSignedIn();
+        allow create: if canSpeak();
+        allow update: if isAdmin() || isNotBanned();
+        allow delete: if isAdmin() || (
+          isSignedIn() && (
+            resource.data.get('authorId', '') == request.auth.uid
+            || resource.data.get('senderId', '') == request.auth.uid
+          )
+        );
+      }
+
+      match /typing/{typingUid} {
+        allow read, write: if isNotBanned();
+      }
+    }
+
+    match /announcements/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /artifacts/{appId}/public/data/{col}/{docId} {
+      allow read: if isSignedIn();
+      allow create: if canSpeak();
+      allow update: if isAdmin() || isNotBanned();
+      allow delete: if isAdmin() || (
+        isSignedIn() && resource.data.get('authorId', '') == request.auth.uid
+      );
+    }
+  }
+}

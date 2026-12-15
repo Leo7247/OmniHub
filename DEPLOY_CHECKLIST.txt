@@ -1,0 +1,22 @@
+OmniHub V6 Fixed Dist Build (2026-12-15 19:51:07)
+============================================================
+1. PUBLISH FIRESTORE RULES FIRST:
+   - Open Firebase Console -> Firestore Database -> Rules
+   - Copy ALL of dist/firestore.rules, paste it, and click Publish.
+
+2. DEPLOY ALL FILES IN dist/ TO YOUR HOST (GitHub Pages / Firebase Hosting / Vercel / Netlify):
+   - dist/index.html
+   - dist/sw.js
+   - dist/manifest.json
+   - dist/icon-192.png
+   - dist/icon-512.png
+
+3. VERIFY OLD ACCOUNTS & SAVING:
+   - Sign in with an old account created before the update.
+   - Confirm your original displayName, username, coins, and friends load with NO permission banner.
+   - Open Settings -> Profile, edit bio/status, click Save Profile, refresh page -> changes persist.
+
+4. VERIFY NOTIFICATIONS:
+   - Click the Bell icon (top-right) or Settings -> Notifications -> Enable Alerts.
+   - On iPhone/iPad (iOS 16.4+): Open in Safari -> Share -> Add to Home Screen -> launch from Home Screen -> Enable Alerts.
+   - Click 'Test OS Alert' to confirm instant OS + chime notification.

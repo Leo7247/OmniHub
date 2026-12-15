@@ -1,102 +1,230 @@
-/* OmniHub Cross-OS Service Worker (iOS 16.4+ PWA, Android, macOS, Windows, Linux) */
-const CACHE_NAME = "omnihub-pwa-v4";
-const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+/* OmniHub Cross-OS Service Worker v6 (iOS 16.4+ PWA, Android, macOS, Windows) */
+const SW_CACHE = "omnihub-sw-state-v6";
+const STATE_KEY = "/__omnihub_sw_state__.json";
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
-        return res;
-      })
-      .catch(() => caches.match(event.request))
-  );
-});
-
-self.addEventListener("push", (event) => {
-  let payload = { title: "OmniHub", body: "You have a new notification", url: "./index.html", tag: "omnihub-push" };
+async function loadState() {
   try {
-    if (event.data) payload = Object.assign(payload, event.data.json());
+    const cache = await caches.open(SW_CACHE);
+    const res = await cache.match(STATE_KEY);
+    if (res) {
+      const json = await res.json();
+      return {
+        inbox: Array.isArray(json.inbox) ? json.inbox : [],
+        outbox: Array.isArray(json.outbox) ? json.outbox : [],
+        mutedUntil: Number(json.mutedUntil) || 0,
+      };
+    }
+  } catch (_) {}
+  return { inbox: [], outbox: [], mutedUntil: 0 };
+}
+
+async function saveState(st) {
+  try {
+    const cache = await caches.open(SW_CACHE);
+    await cache.put(
+      STATE_KEY,
+      new Response(JSON.stringify(st), {
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+  } catch (_) {}
+}
+
+async function broadcastToClients(msg) {
+  try {
+    const clients = await self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true,
+    });
+    for (const c of clients) {
+      c.postMessage(msg);
+    }
+  } catch (_) {}
+}
+
+async function showSafeNotification(title, p) {
+  const icon = p.icon && !String(p.icon).startsWith("data:") ? p.icon : "./icon-192.png";
+  const richOpts = {
+    body: p.body || "New notification on OmniHub",
+    icon,
+    badge: "./icon-192.png",
+    tag: p.tag || "omnihub-alert",
+    renotify: true,
+    silent: Boolean(p.silent),
+    data: { route: p.route || null, url: p.url || "./" },
+  };
+  try {
+    await self.registration.showNotification(title || "OmniHub", richOpts);
   } catch (_) {
-    if (event.data) payload.body = event.data.text();
+    // Minimal fallback for iOS/Safari versions rejecting extra notification fields
+    try {
+      await self.registration.showNotification(title || "OmniHub", {
+        body: p.body || "New notification on OmniHub",
+        icon: "./icon-192.png",
+        data: { route: p.route || null, url: p.url || "./" },
+      });
+    } catch (_) {}
   }
-  event.waitUntil(showCrossOsNotification(payload));
+}
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+// Standard Web Push support (iOS 16.4+ requires showing a notification immediately)
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      let data = { title: "OmniHub", body: "You have a new message" };
+      try {
+        if (event.data) data = { ...data, ...event.data.json() };
+      } catch (_) {
+        try {
+          if (event.data) data.body = event.data.text();
+        } catch (_) {}
+      }
+      const st = await loadState();
+      st.inbox.unshift({
+        id: "in_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title: data.title,
+        body: data.body,
+        route: data.route || null,
+        read: false,
+        createdAt: Date.now(),
+      });
+      st.inbox = st.inbox.slice(0, 80);
+      await saveState(st);
+      await broadcastToClients({ type: "INBOX_UPDATED" });
+      await showSafeNotification(data.title, data);
+    })()
+  );
 });
 
 self.addEventListener("message", (event) => {
-  const msg = event.data || {};
-  if (msg.type === "SHOW_NOTIFICATION") {
-    event.waitUntil(showCrossOsNotification(msg.payload || {}));
-  } else if (msg.type === "SET_BADGE") {
-    if (self.navigator && typeof self.navigator.setAppBadge === "function") {
-      const count = Number(msg.count || 0);
-      if (count > 0) self.navigator.setAppBadge(count).catch(() => {});
-      else if (typeof self.navigator.clearAppBadge === "function") self.navigator.clearAppBadge().catch(() => {});
-    }
-  } else if (msg.type === "PING") {
-    if (event.source && event.source.postMessage) {
-      event.source.postMessage({ type: "PONG", version: CACHE_NAME });
-    }
-  }
-});
-
-async function showCrossOsNotification(p) {
-  const title = p.title || "OmniHub";
-  const options = {
-    body: p.body || "",
-    icon: p.icon || "./icon-192.png",
-    badge: "./icon-192.png",
-    tag: p.tag || "omnihub-general",
-    renotify: true,
-    silent: !!p.silent,
-    data: {
-      url: p.url || "./index.html",
-      route: p.route || null,
-      dmId: p.dmId || null,
-      serverId: p.serverId || null,
-      channelId: p.channelId || null,
-    },
+  const data = event.data || {};
+  const reply = (payload) => {
+    try {
+      if (event.ports && event.ports[0]) event.ports[0].postMessage(payload);
+    } catch (_) {}
   };
-  if (Array.isArray(p.vibrate)) options.vibrate = p.vibrate;
-  if (p.badgeCount && self.navigator && typeof self.navigator.setAppBadge === "function") {
-    self.navigator.setAppBadge(p.badgeCount).catch(() => {});
-  }
-  return self.registration.showNotification(title, options);
-}
+
+  event.waitUntil(
+    (async () => {
+      const st = await loadState();
+
+      if (data.type === "GET_MANAGER_STATE") {
+        reply({
+          type: "MANAGER_STATE",
+          inbox: st.inbox,
+          outbox: st.outbox,
+          mutedUntil: st.mutedUntil,
+        });
+        return;
+      }
+
+      if (data.type === "SET_MUTE_UNTIL") {
+        st.mutedUntil = Number(data.until) || 0;
+        await saveState(st);
+        await broadcastToClients({ type: "MUTE_STATE_CHANGED", until: st.mutedUntil });
+        reply({ ok: true });
+        return;
+      }
+
+      if (data.type === "MARK_INBOX_READ") {
+        st.inbox = st.inbox.map((x) =>
+          !data.id || x.id === data.id ? { ...x, read: true } : x
+        );
+        await saveState(st);
+        await broadcastToClients({ type: "INBOX_UPDATED" });
+        reply({ ok: true });
+        return;
+      }
+
+      if (data.type === "CLEAR_INBOX_LOG") {
+        st.inbox = [];
+        await saveState(st);
+        await broadcastToClients({ type: "INBOX_CLEARED" });
+        reply({ ok: true });
+        return;
+      }
+
+      if (data.type === "QUEUE_OUTBOX_MESSAGE" && data.entry) {
+        st.outbox.push({
+          id: "ob_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+          ...data.entry,
+          createdAt: Date.now(),
+        });
+        await saveState(st);
+        await broadcastToClients({ type: "OUTBOX_UPDATED" });
+        reply({ ok: true });
+        return;
+      }
+
+      if (data.type === "REMOVE_OUTBOX_MESSAGE") {
+        st.outbox = st.outbox.filter((x) => x.id !== data.id);
+        await saveState(st);
+        await broadcastToClients({ type: "OUTBOX_UPDATED" });
+        reply({ ok: true });
+        return;
+      }
+
+      if (data.type === "CLEAR_BADGE") {
+        if (self.navigator && self.navigator.clearAppBadge) {
+          self.navigator.clearAppBadge().catch(() => {});
+        }
+        return;
+      }
+
+      if (data.type === "SHOW_NOTIFICATION" && data.payload) {
+        const p = data.payload;
+        st.inbox.unshift({
+          id: "in_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: p.title || "OmniHub",
+          body: p.body || "",
+          route: p.route || null,
+          read: false,
+          createdAt: Date.now(),
+        });
+        st.inbox = st.inbox.slice(0, 80);
+        await saveState(st);
+        await broadcastToClients({ type: "INBOX_UPDATED" });
+
+        if (!p.force && st.mutedUntil > Date.now()) {
+          reply({ ok: true, muted: true });
+          return;
+        }
+        if (p.badgeCount > 0 && self.navigator && self.navigator.setAppBadge) {
+          self.navigator.setAppBadge(p.badgeCount).catch(() => {});
+        }
+        if (!p.logOnly) {
+          await showSafeNotification(p.title || "OmniHub", p);
+        }
+        reply({ ok: true });
+      }
+    })()
+  );
+});
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetUrl = data.url || "./index.html";
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ("focus" in client) {
-          client.postMessage({ type: "NOTIFICATION_CLICKED", data });
-          return client.focus();
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if ("focus" in client) {
+            client.focus();
+            if (data.route) {
+              client.postMessage({ type: "NAVIGATE_TO", route: data.route });
+            }
+            return;
+          }
         }
-      }
-      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
-    })
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(data.url || "./");
+        }
+      })
   );
 });
