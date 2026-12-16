@@ -2622,6 +2622,255 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <style id="omnihub-v13-bots-workshop-pro-css">
+    /* OMNIHUB_V13_BOTS_WORKSHOP_PRO_CSS */
+
+    /* =========================================================================
+       1. JS CODE PALETTE — DARK EMERALD GREEN (DEFAULT) & PITCH BLACK MODES
+    ========================================================================= */
+    :root,
+    html[data-v13-code-theme="darkgreen"] {
+      --v13-code-bg: #050f0a;
+      --v13-code-bg-elev: #081810;
+      --v13-code-border: #14532d;
+      --v13-code-border-focus: #22c55e;
+      --v13-code-fg: #86efac;
+      --v13-code-accent: #4ade80;
+      --v13-code-muted: #4d7c5f;
+      --v13-code-glow: rgba(34, 197, 94, 0.22);
+      --v13-code-sel: rgba(34, 197, 94, 0.28);
+    }
+
+    html[data-v13-code-theme="black"] {
+      --v13-code-bg: #020304;
+      --v13-code-bg-elev: #080a0c;
+      --v13-code-border: #1f2933;
+      --v13-code-border-focus: #22c55e;
+      --v13-code-fg: #d1fae5;
+      --v13-code-accent: #34d399;
+      --v13-code-muted: #64748b;
+      --v13-code-glow: rgba(52, 211, 153, 0.18);
+      --v13-code-sel: rgba(52, 211, 153, 0.24);
+    }
+
+    /* Apply to V11 Workshop Code Editor, Console, V13 Editor & Chat Code Blocks */
+    .v11-code-editor,
+    .v13-code-editor {
+      background: linear-gradient(180deg, var(--v13-code-bg) 0%, var(--v13-code-bg-elev) 100%) !important;
+      color: var(--v13-code-fg) !important;
+      caret-color: var(--v13-code-accent) !important;
+      border: 1.5px solid var(--v13-code-border) !important;
+      border-radius: 12px !important;
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.72) !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "JetBrains Mono", monospace !important;
+      font-size: 12.5px !important;
+      line-height: 1.6 !important;
+      padding: 13px 15px !important;
+      width: 100%;
+      min-height: 320px;
+      tab-size: 2;
+      resize: vertical;
+      outline: none;
+    }
+    .v11-code-editor:focus,
+    .v13-code-editor:focus {
+      border-color: var(--v13-code-border-focus) !important;
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.75), 0 0 0 3px var(--v13-code-glow) !important;
+    }
+    .v11-code-editor::selection,
+    .v13-code-editor::selection {
+      background: var(--v13-code-sel) !important;
+      color: #ffffff !important;
+    }
+    .v11-code-editor::placeholder,
+    .v13-code-editor::placeholder {
+      color: var(--v13-code-muted) !important;
+    }
+
+    .v11-console,
+    .v13-console,
+    .md-code-block {
+      background: var(--v13-code-bg) !important;
+      color: var(--v13-code-fg) !important;
+      border: 1px solid var(--v13-code-border) !important;
+      box-shadow: inset 0 1px 10px rgba(0, 0, 0, 0.6);
+    }
+    .md-inline-code {
+      background: var(--v13-code-bg-elev) !important;
+      color: var(--v13-code-accent) !important;
+      border-color: var(--v13-code-border) !important;
+    }
+
+    /* Code Palette Toolbar */
+    .v13-code-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      margin-bottom: 6px;
+      background: var(--v13-code-bg-elev);
+      border: 1px solid var(--v13-code-border);
+      border-radius: 10px;
+      font-size: 11px;
+    }
+    .v13-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid var(--v13-code-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--v13-code-fg);
+      cursor: pointer;
+      transition: all 130ms ease;
+    }
+    .v13-code-pill:hover {
+      border-color: var(--v13-code-accent);
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .v13-code-pill.active {
+      background: #14532d;
+      border-color: #22c55e;
+      color: #ecfdf5;
+    }
+
+    /* =========================================================================
+       2. BOT BADGE, BOT MESSAGE ROWS & BOT INTERACTION HEADER
+    ========================================================================= */
+    .v13-bot-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 3px !important;
+      padding: 1.5px 6px !important;
+      border-radius: 9999px !important;
+      font-size: 8.5px !important;
+      line-height: 1.15 !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      background: #5865f2;
+      color: #ffffff !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .v13-bot-msg-row {
+      border-left: 2.5px solid rgba(34, 197, 94, 0.55);
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.12), transparent 52%);
+    }
+    .v13-bot-msg-row:hover {
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.2), var(--bg-hover) 52%) !important;
+    }
+    .v13-bot-avatar-ring {
+      border: 2px solid #22c55e !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+    }
+    .v13-cmd-interaction-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 48px;
+      margin-bottom: 3px;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+    .v13-cmd-interaction-bar code {
+      padding: 0 5px;
+      border-radius: 5px;
+      background: var(--v13-code-bg-elev);
+      color: var(--v13-code-accent);
+      border: 1px solid var(--v13-code-border);
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       3. V13 BOT ACCOUNTS & PRO STUDIO UI CARDS
+    ========================================================================= */
+    .v13-quota-card {
+      background: linear-gradient(135deg, rgba(20, 83, 45, 0.26), rgba(88, 101, 242, 0.16));
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .v13-quota-bar {
+      height: 8px;
+      width: 100%;
+      border-radius: 9999px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .v13-quota-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+      transition: width 220ms ease;
+    }
+    .v13-bot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+    .v13-bot-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+    .v13-bot-card:hover {
+      border-color: #22c55e;
+      transform: translateY(-2px);
+    }
+    .v13-pro-block-node {
+      background: var(--bg-2);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid #22c55e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+    .v13-pro-block-node.kind-cond { border-left-color: #f59e0b; }
+    .v13-pro-block-node.kind-user { border-left-color: #38bdf8; }
+    .v13-pro-block-node.kind-mod  { border-left-color: #ef4444; }
+    .v13-pro-block-node.kind-pro  { border-left-color: #a855f7; }
+
+    .v13-studio-bot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.24), rgba(88, 101, 242, 0.12));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      font-size: 11.5px;
+    }
+    .v13-trigger-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -23990,6 +24239,2705 @@ await api.embed({
   };
 
   console.log("[OmniHub V12 Auto-Compress (<=10MB) + Always-On Turbo Upload] Loaded cleanly (add-only).");
+})();
+
+
+
+/* ============================================================================
+   OMNIHUB_V13_BOTS_WORKSHOP_PRO_JS
+   1. Dark Emerald Green / Pitch Black JS Code Palette (persistent + toggleable)
+   2. Full Bot Accounts System (Separate Bot Users w/ BOT badge;
+      Quota: Normal=1, VIP=5, Admin=Unlimited)
+   3. Extended Command Workshop Functions, Conditions & Event Triggers
+      (Add User, DM User, Set Nickname, User Info, Server Stats, Create Channel,
+       Random Member, Giveaway, Transfer Coins, KV Store, Math Eval, React, Pin,
+       hasRole/inChannel/notSelf/cooldown/chance/regex/var checks,
+       On Member Join / Leave / Keyword Automations)
+   4. Activity Logs, Pro Templates & JSON Import/Export
+   Strictly ADD-ONLY — Zero bytes deleted from original HTML.
+============================================================================ */
+(function initOmniHubV13BotsWorkshopPro() {
+  if (window.__OMNIHUB_V13_READY__) return;
+  window.__OMNIHUB_V13_READY__ = true;
+
+  // =========================================================================
+  // 1. PERSISTENT JS CODE PALETTE (DARK GREEN / PITCH BLACK)
+  // =========================================================================
+  const V13_CODE_THEME_KEY = "omnihub_v13_code_theme";
+  function getV13CodeTheme() {
+    return localStorage.getItem(V13_CODE_THEME_KEY) === "black" ? "black" : "darkgreen";
+  }
+  function setV13CodeTheme(mode) {
+    const clean = mode === "black" ? "black" : "darkgreen";
+    localStorage.setItem(V13_CODE_THEME_KEY, clean);
+    document.documentElement.setAttribute("data-v13-code-theme", clean);
+    document.querySelectorAll("[data-v13-ctheme]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.v13Ctheme === clean);
+    });
+  }
+  setV13CodeTheme(getV13CodeTheme());
+
+  // =========================================================================
+  // 2. CONSTANTS, QUOTAS, STATE & STORAGE HELPERS
+  // =========================================================================
+  const V13_BOTS_COL_PATH = ["artifacts", "omnihub", "public", "data", "bot_accounts"];
+  const V13_FLOWS_COL_PATH = ["artifacts", "omnihub", "public", "data", "workshop_pro_flows"];
+  const V13_BOTS_CACHE_KEY = "omnihub_v13_bots_cache_v1";
+  const V13_FLOWS_CACHE_KEY = "omnihub_v13_flows_cache_v1";
+  const V13_LOGS_KEY = "omnihub_v13_exec_logs_v1";
+  const V13_SELECTED_BOT_KEY = "omnihub_v13_selected_bot_id";
+  const V13_COOLDOWN_MAP = new Map();
+
+  const BOT_AVATAR_PRESETS = [
+    { label: "Cyber Emerald", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=EmeraldCore&backgroundColor=052e16" },
+    { label: "Obsidian Guard", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Sentinel&backgroundColor=111827" },
+    { label: "Blurple AI", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=LunaAI&backgroundColor=312e81" },
+    { label: "Gold VIP Bot", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=MonarchBot&backgroundColor=451a03" },
+    { label: "Crimson Mod", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=ModShield&backgroundColor=450a0a" },
+    { label: "Neon Synth", url: "https://api.dicebear.com/9.x/bottts-neutral/svg?seed=NeonPulse&backgroundColor=083344" }
+  ];
+
+  const DEFAULT_FALLBACK_BOT = {
+    id: "bot_system_omnihub",
+    ownerId: "system",
+    ownerName: "OmniHub",
+    displayName: "OmniHub Bot",
+    username: "omnihub_bot",
+    avatarUrl: BOT_AVATAR_PRESETS[0].url,
+    bannerColor: "#14532d",
+    badgeText: "BOT",
+    badgeColor: "#5865f2",
+    accentColor: "#22c55e",
+    bio: "Default OmniHub Workshop Responder Bot. Create your own custom bot in the Bot Accounts tab!",
+    statusText: "Listening for /commands",
+    serverIds: ["*"]
+  };
+
+  const v13State = {
+    bots: [],
+    flows: [],
+    logs: [],
+    kvCache: {},
+    activeTab: null, // null = V11 native tab, "v13_bots" | "v13_pro" | "v13_logs"
+    editingFlow: null,
+    selectedBotId: localStorage.getItem(V13_SELECTED_BOT_KEY) || "",
+    prevServerMembers: {},
+    listenersStarted: false,
+    unsubBots: null,
+    unsubFlows: null,
+    seenKeywordMsgIds: new Set()
+  };
+
+  try { v13State.bots = JSON.parse(localStorage.getItem(V13_BOTS_CACHE_KEY) || "[]") || []; } catch (_) {}
+  try { v13State.flows = JSON.parse(localStorage.getItem(V13_FLOWS_CACHE_KEY) || "[]") || []; } catch (_) {}
+  try { v13State.logs = JSON.parse(localStorage.getItem(V13_LOGS_KEY) || "[]") || []; } catch (_) {}
+
+  function saveBotsCache() {
+    try { localStorage.setItem(V13_BOTS_CACHE_KEY, JSON.stringify(v13State.bots)); } catch (_) {}
+  }
+  function saveFlowsCache() {
+    try { localStorage.setItem(V13_FLOWS_CACHE_KEY, JSON.stringify(v13State.flows)); } catch (_) {}
+  }
+  function pushExecLog(entry) {
+    v13State.logs.unshift({ id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), ts: Date.now(), ...entry });
+    if (v13State.logs.length > 80) v13State.logs.length = 80;
+    try { localStorage.setItem(V13_LOGS_KEY, JSON.stringify(v13State.logs)); } catch (_) {}
+  }
+
+  // =========================================================================
+  // 3. BOT ACCOUNT QUOTAS (NORMAL = 1, VIP = 5, ADMIN = UNLIMITED)
+  // =========================================================================
+  function getBotQuotaInfo(userProfile = state.profile) {
+    const isAdminNow = Boolean(
+      state.isAdmin ||
+      userProfile?.isAdmin ||
+      (typeof isEmailAdmin === "function" && isEmailAdmin(userProfile?.email || state.user?.email || ""))
+    );
+    const isVipNow = Boolean(
+      !isAdminNow && (
+        userProfile?.isVip ||
+        (typeof isUserVip === "function" && isUserVip(userProfile))
+      )
+    );
+    const uid = userProfile?.uid || state.user?.uid || "";
+    const myBots = v13State.bots.filter((b) => b.ownerId === uid);
+    if (isAdminNow) {
+      return { tier: "Admin", max: Infinity, maxLabel: "Unlimited", used: myBots.length, remaining: Infinity, canCreate: true };
+    }
+    if (isVipNow) {
+      return { tier: "VIP", max: 5, maxLabel: "5", used: myBots.length, remaining: Math.max(0, 5 - myBots.length), canCreate: myBots.length < 5 };
+    }
+    return { tier: "Standard", max: 1, maxLabel: "1", used: myBots.length, remaining: Math.max(0, 1 - myBots.length), canCreate: myBots.length < 1 };
+  }
+
+  function getBotById(botId) {
+    if (!botId) return null;
+    return v13State.bots.find((b) => b.id === botId) || (botId === DEFAULT_FALLBACK_BOT.id ? DEFAULT_FALLBACK_BOT : null);
+  }
+
+  function getServerBots(serverId) {
+    return v13State.bots.filter((b) => {
+      const sids = Array.isArray(b.serverIds) ? b.serverIds : [];
+      return sids.includes("*") || (serverId && sids.includes(serverId));
+    });
+  }
+
+  function resolveResponderBot(preferredBotId, serverId = state.activeServerId) {
+    if (preferredBotId) {
+      const exact = getBotById(preferredBotId);
+      if (exact) return exact;
+    }
+    if (v13State.selectedBotId) {
+      const sel = getBotById(v13State.selectedBotId);
+      if (sel) return sel;
+    }
+    const srvBots = getServerBots(serverId);
+    if (srvBots.length > 0) return srvBots[0];
+    const mine = v13State.bots.filter((b) => b.ownerId === state.user?.uid);
+    if (mine.length > 0) return mine[0];
+    return DEFAULT_FALLBACK_BOT;
+  }
+
+  function syncBotsIntoUsersMap() {
+    if (!state || !state.usersMap) return;
+    v13State.bots.forEach((b) => {
+      state.usersMap[b.id] = {
+        uid: b.id,
+        displayName: b.displayName,
+        username: b.username,
+        avatarUrl: b.avatarUrl || BOT_AVATAR_PRESETS[0].url,
+        bannerColor: b.bannerColor || "#14532d",
+        bio: b.bio || "",
+        customStatus: b.statusText || "Online Bot",
+        status: "online",
+        isOnline: true,
+        isBot: true,
+        botMeta: b
+      };
+    });
+  }
+
+  // =========================================================================
+  // 4. FIRESTORE LISTENERS & CRUD FOR BOT ACCOUNTS + PRO FLOWS
+  // =========================================================================
+  function v13BotsCol() { return collection(db, ...V13_BOTS_COL_PATH); }
+  function v13BotDoc(id) { return doc(db, ...V13_BOTS_COL_PATH, id); }
+  function v13FlowsCol() { return collection(db, ...V13_FLOWS_COL_PATH); }
+  function v13FlowDoc(id) { return doc(db, ...V13_FLOWS_COL_PATH, id); }
+
+  function startV13Listeners() {
+    if (v13State.listenersStarted || !state.user) return;
+    v13State.listenersStarted = true;
+
+    try {
+      v13State.unsubBots = onSnapshot(v13BotsCol(), (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        v13State.bots = list;
+        saveBotsCache();
+        syncBotsIntoUsersMap();
+        refreshRightPanelBots();
+        if (v13State.activeTab === "v13_bots") renderV13StandaloneTab();
+      }, (err) => {
+        console.warn("[OmniHub V13] Bots listener fallback to local cache:", err?.code || err?.message);
+      });
+    } catch (_) {}
+
+    try {
+      v13State.unsubFlows = onSnapshot(v13FlowsCol(), (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+        v13State.flows = list;
+        saveFlowsCache();
+        if (v13State.activeTab === "v13_pro") renderV13StandaloneTab();
+      }, (err) => {
+        console.warn("[OmniHub V13] Flows listener fallback to local cache:", err?.code || err?.message);
+      });
+    } catch (_) {}
+  }
+
+  async function saveBotAccount(botData, isEdit = false) {
+    if (!state.user) throw new Error("Sign in first.");
+    const quota = getBotQuotaInfo();
+    if (!isEdit && !quota.canCreate) {
+      throw new Error(
+        `Bot limit reached for ${quota.tier} accounts (${quota.used}/${quota.maxLabel}). ` +
+        (quota.tier === "Standard" ? "Upgrade to VIP to create up to 5 bots!" : "Delete an unused bot or ask an Admin.")
+      );
+    }
+
+    const displayName = String(botData.displayName || "").trim().slice(0, 32);
+    if (!displayName) throw new Error("Bot Display Name is required.");
+    const username = String(botData.username || displayName)
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, "_")
+      .replace(/_+/g, "_")
+      .slice(0, 24) || "custom_bot";
+
+    const id = isEdit && botData.id
+      ? botData.id
+      : `bot_${state.user.uid.slice(0, 6)}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+
+    const existing = getBotById(id);
+    if (isEdit && existing && existing.ownerId !== state.user.uid && !state.isAdmin) {
+      throw new Error("Only the bot's creator or an Admin can edit this bot.");
+    }
+
+    const record = {
+      id,
+      ownerId: isEdit && existing ? existing.ownerId : state.user.uid,
+      ownerName: isEdit && existing ? existing.ownerName : (state.profile?.displayName || state.profile?.username || "Creator"),
+      displayName,
+      username,
+      avatarUrl: String(botData.avatarUrl || BOT_AVATAR_PRESETS[0].url).trim(),
+      bannerColor: String(botData.bannerColor || "#14532d"),
+      badgeText: String(botData.badgeText || "BOT").trim().toUpperCase().slice(0, 8) || "BOT",
+      badgeColor: String(botData.badgeColor || "#5865f2"),
+      accentColor: String(botData.accentColor || "#22c55e"),
+      bio: String(botData.bio || "Custom OmniHub Workshop Bot").slice(0, 240),
+      statusText: String(botData.statusText || "Online • Ready for /commands").slice(0, 80),
+      serverIds: Array.isArray(botData.serverIds) && botData.serverIds.length > 0 ? botData.serverIds : ["*"],
+      createdAtMs: isEdit && existing ? (existing.createdAtMs || Date.now()) : Date.now(),
+      updatedAtMs: Date.now()
+    };
+
+    // Update local state immediately
+    const idx = v13State.bots.findIndex((b) => b.id === id);
+    if (idx >= 0) v13State.bots[idx] = record;
+    else v13State.bots.unshift(record);
+    saveBotsCache();
+    syncBotsIntoUsersMap();
+
+    try {
+      await setDoc(v13BotDoc(id), { ...record, updatedAt: serverTimestamp() }, { merge: true });
+    } catch (err) {
+      console.warn("[OmniHub V13] Saved bot locally (Firestore rule note):", err?.message);
+    }
+
+    if (!v13State.selectedBotId) {
+      v13State.selectedBotId = id;
+      localStorage.setItem(V13_SELECTED_BOT_KEY, id);
+    }
+    refreshRightPanelBots();
+    return record;
+  }
+
+  async function deleteBotAccount(botId) {
+    const existing = getBotById(botId);
+    if (!existing) return;
+    if (existing.ownerId !== state.user?.uid && !state.isAdmin) {
+      return showToast("Only the bot creator or an Admin can delete this bot.", "error");
+    }
+    v13State.bots = v13State.bots.filter((b) => b.id !== botId);
+    saveBotsCache();
+    if (v13State.selectedBotId === botId) {
+      v13State.selectedBotId = "";
+      localStorage.removeItem(V13_SELECTED_BOT_KEY);
+    }
+    try { await deleteDoc(v13BotDoc(botId)); } catch (_) {}
+    refreshRightPanelBots();
+    showToast(`Deleted bot "${existing.displayName}"`, "info");
+  }
+
+  async function saveProFlow(flow) {
+    if (!state.user) throw new Error("Sign in first.");
+    const id = flow.id || `flow_${state.user.uid.slice(0, 6)}_${Date.now().toString(36)}`;
+    const triggerType = flow.triggerType || "command";
+    const name = String(flow.name || "").trim().toLowerCase().replace(/^\/+/, "").replace(/[^a-z0-9_-]/g, "");
+    if (triggerType === "command" && !name) throw new Error("Enter a command name (e.g. welcome, addmember, raffle).");
+    if (triggerType === "keyword" && !String(flow.keyword || "").trim()) throw new Error("Enter a keyword trigger phrase.");
+
+    const record = {
+      id,
+      ownerId: flow.ownerId || state.user.uid,
+      ownerName: flow.ownerName || state.profile?.displayName || state.profile?.username || "Creator",
+      title: String(flow.title || (triggerType === "command" ? `/${name}` : triggerType)).slice(0, 60),
+      triggerType, // "command" | "member_join" | "member_leave" | "keyword"
+      name: name || triggerType,
+      keyword: String(flow.keyword || "").trim(),
+      description: String(flow.description || "").slice(0, 180),
+      usage: String(flow.usage || (triggerType === "command" ? `/${name} [@user]` : triggerType)),
+      botId: flow.botId || resolveResponderBot("", flow.serverId).id,
+      serverId: flow.serverId || state.activeServerId || "*",
+      enabled: flow.enabled !== false,
+      mode: flow.mode === "code" ? "code" : "blocks",
+      blocks: Array.isArray(flow.blocks) ? flow.blocks : [],
+      code: String(flow.code || ""),
+      createdAtMs: flow.createdAtMs || Date.now(),
+      updatedAtMs: Date.now()
+    };
+
+    const idx = v13State.flows.findIndex((f) => f.id === id);
+    if (idx >= 0) v13State.flows[idx] = record;
+    else v13State.flows.unshift(record);
+    saveFlowsCache();
+
+    try {
+      await setDoc(v13FlowDoc(id), { ...record, updatedAt: serverTimestamp() }, { merge: true });
+    } catch (err) {
+      console.warn("[OmniHub V13] Flow saved locally:", err?.message);
+    }
+    return record;
+  }
+
+  async function deleteProFlow(flowId) {
+    v13State.flows = v13State.flows.filter((f) => f.id !== flowId);
+    saveFlowsCache();
+    try { await deleteDoc(v13FlowDoc(flowId)); } catch (_) {}
+    showToast("Removed automation flow", "info");
+  }
+
+  // =========================================================================
+  // 5. EXPANDED PRO BLOCK CATALOG (24+ ACTIONS & 13+ CONDITIONS)
+  // =========================================================================
+  const V13_CONDITIONS = [
+    { id: "isMod",          label: "Runner is Mod / Owner / Admin" },
+    { id: "isOwner",        label: "Runner is Server Owner" },
+    { id: "isAdmin",        label: "Runner is Platform Admin" },
+    { id: "isVip",          label: "Runner is VIP Member" },
+    { id: "hasTarget",      label: "Command mentions a @target user" },
+    { id: "notSelf",        label: "@target is NOT the command runner" },
+    { id: "hasRole",        label: "Runner or @target has Role (value = role name)" },
+    { id: "inChannel",      label: "Run inside specific channel (value = channel name)" },
+    { id: "minCoins",       label: "Runner has at least N OmniCoins (value = amount)" },
+    { id: "argCountMin",    label: "At least N arguments provided (value = count)" },
+    { id: "argsContains",   label: "Arguments contain text (value = keyword)" },
+    { id: "regexMatch",     label: "Arguments match RegEx (value = pattern)" },
+    { id: "cooldown",       label: "Per-user cooldown in seconds (value = seconds)" },
+    { id: "chance",         label: "Random % chance succeeds (value = 1..100)" },
+    { id: "varEquals",      label: "Variable equals (value = varName==expected)" },
+    { id: "varGreaterThan", label: "Variable > number (value = varName>num)" }
+  ];
+
+  const V13_PRO_BLOCKS = [
+    // USER & MEMBER FUNCTIONS
+    {
+      type: "add_user", kind: "user", icon: "➕👤", label: "Add User to Server",
+      desc: "Add @target or username argument directly into this server + optional welcome",
+      defaults: { targetExpr: "{arg1}", announce: "true", welcomeMsg: "Welcome {target} to **{server}**! Added by {user}." }
+    },
+    {
+      type: "dm_user", kind: "user", icon: "✉️", label: "Send Bot DM to User",
+      desc: "Open/send a Direct Message to @target (or runner) as your Bot",
+      defaults: { target: "target", text: "Hello {target}! Welcome to **{server}** — type /help anytime." }
+    },
+    {
+      type: "set_nickname", kind: "user", icon: "🪪", label: "Set Member Nickname",
+      desc: "Assign or reset a custom server nickname for @target",
+      defaults: { nickname: "{args_rest}" }
+    },
+    {
+      type: "user_info", kind: "user", icon: "🕵️", label: "Post User Info Dossier",
+      desc: "Send a detailed embed card for @target or runner (coins, VIP, roles, stats)",
+      defaults: { target: "target_or_self" }
+    },
+    {
+      type: "random_member", kind: "user", icon: "🎲", label: "Pick Random Server Member",
+      desc: "Pick a random member in this server and save their name to {winner}",
+      defaults: { saveAs: "winner" }
+    },
+    {
+      type: "giveaway", kind: "user", icon: "🎁", label: "Instant Giveaway Raffle",
+      desc: "Pick random server winner(s), announce via Bot embed & award optional coins",
+      defaults: { prize: "{args}", winners: 1, bonusCoins: 50 }
+    },
+
+    // CONDITIONS & FLOW CONTROL
+    {
+      type: "pro_condition", kind: "cond", icon: "🔀", label: "Advanced Condition / Guard",
+      desc: "Check hasRole, inChannel, notSelf, cooldown, chance %, regex, varEquals & more",
+      defaults: { check: "hasTarget", value: "", failMsg: "⛔ Condition not met ({check})." }
+    },
+    {
+      type: "set_var", kind: "cond", icon: "📦", label: "Set Variable / Random / Pick",
+      desc: "Store text, {random:1-100}, {pick:Win|Lose}, or expressions into a variable",
+      defaults: { varName: "roll", value: "{random:1-100}" }
+    },
+    {
+      type: "math_calc", kind: "cond", icon: "🧮", label: "Safe Math Calculator",
+      desc: "Evaluate a math formula like ({roll} * 2 + 10) and save to a variable",
+      defaults: { expr: "{args}", saveAs: "calc" }
+    },
+    {
+      type: "kv_set", kind: "pro", icon: "💾", label: "Save to Server Database (KV)",
+      desc: "Persist a key/value pair on this server (e.g., counters, welcome text, rules)",
+      defaults: { key: "welcome_count", value: "{count}" }
+    },
+    {
+      type: "kv_get", kind: "pro", icon: "📂", label: "Read Server Database (KV)",
+      desc: "Load a saved key from server KV storage into a variable",
+      defaults: { key: "welcome_count", defaultVal: "0", saveAs: "db_val" }
+    },
+
+    // BOT MESSAGING & CHANNEL OPS
+    {
+      type: "bot_reply", kind: "msg", icon: "🤖💬", label: "Bot Reply Message",
+      desc: "Send a chat message directly as the assigned Bot user (with BOT badge)",
+      defaults: { text: "Hello {user}! {args}" }
+    },
+    {
+      type: "bot_embed", kind: "msg", icon: "🤖🪪", label: "Bot Rich Embed Card",
+      desc: "Post a colored embed card authored by the assigned Bot user",
+      defaults: { title: "Server Update", description: "Triggered by {user} in {server}", fields: "Member|{target}\nChannel|{channel}", color: "#22c55e", footer: "Powered by OmniHub Bots" }
+    },
+    {
+      type: "server_stats", kind: "msg", icon: "📈", label: "Post Live Server Stats",
+      desc: "Send an automatic Bot embed showing members, online count, bots & channels",
+      defaults: { title: "📊 {server} Live Analytics" }
+    },
+    {
+      type: "create_channel", kind: "mod", icon: "🏗️", label: "Create Server Channel",
+      desc: "Dynamically create a new text/voice/announcement channel (Mod/Owner)",
+      defaults: { channelName: "{arg1}", channelType: "text", topic: "Created by {user}" }
+    },
+    {
+      type: "role_assign", kind: "mod", icon: "🏷️", label: "Add / Remove Role",
+      desc: "Assign or strip a server role from @target (works on Member Join too!)",
+      defaults: { mode: "add", roleName: "Member" }
+    },
+    {
+      type: "mod_action", kind: "mod", icon: "🛡️", label: "Mod Action (Warn/Kick/Ban/Timeout)",
+      desc: "Execute Warn, Timeout, Kick, or Ban on @target with Bot audit log",
+      defaults: { action: "warn", minutes: 10, reason: "{args_rest}" }
+    },
+    {
+      type: "transfer_coins", kind: "pro", icon: "🪙", label: "Award / Gift OmniCoins",
+      desc: "Award OmniCoins to runner or @target (capped safely per run)",
+      defaults: { recipient: "target_or_self", amount: 25 }
+    },
+    {
+      type: "react_last", kind: "msg", icon: "✨", label: "React to Trigger Message",
+      desc: "Add an emoji reaction to the latest message in the channel",
+      defaults: { emoji: "✅" }
+    },
+    {
+      type: "pin_last", kind: "mod", icon: "📌", label: "Pin Latest Message",
+      desc: "Pin the most recent message in this channel",
+      defaults: {}
+    },
+    {
+      type: "bot_poll", kind: "msg", icon: "📊", label: "Bot Interactive Poll",
+      desc: "Post a live clickable poll authored by your Bot account",
+      defaults: { question: "{args}", options: "Yes|No|Maybe" }
+    }
+  ];
+
+  // =========================================================================
+  // 6. PRO TEMPLATES PACK
+  // =========================================================================
+  const V13_PRO_TEMPLATES = [
+    {
+      title: "Welcome Bot (On Member Added / Joined)",
+      triggerType: "member_join",
+      name: "on_join_welcome",
+      description: "Automatically welcomes new users with a Bot embed, assigns the 'Member' role, and sends them a welcome DM.",
+      mode: "blocks",
+      blocks: [
+        { type: "role_assign", mode: "add", roleName: "Member" },
+        { type: "bot_embed", title: "👋 Welcome to {server}!", description: "Everyone say hello to **{target}** (@{target_username})!\nWe now have **{member_count}** members.", fields: "Role Assigned|Member\nStatus|Verified", color: "#22c55e", footer: "Auto-Welcome Bot" },
+        { type: "dm_user", target: "target", text: "👋 Welcome to **{server}**! You were automatically given the **Member** role. Type `/help` in any channel to see commands!" }
+      ]
+    },
+    {
+      title: "/adduser — Add User + Auto-Role + Welcome",
+      triggerType: "command",
+      name: "adduser",
+      usage: "/adduser username",
+      description: "Mods/Owners can add any OmniHub user into the server by username and welcome them via Bot.",
+      mode: "blocks",
+      blocks: [
+        { type: "pro_condition", check: "isMod", value: "", failMsg: "⛔ Only Server Mods or Owners can use /adduser." },
+        { type: "pro_condition", check: "argCountMin", value: "1", failMsg: "Usage: /adduser <username>" },
+        { type: "add_user", targetExpr: "{arg1}", announce: "true", welcomeMsg: "🎉 **{target}** was added to **{server}** by {user}!" },
+        { type: "role_assign", mode: "add", roleName: "Member" },
+        { type: "dm_user", target: "target", text: "You've been added to **{server}** by {user}!" }
+      ]
+    },
+    {
+      title: "/raffle — Instant Server Giveaway",
+      triggerType: "command",
+      name: "raffle",
+      usage: "/raffle Nitro Trophy",
+      description: "Picks a lucky random server member and awards them 50 bonus OmniCoins with a Bot announcement!",
+      mode: "blocks",
+      blocks: [
+        { type: "pro_condition", check: "cooldown", value: "30", failMsg: "⏳ Please wait 30s before starting another raffle." },
+        { type: "pro_condition", check: "argCountMin", value: "1", failMsg: "Specify a prize! Example: /raffle Golden Crown" },
+        { type: "giveaway", prize: "{args}", winners: 1, bonusCoins: 50 }
+      ]
+    },
+    {
+      title: "/userinfo — Member Profile Dossier",
+      triggerType: "command",
+      name: "userinfo",
+      usage: "/userinfo [@user]",
+      description: "Bot posts a complete profile dossier card with coins, badges, roles & status.",
+      mode: "blocks",
+      blocks: [
+        { type: "user_info", target: "target_or_self" }
+      ]
+    },
+    {
+      title: "/stats — Live Server Analytics",
+      triggerType: "command",
+      name: "stats",
+      usage: "/stats",
+      description: "Bot posts live server stats including online count, channels & active bot accounts.",
+      mode: "blocks",
+      blocks: [
+        { type: "server_stats", title: "📈 {server} Live Dashboard" }
+      ]
+    },
+    {
+      title: "/lucky — 50% Chance Coin Jackpot (JS Code)",
+      triggerType: "command",
+      name: "lucky",
+      usage: "/lucky",
+      description: "Demonstrates Dark Green JS Code Mode with cooldown, probability roll, KV counter & Bot embed.",
+      mode: "code",
+      blocks: [],
+      code: [
+        "// Lucky Coin Flip Bot — Powered by OmniHub V13 Sandbox",
+        "if (!api.cooldown('lucky', 20)) return api.toast('⏳ Wait 20s between flips!', 'error');",
+        "const won = Math.random() < 0.5;",
+        "const prevWins = Number(await api.kvGet('lucky_wins', 0)) || 0;",
+        "if (won) {",
+        "  await api.kvSet('lucky_wins', prevWins + 1);",
+        "  await api.giveCoins(35, ctx.profile);",
+        "  await api.embed({",
+        "    title: '🍀 JACKPOT!',",
+        "    description: `${ctx.user} flipped **HEADS** and won **+35 🪙**!`,",
+        "    fields: [{ name: 'Server Total Wins', value: String(prevWins + 1) }],",
+        "    color: '#22c55e'",
+        "  });",
+        "} else {",
+        "  await api.reply(`🪙 ${ctx.user} flipped **TAILS** — better luck next time!`);",
+        "}"
+      ].join("\n")
+    },
+    {
+      title: "Keyword Auto-Responder (\"gg\")",
+      triggerType: "keyword",
+      name: "auto_gg",
+      keyword: "gg",
+      description: "Whenever someone says 'gg' in chat, your Bot reacts and drops a celebratory message (with cooldown).",
+      mode: "blocks",
+      blocks: [
+        { type: "pro_condition", check: "cooldown", value: "15", failMsg: "" },
+        { type: "react_last", emoji: "🏆" },
+        { type: "bot_reply", text: "GGs **{user}**! 🎮🔥" }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 7. BLOCK COMPILER (PRO BLOCKS -> CLEAN SANDBOXED JS)
+  // =========================================================================
+  function compileProBlocksToJs(blocks = []) {
+    const q = (v) => JSON.stringify(String(v ?? ""));
+    const lines = [
+      "// Auto-compiled by OmniHub V13 Pro Workshop",
+      "const vars = {};",
+      "const expand = (tpl) => api.expand(tpl, vars);",
+      ""
+    ];
+    (blocks || []).forEach((b, i) => {
+      lines.push(`// Step ${i + 1}: ${b.type}`);
+      switch (b.type) {
+        case "add_user":
+          lines.push(`const _added = await api.addUser(expand(${q(b.targetExpr || "{arg1}")}));`);
+          lines.push(`if (!_added) return api.toast("Could not find user to add.", "error");`);
+          lines.push(`ctx.targetUser = _added;`);
+          if (String(b.announce) !== "false") {
+            lines.push(`await api.embed({ title: "➕ Member Added", description: expand(${q(b.welcomeMsg || "Welcome {target}!")}), color: "#22c55e" });`);
+          }
+          break;
+        case "dm_user":
+          lines.push(`await api.dm(${b.target === "self" ? "ctx.profile" : "(ctx.targetUser || ctx.profile)"}, expand(${q(b.text)}));`);
+          break;
+        case "set_nickname":
+          lines.push(`await api.setNickname(ctx.targetUser || ctx.profile, expand(${q(b.nickname)}));`);
+          break;
+        case "user_info":
+          lines.push(`await api.userInfo(${b.target === "self" ? "ctx.profile" : "(ctx.targetUser || ctx.profile)"});`);
+          break;
+        case "random_member":
+          lines.push(`const _rnd = api.randomMember();`);
+          lines.push(`vars[${q(b.saveAs || "winner")}] = _rnd ? (_rnd.displayName || _rnd.username) : "Nobody";`);
+          lines.push(`if (_rnd) ctx.targetUser = _rnd;`);
+          break;
+        case "giveaway":
+          lines.push(`await api.giveaway(expand(${q(b.prize || "Mystery Prize")}), ${Math.max(1, Math.min(5, Number(b.winners) || 1))}, ${Math.max(0, Math.min(250, Number(b.bonusCoins) || 0))});`);
+          break;
+        case "pro_condition": {
+          const chk = b.check || "hasTarget";
+          const val = q(b.value || "");
+          const fail = q(b.failMsg || "");
+          const failStmt = b.failMsg
+            ? `return api.toast(expand(${fail}), "error");`
+            : `return;`;
+          lines.push(`if (!api.checkCondition(${q(chk)}, expand(${val}), vars)) ${failStmt}`);
+          break;
+        }
+        case "set_var":
+          lines.push(`vars[${q(b.varName || "val")}] = expand(${q(b.value)});`);
+          break;
+        case "math_calc":
+          lines.push(`vars[${q(b.saveAs || "calc")}] = String(api.calc(expand(${q(b.expr)})));`);
+          break;
+        case "kv_set":
+          lines.push(`await api.kvSet(expand(${q(b.key)}), expand(${q(b.value)}));`);
+          break;
+        case "kv_get":
+          lines.push(`vars[${q(b.saveAs || "db_val")}] = String(await api.kvGet(expand(${q(b.key)}), expand(${q(b.defaultVal || "")})));`);
+          break;
+        case "bot_reply":
+          lines.push(`await api.reply(expand(${q(b.text)}));`);
+          break;
+        case "bot_embed":
+          lines.push(`await api.embed({ title: expand(${q(b.title)}), description: expand(${q(b.description)}), fieldsRaw: expand(${q(b.fields || "")}), color: ${q(b.color || "#22c55e")}, footer: expand(${q(b.footer || "")}) });`);
+          break;
+        case "server_stats":
+          lines.push(`await api.serverStats(expand(${q(b.title || "📊 {server} Stats")}));`);
+          break;
+        case "create_channel":
+          lines.push(`await api.createChannel(expand(${q(b.channelName)}), ${q(b.channelType || "text")}, expand(${q(b.topic || "")}));`);
+          break;
+        case "role_assign":
+          lines.push(`await api.${b.mode === "remove" ? "removeRole" : "addRole"}(ctx.targetUser || ctx.profile, expand(${q(b.roleName || "Member")}));`);
+          break;
+        case "mod_action":
+          lines.push(`await api.modAction(${q(b.action || "warn")}, ctx.targetUser, { minutes: ${Number(b.minutes) || 10}, reason: expand(${q(b.reason || "Rule violation")}) });`);
+          break;
+        case "transfer_coins":
+          lines.push(`await api.giveCoins(${Math.max(1, Math.min(250, Number(b.amount) || 25))}, ${b.recipient === "self" ? "ctx.profile" : "(ctx.targetUser || ctx.profile)"});`);
+          break;
+        case "react_last":
+          lines.push(`await api.react(${q(b.emoji || "✅")});`);
+          break;
+        case "pin_last":
+          lines.push(`await api.pinLast();`);
+          break;
+        case "bot_poll":
+          lines.push(`await api.poll(expand(${q(b.question)}), expand(${q(b.options)}).split("|").map(s => s.trim()).filter(Boolean));`);
+          break;
+      }
+    });
+    return lines.join("\n");
+  }
+
+  // =========================================================================
+  // 8. V13 BOT-AUTHORED RUNTIME ENGINE & EXTENDED API
+  // =========================================================================
+  function resolveUserByQuery(rawQuery) {
+    const clean = String(rawQuery || "").trim().replace(/^@/, "").toLowerCase();
+    if (!clean) return null;
+    const all = Object.values(state.usersMap || {}).filter((u) => u && !u.isBot);
+    return (
+      all.find((u) => u.uid === clean) ||
+      all.find((u) => (u.username || "").toLowerCase() === clean) ||
+      all.find((u) => (u.displayName || "").toLowerCase() === clean) ||
+      all.find((u) => (u.username || "").toLowerCase().includes(clean) || (u.displayName || "").toLowerCase().includes(clean)) ||
+      null
+    );
+  }
+
+  function safeEvalMath(expr) {
+    const cleaned = String(expr || "").replace(/[^0-9+\-*/().%\s]/g, "").trim();
+    if (!cleaned) return "0";
+    try {
+      const val = Function(`"use strict"; return (${cleaned});`)();
+      if (typeof val === "number" && isFinite(val)) return Number(val.toFixed(4));
+      return "NaN";
+    } catch (_) {
+      return "Err";
+    }
+  }
+
+  function makeBotMessagePayload(bot, extra = {}, triggeredBy = null) {
+    const b = bot || DEFAULT_FALLBACK_BOT;
+    return {
+      authorId: state.user?.uid || "system",
+      isBotMessage: true,
+      botId: b.id,
+      botProfile: {
+        id: b.id,
+        displayName: b.displayName || "OmniHub Bot",
+        username: b.username || "omnihub_bot",
+        avatarUrl: b.avatarUrl || BOT_AVATAR_PRESETS[0].url,
+        badgeText: b.badgeText || "BOT",
+        badgeColor: b.badgeColor || "#5865f2",
+        accentColor: b.accentColor || "#22c55e",
+        bio: b.bio || "",
+        ownerId: b.ownerId || "",
+        ownerName: b.ownerName || "OmniHub"
+      },
+      triggeredBy: triggeredBy || null,
+      text: "",
+      mediaUrl: "",
+      mediaType: "",
+      replyTo: null,
+      reactions: {},
+      pinned: false,
+      edited: false,
+      createdAt: serverTimestamp(),
+      ...extra
+    };
+  }
+
+  async function postAsBot(targetColRef, bot, extra = {}, triggeredBy = null, dmId = null) {
+    const payload = makeBotMessagePayload(bot, extra, triggeredBy);
+    await addDoc(targetColRef, payload);
+    if (dmId) {
+      await updateDoc(doc(db, "dms", dmId), {
+        lastMessage: `[BOT ${bot.displayName}] ${payload.text || payload.v13Embed?.title || "Embed"}`,
+        lastSenderId: state.user.uid,
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    }
+  }
+
+  function validateSandboxCode(code) {
+    const blocked = [
+      /\bwindow\b/, /\bdocument\b/, /\blocalStorage\b/, /\bsessionStorage\b/,
+      /\bcookie\b/, /\beval\b/, /\bFunction\b/, /\bimport\b/, /\bindexedDB\b/,
+      /\b__proto__\b/, /\bconstructor\s*\[/, /\bauth\b\./, /\bfirebase\b/i
+    ];
+    for (const rx of blocked) {
+      if (rx.test(code)) return `Blocked unsafe identifier matched: ${rx.source}`;
+    }
+    return null;
+  }
+
+  async function executeV13Flow(flow, {
+    rawArgs = "",
+    chatCtx = null,
+    server = null,
+    targetUserOverride = null,
+    dryRun = false,
+    triggerLabel = null
+  } = {}) {
+    const started = performance.now();
+    const srv = server || chatCtx?.server || state.servers.find((s) => s.id === (flow.serverId !== "*" ? flow.serverId : state.activeServerId)) || null;
+    const bot = resolveResponderBot(flow.botId, srv?.id);
+    const argsArr = String(rawArgs || "").trim() ? String(rawArgs).trim().split(/\s+/) : [];
+    const targetUser = targetUserOverride || (argsArr[0] ? resolveUserByQuery(argsArr[0]) : null);
+    const isOwner = Boolean(srv && srv.ownerId === state.user?.uid);
+    const isMod = Boolean(state.isAdmin || isOwner);
+    const dryOutputs = [];
+
+    const triggeredBy = {
+      uid: state.user?.uid || "",
+      name: state.profile?.displayName || state.profile?.username || "User",
+      command: triggerLabel || (flow.triggerType === "command" ? `/${flow.name}${rawArgs ? " " + rawArgs : ""}` : `⚡ ${flow.triggerType}`)
+    };
+
+    const ctx = {
+      user: state.profile?.displayName || state.profile?.username || "User",
+      username: state.profile?.username || "user",
+      profile: state.profile || {},
+      targetUser,
+      args: argsArr,
+      rawArgs: String(rawArgs || "").trim(),
+      server: srv,
+      channel: chatCtx?.channel || null,
+      bot,
+      isOwner,
+      isMod,
+      isAdmin: Boolean(state.isAdmin),
+      isVip: typeof isUserVip === "function" ? isUserVip() : false
+    };
+
+    const getTargetCol = () => {
+      if (chatCtx?.colRef) return chatCtx.colRef;
+      if (srv) {
+        const ch = (state.activeServerId === srv.id && state.channels.find((c) => (c.type || "text") === "text")) || null;
+        if (ch) return collection(db, "servers", srv.id, "channels", ch.id, "messages");
+      }
+      return null;
+    };
+
+    const expand = (tpl, vars = {}) => {
+      let out = String(tpl ?? "");
+      const tgt = ctx.targetUser;
+      const memberCount = srv ? new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean)).size : Object.keys(state.usersMap || {}).length;
+      const map = {
+        user: ctx.user,
+        username: ctx.username,
+        target: tgt ? (tgt.displayName || tgt.username) : "(no user)",
+        target_username: tgt ? (tgt.username || "user") : "user",
+        args: ctx.rawArgs,
+        arg1: ctx.args[0] || "",
+        arg2: ctx.args[1] || "",
+        args_rest: ctx.args.slice(1).join(" "),
+        server: srv?.name || "Direct Message",
+        channel: ctx.channel?.name || "chat",
+        bot: bot.displayName,
+        usage: flow.usage || `/${flow.name}`,
+        member_count: String(memberCount),
+        coins: String(Number(state.profile?.coins) || 0),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        date: new Date().toLocaleDateString()
+      };
+      out = out.replace(/\{random:(-?\d+)-(-?\d+)\}/g, (_, a, b) => {
+        const lo = Math.min(Number(a), Number(b));
+        const hi = Math.max(Number(a), Number(b));
+        return String(Math.floor(Math.random() * (hi - lo + 1)) + lo);
+      });
+      out = out.replace(/\{pick:([^}]+)\}/g, (_, list) => {
+        const parts = list.split("|").map((s) => s.trim()).filter(Boolean);
+        return parts.length ? parts[Math.floor(Math.random() * parts.length)] : "";
+      });
+      Object.entries(vars || {}).forEach(([k, v]) => {
+        out = out.replaceAll(`{${k}}`, String(v ?? ""));
+      });
+      Object.entries(map).forEach(([k, v]) => {
+        out = out.replaceAll(`{${k}}`, String(v ?? ""));
+      });
+      return out;
+    };
+
+    const checkCooldown = (key, sec) => {
+      const waitMs = Math.max(1, Number(sec) || 5) * 1000;
+      const ck = `${flow.id}_${state.user?.uid}_${key || "default"}`;
+      const last = V13_COOLDOWN_MAP.get(ck) || 0;
+      if (Date.now() - last < waitMs) return false;
+      V13_COOLDOWN_MAP.set(ck, Date.now());
+      return true;
+    };
+
+    const api = {
+      expand,
+      calc: safeEvalMath,
+      sleep: (ms) => new Promise((r) => setTimeout(r, Math.min(5000, Math.max(20, Number(ms) || 100)))),
+      toast: (msg, tone = "info") => {
+        if (dryRun) dryOutputs.push({ kind: "toast", text: `[Toast/${tone}] ${msg}` });
+        else showToast(String(msg), tone);
+      },
+      cooldown: (key, sec) => checkCooldown(key, sec),
+      checkCondition: (check, val = "", vars = {}) => {
+        const vStr = String(val || "").trim();
+        switch (check) {
+          case "isMod": return ctx.isMod;
+          case "isOwner": return ctx.isOwner;
+          case "isAdmin": return ctx.isAdmin;
+          case "isVip": return ctx.isVip;
+          case "hasTarget": return Boolean(ctx.targetUser);
+          case "notSelf": return Boolean(ctx.targetUser && ctx.targetUser.uid !== state.user?.uid);
+          case "minCoins": return (Number(ctx.profile.coins) || 0) >= (Number(vStr) || 0);
+          case "argCountMin": return ctx.args.length >= (Number(vStr) || 1);
+          case "argsContains": return ctx.rawArgs.toLowerCase().includes(vStr.toLowerCase());
+          case "inChannel": return (ctx.channel?.name || "").toLowerCase() === vStr.toLowerCase().replace(/^#/, "");
+          case "hasRole": {
+            const rolesMap = srv?.memberRoles || {};
+            const checkUid = (ctx.targetUser || ctx.profile)?.uid;
+            const userRoles = Array.isArray(rolesMap[checkUid]) ? rolesMap[checkUid] : [];
+            return userRoles.some((r) => String(r).toLowerCase() === vStr.toLowerCase());
+          }
+          case "regexMatch":
+            try { return new RegExp(vStr, "i").test(ctx.rawArgs); } catch (_) { return false; }
+          case "cooldown": return checkCooldown("cond", Number(vStr) || 10);
+          case "chance": return (Math.random() * 100) < Math.min(100, Math.max(0, Number(vStr) || 50));
+          case "varEquals": {
+            const [k, exp] = vStr.split("==");
+            return String(vars[(k || "").trim()] ?? "").toLowerCase() === String(exp ?? "").trim().toLowerCase();
+          }
+          case "varGreaterThan": {
+            const [k, num] = vStr.split(">");
+            return Number(vars[(k || "").trim()]) > Number(num);
+          }
+          default: return true;
+        }
+      },
+      reply: async (text) => {
+        const clean = String(text || "").trim();
+        if (!clean) return;
+        if (dryRun) {
+          dryOutputs.push({ kind: "reply", bot, text: clean, triggeredBy });
+          return;
+        }
+        const col = getTargetCol();
+        if (!col) return showToast("Open a channel or DM to post Bot replies.", "info");
+        await postAsBot(col, bot, { text: clean }, triggeredBy, chatCtx?.type === "dm" ? chatCtx.id : null);
+      },
+      embed: async ({ title = "", description = "", fields = null, fieldsRaw = "", color = "", footer = "" } = {}) => {
+        let parsedFields = Array.isArray(fields) ? fields : [];
+        if (!parsedFields.length && fieldsRaw) {
+          parsedFields = String(fieldsRaw).split("\n").map((ln) => {
+            const [n, ...rest] = ln.split("|");
+            return n && rest.length ? { name: n.trim(), value: rest.join("|").trim() } : null;
+          }).filter(Boolean);
+        }
+        const emb = {
+          botName: bot.displayName,
+          title: String(title || ""),
+          description: String(description || ""),
+          fields: parsedFields,
+          color: color || bot.accentColor || "#22c55e",
+          footer: footer || `${bot.displayName} • OmniHub Bot`
+        };
+        if (dryRun) {
+          dryOutputs.push({ kind: "embed", bot, embed: emb, triggeredBy });
+          return;
+        }
+        const col = getTargetCol();
+        if (!col) return;
+        await postAsBot(col, bot, { text: "", v13Embed: emb }, triggeredBy, chatCtx?.type === "dm" ? chatCtx.id : null);
+      },
+      poll: async (question, options = []) => {
+        const opts = (options || []).filter(Boolean).slice(0, 5);
+        if (!question || opts.length < 2) return;
+        if (dryRun) {
+          dryOutputs.push({ kind: "reply", bot, text: `📊 Poll: ${question} [${opts.join(" | ")}]`, triggeredBy });
+          return;
+        }
+        const col = getTargetCol();
+        if (!col) return;
+        await postAsBot(col, bot, {
+          text: "",
+          poll: { question, options: opts.map((label) => ({ label, votes: [] })) }
+        }, triggeredBy);
+      },
+      addUser: async (queryOrUser) => {
+        const u = typeof queryOrUser === "object" && queryOrUser?.uid ? queryOrUser : resolveUserByQuery(queryOrUser);
+        if (!u) return null;
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] Added ${u.displayName || u.username} to ${srv?.name || "server"}` });
+          return u;
+        }
+        if (!srv) throw new Error("Add User requires an active server.");
+        await updateDoc(doc(db, "servers", srv.id), { members: arrayUnion(u.uid) });
+        return u;
+      },
+      dm: async (target, text) => {
+        const u = typeof target === "object" && target?.uid ? target : resolveUserByQuery(target);
+        if (!u || !text) return;
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run DM -> ${u.displayName || u.username}] ${text}` });
+          return;
+        }
+        if (u.uid === state.user.uid) {
+          showToast(`🤖 ${bot.displayName} (DM): ${text}`, "info");
+          return;
+        }
+        const participants = [state.user.uid, u.uid].sort();
+        const dmId = participants.join("_");
+        const dmRef = doc(db, "dms", dmId);
+        const snap = await getDoc(dmRef);
+        if (!snap.exists()) {
+          await setDoc(dmRef, {
+            participants,
+            lastMessage: "",
+            lastSenderId: state.user.uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        }
+        await postAsBot(collection(db, "dms", dmId, "messages"), bot, { text: String(text) }, triggeredBy, dmId);
+      },
+      setNickname: async (target, nick) => {
+        const u = typeof target === "object" && target?.uid ? target : resolveUserByQuery(target);
+        if (!u || !srv) return;
+        const cleanNick = String(nick || "").trim().slice(0, 32);
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] Set nickname of ${u.displayName} -> ${cleanNick || "(reset)"}` });
+          return;
+        }
+        await updateDoc(doc(db, "servers", srv.id), { [`nicknames.${u.uid}`]: cleanNick });
+        await api.embed({ title: "🪪 Nickname Updated", description: `**${u.displayName || u.username}** is now known as **${cleanNick || u.displayName}** in ${srv.name}.`, color: "#38bdf8" });
+      },
+      userInfo: async (target) => {
+        const u = (typeof target === "object" && target?.uid ? target : resolveUserByQuery(target)) || ctx.profile;
+        const roles = (srv?.memberRoles && Array.isArray(srv.memberRoles[u.uid])) ? srv.memberRoles[u.uid] : [];
+        const effSt = typeof getEffectiveStatus === "function" ? getEffectiveStatus(u, u.uid === state.user?.uid) : (u.status || "online");
+        await api.embed({
+          title: `🪪 ${u.displayName || u.username} (@${u.username || "user"})`,
+          description: u.bio || "No bio set.",
+          fields: [
+            { name: "Status", value: effSt.toUpperCase() },
+            { name: "OmniCoins", value: `🪙 ${(Number(u.coins) || 0).toLocaleString()}` },
+            { name: "Tier", value: u.isAdmin ? "🛡️ Admin" : (u.isVip ? "👑 VIP" : "Standard") },
+            { name: "Roles", value: roles.length ? roles.join(", ") : "None" },
+            { name: "Friends", value: String((u.friends || []).length) },
+            { name: "Items Owned", value: String((u.ownedCosmetics || []).length) }
+          ],
+          color: u.bannerColor || "#38bdf8"
+        });
+      },
+      serverStats: async (title = "") => {
+        const memUids = srv ? Array.from(new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean))) : [];
+        const onlineCnt = memUids.filter((id) => {
+          const u = state.usersMap[id];
+          return u && (typeof getEffectiveStatus === "function" ? getEffectiveStatus(u) !== "offline" : u.isOnline);
+        }).length;
+        const activeBots = getServerBots(srv?.id);
+        await api.embed({
+          title: title || `📈 ${srv?.name || "Server"} Analytics`,
+          description: srv?.description || "Live OmniHub server metrics.",
+          fields: [
+            { name: "Members", value: String(memUids.length) },
+            { name: "Online Now", value: `🟢 ${onlineCnt}` },
+            { name: "Channels", value: String(state.channels.length) },
+            { name: "Active Bots", value: `🤖 ${activeBots.length}` }
+          ],
+          color: "#22c55e"
+        });
+      },
+      randomMember: () => {
+        const memUids = srv
+          ? Array.from(new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean)))
+          : Object.keys(state.usersMap || {});
+        const humans = memUids.map((id) => state.usersMap[id]).filter((u) => u && !u.isBot);
+        if (!humans.length) return ctx.profile;
+        return humans[Math.floor(Math.random() * humans.length)];
+      },
+      giveaway: async (prize = "Mystery Prize", winnersCount = 1, bonusCoins = 0) => {
+        const memUids = srv
+          ? Array.from(new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean)))
+          : Object.keys(state.usersMap || {});
+        const pool = memUids.map((id) => state.usersMap[id]).filter((u) => u && !u.isBot);
+        const picked = [];
+        const copy = [...pool];
+        for (let i = 0; i < Math.min(winnersCount, copy.length); i++) {
+          const idx = Math.floor(Math.random() * copy.length);
+          picked.push(copy.splice(idx, 1)[0]);
+        }
+        const names = picked.map((u) => `**${u.displayName || u.username}** (@${u.username})`).join(", ") || "No eligible members";
+        if (!dryRun && bonusCoins > 0) {
+          for (const w of picked) {
+            await updateDoc(doc(db, "users", w.uid), { coins: increment(Math.min(250, bonusCoins)) }).catch(() => {});
+          }
+        }
+        await api.embed({
+          title: `🎉 Giveaway Winner${picked.length > 1 ? "s" : ""}!`,
+          description: `Prize: **${prize}**\nWinner: ${names}${bonusCoins > 0 ? `\nBonus: **+${bonusCoins} 🪙** awarded!` : ""}`,
+          color: "#fbbf24"
+        });
+      },
+      createChannel: async (name, type = "text", topic = "") => {
+        if (!ctx.isMod) return api.toast("Only Mods/Owners can create channels.", "error");
+        const clean = String(name || "").toLowerCase().replace(/[^a-z0-9-_]/g, "-").replace(/-+/g, "-").slice(0, 28);
+        if (!clean || !srv) return api.toast("Invalid channel name or server.", "error");
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] Create #${clean} (${type})` });
+          return;
+        }
+        await addDoc(collection(db, "servers", srv.id, "channels"), {
+          name: clean,
+          type: ["text", "voice", "announcement"].includes(type) ? type : "text",
+          topic: String(topic || ""),
+          createdAt: serverTimestamp()
+        });
+        await api.embed({ title: "🏗️ Channel Created", description: `Created **#${clean}** (${type}) by ${ctx.user}.`, color: "#22c55e" });
+      },
+      addRole: async (target, roleName) => {
+        const u = (typeof target === "object" && target?.uid ? target : resolveUserByQuery(target)) || ctx.profile;
+        const rn = String(roleName || "").trim().slice(0, 28);
+        if (!u || !rn || !srv) return;
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] +Role "${rn}" -> ${u.displayName}` });
+          return;
+        }
+        await updateDoc(doc(db, "servers", srv.id), { [`memberRoles.${u.uid}`]: arrayUnion(rn) }).catch(() => {});
+      },
+      removeRole: async (target, roleName) => {
+        const u = (typeof target === "object" && target?.uid ? target : resolveUserByQuery(target)) || ctx.profile;
+        const rn = String(roleName || "").trim();
+        if (!u || !rn || !srv) return;
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] -Role "${rn}" -> ${u.displayName}` });
+          return;
+        }
+        await updateDoc(doc(db, "servers", srv.id), { [`memberRoles.${u.uid}`]: arrayRemove(rn) }).catch(() => {});
+      },
+      modAction: async (action, target, { minutes = 10, reason = "Rule violation" } = {}) => {
+        if (!ctx.isMod) return api.toast("⛔ Mod/Owner permission required.", "error");
+        const u = typeof target === "object" && target?.uid ? target : resolveUserByQuery(target);
+        if (!u) return api.toast("Mention a @target user for moderation.", "error");
+        if (dryRun) {
+          dryOutputs.push({ kind: "embed", bot, embed: { title: `🛡️ [Dry-Run] ${action.toUpperCase()}`, description: `Target: ${u.displayName}\nReason: ${reason}`, color: "#ef4444" }, triggeredBy });
+          return;
+        }
+        if (srv) {
+          if (action === "kick") {
+            await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(u.uid) });
+          } else if (action === "ban") {
+            await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(u.uid), bannedUsers: arrayUnion(u.uid) });
+          } else if (action === "timeout") {
+            await updateDoc(doc(db, "servers", srv.id), { [`timeouts.${u.uid}`]: Date.now() + minutes * 60000 });
+          } else {
+            await updateDoc(doc(db, "servers", srv.id), {
+              [`warnings.${u.uid}`]: arrayUnion({ reason, by: ctx.user, at: Date.now() })
+            });
+          }
+        }
+        await api.embed({
+          title: `🛡️ Member ${action.toUpperCase()}`,
+          description: `**Target:** ${u.displayName || u.username}\n**Moderator:** ${ctx.user}\n**Reason:** ${reason || "No reason given"}`,
+          color: "#ef4444"
+        });
+      },
+      giveCoins: async (amount = 25, target = null) => {
+        const amt = Math.min(250, Math.max(1, Math.floor(Number(amount) || 10)));
+        const u = (typeof target === "object" && target?.uid ? target : resolveUserByQuery(target)) || ctx.profile;
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] Awarded +${amt} 🪙 to ${u.displayName || "User"}` });
+          return;
+        }
+        if (u?.uid) await updateDoc(doc(db, "users", u.uid), { coins: increment(amt) }).catch(() => {});
+      },
+      react: async (emoji = "✅") => {
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] Reacted ${emoji}` });
+          return;
+        }
+        const lastMsg = state.messages?.[state.messages.length - 1];
+        const col = getTargetCol();
+        if (lastMsg && col) {
+          await updateDoc(doc(col, lastMsg.id), { [`reactions.${emoji}`]: arrayUnion(bot.id) }).catch(() => {});
+        }
+      },
+      pinLast: async () => {
+        if (dryRun) {
+          dryOutputs.push({ kind: "toast", text: `[Dry-Run] Pinned latest message` });
+          return;
+        }
+        const lastMsg = state.messages?.[state.messages.length - 1];
+        const col = getTargetCol();
+        if (lastMsg && col) {
+          await updateDoc(doc(col, lastMsg.id), { pinned: true }).catch(() => {});
+        }
+      },
+      kvSet: async (key, value) => {
+        const cleanKey = String(key || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40);
+        if (!cleanKey) return;
+        const scopeId = srv?.id || "global";
+        v13State.kvCache[`${scopeId}:${cleanKey}`] = value;
+        if (dryRun) return;
+        try { localStorage.setItem(`oh_v13_kv_${scopeId}_${cleanKey}`, JSON.stringify(value)); } catch (_) {}
+        if (srv) {
+          await updateDoc(doc(db, "servers", srv.id), { [`v13Kv.${cleanKey}`]: value }).catch(() => {});
+        }
+      },
+      kvGet: async (key, defaultVal = "") => {
+        const cleanKey = String(key || "").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 40);
+        const scopeId = srv?.id || "global";
+        if (srv?.v13Kv && srv.v13Kv[cleanKey] !== undefined) return srv.v13Kv[cleanKey];
+        if (v13State.kvCache[`${scopeId}:${cleanKey}`] !== undefined) return v13State.kvCache[`${scopeId}:${cleanKey}`];
+        try {
+          const raw = localStorage.getItem(`oh_v13_kv_${scopeId}_${cleanKey}`);
+          if (raw !== null) return JSON.parse(raw);
+        } catch (_) {}
+        return defaultVal;
+      }
+    };
+
+    const sourceCode = flow.mode === "code" ? (flow.code || "") : compileProBlocksToJs(flow.blocks || []);
+    const bad = validateSandboxCode(sourceCode);
+    if (bad) {
+      pushExecLog({ flow: flow.title, bot: bot.displayName, status: "blocked", error: bad, ms: Math.round(performance.now() - started) });
+      throw new Error(bad);
+    }
+
+    try {
+      const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
+      const runner = new AsyncFn("ctx", "api", sourceCode);
+      await runner(ctx, api);
+      const ms = Math.round(performance.now() - started);
+      pushExecLog({ flow: flow.title || flow.name, bot: bot.displayName, trigger: flow.triggerType, status: "ok", ms });
+      return { ok: true, outputs: dryOutputs, bot, ms };
+    } catch (err) {
+      const ms = Math.round(performance.now() - started);
+      pushExecLog({ flow: flow.title || flow.name, bot: bot.displayName, trigger: flow.triggerType, status: "error", error: err?.message || String(err), ms });
+      throw err;
+    }
+  }
+
+  // =========================================================================
+  // 9. CHAT RENDERER ENHANCER — DISPLAY BOT RESPONSES AS SEPARATE USER W/ BOT BADGE
+  // =========================================================================
+  function openBotProfileModal(botObj) {
+    const b = botObj || DEFAULT_FALLBACK_BOT;
+    const isMine = b.ownerId === state.user?.uid || state.isAdmin;
+    const assignedFlows = v13State.flows.filter((f) => f.botId === b.id);
+    openModal(`🤖 ${b.displayName}`, `
+      <div class="rad-md overflow-hidden border b-hair bg-2">
+        <div class="h-24 relative" style="background:linear-gradient(135deg, ${escapeHtml(b.bannerColor || "#14532d")}, #050f0a);">
+          <span class="v13-bot-badge absolute top-3 right-3" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">✓ ${escapeHtml(b.badgeText || "BOT")}</span>
+        </div>
+        <div class="px-4 pb-4 -mt-9 relative space-y-3">
+          <div class="flex items-end justify-between gap-2">
+            <img src="${escapeHtml(b.avatarUrl || BOT_AVATAR_PRESETS[0].url)}" class="w-16 h-16 rounded-full object-cover bg-0 v13-bot-avatar-ring" />
+            ${isMine && b.id !== DEFAULT_FALLBACK_BOT.id ? `
+              <button id="v13-bp-edit" class="btn-accent px-3 py-1.5 text-xs font-semibold">Edit Bot</button>
+            ` : ""}
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-base font-bold t-1" style="color:${escapeHtml(b.accentColor || "#4ade80")};">${escapeHtml(b.displayName)}</span>
+              <span class="v13-bot-badge" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">✓ ${escapeHtml(b.badgeText || "BOT")}</span>
+            </div>
+            <div class="text-xs t-3">@${escapeHtml(b.username || "bot")} • Created by ${escapeHtml(b.ownerName || "OmniHub")}</div>
+            ${b.statusText ? `<div class="text-xs t-2 mt-1">🟢 ${escapeHtml(b.statusText)}</div>` : ""}
+          </div>
+          <div class="p-2.5 bg-1 border b-hair rad-sm text-xs t-2">${escapeHtml(b.bio || "Automated OmniHub Bot Account.")}</div>
+          <div class="text-xs">
+            <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1.5">Assigned Commands & Events (${assignedFlows.length})</div>
+            ${assignedFlows.length === 0
+              ? `<div class="t-3 text-[11px]">Responds to default Workshop commands in assigned servers.</div>`
+              : `<div class="flex flex-wrap gap-1.5">${assignedFlows.map((f) => `<span class="v13-trigger-pill">${f.triggerType === "command" ? "/" + escapeHtml(f.name) : escapeHtml(f.triggerType)}</span>`).join("")}</div>`}
+          </div>
+        </div>
+      </div>
+    `, "max-w-md");
+
+    const editBtn = document.getElementById("v13-bp-edit");
+    if (editBtn) {
+      editBtn.onclick = () => { closeModal(); openCreateEditBotModal(b); };
+    }
+  }
+
+  function renderV13EmbedHtml(emb) {
+    if (!emb) return "";
+    const fieldsHtml = Array.isArray(emb.fields) && emb.fields.length > 0
+      ? `<div class="v10-embed-fields">${emb.fields.map((f) => `
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider t-3">${escapeHtml(f.name || "")}</div>
+            <div class="text-xs t-1 font-medium mt-0.5">${renderMarkdown(String(f.value || ""))}</div>
+          </div>
+        `).join("")}</div>`
+      : "";
+    return `
+      <div class="v10-embed" style="border-left-color:${escapeHtml(emb.color || "#22c55e")};">
+        ${emb.title ? `<div class="v10-embed-title">${escapeHtml(emb.title)}</div>` : ""}
+        ${emb.description ? `<div class="v10-embed-desc">${renderMarkdown(emb.description)}</div>` : ""}
+        ${fieldsHtml}
+        ${emb.footer ? `<div class="v10-embed-footer"><span>${escapeHtml(emb.footer)}</span></div>` : ""}
+      </div>
+    `;
+  }
+
+  function upgradeBotMessagesInDom() {
+    const area = document.getElementById("chat-scroll-area");
+    if (!area || !Array.isArray(state.messages) || !state.messages.length) return;
+    const msgById = {};
+    state.messages.forEach((m) => { msgById[m.id] = m; });
+
+    area.querySelectorAll(".msg-row[data-msg-id]").forEach((row) => {
+      if (row.dataset.v13BotUpgraded === "1") return;
+      const m = msgById[row.dataset.msgId];
+      if (!m) return;
+
+      // Detect both native V13 bot messages AND legacy V10/V11 embed/bot messages
+      const legacyEmbed = m.embed || m.botEmbed || m.v10Embed || null;
+      const isBotMsg = Boolean(m.isBotMessage || m.botProfile || m.isBot || legacyEmbed);
+      if (!isBotMsg) return;
+
+      row.dataset.v13BotUpgraded = "1";
+      row.classList.add("msg-group-start", "v13-bot-msg-row");
+
+      const liveBot = (m.botId && getBotById(m.botId)) || m.botProfile || resolveResponderBot("", state.activeServerId);
+      const botName = liveBot?.displayName || legacyEmbed?.botName || "OmniHub Bot";
+      const botAvatar = liveBot?.avatarUrl || BOT_AVATAR_PRESETS[0].url;
+      const badgeText = liveBot?.badgeText || "BOT";
+      const badgeColor = liveBot?.badgeColor || "#5865f2";
+      const accentColor = liveBot?.accentColor || "#4ade80";
+
+      // Optional Discord-style interaction line ("@User used /command")
+      if (m.triggeredBy?.command && !row.querySelector(".v13-cmd-interaction-bar")) {
+        const bar = document.createElement("div");
+        bar.className = "v13-cmd-interaction-bar";
+        bar.innerHTML = `<span>↪</span><strong>${escapeHtml(m.triggeredBy.name || "User")}</strong><span>used</span><code>${escapeHtml(m.triggeredBy.command)}</code>`;
+        row.insertBefore(bar, row.firstChild);
+      }
+
+      // Ensure full separate Bot User layout (never collapsed into a human user's grouped message)
+      const flexRow = row.querySelector(":scope > div.flex.items-start.gap-3");
+      if (flexRow) {
+        const firstChild = flexRow.firstElementChild;
+        const contentCol = flexRow.children[1];
+
+        // Replace avatar (or compact timestamp spacer if message was grouped!) with Bot Avatar
+        const avBtn = document.createElement("button");
+        avBtn.type = "button";
+        avBtn.className = "shrink-0 mt-0.5 cursor-pointer";
+        avBtn.title = `View Bot: ${botName}`;
+        avBtn.innerHTML = `
+          <div class="av-deco-wrap" style="width:36px;height:36px;">
+            <img src="${escapeHtml(botAvatar)}" class="w-9 h-9 rounded-full object-cover bg-0 v13-bot-avatar-ring" />
+          </div>
+        `;
+        avBtn.onclick = () => openBotProfileModal(liveBot);
+        if (firstChild) firstChild.replaceWith(avBtn);
+
+        // Replace or prepend Bot Header with BOT badge
+        if (contentCol) {
+          const existingHdr = contentCol.querySelector(":scope > div.flex.items-center.gap-1\\.5.flex-wrap");
+          const botHdr = document.createElement("div");
+          botHdr.className = "flex items-center gap-1.5 flex-wrap mb-0.5";
+          botHdr.innerHTML = `
+            <button type="button" class="v13-bot-name-btn text-xs font-bold hover:underline" style="color:${escapeHtml(accentColor)};">${escapeHtml(botName)}</button>
+            <span class="v13-bot-badge" style="background:${escapeHtml(badgeColor)};">✓ ${escapeHtml(badgeText)}</span>
+            <span class="text-[10.5px] t-3">${escapeHtml(formatTime(m.createdAt))}</span>
+            ${m.pinned ? `<span class="text-[10px] t-3">📌</span>` : ""}
+          `;
+          botHdr.querySelector(".v13-bot-name-btn").onclick = () => openBotProfileModal(liveBot);
+          if (existingHdr) existingHdr.replaceWith(botHdr);
+          else contentCol.insertBefore(botHdr, contentCol.firstChild);
+
+          // Render V13 structured embed card if present
+          if (m.v13Embed && !contentCol.querySelector(".v13-embed-mount")) {
+            const wrap = document.createElement("div");
+            wrap.className = "v13-embed-mount";
+            wrap.innerHTML = renderV13EmbedHtml(m.v13Embed);
+            contentCol.appendChild(wrap);
+          }
+        }
+      }
+    });
+  }
+
+  function refreshRightPanelBots() {
+    const panel = document.getElementById("right-panel");
+    if (!panel || state.scope !== "server" || !state.activeServerId) return;
+    panel.querySelector("#v13-rp-bots-section")?.remove();
+
+    const srvBots = getServerBots(state.activeServerId);
+    const list = srvBots.length ? srvBots : [DEFAULT_FALLBACK_BOT];
+    const sec = document.createElement("div");
+    sec.id = "v13-rp-bots-section";
+    sec.className = "mt-4 pt-3 border-t b-hair";
+    sec.innerHTML = `
+      <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-2 flex items-center justify-between">
+        <span>🤖 Bots — ${list.length}</span>
+      </div>
+      <div class="space-y-0.5">
+        ${list.map((b) => `
+          <button type="button" data-v13-rp-bot="${escapeHtml(b.id)}" class="w-full nav-item px-2 py-1.5 flex items-center gap-2 text-left">
+            <div class="av-deco-wrap shrink-0" style="width:30px;height:30px;">
+              <img src="${escapeHtml(b.avatarUrl || BOT_AVATAR_PRESETS[0].url)}" class="w-full h-full rounded-full object-cover bg-0 v13-bot-avatar-ring" />
+              <span class="status-dot st-online absolute -bottom-0.5 -right-0.5 z-10" style="width:9px;height:9px;"></span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs truncate flex items-center gap-1">
+                <span class="truncate font-semibold" style="color:${escapeHtml(b.accentColor || "#4ade80")};">${escapeHtml(b.displayName)}</span>
+                <span class="v13-bot-badge" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">${escapeHtml(b.badgeText || "BOT")}</span>
+              </div>
+              <div class="text-[10px] t-3 truncate">${escapeHtml(b.statusText || "Online")}</div>
+            </div>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    panel.appendChild(sec);
+    sec.querySelectorAll("[data-v13-rp-bot]").forEach((btn) => {
+      btn.onclick = () => openBotProfileModal(getBotById(btn.dataset.v13RpBot));
+    });
+  }
+
+  // =========================================================================
+  // 10. BOT CREATION / EDIT MODAL (WITH QUOTA ENFORCEMENT & TURBO UPLOAD)
+  // =========================================================================
+  function openCreateEditBotModal(existingBot = null) {
+    const isEdit = Boolean(existingBot);
+    const quota = getBotQuotaInfo();
+    if (!isEdit && !quota.canCreate) {
+      return openModal("🤖 Bot Account Limit Reached", `
+        <div class="space-y-3 text-xs">
+          <div class="v13-quota-card">
+            <div class="font-bold t-1 text-sm">Quota Full: ${quota.used} / ${quota.maxLabel} Bots (${quota.tier})</div>
+            <p class="t-2 mt-1 leading-relaxed">
+              • <strong>Standard Users:</strong> max <strong>1</strong> bot account<br/>
+              • <strong>VIP Members:</strong> max <strong>5</strong> bot accounts<br/>
+              • <strong>Admins:</strong> <strong>Unlimited</strong> bot accounts
+            </p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="v13-ql-close" class="btn-ghost border b-hair px-3 py-1.5">Close</button>
+            ${quota.tier === "Standard" ? `<button id="v13-ql-vip" class="btn-accent px-3.5 py-1.5 font-semibold" style="background:#eab308;color:#111317;">👑 Upgrade to VIP (5 Bots)</button>` : ""}
+          </div>
+        </div>
+      `, "max-w-sm");
+    }
+
+    const myServers = state.servers.filter((s) => s.ownerId === state.user?.uid || (s.members || []).includes(state.user?.uid) || state.isAdmin);
+    const curSids = new Set(existingBot?.serverIds || ["*"]);
+    const initAvatar = existingBot?.avatarUrl || BOT_AVATAR_PRESETS[0].url;
+
+    openModal(isEdit ? `Edit Bot — ${existingBot.displayName}` : "🤖 Create New Bot Account", `
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center gap-3 p-2.5 bg-2 border b-hair rad-md">
+          <img id="v13-bot-av-prev" src="${escapeHtml(initAvatar)}" class="w-14 h-14 rounded-full object-cover bg-0 v13-bot-avatar-ring shrink-0" />
+          <div class="flex-1 space-y-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="v13-bot-name-prev" class="font-bold t-1" style="color:${escapeHtml(existingBot?.accentColor || "#4ade80")};">${escapeHtml(existingBot?.displayName || "My Workshop Bot")}</span>
+              <span id="v13-bot-badge-prev" class="v13-bot-badge" style="background:${escapeHtml(existingBot?.badgeColor || "#5865f2")};">✓ ${escapeHtml(existingBot?.badgeText || "BOT")}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="btn-accent px-2.5 py-1 text-[11px] font-semibold cursor-pointer">
+                Upload Avatar
+                <input id="v13-bot-av-file" type="file" accept="image/*" class="hidden" />
+              </label>
+              <input id="v13-bot-av-url" type="url" value="${escapeHtml(initAvatar)}" placeholder="Or image URL..." class="flex-1 min-w-[120px] input-field px-2 py-1 text-[11px]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10.5px] t-3">Quick Presets:</span>
+          ${BOT_AVATAR_PRESETS.map((p) => `
+            <button type="button" data-v13-avp="${escapeHtml(p.url)}" class="p-0.5 rounded-full border b-hair hover:border-[var(--accent)]" title="${escapeHtml(p.label)}">
+              <img src="${escapeHtml(p.url)}" class="w-7 h-7 rounded-full object-cover" />
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-medium t-2 mb-1">Bot Display Name</label>
+            <input id="v13-bot-dn" type="text" maxlength="32" value="${escapeHtml(existingBot?.displayName || "")}" placeholder="e.g. Sentinel Guard" class="w-full input-field px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Bot Username</label>
+            <input id="v13-bot-un" type="text" maxlength="24" value="${escapeHtml(existingBot?.username || "")}" placeholder="sentinel_bot" class="w-full input-field px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-medium t-2 mb-1">Badge Text</label>
+            <input id="v13-bot-btxt" type="text" maxlength="8" value="${escapeHtml(existingBot?.badgeText || "BOT")}" class="w-full input-field px-2.5 py-1.5 uppercase" />
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Badge Color</label>
+            <input id="v13-bot-bcol" type="color" value="${escapeHtml(existingBot?.badgeColor || "#5865f2")}" class="w-full h-8 input-field p-0.5 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Name Accent</label>
+            <input id="v13-bot-acol" type="color" value="${escapeHtml(existingBot?.accentColor || "#4ade80")}" class="w-full h-8 input-field p-0.5 cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Bot Status Line</label>
+          <input id="v13-bot-st" type="text" maxlength="80" value="${escapeHtml(existingBot?.statusText || "Watching /commands • Online")}" class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Bot Bio</label>
+          <textarea id="v13-bot-bio" rows="2" maxlength="240" class="w-full input-field p-2.5 resize-none">${escapeHtml(existingBot?.bio || "Custom automated bot powered by OmniHub Command Workshop.")}</textarea>
+        </div>
+
+        <div class="p-2.5 bg-2 border b-hair rad-sm space-y-1.5">
+          <div class="font-semibold t-2">Active Servers</div>
+          <label class="flex items-center gap-2 text-[11px] t-1 cursor-pointer">
+            <input id="v13-bot-all-srv" type="checkbox" ${curSids.has("*") ? "checked" : ""} />
+            <span>🌍 Available in ALL my servers</span>
+          </label>
+          <div id="v13-bot-srv-list" class="${curSids.has("*") ? "opacity-50 pointer-events-none" : ""} max-h-24 overflow-y-auto space-y-1 pt-1">
+            ${myServers.map((s) => `
+              <label class="flex items-center gap-2 text-[11px] t-2 cursor-pointer">
+                <input type="checkbox" class="v13-bot-srv-cb" value="${escapeHtml(s.id)}" ${curSids.has(s.id) ? "checked" : ""} />
+                <span>${escapeHtml(s.name)}</span>
+              </label>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-[11px] t-3">Quota (${quota.tier}): <strong>${quota.used} / ${quota.maxLabel}</strong></span>
+          <button id="v13-bot-save-btn" type="button" class="btn-accent px-4 py-2 font-semibold" style="background:#16a34a;">
+            ${isEdit ? "Save Bot Changes" : "🤖 Create Bot Account"}
+          </button>
+        </div>
+      </div>
+    `, "max-w-lg");
+
+    const dnEl = document.getElementById("v13-bot-dn");
+    const btxtEl = document.getElementById("v13-bot-btxt");
+    const bcolEl = document.getElementById("v13-bot-bcol");
+    const acolEl = document.getElementById("v13-bot-acol");
+    const avUrlEl = document.getElementById("v13-bot-av-url");
+    const avPrev = document.getElementById("v13-bot-av-prev");
+    const namePrev = document.getElementById("v13-bot-name-prev");
+    const badgePrev = document.getElementById("v13-bot-badge-prev");
+    const allSrvCb = document.getElementById("v13-bot-all-srv");
+    const srvListWrap = document.getElementById("v13-bot-srv-list");
+
+    const syncPrev = () => {
+      namePrev.textContent = dnEl.value.trim() || "My Workshop Bot";
+      namePrev.style.color = acolEl.value;
+      badgePrev.textContent = "✓ " + (btxtEl.value.trim().toUpperCase() || "BOT");
+      badgePrev.style.background = bcolEl.value;
+      if (avUrlEl.value.trim()) avPrev.src = avUrlEl.value.trim();
+    };
+    [dnEl, btxtEl, bcolEl, acolEl, avUrlEl].forEach((el) => { el.oninput = syncPrev; });
+    allSrvCb.onchange = () => {
+      srvListWrap.classList.toggle("opacity-50", allSrvCb.checked);
+      srvListWrap.classList.toggle("pointer-events-none", allSrvCb.checked);
+    };
+
+    document.querySelectorAll("[data-v13-avp]").forEach((btn) => {
+      btn.onclick = () => { avUrlEl.value = btn.dataset.v13Avp; syncPrev(); };
+    });
+
+    document.getElementById("v13-bot-av-file").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const res = await (window.turboUploadMedia ? window.turboUploadMedia(f) : uploadMedia(f));
+        avUrlEl.value = res.url;
+        syncPrev();
+        showToast("Bot avatar uploaded!", "success");
+      } catch (err) {
+        showToast(err?.message || "Avatar upload failed", "error");
+      }
+    };
+
+    document.getElementById("v13-bot-save-btn").onclick = async () => {
+      const serverIds = allSrvCb.checked
+        ? ["*"]
+        : Array.from(document.querySelectorAll(".v13-bot-srv-cb:checked")).map((c) => c.value);
+      try {
+        const saved = await saveBotAccount({
+          id: existingBot?.id,
+          displayName: dnEl.value,
+          username: document.getElementById("v13-bot-un").value,
+          avatarUrl: avUrlEl.value,
+          badgeText: btxtEl.value,
+          badgeColor: bcolEl.value,
+          accentColor: acolEl.value,
+          statusText: document.getElementById("v13-bot-st").value,
+          bio: document.getElementById("v13-bot-bio").value,
+          serverIds: serverIds.length ? serverIds : ["*"]
+        }, isEdit);
+        closeModal();
+        showToast(`🤖 Bot "${saved.displayName}" ${isEdit ? "updated" : "created"}!`, "success");
+        if (v13State.activeTab === "v13_bots" || v13State.activeTab === "v13_pro") renderV13StandaloneTab();
+      } catch (err) {
+        showToast(err?.message || "Could not save bot", "error");
+      }
+    };
+  }
+
+  // Bind quota-full modal buttons cleanly via delegation
+  document.addEventListener("click", (e) => {
+    if (e.target?.id === "v13-ql-close") closeModal();
+    if (e.target?.id === "v13-ql-vip") { closeModal(); navigate("vip"); }
+  });
+
+  // =========================================================================
+  // 11. WORKSHOP UI INJECTION — DARK GREEN/BLACK CODE BAR + BOT ACCOUNTS TAB
+  //     + PRO BUILDER & EVENTS TAB + ACTIVITY LOGS TAB
+  // =========================================================================
+  function buildCodeToolbarHtml(targetSelector) {
+    const theme = getV13CodeTheme();
+    return `
+      <div class="v13-code-toolbar" data-v13-toolbar-for="${escapeHtml(targetSelector)}">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="font-bold" style="color:var(--v13-code-accent);">JS Palette:</span>
+          <button type="button" data-v13-ctheme="darkgreen" class="v13-code-pill ${theme === "darkgreen" ? "active" : ""}">🌲 Dark Green</button>
+          <button type="button" data-v13-ctheme="black" class="v13-code-pill ${theme === "black" ? "active" : ""}">⬛ Pitch Black</button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select class="v13-snippet-sel input-field px-2 py-0.5 text-[11px]" style="width:auto;background:var(--v13-code-bg);color:var(--v13-code-fg);border-color:var(--v13-code-border);">
+            <option value="">⚡ Insert V13 Snippet...</option>
+            <option value="addUser">➕ Add User to Server</option>
+            <option value="dm">✉️ Bot DM to Target</option>
+            <option value="giveaway">🎁 Random Giveaway Raffle</option>
+            <option value="userInfo">🪪 User Info Dossier</option>
+            <option value="serverStats">📈 Live Server Stats</option>
+            <option value="hasRole">🔀 Check Role Condition</option>
+            <option value="cooldown">⏳ Per-User Cooldown</option>
+            <option value="kv">💾 Server KV Counter</option>
+          </select>
+          <button type="button" class="v13-api-docs-btn v13-code-pill">📖 API Docs</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const V13_SNIPPETS = {
+    addUser: `\n// Add user by username & welcome them\nconst u = await api.addUser(ctx.args[0]);\nif (!u) return api.toast("User not found!", "error");\nawait api.embed({ title: "👋 Welcome!", description: \`Added **\${u.displayName}** to **\${ctx.server?.name}**!\`, color: "#22c55e" });\n`,
+    dm: `\n// Send a Bot Direct Message\nawait api.dm(ctx.targetUser || ctx.profile, \`Hello from \${ctx.bot.displayName} in \${ctx.server?.name || "OmniHub"}!\`);\n`,
+    giveaway: `\n// Run an instant Giveaway with +50 bonus coins\nawait api.giveaway(ctx.rawArgs || "Mystery Prize", 1, 50);\n`,
+    userInfo: `\n// Post rich user dossier embed\nawait api.userInfo(ctx.targetUser || ctx.profile);\n`,
+    serverStats: `\n// Post live server analytics embed\nawait api.serverStats("📊 Live Server Dashboard");\n`,
+    hasRole: `\n// Require a specific server role\nif (!api.checkCondition("hasRole", "Moderator")) return api.toast("⛔ Requires Moderator role!", "error");\n`,
+    cooldown: `\n// 15-second per-user cooldown\nif (!api.cooldown("my_cmd", 15)) return api.toast("⏳ Please wait 15s!", "error");\n`,
+    kv: `\n// Persistent server KV counter\nconst count = (Number(await api.kvGet("cmd_uses", 0)) || 0) + 1;\nawait api.kvSet("cmd_uses", count);\nawait api.reply(\`This command has been used **\${count}** times!\`);\n`
+  };
+
+  function openV13ApiDocsModal() {
+    openModal("📖 OmniHub V13 Bot & Workshop JS API", `
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rad-md" style="background:var(--v13-code-bg);color:var(--v13-code-fg);border:1px solid var(--v13-code-border);font-family:monospace;white-space:pre-wrap;line-height:1.55;">// Available Context (ctx)
+ctx.user, ctx.username, ctx.profile, ctx.targetUser
+ctx.args (array), ctx.rawArgs (string), ctx.server, ctx.channel
+ctx.bot (active Bot Account), ctx.isMod, ctx.isOwner, ctx.isAdmin, ctx.isVip
+
+// Bot Messaging & Embeds (Sent as Separate BOT User)
+await api.reply("Hello world!")
+await api.embed({ title, description, fields: [{ name, value }], color, footer })
+await api.poll("Question?", ["Option A", "Option B"])
+await api.react("🔥")
+await api.pinLast()
+
+// User & Server Management
+const u = await api.addUser("username")
+await api.dm(targetUser, "Welcome to the server!")
+await api.setNickname(targetUser, "New Nick")
+await api.userInfo(targetUser)
+await api.serverStats("📈 Dashboard")
+await api.createChannel("new-room", "text", "Channel topic")
+await api.addRole(targetUser, "Member")
+await api.removeRole(targetUser, "Muted")
+await api.modAction("warn"|"timeout"|"kick"|"ban", targetUser, { minutes: 10, reason })
+
+// Games, Economy, Database & Guards
+const winner = api.randomMember()
+await api.giveaway("Prize", 1, 50)
+await api.giveCoins(25, targetUser)
+await api.kvSet("key", value) / await api.kvGet("key", defaultVal)
+api.calc("12 * 5 + 3")
+api.cooldown("id", 15)
+api.checkCondition("hasRole"|"inChannel"|"notSelf"|"chance"|"regexMatch", value, vars)</div>
+      </div>
+    `, "max-w-2xl");
+  }
+
+  function wireCodeToolbar(toolbarEl, textareaEl) {
+    if (!toolbarEl || !textareaEl) return;
+    toolbarEl.querySelectorAll("[data-v13-ctheme]").forEach((btn) => {
+      btn.onclick = () => setV13CodeTheme(btn.dataset.v13Ctheme);
+    });
+    const sel = toolbarEl.querySelector(".v13-snippet-sel");
+    if (sel) {
+      sel.onchange = () => {
+        const snip = V13_SNIPPETS[sel.value];
+        if (!snip) return;
+        const pos = textareaEl.selectionStart ?? textareaEl.value.length;
+        textareaEl.value = textareaEl.value.slice(0, pos) + snip + textareaEl.value.slice(pos);
+        textareaEl.dispatchEvent(new Event("input", { bubbles: true }));
+        textareaEl.focus();
+        sel.value = "";
+      };
+    }
+    const docsBtn = toolbarEl.querySelector(".v13-api-docs-btn");
+    if (docsBtn) docsBtn.onclick = openV13ApiDocsModal;
+  }
+
+  function createBlankProFlow() {
+    return {
+      id: "",
+      title: "",
+      triggerType: "command",
+      name: "",
+      keyword: "",
+      description: "",
+      usage: "",
+      botId: resolveResponderBot("", state.activeServerId).id,
+      serverId: state.activeServerId || "*",
+      enabled: true,
+      mode: "blocks",
+      blocks: [
+        { type: "pro_condition", check: "hasTarget", value: "", failMsg: "Please mention a @user!" },
+        { type: "bot_embed", title: "🤖 Bot Response", description: "Hello {target}, triggered by {user}!", fields: "", color: "#22c55e", footer: "OmniHub Bot" }
+      ],
+      code: ""
+    };
+  }
+
+  function renderV13StandaloneTab() {
+    const shell = document.querySelector("#main-view .v11-shell");
+    if (!shell) return;
+
+    // Hide native V11 tab body while V13 tab is active (add-only: never delete native nodes)
+    Array.from(shell.children).forEach((ch) => {
+      if (ch.classList.contains("v11-hero") || ch.classList.contains("v11-tab-bar") || ch.id === "v13-workshop-panel") return;
+      ch.style.display = v13State.activeTab ? "none" : "";
+    });
+
+    let panel = document.getElementById("v13-workshop-panel");
+    if (!v13State.activeTab) {
+      if (panel) panel.style.display = "none";
+      return;
+    }
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "v13-workshop-panel";
+      shell.appendChild(panel);
+    }
+    panel.style.display = "block";
+
+    // Sync active tab pill styles
+    shell.querySelectorAll(".v11-tab-bar .v11-tab-btn").forEach((b) => {
+      if (b.dataset.v13Tab) b.classList.toggle("active", b.dataset.v13Tab === v13State.activeTab);
+      else b.classList.remove("active");
+    });
+
+    if (v13State.activeTab === "v13_bots") renderBotsManagerPanel(panel);
+    else if (v13State.activeTab === "v13_pro") renderProBuilderPanel(panel);
+    else if (v13State.activeTab === "v13_logs") renderLogsPanel(panel);
+  }
+
+  function renderBotsManagerPanel(panel) {
+    const quota = getBotQuotaInfo();
+    const myBots = v13State.bots.filter((b) => b.ownerId === state.user?.uid);
+    const otherBots = v13State.bots.filter((b) => b.ownerId !== state.user?.uid);
+    const pct = quota.max === Infinity ? 100 : Math.min(100, Math.round((quota.used / quota.max) * 100));
+
+    panel.innerHTML = `
+      <div class="space-y-4">
+        <div class="v13-quota-card flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1.5 flex-1 min-w-[220px]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm font-bold t-1">🤖 Your Bot Accounts</h3>
+              <span class="v13-trigger-pill">${escapeHtml(quota.tier)} Tier • ${quota.used} / ${escapeHtml(quota.maxLabel)} Bots</span>
+            </div>
+            <p class="text-xs t-2">
+              Command & automation responses are sent by your chosen Bot as a separate user with a <span class="v13-bot-badge">✓ BOT</span> badge.
+              <strong>Normal: 1</strong> • <strong>VIP: 5</strong> • <strong>Admin: Unlimited</strong>.
+            </p>
+            <div class="v13-quota-bar max-w-md"><div class="v13-quota-fill" style="width:${pct}%;"></div></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button id="v13-create-bot-btn" type="button" class="btn-accent px-4 py-2 text-xs font-bold" style="background:#16a34a;">
+              + Create Bot Account
+            </button>
+            <button id="v13-export-bundle-btn" type="button" class="btn-ghost border b-hair px-3 py-2 text-xs">⬇ Export JSON</button>
+            <label class="btn-ghost border b-hair px-3 py-2 text-xs cursor-pointer">
+              ⬆ Import JSON
+              <input id="v13-import-bundle-inp" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider t-3 mb-2">My Bot Accounts (${myBots.length})</div>
+          ${myBots.length === 0 ? `
+            <div class="v11-panel text-center py-8 space-y-2">
+              <div class="text-2xl">🤖</div>
+              <div class="text-xs font-semibold t-1">No custom bot accounts yet!</div>
+              <div class="text-[11px] t-3">Create your first Bot Account so your Workshop commands respond as their own user with a BOT badge.</div>
+              <button id="v13-create-first-bot" type="button" class="btn-accent px-4 py-1.5 text-xs font-semibold" style="background:#16a34a;">Create My First Bot</button>
+            </div>
+          ` : `
+            <div class="v13-bot-grid">
+              ${myBots.map((b) => {
+                const isDef = v13State.selectedBotId === b.id;
+                const srvLbl = (b.serverIds || []).includes("*") ? "All Servers" : `${(b.serverIds || []).length} Server(s)`;
+                return `
+                  <div class="v13-bot-card">
+                    <div class="h-14 relative" style="background:linear-gradient(135deg, ${escapeHtml(b.bannerColor || "#14532d")}, #050f0a);">
+                      ${isDef ? `<span class="v13-trigger-pill absolute top-2 left-2">★ Default Responder</span>` : ""}
+                      <span class="v13-bot-badge absolute top-2 right-2" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">✓ ${escapeHtml(b.badgeText || "BOT")}</span>
+                    </div>
+                    <div class="p-3 -mt-6 flex-1 flex flex-col justify-between gap-2.5">
+                      <div>
+                        <div class="flex items-end gap-2.5">
+                          <img src="${escapeHtml(b.avatarUrl || BOT_AVATAR_PRESETS[0].url)}" class="w-12 h-12 rounded-full object-cover bg-0 v13-bot-avatar-ring" />
+                          <div class="min-w-0 pb-0.5">
+                            <div class="text-xs font-bold truncate" style="color:${escapeHtml(b.accentColor || "#4ade80")};">${escapeHtml(b.displayName)}</div>
+                            <div class="text-[10.5px] t-3 truncate">@${escapeHtml(b.username)} • ${escapeHtml(srvLbl)}</div>
+                          </div>
+                        </div>
+                        <p class="text-[11px] t-2 mt-2 line-clamp-2">${escapeHtml(b.bio || "")}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t b-hair">
+                        <button type="button" data-v13-set-def="${escapeHtml(b.id)}" class="flex-1 ${isDef ? "btn-accent" : "btn-ghost border b-hair"} px-2 py-1 text-[11px] font-semibold">
+                          ${isDef ? "✓ Active Default" : "Set Default"}
+                        </button>
+                        <button type="button" data-v13-edit-bot="${escapeHtml(b.id)}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Edit</button>
+                        <button type="button" data-v13-del-bot="${escapeHtml(b.id)}" class="btn-ghost border b-hair px-2 py-1 text-[11px]" style="color:var(--danger);">🗑</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+
+        ${otherBots.length > 0 ? `
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider t-3 mb-2">Community Bots on OmniHub (${otherBots.length})</div>
+            <div class="v13-bot-grid">
+              ${otherBots.slice(0, 12).map((b) => `
+                <div class="v11-panel flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="${escapeHtml(b.avatarUrl || BOT_AVATAR_PRESETS[0].url)}" class="w-10 h-10 rounded-full object-cover v13-bot-avatar-ring shrink-0" />
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold truncate" style="color:${escapeHtml(b.accentColor || "#4ade80")};">${escapeHtml(b.displayName)}</span>
+                        <span class="v13-bot-badge" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">${escapeHtml(b.badgeText || "BOT")}</span>
+                      </div>
+                      <div class="text-[10.5px] t-3 truncate">by ${escapeHtml(b.ownerName || "Creator")}</div>
+                    </div>
+                  </div>
+                  <button type="button" data-v13-view-bot="${escapeHtml(b.id)}" class="btn-ghost border b-hair px-2.5 py-1 text-[11px] shrink-0">View</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    `;
+
+    const cBtn = document.getElementById("v13-create-bot-btn");
+    if (cBtn) cBtn.onclick = () => openCreateEditBotModal(null);
+    const cfBtn = document.getElementById("v13-create-first-bot");
+    if (cfBtn) cfBtn.onclick = () => openCreateEditBotModal(null);
+
+    panel.querySelectorAll("[data-v13-set-def]").forEach((btn) => {
+      btn.onclick = () => {
+        v13State.selectedBotId = btn.dataset.v13SetDef;
+        localStorage.setItem(V13_SELECTED_BOT_KEY, v13State.selectedBotId);
+        showToast("Updated default Workshop responder bot!", "success");
+        renderBotsManagerPanel(panel);
+      };
+    });
+    panel.querySelectorAll("[data-v13-edit-bot]").forEach((btn) => {
+      btn.onclick = () => openCreateEditBotModal(getBotById(btn.dataset.v13EditBot));
+    });
+    panel.querySelectorAll("[data-v13-view-bot]").forEach((btn) => {
+      btn.onclick = () => openBotProfileModal(getBotById(btn.dataset.v13ViewBot));
+    });
+    panel.querySelectorAll("[data-v13-del-bot]").forEach((btn) => {
+      btn.onclick = () => openConfirmModal({
+        title: "Delete Bot Account",
+        message: "Permanently delete this bot account?",
+        confirmLabel: "Delete Bot",
+        onConfirm: async () => { await deleteBotAccount(btn.dataset.v13DelBot); renderBotsManagerPanel(panel); }
+      });
+    });
+
+    // Export / Import JSON Bundle
+    document.getElementById("v13-export-bundle-btn").onclick = () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        bots: myBots,
+        flows: v13State.flows.filter((f) => f.ownerId === state.user?.uid)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `omnihub_bots_flows_${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Exported bots & flows JSON!", "success");
+    };
+    document.getElementById("v13-import-bundle-inp").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        let importedFlows = 0;
+        for (const fl of (parsed.flows || [])) {
+          await saveProFlow({ ...fl, id: "", ownerId: state.user.uid });
+          importedFlows++;
+        }
+        showToast(`Imported ${importedFlows} command/event flow(s)!`, "success");
+      } catch (err) {
+        showToast("Invalid JSON file: " + (err?.message || err), "error");
+      }
+      e.target.value = "";
+    };
+  }
+
+  function renderBlockFieldsHtml(b, idx) {
+    const inp = (field, label, val, placeholder = "") => `
+      <div>
+        <label class="block text-[10px] t-3 mb-0.5">${label}</label>
+        <input type="text" data-bf-idx="${idx}" data-bf-key="${field}" value="${escapeHtml(val ?? "")}" placeholder="${escapeHtml(placeholder)}" class="w-full input-field px-2 py-1 text-[11.5px]" />
+      </div>
+    `;
+    switch (b.type) {
+      case "add_user":
+        return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${inp("targetExpr", "Username / Target Expr", b.targetExpr, "{arg1}")}
+          ${inp("welcomeMsg", "Welcome Message", b.welcomeMsg, "Welcome {target}!")}
+        </div>`;
+      case "dm_user":
+        return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] t-3 mb-0.5">Recipient</label>
+            <select data-bf-idx="${idx}" data-bf-key="target" class="w-full input-field px-2 py-1 text-[11.5px]">
+              <option value="target" ${b.target !== "self" ? "selected" : ""}>@Target / Joined User</option>
+              <option value="self" ${b.target === "self" ? "selected" : ""}>Command Runner</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">${inp("text", "Direct Message Text", b.text, "Welcome to {server}!")}</div>
+        </div>`;
+      case "pro_condition":
+        return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] t-3 mb-0.5">Condition</label>
+            <select data-bf-idx="${idx}" data-bf-key="check" class="w-full input-field px-2 py-1 text-[11.5px]">
+              ${V13_CONDITIONS.map((c) => `<option value="${c.id}" ${b.check === c.id ? "selected" : ""}>${escapeHtml(c.label)}</option>`).join("")}
+            </select>
+          </div>
+          ${inp("value", "Compare Value (Role/Num/Sec/RegEx)", b.value, "e.g. Moderator or 15")}
+          ${inp("failMsg", "Error Message (optional)", b.failMsg, "⛔ Condition failed")}
+        </div>`;
+      case "bot_reply":
+        return inp("text", "Bot Reply Message", b.text, "Hello {user}!");
+      case "bot_embed":
+        return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${inp("title", "Embed Title", b.title)}
+          ${inp("color", "Accent Hex Color", b.color, "#22c55e")}
+          <div class="sm:col-span-2">${inp("description", "Embed Description", b.description)}</div>
+          ${inp("fields", "Fields (Name|Value per line)", b.fields, "Role|Member")}
+          ${inp("footer", "Footer", b.footer)}
+        </div>`;
+      case "giveaway":
+        return `<div class="grid grid-cols-3 gap-2">
+          ${inp("prize", "Prize Name", b.prize, "{args}")}
+          ${inp("winners", "Winners (1-5)", b.winners, "1")}
+          ${inp("bonusCoins", "Bonus Coins", b.bonusCoins, "50")}
+        </div>`;
+      case "set_nickname":
+        return inp("nickname", "New Nickname (blank to reset)", b.nickname, "{args_rest}");
+      case "create_channel":
+        return `<div class="grid grid-cols-3 gap-2">
+          ${inp("channelName", "Channel Name", b.channelName, "{arg1}")}
+          <div>
+            <label class="block text-[10px] t-3 mb-0.5">Type</label>
+            <select data-bf-idx="${idx}" data-bf-key="channelType" class="w-full input-field px-2 py-1 text-[11.5px]">
+              <option value="text" ${b.channelType === "text" ? "selected" : ""}>Text</option>
+              <option value="voice" ${b.channelType === "voice" ? "selected" : ""}>Voice</option>
+              <option value="announcement" ${b.channelType === "announcement" ? "selected" : ""}>Announcement</option>
+            </select>
+          </div>
+          ${inp("topic", "Topic", b.topic)}
+        </div>`;
+      case "role_assign":
+        return `<div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] t-3 mb-0.5">Action</label>
+            <select data-bf-idx="${idx}" data-bf-key="mode" class="w-full input-field px-2 py-1 text-[11.5px]">
+              <option value="add" ${b.mode !== "remove" ? "selected" : ""}>Add Role</option>
+              <option value="remove" ${b.mode === "remove" ? "selected" : ""}>Remove Role</option>
+            </select>
+          </div>
+          ${inp("roleName", "Role Name", b.roleName, "Member")}
+        </div>`;
+      case "mod_action":
+        return `<div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] t-3 mb-0.5">Mod Action</label>
+            <select data-bf-idx="${idx}" data-bf-key="action" class="w-full input-field px-2 py-1 text-[11.5px]">
+              <option value="warn" ${b.action === "warn" ? "selected" : ""}>Warn</option>
+              <option value="timeout" ${b.action === "timeout" ? "selected" : ""}>Timeout</option>
+              <option value="kick" ${b.action === "kick" ? "selected" : ""}>Kick</option>
+              <option value="ban" ${b.action === "ban" ? "selected" : ""}>Ban</option>
+            </select>
+          </div>
+          ${inp("minutes", "Timeout Mins", b.minutes, "10")}
+          ${inp("reason", "Reason", b.reason, "{args_rest}")}
+        </div>`;
+      case "set_var":
+        return `<div class="grid grid-cols-2 gap-2">${inp("varName", "Variable Name", b.varName)}${inp("value", "Value / {random:1-100}", b.value)}</div>`;
+      case "math_calc":
+        return `<div class="grid grid-cols-2 gap-2">${inp("expr", "Math Formula", b.expr, "{args}")}${inp("saveAs", "Save Result As", b.saveAs, "calc")}</div>`;
+      case "kv_set":
+        return `<div class="grid grid-cols-2 gap-2">${inp("key", "DB Key", b.key)}${inp("value", "Value", b.value)}</div>`;
+      case "kv_get":
+        return `<div class="grid grid-cols-3 gap-2">${inp("key", "DB Key", b.key)}${inp("defaultVal", "Default", b.defaultVal)}${inp("saveAs", "Save As Var", b.saveAs)}</div>`;
+      case "transfer_coins":
+        return `<div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] t-3 mb-0.5">Recipient</label>
+            <select data-bf-idx="${idx}" data-bf-key="recipient" class="w-full input-field px-2 py-1 text-[11.5px]">
+              <option value="target_or_self" ${b.recipient !== "self" ? "selected" : ""}>@Target (or Runner)</option>
+              <option value="self" ${b.recipient === "self" ? "selected" : ""}>Runner Only</option>
+            </select>
+          </div>
+          ${inp("amount", "Coins (1-250)", b.amount, "25")}
+        </div>`;
+      case "bot_poll":
+        return `<div class="grid grid-cols-2 gap-2">${inp("question", "Question", b.question)}${inp("options", "Options (pipe | separated)", b.options, "Yes|No")}</div>`;
+      case "random_member":
+        return inp("saveAs", "Save Winner Name As Variable", b.saveAs, "winner");
+      case "react_last":
+        return inp("emoji", "Reaction Emoji", b.emoji, "✅");
+      case "server_stats":
+        return inp("title", "Dashboard Title", b.title, "📊 {server} Stats");
+      default:
+        return `<div class="text-[11px] t-3">Ready — runs automatically with active context.</div>`;
+    }
+  }
+
+  function renderProBuilderPanel(panel) {
+    if (!v13State.editingFlow) v13State.editingFlow = createBlankProFlow();
+    const fl = v13State.editingFlow;
+    const availBots = [
+      ...v13State.bots.filter((b) => b.ownerId === state.user?.uid || state.isAdmin),
+      DEFAULT_FALLBACK_BOT
+    ];
+    const myServers = state.servers.filter((s) => s.ownerId === state.user?.uid || (s.members || []).includes(state.user?.uid) || state.isAdmin);
+    const activeFlows = v13State.flows;
+
+    panel.innerHTML = `
+      <div class="space-y-4">
+        <!-- Quick Pro Templates Bar -->
+        <div class="v11-panel space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs font-bold t-1">⚡ One-Click V13 Pro Templates (Commands + User-Join Automations)</div>
+            <button id="v13-new-flow-btn" type="button" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">+ Blank Flow</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${V13_PRO_TEMPLATES.map((tpl, i) => `
+              <button type="button" data-v13-tpl="${i}" class="v13-code-pill">${escapeHtml(tpl.title)}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- 3-Column Pro Studio -->
+        <div class="v11-studio-grid">
+          <!-- Left: Pro Block Palette -->
+          <div class="v11-panel space-y-2 max-h-[680px] overflow-y-auto">
+            <div class="text-xs font-bold t-1">🧩 V13 Pro Functions & Conditions</div>
+            <div class="text-[10.5px] t-3">Click any block to append it to your flow:</div>
+            <div class="space-y-1.5">
+              ${V13_PRO_BLOCKS.map((blk) => `
+                <button type="button" data-v13-add-blk="${blk.type}" class="v11-block-palette-btn" title="${escapeHtml(blk.desc)}">
+                  <span class="truncate">${blk.icon} ${escapeHtml(blk.label)}</span>
+                  <span class="text-[10px] t-3">+</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Center: Flow Config + Visual Blocks OR Dark-Green/Black JS Code -->
+          <div class="v11-panel space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block font-semibold t-2 mb-1">Trigger Event</label>
+                <select id="v13-fl-trigger" class="w-full input-field px-2.5 py-2">
+                  <option value="command" ${fl.triggerType === "command" ? "selected" : ""}>⚡ Slash Command (/name)</option>
+                  <option value="member_join" ${fl.triggerType === "member_join" ? "selected" : ""}>👋 When User Added / Joins Server</option>
+                  <option value="member_leave" ${fl.triggerType === "member_leave" ? "selected" : ""}>🚪 When User Leaves Server</option>
+                  <option value="keyword" ${fl.triggerType === "keyword" ? "selected" : ""}>💬 When Keyword Matched in Chat</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold t-2 mb-1">🤖 Responding Bot Account</label>
+                <select id="v13-fl-bot" class="w-full input-field px-2.5 py-2">
+                  ${availBots.map((b) => `<option value="${escapeHtml(b.id)}" ${fl.botId === b.id ? "selected" : ""}>🤖 ${escapeHtml(b.displayName)} (@${escapeHtml(b.username)})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold t-2 mb-1">${fl.triggerType === "keyword" ? "Trigger Phrase" : fl.triggerType === "command" ? "Command Name (no /)" : "Automation Name"}</label>
+                <input id="v13-fl-name" type="text" value="${escapeHtml(fl.triggerType === "keyword" ? fl.keyword : fl.name)}" placeholder="${fl.triggerType === "keyword" ? "e.g. gg" : "e.g. adduser"}" class="w-full input-field px-2.5 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold t-2 mb-1">Target Server</label>
+                <select id="v13-fl-srv" class="w-full input-field px-2.5 py-2">
+                  <option value="*" ${fl.serverId === "*" ? "selected" : ""}>🌍 All My Servers</option>
+                  ${myServers.map((s) => `<option value="${escapeHtml(s.id)}" ${fl.serverId === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t b-hair">
+              <div class="flex items-center gap-1.5">
+                <button id="v13-mode-blocks" type="button" class="px-3 py-1.5 text-xs font-semibold ${fl.mode === "blocks" ? "btn-accent" : "btn-ghost border b-hair"}">🧱 Visual Blocks (${(fl.blocks || []).length})</button>
+                <button id="v13-mode-code" type="button" class="px-3 py-1.5 text-xs font-semibold ${fl.mode === "code" ? "btn-accent" : "btn-ghost border b-hair"}" style="${fl.mode === "code" ? "background:#14532d;border:1px solid #22c55e;" : ""}">💻 JS Code Mode</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${fl.mode === "blocks" ? `<button id="v13-compile-js" type="button" class="v13-code-pill">⚡ Convert Blocks → JS</button>` : ""}
+                <button id="v13-save-flow" type="button" class="btn-accent px-4 py-1.5 text-xs font-bold" style="background:#16a34a;">💾 Save & Activate</button>
+              </div>
+            </div>
+
+            ${fl.mode === "blocks" ? `
+              <div id="v13-blocks-canvas" class="space-y-1">
+                ${(fl.blocks || []).length === 0
+                  ? `<div class="p-6 text-center bg-2 border b-hair rad-md text-xs t-3">Click any block on the left to build your automation!</div>`
+                  : fl.blocks.map((b, idx) => {
+                      const def = V13_PRO_BLOCKS.find((x) => x.type === b.type) || { icon: "⚙️", label: b.type, kind: "msg" };
+                      return `
+                        <div class="v13-pro-block-node kind-${def.kind}">
+                          <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-bold t-1">${idx + 1}. ${def.icon} ${escapeHtml(def.label)}</span>
+                            <div class="flex items-center gap-1">
+                              <button type="button" data-bmv="${idx}:-1" class="btn-ghost px-1.5 py-0.5 text-[10px]">↑</button>
+                              <button type="button" data-bmv="${idx}:1" class="btn-ghost px-1.5 py-0.5 text-[10px]">↓</button>
+                              <button type="button" data-bdel="${idx}" class="btn-ghost px-1.5 py-0.5 text-[10px]" style="color:var(--danger);">✕</button>
+                            </div>
+                          </div>
+                          ${renderBlockFieldsHtml(b, idx)}
+                        </div>
+                      `;
+                    }).join("")}
+              </div>
+            ` : `
+              <div>
+                ${buildCodeToolbarHtml("#v13-pro-code-ta")}
+                <textarea id="v13-pro-code-ta" class="v13-code-editor" spellcheck="false" placeholder="// Write sandboxed JavaScript using ctx and api...">${escapeHtml(fl.code || compileProBlocksToJs(fl.blocks))}</textarea>
+              </div>
+            `}
+          </div>
+
+          <!-- Right: Live Bot Preview Sandbox + Installed Pro Flows -->
+          <div class="space-y-3">
+            <div class="v11-panel space-y-2.5 text-xs">
+              <div class="font-bold t-1">🧪 Live Bot Sandbox Tester</div>
+              <input id="v13-test-args" type="text" placeholder="Test args (e.g. @alex Golden Crown)..." class="w-full input-field px-2.5 py-1.5 text-xs" />
+              <div class="flex gap-1.5">
+                <button id="v13-run-dry" type="button" class="flex-1 btn-accent py-1.5 font-semibold" style="background:#14532d;border:1px solid #22c55e;">▶ Test as Bot</button>
+                <button id="v13-sim-join" type="button" class="btn-ghost border b-hair px-2.5 py-1.5" title="Simulate a new user joining">👋 Sim Join</button>
+              </div>
+              <div id="v13-dry-preview" class="v13-console min-h-[120px] p-2.5 text-[11.5px]">Ready — click "Test as Bot" to preview your Bot's reply with its BOT badge!</div>
+            </div>
+
+            <div class="v11-panel space-y-2 text-xs">
+              <div class="font-bold t-1">⚡ Active V13 Commands & Events (${activeFlows.length})</div>
+              <div class="space-y-1.5 max-h-[290px] overflow-y-auto">
+                ${activeFlows.length === 0 ? `<div class="t-3 text-[11px]">No flows saved yet.</div>` : activeFlows.map((f) => {
+                  const b = resolveResponderBot(f.botId, f.serverId);
+                  return `
+                    <div class="p-2 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold t-1 truncate">
+                          ${f.triggerType === "command" ? "/" + escapeHtml(f.name) : f.triggerType === "keyword" ? `💬 "${escapeHtml(f.keyword)}"` : f.triggerType === "member_join" ? "👋 On Join" : "🚪 On Leave"}
+                        </div>
+                        <div class="text-[10px] t-3 truncate">🤖 ${escapeHtml(b.displayName)} • ${f.mode.toUpperCase()}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-v13-load-fl="${escapeHtml(f.id)}" class="btn-ghost px-2 py-0.5 text-[10.5px]">Edit</button>
+                        <button type="button" data-v13-del-fl="${escapeHtml(f.id)}" class="btn-ghost px-1.5 py-0.5 text-[10.5px]" style="color:var(--danger);">🗑</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Wire events
+    const syncMeta = () => {
+      fl.triggerType = document.getElementById("v13-fl-trigger").value;
+      fl.botId = document.getElementById("v13-fl-bot").value;
+      fl.serverId = document.getElementById("v13-fl-srv").value;
+      const nm = document.getElementById("v13-fl-name").value.trim();
+      if (fl.triggerType === "keyword") fl.keyword = nm;
+      else fl.name = nm;
+      const ta = document.getElementById("v13-pro-code-ta");
+      if (ta) fl.code = ta.value;
+    };
+
+    document.getElementById("v13-fl-trigger").onchange = () => { syncMeta(); renderProBuilderPanel(panel); };
+    document.getElementById("v13-fl-bot").onchange = syncMeta;
+    document.getElementById("v13-fl-srv").onchange = syncMeta;
+    document.getElementById("v13-fl-name").oninput = syncMeta;
+
+    document.getElementById("v13-new-flow-btn").onclick = () => {
+      v13State.editingFlow = createBlankProFlow();
+      renderProBuilderPanel(panel);
+    };
+
+    panel.querySelectorAll("[data-v13-tpl]").forEach((btn) => {
+      btn.onclick = () => {
+        const tpl = V13_PRO_TEMPLATES[Number(btn.dataset.v13Tpl)];
+        if (!tpl) return;
+        v13State.editingFlow = {
+          ...createBlankProFlow(),
+          ...JSON.parse(JSON.stringify(tpl)),
+          botId: resolveResponderBot(v13State.selectedBotId, state.activeServerId).id
+        };
+        renderProBuilderPanel(panel);
+        showToast(`Loaded template: ${tpl.title}`, "success");
+      };
+    });
+
+    panel.querySelectorAll("[data-v13-add-blk]").forEach((btn) => {
+      btn.onclick = () => {
+        syncMeta();
+        const def = V13_PRO_BLOCKS.find((x) => x.type === btn.dataset.v13AddBlk);
+        if (!def) return;
+        fl.mode = "blocks";
+        fl.blocks = fl.blocks || [];
+        fl.blocks.push({ type: def.type, ...JSON.parse(JSON.stringify(def.defaults || {})) });
+        renderProBuilderPanel(panel);
+      };
+    });
+
+    panel.querySelectorAll("[data-bf-idx]").forEach((el) => {
+      const handler = () => {
+        const idx = Number(el.dataset.bfIdx);
+        const key = el.dataset.bfKey;
+        if (fl.blocks[idx]) fl.blocks[idx][key] = el.value;
+      };
+      el.oninput = handler;
+      el.onchange = handler;
+    });
+
+    panel.querySelectorAll("[data-bmv]").forEach((btn) => {
+      btn.onclick = () => {
+        const [idx, dir] = btn.dataset.bmv.split(":").map(Number);
+        const ni = idx + dir;
+        if (ni < 0 || ni >= fl.blocks.length) return;
+        const [item] = fl.blocks.splice(idx, 1);
+        fl.blocks.splice(ni, 0, item);
+        renderProBuilderPanel(panel);
+      };
+    });
+    panel.querySelectorAll("[data-bdel]").forEach((btn) => {
+      btn.onclick = () => {
+        fl.blocks.splice(Number(btn.dataset.bdel), 1);
+        renderProBuilderPanel(panel);
+      };
+    });
+
+    document.getElementById("v13-mode-blocks").onclick = () => { syncMeta(); fl.mode = "blocks"; renderProBuilderPanel(panel); };
+    document.getElementById("v13-mode-code").onclick = () => {
+      syncMeta();
+      if (!fl.code.trim()) fl.code = compileProBlocksToJs(fl.blocks);
+      fl.mode = "code";
+      renderProBuilderPanel(panel);
+    };
+    const compBtn = document.getElementById("v13-compile-js");
+    if (compBtn) {
+      compBtn.onclick = () => {
+        syncMeta();
+        fl.code = compileProBlocksToJs(fl.blocks);
+        fl.mode = "code";
+        renderProBuilderPanel(panel);
+        showToast("Compiled blocks into Dark-Green JS code!", "success");
+      };
+    }
+
+    const codeTa = document.getElementById("v13-pro-code-ta");
+    if (codeTa) {
+      codeTa.oninput = () => { fl.code = codeTa.value; };
+      wireCodeToolbar(panel.querySelector(".v13-code-toolbar"), codeTa);
+    }
+
+    document.getElementById("v13-save-flow").onclick = async () => {
+      syncMeta();
+      try {
+        const saved = await saveProFlow(fl);
+        v13State.editingFlow = JSON.parse(JSON.stringify(saved));
+        showToast(`✅ Saved & activated "${saved.triggerType === "command" ? "/" + saved.name : saved.title}"!`, "success");
+        renderProBuilderPanel(panel);
+      } catch (err) {
+        showToast(err?.message || "Save failed", "error");
+      }
+    };
+
+    const runPreview = async (simJoin = false) => {
+      syncMeta();
+      const prevEl = document.getElementById("v13-dry-preview");
+      prevEl.innerHTML = "Running in V13 Bot Sandbox...";
+      try {
+        const testArgs = document.getElementById("v13-test-args").value.trim();
+        const res = await executeV13Flow(fl, {
+          rawArgs: testArgs,
+          targetUserOverride: simJoin ? state.profile : null,
+          dryRun: true,
+          triggerLabel: simJoin ? "👋 Simulated Member Join" : undefined
+        });
+        if (!res.outputs.length) {
+          prevEl.innerHTML = `✓ Executed cleanly in ${res.ms}ms (no chat output emitted).`;
+          return;
+        }
+        prevEl.innerHTML = res.outputs.map((o) => {
+          if (o.kind === "toast") return `<div class="mb-1 text-amber-300">${escapeHtml(o.text)}</div>`;
+          const b = o.bot || res.bot;
+          return `
+            <div class="p-2 mb-1.5 rounded-lg" style="background:rgba(255,255,255,0.04);border-left:3px solid ${escapeHtml(b.accentColor || "#22c55e")};">
+              <div class="flex items-center gap-1.5 mb-1">
+                <img src="${escapeHtml(b.avatarUrl)}" class="w-5 h-5 rounded-full object-cover" />
+                <strong style="color:${escapeHtml(b.accentColor || "#4ade80")};">${escapeHtml(b.displayName)}</strong>
+                <span class="v13-bot-badge" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">✓ ${escapeHtml(b.badgeText || "BOT")}</span>
+                <span class="text-[10px] opacity-60">${res.ms}ms</span>
+              </div>
+              ${o.kind === "embed" ? renderV13EmbedHtml(o.embed) : `<div style="color:#f2f3f5;">${renderMarkdown(o.text)}</div>`}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        prevEl.innerHTML = `<span style="color:#f87171;">❌ Error: ${escapeHtml(err?.message || String(err))}</span>`;
+      }
+    };
+    document.getElementById("v13-run-dry").onclick = () => runPreview(false);
+    document.getElementById("v13-sim-join").onclick = () => runPreview(true);
+
+    panel.querySelectorAll("[data-v13-load-fl]").forEach((btn) => {
+      btn.onclick = () => {
+        const found = v13State.flows.find((x) => x.id === btn.dataset.v13LoadFl);
+        if (!found) return;
+        v13State.editingFlow = JSON.parse(JSON.stringify(found));
+        renderProBuilderPanel(panel);
+      };
+    });
+    panel.querySelectorAll("[data-v13-del-fl]").forEach((btn) => {
+      btn.onclick = async () => {
+        await deleteProFlow(btn.dataset.v13DelFl);
+        renderProBuilderPanel(panel);
+      };
+    });
+  }
+
+  function renderLogsPanel(panel) {
+    panel.innerHTML = `
+      <div class="v11-panel space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-bold t-1">📜 Bot Execution Activity Log (${v13State.logs.length})</div>
+            <div class="text-[11px] t-3">Live audit of every V13 Bot command & server event run.</div>
+          </div>
+          <button id="v13-clear-logs" type="button" class="btn-ghost border b-hair px-3 py-1 text-[11px]">Clear Logs</button>
+        </div>
+        ${v13State.logs.length === 0 ? `<div class="py-8 text-center t-3">No bot runs recorded yet.</div>` : `
+          <div class="overflow-x-auto">
+            <table class="v11-table">
+              <thead><tr><th>Time</th><th>Bot</th><th>Flow / Command</th><th>Status</th><th>Latency</th></tr></thead>
+              <tbody>
+                ${v13State.logs.map((l) => `
+                  <tr>
+                    <td class="t-3 whitespace-nowrap">${escapeHtml(formatTime(l.ts))}</td>
+                    <td class="font-semibold" style="color:#4ade80;">🤖 ${escapeHtml(l.bot || "Bot")}</td>
+                    <td>${escapeHtml(l.flow || "")}</td>
+                    <td>${l.status === "ok" ? `<span style="color:#4ade80;">✓ OK</span>` : `<span style="color:#f87171;">✕ ${escapeHtml(l.error || l.status)}</span>`}</td>
+                    <td class="t-3">${l.ms || 0}ms</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    `;
+    const clr = document.getElementById("v13-clear-logs");
+    if (clr) {
+      clr.onclick = () => {
+        v13State.logs = [];
+        localStorage.removeItem(V13_LOGS_KEY);
+        renderLogsPanel(panel);
+      };
+    }
+  }
+
+  // Inject V13 tabs + Dark-Green/Black Code Palette Bar into V11's Workshop DOM
+  function enhanceWorkshopDom() {
+    const shell = document.querySelector("#main-view .v11-shell");
+    if (!shell) return;
+
+    const tabBar = shell.querySelector(".v11-tab-bar");
+    if (tabBar && !tabBar.querySelector("[data-v13-tab='v13_bots']")) {
+      // Clicking any original V11 tab deactivates V13 overlay cleanly
+      tabBar.querySelectorAll(".v11-tab-btn").forEach((origBtn) => {
+        origBtn.addEventListener("click", () => { v13State.activeTab = null; });
+      });
+
+      const extraTabs = [
+        ["v13_bots", `🤖 Bot Accounts`],
+        ["v13_pro",  `⚡ Pro Functions & Events`],
+        ["v13_logs", `📜 Bot Logs`]
+      ];
+      extraTabs.forEach(([id, lbl]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `v11-tab-btn ${v13State.activeTab === id ? "active" : ""}`;
+        b.dataset.v13Tab = id;
+        b.textContent = lbl;
+        b.onclick = () => {
+          v13State.activeTab = id;
+          renderV13StandaloneTab();
+        };
+        tabBar.appendChild(b);
+      });
+    }
+
+    // Enhance V11's native JS Code Editor with the Dark Green / Black Palette Toolbar + Bot Selector
+    const v11CodeTa = shell.querySelector("textarea.v11-code-editor");
+    if (v11CodeTa && !v11CodeTa.dataset.v13PaletteWired) {
+      v11CodeTa.dataset.v13PaletteWired = "1";
+      const wrap = document.createElement("div");
+      wrap.innerHTML = buildCodeToolbarHtml(".v11-code-editor");
+      const tb = wrap.firstElementChild;
+      v11CodeTa.parentNode.insertBefore(tb, v11CodeTa);
+      wireCodeToolbar(tb, v11CodeTa);
+    }
+
+    // Inject Responder Bot selector strip inside V11's native Command Studio
+    const studioGrid = shell.querySelector(".v11-studio-grid");
+    if (studioGrid && !shell.querySelector("#v13-native-studio-bot-bar")) {
+      const availBots = [
+        ...v13State.bots.filter((b) => b.ownerId === state.user?.uid || state.isAdmin),
+        DEFAULT_FALLBACK_BOT
+      ];
+      const curBot = resolveResponderBot(v13State.selectedBotId, state.activeServerId);
+      const bar = document.createElement("div");
+      bar.id = "v13-native-studio-bot-bar";
+      bar.className = "v13-studio-bot-bar";
+      bar.innerHTML = `
+        <div class="flex items-center gap-2 flex-wrap">
+          <img src="${escapeHtml(curBot.avatarUrl)}" class="w-6 h-6 rounded-full object-cover v13-bot-avatar-ring" />
+          <span class="font-bold t-1">Active Bot Responder:</span>
+          <select id="v13-native-bot-sel" class="input-field px-2 py-1 text-xs" style="width:auto;">
+            ${availBots.map((b) => `<option value="${escapeHtml(b.id)}" ${curBot.id === b.id ? "selected" : ""}>🤖 ${escapeHtml(b.displayName)} [BOT]</option>`).join("")}
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="v13-goto-bots" class="v13-code-pill">🤖 Manage Bots</button>
+          <button type="button" id="v13-goto-pro" class="v13-code-pill">⚡ Open Pro Functions & Events</button>
+        </div>
+      `;
+      studioGrid.parentNode.insertBefore(bar, studioGrid);
+      bar.querySelector("#v13-native-bot-sel").onchange = (e) => {
+        v13State.selectedBotId = e.target.value;
+        localStorage.setItem(V13_SELECTED_BOT_KEY, v13State.selectedBotId);
+        showToast("Bot responder updated for Studio commands!", "success");
+      };
+      bar.querySelector("#v13-goto-bots").onclick = () => { v13State.activeTab = "v13_bots"; renderV13StandaloneTab(); };
+      bar.querySelector("#v13-goto-pro").onclick = () => { v13State.activeTab = "v13_pro"; renderV13StandaloneTab(); };
+    }
+  }
+
+  // =========================================================================
+  // 12. CHAT SLASH COMMAND INTERCEPTOR + BUILT-IN /bots & EVENT TRIGGERS
+  // =========================================================================
+  window.addEventListener("submit", async (e) => {
+    const form = e.target;
+    if (!form || form.id !== "chat-compose-form") return;
+    const input = document.getElementById("chat-input");
+    const raw = (input?.value || "").trim();
+    if (!raw.startsWith("/")) return;
+
+    const parts = raw.slice(1).split(/\s+/);
+    const cmdName = (parts[0] || "").toLowerCase();
+    const rawArgs = raw.slice(1 + cmdName.length).trim();
+    const chatCtx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!chatCtx) return;
+
+    // Built-in /bots command: lists all active bots in this server as a Bot embed
+    if (cmdName === "bots") {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      input.value = "";
+      const srvBots = getServerBots(chatCtx.serverId);
+      const list = srvBots.length ? srvBots : [DEFAULT_FALLBACK_BOT];
+      const bot = list[0];
+      await postAsBot(chatCtx.colRef, bot, {
+        v13Embed: {
+          title: `🤖 Active Bots (${list.length})`,
+          description: list.map((b) => `• **${b.displayName}** (@${b.username}) — ${b.statusText || "Online"}`).join("\n"),
+          color: "#22c55e",
+          footer: "Create bots in Command Workshop → Bot Accounts"
+        }
+      }, { uid: state.user.uid, name: state.profile?.displayName || "User", command: "/bots" });
+      return;
+    }
+
+    // Match any active V13 Pro Command Flow
+    const matched = v13State.flows.find((f) =>
+      f.enabled !== false &&
+      f.triggerType === "command" &&
+      (f.name || "").toLowerCase() === cmdName &&
+      (f.serverId === "*" || f.serverId === chatCtx.serverId)
+    );
+    if (!matched) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    input.value = "";
+    input.style.height = "auto";
+
+    try {
+      await executeV13Flow(matched, { rawArgs, chatCtx, server: chatCtx.server });
+    } catch (err) {
+      showToast(`Bot command /${cmdName} failed: ${err?.message || err}`, "error");
+    }
+  }, true);
+
+  // Automatic Member Join / Leave Event Detector + Keyword Auto-Responder
+  function checkServerMemberEvents() {
+    if (!state.user || !Array.isArray(state.servers)) return;
+    state.servers.forEach((srv) => {
+      const curSet = new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean));
+      const prevSet = v13State.prevServerMembers[srv.id];
+      if (!prevSet) {
+        v13State.prevServerMembers[srv.id] = curSet;
+        return;
+      }
+
+      // Only the server owner/admin runs auto-join/leave automations to avoid duplicate bot messages
+      const canRunAuto = srv.ownerId === state.user.uid || state.isAdmin;
+      if (canRunAuto) {
+        curSet.forEach((uid) => {
+          if (!prevSet.has(uid)) {
+            const joinedUser = state.usersMap[uid];
+            const joinFlows = v13State.flows.filter((f) =>
+              f.enabled !== false &&
+              f.triggerType === "member_join" &&
+              (f.serverId === "*" || f.serverId === srv.id)
+            );
+            joinFlows.forEach((fl) => {
+              executeV13Flow(fl, {
+                server: srv,
+                targetUserOverride: joinedUser || { uid, displayName: "New Member", username: "member" },
+                triggerLabel: `👋 ${joinedUser?.displayName || "Member"} joined`
+              }).catch(() => {});
+            });
+          }
+        });
+
+        prevSet.forEach((uid) => {
+          if (!curSet.has(uid)) {
+            const leftUser = state.usersMap[uid];
+            const leaveFlows = v13State.flows.filter((f) =>
+              f.enabled !== false &&
+              f.triggerType === "member_leave" &&
+              (f.serverId === "*" || f.serverId === srv.id)
+            );
+            leaveFlows.forEach((fl) => {
+              executeV13Flow(fl, {
+                server: srv,
+                targetUserOverride: leftUser || { uid, displayName: "Member", username: "member" },
+                triggerLabel: `🚪 ${leftUser?.displayName || "Member"} left`
+              }).catch(() => {});
+            });
+          }
+        });
+      }
+      v13State.prevServerMembers[srv.id] = curSet;
+    });
+  }
+
+  function checkKeywordTriggers() {
+    if (!state.user || !Array.isArray(state.messages) || !state.messages.length) return;
+    const latest = state.messages[state.messages.length - 1];
+    if (!latest || v13State.seenKeywordMsgIds.has(latest.id)) return;
+    v13State.seenKeywordMsgIds.add(latest.id);
+
+    // Prevent loops: never trigger keyword bots on bot messages or old messages (>10s)
+    if (latest.isBotMessage || latest.botProfile || !latest.text) return;
+    if (latest.authorId !== state.user.uid) return;
+    const ageMs = Date.now() - getTsMillis(latest.createdAt);
+    if (ageMs > 12000) return;
+
+    const chatCtx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!chatCtx) return;
+    const lowerText = latest.text.toLowerCase();
+
+    const kwFlows = v13State.flows.filter((f) =>
+      f.enabled !== false &&
+      f.triggerType === "keyword" &&
+      f.keyword &&
+      lowerText.includes(f.keyword.toLowerCase()) &&
+      (f.serverId === "*" || f.serverId === chatCtx.serverId)
+    );
+    kwFlows.forEach((fl) => {
+      executeV13Flow(fl, {
+        rawArgs: latest.text,
+        chatCtx,
+        server: chatCtx.server,
+        triggerLabel: `💬 keyword "${fl.keyword}"`
+      }).catch(() => {});
+    });
+  }
+
+  // Augment Chat "/" Autocomplete with V13 Pro Commands & their Assigned Bot Badge
+  function augmentAutocompleteWithV13() {
+    const pop = document.querySelector(".v10-ac-popover");
+    const inp = document.getElementById("chat-input");
+    if (!pop || !inp || !inp.value.startsWith("/") || pop.dataset.v13AcDone === inp.value) return;
+    pop.dataset.v13AcDone = inp.value;
+
+    const q = inp.value.slice(1).split(/\s+/)[0].toLowerCase();
+    const matches = v13State.flows.filter((f) =>
+      f.enabled !== false &&
+      f.triggerType === "command" &&
+      (f.name || "").toLowerCase().includes(q) &&
+      (f.serverId === "*" || f.serverId === state.activeServerId)
+    );
+
+    if ("bots".includes(q)) {
+      matches.unshift({ name: "bots", description: "List all active Bot Accounts in this server", botId: resolveResponderBot("", state.activeServerId).id });
+    }
+
+    matches.slice(0, 6).forEach((f) => {
+      const b = resolveResponderBot(f.botId, state.activeServerId);
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "v10-ac-item";
+      item.innerHTML = `
+        <div class="min-w-0">
+          <div class="text-xs font-bold flex items-center gap-1.5">
+            <span style="color:#4ade80;">/${escapeHtml(f.name)}</span>
+            <span class="v13-bot-badge" style="background:${escapeHtml(b.badgeColor || "#5865f2")};">${escapeHtml(b.badgeText || "BOT")}</span>
+            <span class="text-[10.5px] t-3 truncate">${escapeHtml(b.displayName)}</span>
+          </div>
+          <div class="text-[10.5px] t-3 truncate">${escapeHtml(f.description || f.title || "V13 Bot Command")}</div>
+        </div>
+      `;
+      item.onclick = () => {
+        inp.value = `/${f.name} `;
+        inp.focus();
+        pop.remove();
+      };
+      pop.appendChild(item);
+    });
+  }
+
+  // =========================================================================
+  // 13. REACTIVE OBSERVERS & BOOTSTRAP
+  // =========================================================================
+  let domTickQueued = false;
+  function scheduleDomSync() {
+    if (domTickQueued) return;
+    domTickQueued = true;
+    requestAnimationFrame(() => {
+      domTickQueued = false;
+      upgradeBotMessagesInDom();
+      enhanceWorkshopDom();
+      augmentAutocompleteWithV13();
+      checkKeywordTriggers();
+    });
+  }
+
+  const mainObs = new MutationObserver(scheduleDomSync);
+  const rpObs = new MutationObserver(() => refreshRightPanelBots());
+
+  function bootV13() {
+    const mv = document.getElementById("main-view");
+    if (mv) mainObs.observe(mv, { childList: true, subtree: true });
+    const rp = document.getElementById("right-panel");
+    if (rp) rpObs.observe(rp, { childList: true });
+
+    setInterval(() => {
+      if (state.user && !v13State.listenersStarted) startV13Listeners();
+      checkServerMemberEvents();
+    }, 1800);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootV13);
+  else bootV13();
+
+  window.OmniHubV13 = {
+    getCodeTheme: getV13CodeTheme,
+    setCodeTheme: setV13CodeTheme,
+    getBotQuotaInfo,
+    getBots: () => [...v13State.bots],
+    getFlows: () => [...v13State.flows],
+    openCreateBotModal: () => openCreateEditBotModal(null),
+    openBotProfileModal,
+    executeFlow: executeV13Flow
+  };
+
+  console.log("[OmniHub V13 Dark-Green/Black JS Palette + Bot Accounts + Workshop Pro] Loaded cleanly (add-only).");
 })();
 
 </script>
