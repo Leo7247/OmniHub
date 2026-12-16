@@ -1410,6 +1410,405 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       });
     })();
   </script>
+
+  <style id="omnihub-v8-discord-suite-css">
+    /* OMNIHUB_V8_DISCORD_SUITE_CSS */
+
+    /* =========================================================================
+       1. AVATAR RING VISIBILITY FIX (Shows Uploaded Avatars Through ALL Rings)
+    ========================================================================= */
+    .av-deco-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      isolation: isolate;
+    }
+    .av-deco-wrap > img {
+      position: relative !important;
+      z-index: 1 !important;
+      display: block !important;
+      border-radius: 9999px !important;
+      object-fit: cover !important;
+    }
+    .av-deco-wrap > .av-deco-ring,
+    .av-deco-ring {
+      z-index: 2 !important;
+      pointer-events: none !important;
+      background-color: transparent;
+    }
+    .av-deco-wrap > .status-dot {
+      z-index: 10 !important;
+    }
+
+    /* Cut out the center of conic-gradient rings so they NEVER cover uploaded avatars */
+    .av-deco-ring.deco-prism-aura,
+    .av-deco-ring.deco-dragonfire,
+    .av-deco-ring.deco-abyssal-vortex,
+    .av-deco-ring.deco-supernova {
+      border: 0 !important;
+      padding: 3px !important;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+      -webkit-mask-composite: xor !important;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+      mask-composite: exclude !important;
+    }
+    .av-deco-ring.deco-prism-aura {
+      background: conic-gradient(from 0deg, #5865f2, #ec4899, #f59e0b, #10b981, #5865f2) !important;
+    }
+    .av-deco-ring.deco-dragonfire {
+      background: conic-gradient(from 0deg, #ef4444, #f97316, #fbbf24, #ef4444) !important;
+    }
+    .av-deco-ring.deco-abyssal-vortex {
+      background: conic-gradient(from 0deg, #312e81, #7c3aed, #ec4899, #1e1b4b, #312e81) !important;
+    }
+    .av-deco-ring.deco-supernova {
+      padding: 3.5px !important;
+      background: conic-gradient(from 0deg, #fde047, #f97316, #ec4899, #8b5cf6, #38bdf8, #fde047) !important;
+    }
+
+    /* =========================================================================
+       2. 10 NEW APP THEMES (15 TOTAL THEMES)
+    ========================================================================= */
+    /* Theme 6: Midnight Blurple */
+    [data-theme="blurple"] {
+      --bg-0: #101223;
+      --bg-1: #161930;
+      --bg-2: #1c203b;
+      --bg-3: #24294a;
+      --bg-hover: #2b3157;
+      --bg-active: #343b68;
+      --border: #2c3259;
+      --border-strong: #3e4678;
+      --text-1: #eef0ff;
+      --text-2: #b4bce0;
+      --text-3: #7f89b5;
+    }
+    /* Theme 7: Catppuccin Mocha */
+    [data-theme="catppuccin"] {
+      --bg-0: #11111b;
+      --bg-1: #181825;
+      --bg-2: #1e1e2e;
+      --bg-3: #29293e;
+      --bg-hover: #313244;
+      --bg-active: #3b3d54;
+      --border: #313244;
+      --border-strong: #45475a;
+      --text-1: #cdd6f4;
+      --text-2: #a6adc8;
+      --text-3: #7f849c;
+    }
+    /* Theme 8: Dracula */
+    [data-theme="dracula"] {
+      --bg-0: #191a21;
+      --bg-1: #21222c;
+      --bg-2: #282a36;
+      --bg-3: #313444;
+      --bg-hover: #383b4d;
+      --bg-active: #44475a;
+      --border: #3a3d4f;
+      --border-strong: #50546c;
+      --text-1: #f8f8f2;
+      --text-2: #c5c8e6;
+      --text-3: #8388a8;
+    }
+    /* Theme 9: Tokyo Night */
+    [data-theme="tokyo"] {
+      --bg-0: #13141c;
+      --bg-1: #161722;
+      --bg-2: #1a1b26;
+      --bg-3: #222436;
+      --bg-hover: #292e42;
+      --bg-active: #333952;
+      --border: #292e42;
+      --border-strong: #3b4261;
+      --text-1: #c0caf5;
+      --text-2: #9aa5ce;
+      --text-3: #6c7599;
+    }
+    /* Theme 10: Sakura Dusk */
+    [data-theme="sakura"] {
+      --bg-0: #160f16;
+      --bg-1: #1f1520;
+      --bg-2: #281b29;
+      --bg-3: #332234;
+      --bg-hover: #3d283f;
+      --bg-active: #4a314c;
+      --border: #3f2a41;
+      --border-strong: #583a5b;
+      --text-1: #fdf2f8;
+      --text-2: #e2b8d0;
+      --text-3: #a67893;
+    }
+    /* Theme 11: Emerald Forest */
+    [data-theme="forest"] {
+      --bg-0: #0a120e;
+      --bg-1: #0f1b16;
+      --bg-2: #14231d;
+      --bg-3: #1b2e26;
+      --bg-hover: #22382f;
+      --bg-active: #2a463a;
+      --border: #233b31;
+      --border-strong: #325446;
+      --text-1: #ecfdf5;
+      --text-2: #a7d7c5;
+      --text-3: #6fa08d;
+    }
+    /* Theme 12: Sunset Ember */
+    [data-theme="ember"] {
+      --bg-0: #140d0c;
+      --bg-1: #1d1311;
+      --bg-2: #261916;
+      --bg-3: #32211d;
+      --bg-hover: #3d2823;
+      --bg-active: #4a312b;
+      --border: #402a24;
+      --border-strong: #593b33;
+      --text-1: #fff5f0;
+      --text-2: #dfb8ab;
+      --text-3: #a67e72;
+    }
+    /* Theme 13: Cyber Synth */
+    [data-theme="cyberpunk"] {
+      --bg-0: #060d12;
+      --bg-1: #0b141c;
+      --bg-2: #101c26;
+      --bg-3: #162633;
+      --bg-hover: #1c3142;
+      --bg-active: #233d52;
+      --border: #1b3142;
+      --border-strong: #294a63;
+      --text-1: #e6fbff;
+      --text-2: #9ad2e0;
+      --text-3: #6396a6;
+    }
+    /* Theme 14: Crimson Obsidian */
+    [data-theme="crimson"] {
+      --bg-0: #110a0d;
+      --bg-1: #190f14;
+      --bg-2: #21141a;
+      --bg-3: #2b1a22;
+      --bg-hover: #36202b;
+      --bg-active: #422734;
+      --border: #38212c;
+      --border-strong: #523040;
+      --text-1: #fff1f5;
+      --text-2: #d9a9b9;
+      --text-3: #9e6e7f;
+    }
+    /* Theme 15: Warm Paper (Soft Light) */
+    [data-theme="paper"] {
+      --bg-0: #e7e1d3;
+      --bg-1: #efeae0;
+      --bg-2: #f7f4ec;
+      --bg-3: #ece6d9;
+      --bg-hover: #e3dccb;
+      --bg-active: #d9d0bc;
+      --border: #d8d0be;
+      --border-strong: #bfb59e;
+      --text-1: #1f1b16;
+      --text-2: #52483c;
+      --text-3: #7d7060;
+    }
+
+    /* =========================================================================
+       3. DISCORD SERVER SIDEBAR, DROPDOWN, FORUMS, VOICE STAGE & DM CLOSE UI
+    ========================================================================= */
+    .v8-srv-banner {
+      position: relative;
+      height: 92px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .v8-srv-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.72) 100%);
+      pointer-events: none;
+    }
+    .v8-srv-banner > * { position: relative; z-index: 2; }
+
+    .v8-srv-menu {
+      position: absolute;
+      top: 56px;
+      left: 8px;
+      right: 8px;
+      z-index: 45;
+      background: var(--bg-0);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .v8-srv-menu button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-1);
+      text-align: left;
+      transition: background-color 120ms ease;
+    }
+    .v8-srv-menu button:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .v8-srv-menu button.v8-danger { color: #f87171; }
+    .v8-srv-menu button.v8-danger:hover { background: var(--danger); color: #ffffff; }
+
+    .v8-cat-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      user-select: none;
+    }
+    .v8-cat-hdr button.v8-cat-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      text-align: left;
+      color: inherit;
+      overflow: hidden;
+    }
+    .v8-cat-hdr button.v8-cat-toggle:hover { color: var(--text-1); }
+
+    .v8-dm-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .v8-dm-row .v8-dm-close {
+      opacity: 0;
+      transition: opacity 120ms ease, color 120ms ease;
+      padding: 4px 6px;
+      font-size: 13px;
+      line-height: 1;
+      border-radius: var(--radius-sm);
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+    .v8-dm-row:hover .v8-dm-close,
+    .v8-dm-row:focus-within .v8-dm-close { opacity: 1; }
+    .v8-dm-row .v8-dm-close:hover { color: var(--danger); background: var(--bg-hover); }
+    @media (max-width: 767px) {
+      .v8-dm-row .v8-dm-close { opacity: 0.85; }
+    }
+
+    /* Voice Stage Cards & Controls */
+    .v8-voice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .v8-voice-tile {
+      background: var(--bg-1);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    .v8-voice-tile.speaking {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(35, 165, 90, 0.28);
+    }
+    .v8-voice-ctl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-2);
+      color: var(--text-1);
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 140ms ease;
+    }
+    .v8-voice-ctl-btn:hover { transform: translateY(-1px); background: var(--bg-hover); }
+    .v8-voice-ctl-btn.active-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .v8-voice-ctl-btn.active-ok { background: var(--success); border-color: var(--success); color: #fff; }
+
+    /* Forum Cards & Tag Chips */
+    .v8-forum-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+    }
+    .v8-forum-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .v8-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--bg-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text-2);
+    }
+    .v8-tag-chip.active {
+      background: var(--accent-subtle);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Media Gallery Cards */
+    .v8-media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .v8-media-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+    .v8-media-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -13298,6 +13697,2920 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         initServiceWorkerAndPWA().catch(() => {});
       }
     })();
+
+
+
+/* ============================================================================
+   OMNIHUB_V8_DISCORD_SUITE_JS (STRICT ADD-ONLY UPGRADE)
+   - Fixes Avatar Ring visibility on uploaded avatars
+   - Adds 10 new App Themes (15 total) + Appearance Studio controls
+   - Working WebRTC Mesh Voice & Stage Chat (Firestore-signaled, STUN-backed)
+   - New Discord Channel Types: Forum, Media Gallery, Stage, Rules, Announcement
+   - Discord Server Sidebar, Collapsible Categories, Dropdown, Boosts & Events
+   - Full 8-Tab Discord Server Settings (Overview, Roles, Categories, Members/Bans, Rules, Events, Invites, Audit Log)
+   - Removing DMs (Hide or Delete) & Friends + Cancel Outgoing Requests
+   - Quick Switcher (Ctrl+K), Slash Commands & Invite Auto-Join (?invite=CODE)
+============================================================================ */
+(function __omniHubV8DiscordSuite() {
+  if (window.__OMNIHUB_V8_DISCORD_SUITE__) return;
+  window.__OMNIHUB_V8_DISCORD_SUITE__ = true;
+
+  /* --------------------------------------------------------------------------
+     1. REGISTER 10 NEW THEMES (15 TOTAL) & AVATAR URL FIX
+  -------------------------------------------------------------------------- */
+  const V8_EXTRA_THEMES = [
+    { id: "blurple",    name: "Midnight Blurple", bg: "#1c203b" },
+    { id: "catppuccin", name: "Catppuccin Mocha", bg: "#1e1e2e" },
+    { id: "dracula",    name: "Dracula",          bg: "#282a36" },
+    { id: "tokyo",      name: "Tokyo Night",      bg: "#1a1b26" },
+    { id: "sakura",     name: "Sakura Dusk",      bg: "#281b29" },
+    { id: "forest",     name: "Emerald Forest",   bg: "#14231d" },
+    { id: "ember",      name: "Sunset Ember",     bg: "#261916" },
+    { id: "cyberpunk",  name: "Cyber Synth",      bg: "#101c26" },
+    { id: "crimson",    name: "Crimson Obsidian", bg: "#21141a" },
+    { id: "paper",      name: "Warm Paper",       bg: "#f7f4ec" }
+  ];
+  V8_EXTRA_THEMES.forEach((th) => {
+    if (!THEMES.some((x) => x.id === th.id)) THEMES.push(th);
+  });
+
+  // Ensure uploaded avatar URLs (including data:image/... & query params with &) never break
+  const __v8OrigGetAvatar = getAvatar;
+  getAvatar = function (u) {
+    const raw = u && (u.avatarUrl || u.photoURL || u.avatar || u.photo);
+    if (raw && typeof raw === "string" && raw.trim()) {
+      return raw.trim().replace(/"/g, "&quot;");
+    }
+    return __v8OrigGetAvatar(u);
+  };
+
+  const __v8OrigRenderUserBar = renderUserBar;
+  renderUserBar = function () {
+    __v8OrigRenderUserBar();
+    const av = document.getElementById("me-avatar");
+    const p = state.profile;
+    if (av && p) {
+      const clean = (p.avatarUrl || p.photoURL || p.avatar || "").trim();
+      if (clean) av.src = clean;
+    }
+  };
+
+  const FORUM_TAGS = ["Discussion", "Question", "Showcase", "Guide", "Bug", "Idea", "Announcement"];
+  const CHANNEL_TYPES = {
+    text:         { icon: "#",   label: "Text Channel",         desc: "Send messages, images, polls, and embeds" },
+    announcement: { icon: "📣",  label: "Announcement Channel", desc: "Owner & Moderator broadcast updates" },
+    forum:        { icon: "💬",  label: "Forum Channel",        desc: "Organized threaded posts with tags & upvotes" },
+    media:        { icon: "🖼️",  label: "Media Gallery",        desc: "Visual grid for showcasing photos & videos" },
+    voice:        { icon: "🔊",  label: "Voice Channel",        desc: "Live WebRTC voice chat with speaking rings" },
+    stage:        { icon: "🎙️",  label: "Stage Channel",        desc: "Hosted audio stage with Speakers & Audience" },
+    rules:        { icon: "📜",  label: "Rules & Info",         desc: "Display numbered server rules & acceptance" }
+  };
+
+  /* --------------------------------------------------------------------------
+     2. SERVER ROLE / PERMISSION / AUDIT HELPERS
+  -------------------------------------------------------------------------- */
+  function v8GetMemberRoles(srv, uid) {
+    if (!srv || !uid) return [];
+    const roles = Array.isArray(srv.roles) ? srv.roles : [];
+    const ids = (srv.memberRoles && Array.isArray(srv.memberRoles[uid])) ? srv.memberRoles[uid] : [];
+    return roles.filter((r) => ids.includes(r.id));
+  }
+
+  function v8GetTopRole(srv, uid) {
+    const list = v8GetMemberRoles(srv, uid);
+    return list.length > 0 ? list[0] : null;
+  }
+
+  function v8HasServerPerm(srv, perm, uid = state.user?.uid) {
+    if (!srv || !uid) return false;
+    if (state.isAdmin || srv.ownerId === uid) return true;
+    const roles = v8GetMemberRoles(srv, uid);
+    return roles.some((r) => r.permissions && (r.permissions.administrator || r.permissions[perm]));
+  }
+
+  async function v8LogAudit(serverId, action, details = "") {
+    if (!serverId || !state.user) return;
+    try {
+      const srv = state.servers.find((s) => s.id === serverId);
+      const prev = Array.isArray(srv?.auditLog) ? srv.auditLog.slice(-49) : [];
+      prev.push({
+        id: "al_" + Date.now().toString(36),
+        actorId: state.user.uid,
+        action,
+        details: String(details || "").slice(0, 140),
+        createdAt: Date.now()
+      });
+      await updateDoc(doc(db, "servers", serverId), { auditLog: prev });
+    } catch (_) {}
+  }
+
+  /* --------------------------------------------------------------------------
+     3. REAL WORKING WEBRTC MESH VOICE & STAGE ENGINE
+  -------------------------------------------------------------------------- */
+  const V8_RTC_CONFIG = {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" }
+    ],
+    iceCandidatePoolSize: 4
+  };
+
+  const v8Voice = {
+    sessionId: "",
+    serverId: null,
+    channelId: null,
+    channelName: "",
+    channelType: "voice",
+    muted: false,
+    deafened: false,
+    pttMode: localStorage.getItem("omnihub_ptt") === "true",
+    pttHeld: false,
+    handRaised: false,
+    isSpeaker: true,
+    micDeviceId: localStorage.getItem("omnihub_mic_id") || "",
+    localStream: null,
+    audioCtx: null,
+    peers: {},          // peerUid -> { pc, sessionId, audioEl, volume, state, speaking, remoteCandidatesApplied, queuedCandidates, analyserTimer }
+    peerStates: {},     // uid -> voice_state doc data
+    unsubSignals: null,
+    heartbeatTimer: null,
+    localSpeakingTimer: null,
+    autoplayBlocked: false,
+    showVoiceChat: false
+  };
+
+  function v8EnsureAudioBin() {
+    let bin = document.getElementById("v8-rtc-audio-bin");
+    if (!bin) {
+      bin = document.createElement("div");
+      bin.id = "v8-rtc-audio-bin";
+      bin.style.display = "none";
+      document.body.appendChild(bin);
+    }
+    return bin;
+  }
+
+  function v8PlaySoundboardTone(kind) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const now = ctx.currentTime;
+      const playNote = (freq, start, dur, type = "sine", vol = 0.14) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(0.001, now + start);
+        g.gain.exponentialRampToValueAtTime(vol, now + start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      };
+      if (kind === "airhorn") {
+        playNote(466.16, 0, 0.14, "sawtooth", 0.11);
+        playNote(466.16, 0.16, 0.14, "sawtooth", 0.11);
+        playNote(466.16, 0.34, 0.55, "sawtooth", 0.13);
+        playNote(587.33, 0.34, 0.55, "sawtooth", 0.09);
+      } else if (kind === "fanfare") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, i * 0.1, 0.25, "triangle", 0.13));
+      } else if (kind === "ding") {
+        playNote(880, 0, 0.35, "sine", 0.15);
+        playNote(1318.5, 0.05, 0.4, "sine", 0.09);
+      } else if (kind === "boop") {
+        playNote(320, 0, 0.12, "sine", 0.16);
+        playNote(520, 0.1, 0.14, "sine", 0.14);
+      }
+      setTimeout(() => ctx.close().catch(() => {}), 1400);
+    } catch (_) {}
+  }
+
+  function v8VoiceColRef(serverId = v8Voice.serverId, channelId = v8Voice.channelId) {
+    return collection(db, "servers", serverId, "channels", channelId, "typing");
+  }
+
+  function v8SyncLocalTrackEnabled() {
+    if (!v8Voice.localStream) return;
+    const allowMic = !v8Voice.muted && !v8Voice.deafened && v8Voice.isSpeaker && (!v8Voice.pttMode || v8Voice.pttHeld);
+    v8Voice.localStream.getAudioTracks().forEach((tr) => { tr.enabled = allowMic; });
+  }
+
+  async function v8PublishVoiceState() {
+    if (!v8Voice.serverId || !v8Voice.channelId || !state.user) return;
+    try {
+      await setDoc(doc(v8VoiceColRef(), `__vs_${state.user.uid}`), {
+        kind: "voice_state",
+        uid: state.user.uid,
+        sessionId: v8Voice.sessionId,
+        muted: v8Voice.muted,
+        deafened: v8Voice.deafened,
+        speaking: Boolean(state.isSpeaking && !v8Voice.muted && !v8Voice.deafened),
+        handRaised: v8Voice.handRaised,
+        isSpeaker: v8Voice.isSpeaker,
+        ts: Date.now()
+      });
+    } catch (_) {}
+  }
+
+  function v8PairDocId(uidA, uidB) {
+    const [low, high] = [uidA, uidB].sort();
+    return `__rtc_${low}__${high}`;
+  }
+
+  function v8ClosePeer(peerUid) {
+    const p = v8Voice.peers[peerUid];
+    if (!p) return;
+    try { if (p.analyserTimer) clearInterval(p.analyserTimer); } catch (_) {}
+    try { if (p.audioCtx) p.audioCtx.close(); } catch (_) {}
+    try { if (p.pc) p.pc.close(); } catch (_) {}
+    try { if (p.audioEl && p.audioEl.parentNode) p.audioEl.parentNode.removeChild(p.audioEl); } catch (_) {}
+    delete v8Voice.peers[peerUid];
+  }
+
+  function v8EnsurePeerConnection(peerUid, peerSessionId) {
+    const myUid = state.user.uid;
+    const existing = v8Voice.peers[peerUid];
+    if (existing && existing.sessionId === peerSessionId && existing.pc && existing.pc.signalingState !== "closed") {
+      return existing;
+    }
+    if (existing) v8ClosePeer(peerUid);
+
+    const pc = new RTCPeerConnection(V8_RTC_CONFIG);
+    const isLow = myUid < peerUid;
+    const pairId = v8PairDocId(myUid, peerUid);
+    const pairRef = doc(v8VoiceColRef(), pairId);
+
+    const entry = {
+      pc,
+      peerUid,
+      sessionId: peerSessionId,
+      isLow,
+      pairRef,
+      audioEl: null,
+      audioCtx: null,
+      analyserTimer: null,
+      volume: 1.0,
+      state: "connecting",
+      speaking: false,
+      offerSent: false,
+      answerSent: false,
+      appliedCandidates: new Set(),
+      pendingIce: []
+    };
+    v8Voice.peers[peerUid] = entry;
+
+    // Attach local mic tracks (or receive-only transceiver if listen-only)
+    if (v8Voice.localStream) {
+      v8Voice.localStream.getTracks().forEach((tr) => pc.addTrack(tr, v8Voice.localStream));
+    } else {
+      try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch (_) {}
+    }
+
+    pc.onicecandidate = (ev) => {
+      if (!ev.candidate || !v8Voice.channelId) return;
+      const candObj = ev.candidate.toJSON ? ev.candidate.toJSON() : {
+        candidate: ev.candidate.candidate,
+        sdpMid: ev.candidate.sdpMid,
+        sdpMLineIndex: ev.candidate.sdpMLineIndex
+      };
+      const field = isLow ? "lowCandidates" : "highCandidates";
+      setDoc(pairRef, {
+        kind: "rtc_pair",
+        lowUid: isLow ? myUid : peerUid,
+        highUid: isLow ? peerUid : myUid,
+        [field]: arrayUnion(JSON.stringify({ s: v8Voice.sessionId, c: candObj })),
+        ts: Date.now()
+      }, { merge: true }).catch(() => {});
+    };
+
+    pc.onconnectionstatechange = () => {
+      entry.state = pc.connectionState || pc.iceConnectionState || "connecting";
+      v8RefreshVoiceUi();
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+        entry.state = "connected";
+      } else if (pc.iceConnectionState === "failed") {
+        entry.state = "reconnecting";
+        if (isLow) {
+          pc.restartIce?.();
+        }
+      }
+      v8RefreshVoiceUi();
+    };
+
+    pc.ontrack = (ev) => {
+      const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+      const bin = v8EnsureAudioBin();
+      if (!entry.audioEl) {
+        const audio = document.createElement("audio");
+        audio.autoplay = true;
+        audio.playsInline = true;
+        bin.appendChild(audio);
+        entry.audioEl = audio;
+      }
+      entry.audioEl.srcObject = stream;
+      entry.audioEl.muted = v8Voice.deafened;
+      entry.audioEl.volume = entry.volume;
+      entry.audioEl.play().then(() => {
+        v8Voice.autoplayBlocked = false;
+      }).catch(() => {
+        v8Voice.autoplayBlocked = true;
+        v8RefreshVoiceUi();
+      });
+
+      // Remote speaking level detector
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !entry.audioCtx) {
+          const ctx = new Ctx();
+          const src = ctx.createMediaStreamSource(stream);
+          const an = ctx.createAnalyser();
+          an.fftSize = 256;
+          src.connect(an);
+          const arr = new Uint8Array(an.frequencyBinCount);
+          entry.audioCtx = ctx;
+          entry.analyserTimer = setInterval(() => {
+            an.getByteFrequencyData(arr);
+            const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+            const spk = avg > 14 && !v8Voice.deafened;
+            if (spk !== entry.speaking) {
+              entry.speaking = spk;
+              v8RefreshVoiceUi();
+            }
+          }, 180);
+        }
+      } catch (_) {}
+    };
+
+    // Initiator (lower UID) creates and publishes SDP Offer
+    if (isLow) {
+      entry.offerSent = true;
+      pc.createOffer({ offerToReceiveAudio: true })
+        .then((offer) => pc.setLocalDescription(offer).then(() => offer))
+        .then((offer) => setDoc(pairRef, {
+          kind: "rtc_pair",
+          lowUid: myUid,
+          highUid: peerUid,
+          offer: { type: offer.type, sdp: offer.sdp, fromSession: v8Voice.sessionId, targetSession: peerSessionId },
+          answer: null,
+          lowCandidates: [],
+          highCandidates: [],
+          ts: Date.now()
+        }))
+        .catch((err) => console.warn("[V8 Voice] Offer error:", err));
+    }
+
+    return entry;
+  }
+
+  async function v8FlushPendingIce(entry) {
+    if (!entry.pc || !entry.pc.remoteDescription) return;
+    while (entry.pendingIce.length > 0) {
+      const c = entry.pendingIce.shift();
+      try { await entry.pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {}
+    }
+  }
+
+  async function v8ProcessPairDoc(data) {
+    if (!v8Voice.channelId || !state.user || !data) return;
+    const myUid = state.user.uid;
+    if (data.lowUid !== myUid && data.highUid !== myUid) return;
+    const isLow = data.lowUid === myUid;
+    const peerUid = isLow ? data.highUid : data.lowUid;
+    const peerState = v8Voice.peerStates[peerUid];
+    if (!peerState) return;
+
+    const entry = v8EnsurePeerConnection(peerUid, peerState.sessionId);
+    const pc = entry.pc;
+
+    // 1. Responder (highUid) handles incoming Offer
+    if (!isLow && data.offer && data.offer.sdp && data.offer.fromSession === peerState.sessionId && !entry.answerSent) {
+      if (data.offer.targetSession && data.offer.targetSession !== v8Voice.sessionId) return;
+      entry.answerSent = true;
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription({ type: data.offer.type, sdp: data.offer.sdp }));
+        await v8FlushPendingIce(entry);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await updateDoc(entry.pairRef, {
+          answer: { type: answer.type, sdp: answer.sdp, fromSession: v8Voice.sessionId, forOfferSession: data.offer.fromSession },
+          ts: Date.now()
+        });
+      } catch (err) {
+        entry.answerSent = false;
+        console.warn("[V8 Voice] Answer error:", err);
+      }
+    }
+
+    // 2. Initiator (lowUid) handles incoming Answer
+    if (isLow && data.answer && data.answer.sdp && data.answer.forOfferSession === v8Voice.sessionId && pc.signalingState === "have-local-offer") {
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription({ type: data.answer.type, sdp: data.answer.sdp }));
+        await v8FlushPendingIce(entry);
+      } catch (err) {
+        console.warn("[V8 Voice] Remote answer error:", err);
+      }
+    }
+
+    // 3. Apply remote ICE candidates
+    const remoteField = isLow ? "highCandidates" : "lowCandidates";
+    const list = Array.isArray(data[remoteField]) ? data[remoteField] : [];
+    for (const raw of list) {
+      if (entry.appliedCandidates.has(raw)) continue;
+      entry.appliedCandidates.add(raw);
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.s !== peerState.sessionId || !parsed.c) continue;
+        if (pc.remoteDescription && pc.remoteDescription.type) {
+          await pc.addIceCandidate(new RTCIceCandidate(parsed.c));
+        } else {
+          entry.pendingIce.push(parsed.c);
+        }
+      } catch (_) {}
+    }
+  }
+
+  function v8RefreshVoiceUi() {
+    renderVoiceDock();
+    if (state.scope === "server") {
+      renderSidebar();
+      const ch = state.channels.find((c) => c.id === state.activeChannelId);
+      if (ch && (ch.type === "voice" || ch.type === "stage")) {
+        v8RenderVoiceStageMainView(ch);
+      }
+    }
+  }
+
+  // Override joinVoiceChannel with real WebRTC mesh!
+  joinVoiceChannel = async function (serverId, ch) {
+    if (!serverId || !ch || !state.user) return;
+    if (v8Voice.channelId === ch.id && v8Voice.serverId === serverId) {
+      state.activeChannelId = ch.id;
+      v8RefreshVoiceUi();
+      return;
+    }
+
+    // Enforce channel user limit if set
+    const maxUsers = Number(ch.userLimit) || 0;
+    const existingMembers = Array.isArray(ch.voiceMembers) ? ch.voiceMembers : [];
+    if (maxUsers > 0 && existingMembers.length >= maxUsers && !existingMembers.includes(state.user.uid) && !state.isAdmin) {
+      return showToast(`Voice channel is full (${maxUsers}/${maxUsers})`, "error");
+    }
+
+    await leaveVoiceChannel(true);
+
+    const srv = state.servers.find((s) => s.id === serverId);
+    v8Voice.sessionId = "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    v8Voice.serverId = serverId;
+    v8Voice.channelId = ch.id;
+    v8Voice.channelName = ch.name;
+    v8Voice.channelType = ch.type || "voice";
+    v8Voice.muted = false;
+    v8Voice.deafened = false;
+    v8Voice.handRaised = false;
+    v8Voice.isSpeaker = (ch.type !== "stage") || v8HasServerPerm(srv, "manageChannels");
+    v8Voice.peerStates = {};
+    v8Voice.autoplayBlocked = false;
+
+    // Acquire microphone stream
+    try {
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      };
+      if (v8Voice.micDeviceId) audioConstraints.deviceId = { ideal: v8Voice.micDeviceId };
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+      v8Voice.localStream = stream;
+      state.localStream = stream;
+      v8SyncLocalTrackEnabled();
+
+      // Local speaking ring detector
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        const ctx = new Ctx();
+        const src = ctx.createMediaStreamSource(stream);
+        const an = ctx.createAnalyser();
+        an.fftSize = 256;
+        src.connect(an);
+        v8Voice.audioCtx = ctx;
+        state.audioCtx = ctx;
+        const arr = new Uint8Array(an.frequencyBinCount);
+        v8Voice.localSpeakingTimer = setInterval(() => {
+          const micActive = !v8Voice.muted && !v8Voice.deafened && v8Voice.isSpeaker && (!v8Voice.pttMode || v8Voice.pttHeld);
+          if (!micActive) {
+            if (state.isSpeaking) { state.isSpeaking = false; v8RefreshVoiceUi(); }
+            return;
+          }
+          an.getByteFrequencyData(arr);
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          const spk = avg > 16;
+          if (spk !== state.isSpeaking) {
+            state.isSpeaking = spk;
+            v8PublishVoiceState();
+            v8RefreshVoiceUi();
+          }
+        }, 180);
+      }
+    } catch (_) {
+      showToast("Joined in listen-only mode (microphone unavailable or denied)", "info");
+    }
+
+    state.activeVoice = {
+      serverId,
+      channelId: ch.id,
+      channelName: ch.name,
+      channelType: ch.type || "voice",
+      muted: v8Voice.muted,
+      deafened: v8Voice.deafened
+    };
+
+    // Add self to voiceMembers + publish WebRTC presence doc
+    await updateDoc(doc(db, "servers", serverId, "channels", ch.id), {
+      voiceMembers: arrayUnion(state.user.uid)
+    }).catch(() => {});
+    await v8PublishVoiceState();
+
+    // Heartbeat voice presence every 20s
+    v8Voice.heartbeatTimer = setInterval(() => v8PublishVoiceState(), 20000);
+
+    // Subscribe to WebRTC voice states & pair signaling docs
+    v8Voice.unsubSignals = onSnapshot(v8VoiceColRef(serverId, ch.id), (snap) => {
+      const now = Date.now();
+      const freshStates = {};
+      const pairDocs = [];
+
+      snap.forEach((d) => {
+        const data = d.data() || {};
+        if (d.id.startsWith("__vs_") && data.kind === "voice_state") {
+          // Ignore stale ghost sessions older than 65s
+          if (now - (Number(data.ts) || 0) < 65000) {
+            freshStates[data.uid] = data;
+          }
+        } else if (d.id.startsWith("__rtc_") && data.kind === "rtc_pair") {
+          pairDocs.push(data);
+        }
+      });
+
+      v8Voice.peerStates = freshStates;
+
+      // Sync Stage speaker promotion if owner promoted us
+      const myCloud = freshStates[state.user.uid];
+      if (myCloud && typeof myCloud.isSpeaker === "boolean" && myCloud.isSpeaker !== v8Voice.isSpeaker) {
+        v8Voice.isSpeaker = myCloud.isSpeaker;
+        if (v8Voice.isSpeaker) {
+          v8Voice.handRaised = false;
+          showToast("🎙️ You were invited to speak on stage!", "success");
+        }
+        v8SyncLocalTrackEnabled();
+      }
+
+      // Remove peers that left
+      Object.keys(v8Voice.peers).forEach((pUid) => {
+        if (!freshStates[pUid]) v8ClosePeer(pUid);
+      });
+
+      // Establish peer connections with all active peers
+      Object.keys(freshStates).forEach((pUid) => {
+        if (pUid === state.user.uid) return;
+        v8EnsurePeerConnection(pUid, freshStates[pUid].sessionId);
+      });
+
+      // Process signaling docs
+      pairDocs.forEach((pd) => v8ProcessPairDoc(pd));
+      v8RefreshVoiceUi();
+    });
+
+    v8PlaySoundboardTone("ding");
+    showToast(`Connected to ${ch.type === "stage" ? "🎙️" : "🔊"} ${ch.name} (Live WebRTC)`, "success");
+    v8RefreshVoiceUi();
+  };
+
+  leaveVoiceChannel = async function (silent = false) {
+    const prevServerId = v8Voice.serverId || state.activeVoice?.serverId;
+    const prevChannelId = v8Voice.channelId || state.activeVoice?.channelId;
+
+    if (v8Voice.unsubSignals) { try { v8Voice.unsubSignals(); } catch (_) {} v8Voice.unsubSignals = null; }
+    if (v8Voice.heartbeatTimer) { clearInterval(v8Voice.heartbeatTimer); v8Voice.heartbeatTimer = null; }
+    if (v8Voice.localSpeakingTimer) { clearInterval(v8Voice.localSpeakingTimer); v8Voice.localSpeakingTimer = null; }
+    if (state.speakingTimer) { clearInterval(state.speakingTimer); state.speakingTimer = null; }
+
+    Object.keys(v8Voice.peers).forEach((uid) => v8ClosePeer(uid));
+    v8Voice.peerStates = {};
+
+    if (v8Voice.localStream) {
+      v8Voice.localStream.getTracks().forEach((tr) => tr.stop());
+      v8Voice.localStream = null;
+    }
+    if (state.localStream) {
+      state.localStream.getTracks().forEach((tr) => tr.stop());
+      state.localStream = null;
+    }
+    if (v8Voice.audioCtx) { v8Voice.audioCtx.close().catch(() => {}); v8Voice.audioCtx = null; }
+    if (state.audioCtx) { state.audioCtx.close().catch(() => {}); state.audioCtx = null; }
+
+    v8Voice.serverId = null;
+    v8Voice.channelId = null;
+    v8Voice.channelName = "";
+    state.activeVoice = null;
+    state.isSpeaking = false;
+
+    if (prevServerId && prevChannelId && state.user) {
+      deleteDoc(doc(v8VoiceColRef(prevServerId, prevChannelId), `__vs_${state.user.uid}`)).catch(() => {});
+      updateDoc(doc(db, "servers", prevServerId, "channels", prevChannelId), {
+        voiceMembers: arrayRemove(state.user.uid)
+      }).catch(() => {});
+    }
+
+    renderVoiceDock();
+    if (!silent) {
+      v8PlaySoundboardTone("boop");
+      renderSidebar();
+      if (state.scope === "server") {
+        const ch = state.channels.find((c) => c.id === state.activeChannelId);
+        if (ch && (ch.type === "voice" || ch.type === "stage")) v8RenderVoiceStageMainView(ch);
+      }
+      showToast("Disconnected from voice");
+    }
+  };
+
+  // Push-to-Talk Spacebar support
+  window.addEventListener("keydown", (e) => {
+    if (!v8Voice.channelId || !v8Voice.pttMode || e.code !== "Space" || e.repeat) return;
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    e.preventDefault();
+    v8Voice.pttHeld = true;
+    v8SyncLocalTrackEnabled();
+    renderVoiceDock();
+  });
+  window.addEventListener("keyup", (e) => {
+    if (!v8Voice.channelId || !v8Voice.pttMode || e.code !== "Space") return;
+    v8Voice.pttHeld = false;
+    v8SyncLocalTrackEnabled();
+    renderVoiceDock();
+  });
+  window.addEventListener("beforeunload", () => {
+    if (v8Voice.channelId) leaveVoiceChannel(true);
+  });
+
+  function v8ToggleMute() {
+    v8Voice.muted = !v8Voice.muted;
+    if (!v8Voice.muted && v8Voice.deafened) {
+      v8Voice.deafened = false;
+      Object.values(v8Voice.peers).forEach((p) => { if (p.audioEl) p.audioEl.muted = false; });
+    }
+    if (state.activeVoice) {
+      state.activeVoice.muted = v8Voice.muted;
+      state.activeVoice.deafened = v8Voice.deafened;
+    }
+    v8SyncLocalTrackEnabled();
+    v8PublishVoiceState();
+    v8RefreshVoiceUi();
+  }
+
+  function v8ToggleDeafen() {
+    v8Voice.deafened = !v8Voice.deafened;
+    if (v8Voice.deafened) v8Voice.muted = true;
+    if (state.activeVoice) {
+      state.activeVoice.muted = v8Voice.muted;
+      state.activeVoice.deafened = v8Voice.deafened;
+    }
+    Object.values(v8Voice.peers).forEach((p) => { if (p.audioEl) p.audioEl.muted = v8Voice.deafened; });
+    v8SyncLocalTrackEnabled();
+    v8PublishVoiceState();
+    v8RefreshVoiceUi();
+  }
+
+  async function v8OpenVoiceSettingsModal() {
+    let devices = [];
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      devices = all.filter((d) => d.kind === "audioinput");
+    } catch (_) {}
+
+    openModal("Voice & Audio Settings", `
+      <div class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold t-2 mb-1">Input Microphone</label>
+          <select id="v8-mic-select" class="w-full input-field px-3 py-2">
+            <option value="">System Default Microphone</option>
+            ${devices.map((d, i) => `<option value="${escapeHtml(d.deviceId)}" ${v8Voice.micDeviceId === d.deviceId ? "selected" : ""}>${escapeHtml(d.label || `Microphone ${i + 1}`)}</option>`).join("")}
+          </select>
+        </div>
+        <label class="flex items-center justify-between p-3 bg-2 border b-hair rad-sm cursor-pointer">
+          <div>
+            <div class="font-semibold t-1">Push-to-Talk (Hold Spacebar)</div>
+            <div class="text-[11px] t-3">Only transmit mic audio while holding Spacebar</div>
+          </div>
+          <input id="v8-ptt-chk" type="checkbox" ${v8Voice.pttMode ? "checked" : ""} />
+        </label>
+        <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold t-1">Live Mic Level Test</span>
+            <span id="v8-mic-lvl-txt" class="t-3">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-0 rounded-full overflow-hidden border b-hair">
+            <div id="v8-mic-lvl-bar" class="h-full transition-all" style="width:0%;background:var(--success);"></div>
+          </div>
+        </div>
+        <div class="p-3 bg-2 border b-hair rad-sm space-y-2">
+          <div class="font-semibold t-1">Quick Soundboard Test</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-v8-sb="ding" class="btn-ghost border b-hair px-2.5 py-1">🔔 Ding</button>
+            <button type="button" data-v8-sb="fanfare" class="btn-ghost border b-hair px-2.5 py-1">🎉 Fanfare</button>
+            <button type="button" data-v8-sb="airhorn" class="btn-ghost border b-hair px-2.5 py-1">📯 Airhorn</button>
+            <button type="button" data-v8-sb="boop" class="btn-ghost border b-hair px-2.5 py-1">🔊 Boop</button>
+          </div>
+        </div>
+        <button id="v8-audio-save" class="w-full btn-accent py-2 font-semibold">Apply Audio Settings</button>
+      </div>
+    `);
+
+    document.querySelectorAll("[data-v8-sb]").forEach((b) => { b.onclick = () => v8PlaySoundboardTone(b.dataset.v8Sb); });
+
+    // Live mic meter while modal is open
+    let meterTimer = null;
+    if (v8Voice.localStream) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const src = ctx.createMediaStreamSource(v8Voice.localStream);
+        const an = ctx.createAnalyser();
+        an.fftSize = 256;
+        src.connect(an);
+        const arr = new Uint8Array(an.frequencyBinCount);
+        meterTimer = setInterval(() => {
+          const bar = document.getElementById("v8-mic-lvl-bar");
+          const txt = document.getElementById("v8-mic-lvl-txt");
+          if (!bar) { clearInterval(meterTimer); ctx.close().catch(() => {}); return; }
+          an.getByteFrequencyData(arr);
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          const pct = Math.min(100, Math.round((avg / 75) * 100));
+          bar.style.width = pct + "%";
+          txt.textContent = pct + "%";
+        }, 120);
+      } catch (_) {}
+    }
+
+    document.getElementById("v8-audio-save").onclick = async () => {
+      v8Voice.micDeviceId = document.getElementById("v8-mic-select").value;
+      v8Voice.pttMode = document.getElementById("v8-ptt-chk").checked;
+      localStorage.setItem("omnihub_mic_id", v8Voice.micDeviceId);
+      localStorage.setItem("omnihub_ptt", String(v8Voice.pttMode));
+      v8SyncLocalTrackEnabled();
+      closeModal();
+      showToast("Voice settings saved!", "success");
+      renderVoiceDock();
+    };
+  }
+
+  renderVoiceDock = function () {
+    const dock = document.getElementById("voice-dock");
+    if (!dock) return;
+    if (!state.activeVoice || !v8Voice.channelId) {
+      dock.classList.add("hidden");
+      dock.innerHTML = "";
+      return;
+    }
+    const peerCount = Object.keys(v8Voice.peers).length;
+    const connectedPeers = Object.values(v8Voice.peers).filter((p) => p.state === "connected").length;
+    dock.classList.remove("hidden");
+    dock.innerHTML = `
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <button id="vc-open-stage" class="min-w-0 text-left flex-1">
+            <div class="text-[11px] font-bold flex items-center gap-1.5" style="color:var(--success);">
+              <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+              <span>Voice Connected ${peerCount > 0 ? `(${connectedPeers}/${peerCount})` : "(RTC)"}</span>
+            </div>
+            <div class="text-[10.5px] t-3 truncate">${v8Voice.channelType === "stage" ? "🎙️" : "🔊"} ${escapeHtml(v8Voice.channelName)}${v8Voice.pttMode ? " • PTT" : ""}</div>
+          </button>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button id="vc-mute-btn" class="btn-ghost p-1.5 text-xs ${v8Voice.muted ? "text-red-400" : ""}" title="${v8Voice.muted ? "Unmute" : "Mute"}">${v8Voice.muted ? "🔇" : "🎙️"}</button>
+            <button id="vc-deaf-btn" class="btn-ghost p-1.5 text-xs ${v8Voice.deafened ? "text-red-400" : ""}" title="${v8Voice.deafened ? "Undeafen" : "Deafen"}">${v8Voice.deafened ? "🔕" : "🎧"}</button>
+            <button id="vc-cfg-btn" class="btn-ghost p-1.5 text-xs" title="Voice Settings">⚙️</button>
+            <button id="vc-leave-btn" class="btn-danger px-2 py-1 text-[10.5px] font-semibold" title="Disconnect">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById("vc-open-stage").onclick = () => {
+      if (state.scope !== "server" || state.activeServerId !== v8Voice.serverId) {
+        openServer(v8Voice.serverId);
+      }
+      state.activeChannelId = v8Voice.channelId;
+      renderMainView();
+    };
+    document.getElementById("vc-mute-btn").onclick = v8ToggleMute;
+    document.getElementById("vc-deaf-btn").onclick = v8ToggleDeafen;
+    document.getElementById("vc-cfg-btn").onclick = v8OpenVoiceSettingsModal;
+    document.getElementById("vc-leave-btn").onclick = () => leaveVoiceChannel(false);
+  };
+
+  function v8RenderVoiceStageMainView(ch) {
+    const srv = state.servers.find((s) => s.id === state.activeServerId);
+    if (!srv || !ch) return;
+    const isStage = ch.type === "stage";
+    const inThis = v8Voice.channelId === ch.id && v8Voice.serverId === srv.id;
+    const canMod = v8HasServerPerm(srv, "manageChannels");
+    const memberUids = Array.from(new Set([...(Array.isArray(ch.voiceMembers) ? ch.voiceMembers : []), ...(inThis ? [state.user.uid] : [])]));
+
+    document.getElementById("main-header-icon").innerHTML = `<span>${isStage ? "🎙️" : "🔊"}</span>`;
+    document.getElementById("main-header-title").textContent = ch.name;
+    document.getElementById("main-header-subtitle").textContent = ch.topic || (isStage ? "Live Audio Stage" : "WebRTC Voice Channel");
+    document.getElementById("main-header-actions").innerHTML = `
+      ${inThis ? `<button id="v8-vc-audio-cfg" class="btn-ghost border b-hair px-2.5 py-1 text-xs">⚙️ Audio</button>` : ""}
+      ${canMod ? `<button id="v8-vc-ch-edit" class="btn-ghost border b-hair px-2.5 py-1 text-xs">Edit Channel</button>` : ""}
+    `;
+    const cfgBtn = document.getElementById("v8-vc-audio-cfg");
+    if (cfgBtn) cfgBtn.onclick = v8OpenVoiceSettingsModal;
+    const edBtn = document.getElementById("v8-vc-ch-edit");
+    if (edBtn) edBtn.onclick = () => v8OpenEditChannelModal(srv, ch);
+
+    const renderTile = (uid) => {
+      const u = state.usersMap[uid];
+      const isMe = uid === state.user?.uid;
+      const pState = v8Voice.peerStates[uid] || {};
+      const peer = v8Voice.peers[uid];
+      const speaking = isMe ? Boolean(state.isSpeaking && !v8Voice.muted && !v8Voice.deafened) : Boolean(peer?.speaking || pState.speaking);
+      const muted = isMe ? v8Voice.muted : Boolean(pState.muted);
+      const deafened = isMe ? v8Voice.deafened : Boolean(pState.deafened);
+      const hand = isMe ? v8Voice.handRaised : Boolean(pState.handRaised);
+      const connLabel = isMe ? (v8Voice.localStream ? "Live Mic" : "Listen Only") : (peer ? peer.state : "Joining...");
+      const vol = peer ? Math.round((peer.volume ?? 1) * 100) : 100;
+
+      return `
+        <div class="v8-voice-tile ${speaking ? "speaking" : ""}">
+          ${hand ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">✋ Hand</span>` : ""}
+          <button data-v8-vprof="${uid}" class="cursor-pointer">${renderUserAvatarHtml(u, 60, 12, true, isMe)}</button>
+          <div class="text-xs font-bold t-1 truncate max-w-full ${getNameplateClass(u)}">${escapeHtml(u?.displayName || u?.username || "User")} ${isMe ? "(You)" : ""}</div>
+          <div class="flex items-center gap-1.5 text-[10.5px]">
+            ${muted ? `<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-400">🔇 Muted</span>` : ""}
+            ${deafened ? `<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-400">🔕 Deaf</span>` : ""}
+            ${!muted && !deafened ? `<span class="px-1.5 py-0.5 rounded bg-2 t-3">${escapeHtml(connLabel)}</span>` : ""}
+          </div>
+          ${!isMe && peer ? `
+            <div class="w-full pt-1 flex items-center gap-1.5">
+              <span class="text-[10px] t-3">🔈</span>
+              <input data-v8-vol="${uid}" type="range" min="0" max="100" value="${vol}" class="flex-1 h-1 accent-[var(--accent)]" />
+            </div>
+          ` : ""}
+          ${isStage && canMod && !isMe ? `
+            <button data-v8-stage-tog="${uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10px]">
+              ${pState.isSpeaker ? "Move to Audience" : "Invite to Speak 🎙️"}
+            </button>
+          ` : ""}
+        </div>
+      `;
+    };
+
+    const speakers = isStage ? memberUids.filter((id) => id === srv.ownerId || v8Voice.peerStates[id]?.isSpeaker || (id === state.user.uid && v8Voice.isSpeaker)) : memberUids;
+    const audience = isStage ? memberUids.filter((id) => !speakers.includes(id)) : [];
+
+    const view = document.getElementById("main-view");
+    view.innerHTML = `
+      <div class="flex-1 flex flex-col min-h-0 bg-0/40">
+        ${v8Voice.autoplayBlocked && inThis ? `
+          <div class="mx-4 mt-3 p-2.5 bg-1 border border-amber-500/50 rad-md flex items-center justify-between gap-2 text-xs">
+            <span class="t-1">🔇 Your browser paused incoming voice audio — click to enable sound.</span>
+            <button id="v8-unblock-audio" class="btn-accent px-3 py-1 font-semibold">Enable Audio</button>
+          </div>
+        ` : ""}
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+          ${memberUids.length === 0 ? `
+            <div class="h-full min-h-[260px] flex flex-col items-center justify-center text-center gap-3">
+              <div class="w-16 h-16 rounded-full bg-1 border b-strong flex items-center justify-center text-3xl">${isStage ? "🎙️" : "🔊"}</div>
+              <div>
+                <h3 class="text-base font-bold t-1">${escapeHtml(ch.name)}</h3>
+                <p class="text-xs t-3 mt-1">Nobody is in this ${isStage ? "stage" : "voice"} room yet. Jump in to start talking live!</p>
+              </div>
+              <button id="v8-vc-join-big" class="btn-accent px-5 py-2.5 text-xs font-bold">Join ${isStage ? "Stage" : "Voice Channel"}</button>
+            </div>
+          ` : `
+            ${isStage ? `<div class="text-[11px] font-bold uppercase tracking-wider t-3">On Stage — ${speakers.length}</div>` : `<div class="text-[11px] font-bold uppercase tracking-wider t-3">Voice Participants — ${memberUids.length}${ch.userLimit ? ` / ${ch.userLimit}` : ""}</div>`}
+            <div class="v8-voice-grid">${speakers.map(renderTile).join("")}</div>
+            ${isStage ? `
+              <div class="pt-3 border-t b-hair space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider t-3">Audience — ${audience.length}</div>
+                ${audience.length === 0 ? `<div class="text-xs t-3">No audience listeners yet.</div>` : `<div class="v8-voice-grid">${audience.map(renderTile).join("")}</div>`}
+              </div>
+            ` : ""}
+          `}
+        </div>
+
+        <!-- Bottom Discord Call Controls Bar -->
+        <div class="p-3 bg-1 border-t b-hair flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+          ${!inThis ? `
+            <button id="v8-vc-join-bar" class="btn-accent px-6 py-2.5 text-xs font-bold flex items-center gap-2">
+              <span>${isStage ? "🎙️" : "🔊"}</span><span>Join ${escapeHtml(ch.name)}</span>
+            </button>
+          ` : `
+            <button id="v8-ctl-mute" class="v8-voice-ctl-btn ${v8Voice.muted ? "active-danger" : ""}" title="${v8Voice.muted ? "Unmute Mic" : "Mute Mic"}">${v8Voice.muted ? "🔇" : "🎙️"}</button>
+            <button id="v8-ctl-deaf" class="v8-voice-ctl-btn ${v8Voice.deafened ? "active-danger" : ""}" title="${v8Voice.deafened ? "Undeafen" : "Deafen"}">${v8Voice.deafened ? "🔕" : "🎧"}</button>
+            ${isStage && !v8Voice.isSpeaker ? `<button id="v8-ctl-hand" class="v8-voice-ctl-btn ${v8Voice.handRaised ? "active-ok" : ""}" title="Raise Hand to Speak">✋</button>` : ""}
+            <button id="v8-ctl-sb" class="v8-voice-ctl-btn" title="Play Soundboard Horn">📯</button>
+            <button id="v8-ctl-cfg" class="v8-voice-ctl-btn" title="Voice Settings">⚙️</button>
+            <button id="v8-ctl-leave" class="v8-voice-ctl-btn active-danger" title="Disconnect">📞</button>
+          `}
+        </div>
+      </div>
+    `;
+
+    const unblock = document.getElementById("v8-unblock-audio");
+    if (unblock) unblock.onclick = () => {
+      Object.values(v8Voice.peers).forEach((p) => { if (p.audioEl) p.audioEl.play().catch(() => {}); });
+      v8Voice.autoplayBlocked = false;
+      v8RefreshVoiceUi();
+    };
+    const joinBig = document.getElementById("v8-vc-join-big");
+    if (joinBig) joinBig.onclick = () => joinVoiceChannel(srv.id, ch);
+    const joinBar = document.getElementById("v8-vc-join-bar");
+    if (joinBar) joinBar.onclick = () => joinVoiceChannel(srv.id, ch);
+    const mBtn = document.getElementById("v8-ctl-mute");
+    if (mBtn) mBtn.onclick = v8ToggleMute;
+    const dBtn = document.getElementById("v8-ctl-deaf");
+    if (dBtn) dBtn.onclick = v8ToggleDeafen;
+    const hBtn = document.getElementById("v8-ctl-hand");
+    if (hBtn) hBtn.onclick = () => {
+      v8Voice.handRaised = !v8Voice.handRaised;
+      v8PublishVoiceState();
+      v8RefreshVoiceUi();
+      showToast(v8Voice.handRaised ? "✋ Raised hand to speak" : "Lowered hand");
+    };
+    const sbBtn = document.getElementById("v8-ctl-sb");
+    if (sbBtn) sbBtn.onclick = () => v8PlaySoundboardTone("airhorn");
+    const cBtn = document.getElementById("v8-ctl-cfg");
+    if (cBtn) cBtn.onclick = v8OpenVoiceSettingsModal;
+    const lBtn = document.getElementById("v8-ctl-leave");
+    if (lBtn) lBtn.onclick = () => leaveVoiceChannel(false);
+
+    view.querySelectorAll("[data-v8-vprof]").forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.v8Vprof); });
+    view.querySelectorAll("[data-v8-vol]").forEach((inp) => {
+      inp.oninput = () => {
+        const peer = v8Voice.peers[inp.dataset.v8Vol];
+        if (peer) {
+          peer.volume = Number(inp.value) / 100;
+          if (peer.audioEl) peer.audioEl.volume = peer.volume;
+        }
+      };
+    });
+    view.querySelectorAll("[data-v8-stage-tog]").forEach((b) => {
+      b.onclick = async () => {
+        const tUid = b.dataset.v8StageTog;
+        const cur = v8Voice.peerStates[tUid];
+        if (!cur) return;
+        await setDoc(doc(v8VoiceColRef(srv.id, ch.id), `__vs_${tUid}`), {
+          ...cur,
+          isSpeaker: !cur.isSpeaker,
+          handRaised: false,
+          ts: Date.now()
+        }).catch(() => {});
+      };
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     4. NEW CHANNEL VIEWS: FORUM, MEDIA GALLERY & RULES
+  -------------------------------------------------------------------------- */
+  let v8ForumTag = "All";
+  let v8ForumSort = "recent";
+  let v8ForumSearch = "";
+
+  function v8RenderForumView(srv, ch) {
+    const canMod = v8HasServerPerm(srv, "manageMessages");
+    const isLockedCh = Boolean(ch.locked && !canMod);
+    const posts = state.messages.filter((m) => m.isForumPost || m.threadTitle);
+
+    document.getElementById("main-header-icon").innerHTML = `<span>💬</span>`;
+    document.getElementById("main-header-title").textContent = ch.name;
+    document.getElementById("main-header-subtitle").textContent = ch.topic || `${posts.length} forum posts`;
+    document.getElementById("main-header-actions").innerHTML = `
+      ${state.activeForumThreadId ? `<button id="v8-forum-back" class="btn-ghost border b-hair px-2.5 py-1 text-xs">← All Posts</button>` : ""}
+      ${!isLockedCh && !state.activeForumThreadId ? `<button id="v8-forum-new" class="btn-accent px-3 py-1.5 text-xs font-semibold">+ New Post</button>` : ""}
+    `;
+    const backBtn = document.getElementById("v8-forum-back");
+    if (backBtn) backBtn.onclick = () => { state.activeForumThreadId = null; v8RenderForumView(srv, ch); };
+    const newBtn = document.getElementById("v8-forum-new");
+    if (newBtn) newBtn.onclick = () => v8OpenNewForumPostModal(srv, ch);
+
+    const view = document.getElementById("main-view");
+    const colRef = collection(db, "servers", srv.id, "channels", ch.id, "messages");
+
+    // Thread Detail View
+    if (state.activeForumThreadId) {
+      const post = posts.find((p) => p.id === state.activeForumThreadId);
+      if (!post) {
+        state.activeForumThreadId = null;
+        return v8RenderForumView(srv, ch);
+      }
+      const author = state.usersMap[post.authorId];
+      const upvotes = Array.isArray(post.upvotes) ? post.upvotes : [];
+      const upvoted = upvotes.includes(state.user?.uid);
+      const replies = Array.isArray(post.replies) ? post.replies : [];
+      const canEditPost = canMod || post.authorId === state.user?.uid;
+
+      view.innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4">
+          <div class="max-w-3xl mx-auto space-y-4">
+            <div class="p-5 bg-1 border b-hair rad-md space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1.5 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${post.pinned ? `<span class="v8-tag-chip active">📌 Pinned</span>` : ""}
+                    ${post.locked ? `<span class="v8-tag-chip" style="color:var(--warning);">🔒 Locked</span>` : ""}
+                    ${(post.tags || []).map((tg) => `<span class="v8-tag-chip">${escapeHtml(tg)}</span>`).join("")}
+                  </div>
+                  <h2 class="text-lg font-bold t-1 break-words">${escapeHtml(post.threadTitle || "Untitled Thread")}</h2>
+                  <div class="flex items-center gap-2 text-xs t-3">
+                    <button data-v8-fprof="${post.authorId}" class="flex items-center gap-1.5 hover:underline">
+                      ${renderUserAvatarHtml(author, 22, 7, false, post.authorId === state.user?.uid)}
+                      <span class="font-semibold t-2 ${getNameplateClass(author)}">${escapeHtml(author?.displayName || author?.username || "User")}</span>
+                    </button>
+                    <span>• ${formatTime(post.createdAt)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="v8-fp-upvote" class="px-3 py-1.5 rad-sm text-xs font-bold border ${upvoted ? "border-[var(--accent)] bg-[var(--accent-subtle)]" : "b-hair bg-2"}">▲ ${upvotes.length}</button>
+                  ${canMod ? `<button id="v8-fp-pin" class="btn-ghost border b-hair p-1.5 text-xs" title="Pin/Unpin">📌</button>` : ""}
+                  ${canMod ? `<button id="v8-fp-lock" class="btn-ghost border b-hair p-1.5 text-xs" title="Lock/Unlock">${post.locked ? "🔓" : "🔒"}</button>` : ""}
+                  ${canEditPost ? `<button id="v8-fp-del" class="btn-ghost border b-hair p-1.5 text-xs" style="color:var(--danger);" title="Delete">🗑️</button>` : ""}
+                </div>
+              </div>
+              <div class="text-sm t-1 leading-relaxed break-words pt-2 border-t b-hair">${renderMarkdown(post.text || "")}</div>
+              ${post.mediaUrl ? (post.mediaType === "video"
+                ? `<video src="${escapeHtml(post.mediaUrl)}" controls class="max-h-96 w-full rad-md border b-hair bg-black"></video>`
+                : `<img src="${escapeHtml(post.mediaUrl)}" data-v8-lb="${escapeHtml(post.mediaUrl)}" class="max-h-96 rad-md border b-hair cursor-pointer object-contain" />`) : ""}
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold t-2 uppercase tracking-wider">Replies (${replies.length})</div>
+              ${replies.length === 0 ? `<div class="p-4 bg-1 border b-hair rad-md text-xs t-3 text-center">No replies yet. Start the discussion!</div>` : replies.map((r) => {
+                const ra = state.usersMap[r.authorId];
+                return `
+                  <div class="p-3.5 bg-1 border b-hair rad-md flex items-start gap-3">
+                    <button data-v8-fprof="${r.authorId}" class="shrink-0">${renderUserAvatarHtml(ra, 32, 8, false, r.authorId === state.user?.uid)}</button>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 text-xs">
+                        <span class="font-semibold ${getNameplateClass(ra)}">${escapeHtml(ra?.displayName || ra?.username || "User")}</span>
+                        <span class="text-[10.5px] t-3">${formatTime(r.createdAt)}</span>
+                      </div>
+                      <div class="text-sm t-1 mt-1 break-words">${renderMarkdown(r.text || "")}</div>
+                      ${r.mediaUrl ? `<img src="${escapeHtml(r.mediaUrl)}" data-v8-lb="${escapeHtml(r.mediaUrl)}" class="mt-2 max-h-60 rad-sm border b-hair cursor-pointer" />` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            ${post.locked && !canMod ? `
+              <div class="p-3 bg-1 border b-hair rad-md text-xs t-3 text-center">🔒 This thread is locked.</div>
+            ` : `
+              <form id="v8-fp-reply-form" class="p-3 bg-1 border b-strong rad-md flex items-end gap-2">
+                <textarea id="v8-fp-reply-inp" rows="2" placeholder="Write a reply to this thread..." class="flex-1 input-field p-2 text-xs resize-none"></textarea>
+                <button type="submit" class="btn-accent px-4 py-2 text-xs font-semibold shrink-0">Reply</button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("v8-fp-upvote").onclick = async () => {
+        await updateDoc(doc(colRef, post.id), {
+          upvotes: upvoted ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+        }).catch(() => {});
+      };
+      const pinBtn = document.getElementById("v8-fp-pin");
+      if (pinBtn) pinBtn.onclick = () => updateDoc(doc(colRef, post.id), { pinned: !post.pinned });
+      const lockBtn = document.getElementById("v8-fp-lock");
+      if (lockBtn) lockBtn.onclick = () => updateDoc(doc(colRef, post.id), { locked: !post.locked });
+      const delBtn = document.getElementById("v8-fp-del");
+      if (delBtn) delBtn.onclick = () => openConfirmModal({
+        title: "Delete Forum Post",
+        message: "Permanently delete this forum thread and all replies?",
+        confirmLabel: "Delete",
+        onConfirm: async () => {
+          await deleteDoc(doc(colRef, post.id));
+          state.activeForumThreadId = null;
+          showToast("Forum post deleted");
+        }
+      });
+      const rForm = document.getElementById("v8-fp-reply-form");
+      if (rForm) rForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("v8-fp-reply-inp");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = "";
+        await updateDoc(doc(colRef, post.id), {
+          replies: arrayUnion({ id: "fr_" + Date.now().toString(36), authorId: state.user.uid, text: txt, createdAt: Date.now() }),
+          lastActivityAt: Date.now()
+        }).catch((err) => showToast("Reply failed: " + err.message, "error"));
+        awardCoins(5);
+      };
+      view.querySelectorAll("[data-v8-fprof]").forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.v8Fprof); });
+      view.querySelectorAll("[data-v8-lb]").forEach((i) => { i.onclick = () => openLightbox(i.dataset.v8Lb); });
+      return;
+    }
+
+    // Forum Catalog List View
+    let filtered = posts.filter((p) => {
+      if (v8ForumTag !== "All" && !(p.tags || []).includes(v8ForumTag)) return false;
+      if (v8ForumSearch) {
+        const hay = ((p.threadTitle || "") + " " + (p.text || "")).toLowerCase();
+        if (!hay.includes(v8ForumSearch)) return false;
+      }
+      return true;
+    });
+    filtered.sort((a, b) => {
+      if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+      if (v8ForumSort === "upvotes") return (b.upvotes?.length || 0) - (a.upvotes?.length || 0);
+      if (v8ForumSort === "newest") return getTsMillis(b.createdAt) - getTsMillis(a.createdAt);
+      return (Number(b.lastActivityAt) || getTsMillis(b.createdAt)) - (Number(a.lastActivityAt) || getTsMillis(a.createdAt));
+    });
+
+    view.innerHTML = `
+      <div class="flex-1 overflow-y-auto p-4">
+        <div class="max-w-4xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="v8-forum-search" type="search" value="${escapeHtml(v8ForumSearch)}" placeholder="Search forum threads..." class="flex-1 min-w-[180px] input-field px-3 py-1.5 text-xs" />
+            <select id="v8-forum-sort" class="input-field px-2.5 py-1.5 text-xs">
+              <option value="recent" ${v8ForumSort === "recent" ? "selected" : ""}>Recent Activity</option>
+              <option value="upvotes" ${v8ForumSort === "upvotes" ? "selected" : ""}>Most Upvoted</option>
+              <option value="newest" ${v8ForumSort === "newest" ? "selected" : ""}>Newest</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${["All", ...FORUM_TAGS].map((tg) => `
+              <button data-v8-ftag="${tg}" class="v8-tag-chip ${v8ForumTag === tg ? "active" : ""}">${tg}</button>
+            `).join("")}
+          </div>
+          ${filtered.length === 0 ? `
+            <div class="p-10 bg-1 border b-hair rad-md text-center space-y-2">
+              <div class="text-2xl">💬</div>
+              <div class="text-sm font-bold t-1">No forum posts yet</div>
+              <div class="text-xs t-3">Click <strong>+ New Post</strong> to start a threaded discussion!</div>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${filtered.map((p) => {
+                const a = state.usersMap[p.authorId];
+                return `
+                  <div data-v8-open-fp="${p.id}" class="v8-forum-card flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1 space-y-1.5">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${p.pinned ? `<span class="v8-tag-chip active">📌 Pinned</span>` : ""}
+                        ${p.locked ? `<span class="v8-tag-chip">🔒</span>` : ""}
+                        ${(p.tags || []).map((tg) => `<span class="v8-tag-chip">${escapeHtml(tg)}</span>`).join("")}
+                      </div>
+                      <div class="text-sm font-bold t-1 truncate">${escapeHtml(p.threadTitle || "Untitled Post")}</div>
+                      <div class="text-xs t-2 line-clamp-2">${escapeHtml((p.text || "").slice(0, 180))}</div>
+                      <div class="flex items-center gap-3 text-[11px] t-3 pt-1">
+                        <span class="font-medium t-2">${escapeHtml(a?.displayName || a?.username || "User")}</span>
+                        <span>▲ ${(p.upvotes || []).length}</span>
+                        <span>💬 ${(p.replies || []).length} replies</span>
+                        <span>${formatTime(p.lastActivityAt || p.createdAt)}</span>
+                      </div>
+                    </div>
+                    ${p.mediaUrl && p.mediaType !== "video" ? `<img src="${escapeHtml(p.mediaUrl)}" class="w-20 h-20 rounded object-cover border b-hair shrink-0" />` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("v8-forum-search").oninput = (e) => { v8ForumSearch = e.target.value.trim().toLowerCase(); v8RenderForumView(srv, ch); };
+    document.getElementById("v8-forum-sort").onchange = (e) => { v8ForumSort = e.target.value; v8RenderForumView(srv, ch); };
+    view.querySelectorAll("[data-v8-ftag]").forEach((b) => { b.onclick = () => { v8ForumTag = b.dataset.v8Ftag; v8RenderForumView(srv, ch); }; });
+    view.querySelectorAll("[data-v8-open-fp]").forEach((c) => { c.onclick = () => { state.activeForumThreadId = c.dataset.v8OpenFp; v8RenderForumView(srv, ch); }; });
+  }
+
+  function v8OpenNewForumPostModal(srv, ch) {
+    let media = null;
+    const chosenTags = new Set(["Discussion"]);
+    openModal(`New Post in #${ch.name}`, `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium t-2 mb-1">Post Title</label>
+          <input id="v8-fp-title" type="text" placeholder="Give your thread a clear title..." class="w-full input-field px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Tags (pick up to 3)</label>
+          <div id="v8-fp-tag-picker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Body</label>
+          <textarea id="v8-fp-body" rows="4" placeholder="Write your post details, questions, or ideas..." class="w-full input-field p-2.5 resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <label class="btn-ghost border b-hair px-3 py-1.5 cursor-pointer">📎 Attach Image/Video<input id="v8-fp-file" type="file" accept="image/*,video/*" class="hidden" /></label>
+          <span id="v8-fp-file-lbl" class="t-3 truncate"></span>
+        </div>
+        <button id="v8-fp-submit" class="w-full btn-accent py-2 font-semibold">Publish Forum Post (+15 🪙)</button>
+      </div>
+    `);
+
+    const renderTagPick = () => {
+      const box = document.getElementById("v8-fp-tag-picker");
+      if (!box) return;
+      box.innerHTML = FORUM_TAGS.map((tg) => `<button type="button" data-pick-ft="${tg}" class="v8-tag-chip ${chosenTags.has(tg) ? "active" : ""}">${tg}</button>`).join("");
+      box.querySelectorAll("[data-pick-ft]").forEach((b) => {
+        b.onclick = () => {
+          const tg = b.dataset.pickFt;
+          if (chosenTags.has(tg)) chosenTags.delete(tg);
+          else if (chosenTags.size < 3) chosenTags.add(tg);
+          renderTagPick();
+        };
+      });
+    };
+    renderTagPick();
+
+    document.getElementById("v8-fp-file").onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      showToast("Uploading attachment...");
+      try {
+        media = await uploadMedia(f);
+        document.getElementById("v8-fp-file-lbl").textContent = "Attached: " + f.name;
+        showToast("Attachment ready!", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+
+    document.getElementById("v8-fp-submit").onclick = async () => {
+      const threadTitle = document.getElementById("v8-fp-title").value.trim();
+      const text = document.getElementById("v8-fp-body").value.trim();
+      if (!threadTitle) return showToast("Enter a post title", "error");
+      try {
+        const ref = await addDoc(collection(db, "servers", srv.id, "channels", ch.id, "messages"), {
+          isForumPost: true,
+          threadTitle,
+          text,
+          tags: Array.from(chosenTags),
+          mediaUrl: media?.url || "",
+          mediaType: media?.mediaType || "",
+          authorId: state.user.uid,
+          upvotes: [state.user.uid],
+          replies: [],
+          pinned: false,
+          locked: false,
+          lastActivityAt: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        awardCoins(15);
+        closeModal();
+        state.activeForumThreadId = ref.id;
+        showToast("Forum post published!", "success");
+      } catch (err) {
+        showToast("Publish failed: " + err.message, "error");
+      }
+    };
+  }
+
+  function v8RenderMediaGalleryView(srv, ch) {
+    const items = state.messages.filter((m) => Boolean(m.mediaUrl)).slice().reverse();
+    const colRef = collection(db, "servers", srv.id, "channels", ch.id, "messages");
+
+    document.getElementById("main-header-icon").innerHTML = `<span>🖼️</span>`;
+    document.getElementById("main-header-title").textContent = ch.name;
+    document.getElementById("main-header-subtitle").textContent = ch.topic || `${items.length} media items`;
+    document.getElementById("main-header-actions").innerHTML = `
+      <button id="v8-media-add" class="btn-accent px-3 py-1.5 text-xs font-semibold">+ Share Media</button>
+    `;
+    document.getElementById("v8-media-add").onclick = () => {
+      let uploaded = null;
+      openModal(`Share Media in #${ch.name}`, `
+        <div class="space-y-3 text-xs">
+          <input id="v8-mg-cap" type="text" placeholder="Caption or title..." class="w-full input-field px-3 py-2" />
+          <input id="v8-mg-url" type="url" placeholder="Paste image/video URL or upload below..." class="w-full input-field px-3 py-2" />
+          <label class="block text-center btn-ghost border b-strong py-3 cursor-pointer">📤 Choose Photo or Video<input id="v8-mg-file" type="file" accept="image/*,video/*" class="hidden" /></label>
+          <button id="v8-mg-post" class="w-full btn-accent py-2 font-semibold">Post to Gallery (+10 🪙)</button>
+        </div>
+      `);
+      document.getElementById("v8-mg-file").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        showToast("Uploading...");
+        try {
+          uploaded = await uploadMedia(f);
+          document.getElementById("v8-mg-url").value = uploaded.url;
+          showToast("Uploaded!", "success");
+        } catch (err) { showToast(err.message, "error"); }
+      };
+      document.getElementById("v8-mg-post").onclick = async () => {
+        const url = document.getElementById("v8-mg-url").value.trim();
+        const text = document.getElementById("v8-mg-cap").value.trim();
+        if (!url) return showToast("Upload or paste media URL first", "error");
+        const isVid = uploaded?.mediaType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+        await addDoc(colRef, {
+          authorId: state.user.uid,
+          text,
+          mediaUrl: url,
+          mediaType: isVid ? "video" : "image",
+          reactions: { "❤️": [] },
+          pinned: false,
+          createdAt: serverTimestamp()
+        });
+        awardCoins(10);
+        closeModal();
+        showToast("Added to gallery!", "success");
+      };
+    };
+
+    const view = document.getElementById("main-view");
+    view.innerHTML = `
+      <div class="flex-1 overflow-y-auto p-4">
+        ${items.length === 0 ? `
+          <div class="max-w-md mx-auto mt-10 p-8 bg-1 border b-hair rad-md text-center space-y-2">
+            <div class="text-3xl">🖼️</div>
+            <div class="text-sm font-bold t-1">Empty Media Gallery</div>
+            <div class="text-xs t-3">Click <strong>+ Share Media</strong> to showcase images and clips!</div>
+          </div>
+        ` : `
+          <div class="v8-media-grid">
+            ${items.map((m) => {
+              const a = state.usersMap[m.authorId];
+              const hearts = (m.reactions && Array.isArray(m.reactions["❤️"])) ? m.reactions["❤️"] : [];
+              const liked = hearts.includes(state.user?.uid);
+              const canDel = m.authorId === state.user?.uid || v8HasServerPerm(srv, "manageMessages");
+              return `
+                <div class="v8-media-card">
+                  <div class="aspect-square bg-0 relative overflow-hidden flex items-center justify-center">
+                    ${m.mediaType === "video"
+                      ? `<video src="${escapeHtml(m.mediaUrl)}" controls class="w-full h-full object-cover"></video>`
+                      : `<img src="${escapeHtml(m.mediaUrl)}" data-v8-lb="${escapeHtml(m.mediaUrl)}" class="w-full h-full object-cover cursor-pointer" />`}
+                  </div>
+                  <div class="p-2.5 space-y-2">
+                    ${m.text ? `<div class="text-xs t-1 line-clamp-2">${escapeHtml(m.text)}</div>` : ""}
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                      <span class="t-3 truncate">${escapeHtml(a?.displayName || a?.username || "User")}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button data-v8-mlike="${m.id}" class="btn-ghost px-1.5 py-0.5 ${liked ? "font-bold" : ""}" style="${liked ? "color:#ef4444;" : ""}">${liked ? "❤️" : "🤍"} ${hearts.length}</button>
+                        ${canDel ? `<button data-v8-mdel="${m.id}" class="btn-ghost px-1 py-0.5" style="color:var(--danger);">🗑️</button>` : ""}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `}
+      </div>
+    `;
+    view.querySelectorAll("[data-v8-lb]").forEach((i) => { i.onclick = () => openLightbox(i.dataset.v8Lb); });
+    view.querySelectorAll("[data-v8-mlike]").forEach((b) => {
+      b.onclick = async () => {
+        const m = items.find((x) => x.id === b.dataset.v8Mlike);
+        if (!m) return;
+        const cur = (m.reactions && Array.isArray(m.reactions["❤️"])) ? m.reactions["❤️"] : [];
+        const next = cur.includes(state.user.uid) ? cur.filter((u) => u !== state.user.uid) : [...cur, state.user.uid];
+        await updateDoc(doc(colRef, m.id), { "reactions.❤️": next }).catch(() => {});
+      };
+    });
+    view.querySelectorAll("[data-v8-mdel]").forEach((b) => {
+      b.onclick = () => openConfirmModal({
+        title: "Delete Media",
+        message: "Remove this media item from the gallery?",
+        confirmLabel: "Delete",
+        onConfirm: () => deleteDoc(doc(colRef, b.dataset.v8Mdel))
+      });
+    });
+  }
+
+  function v8RenderRulesView(srv, ch) {
+    const rules = Array.isArray(srv.rules) && srv.rules.length > 0 ? srv.rules : [
+      { title: "Be Respectful", desc: "Treat everyone with respect. Harassment, hate speech, and bullying are not allowed." },
+      { title: "Keep Channels On-Topic", desc: "Use the appropriate text, forum, media, and voice channels for your posts." },
+      { title: "No Spam or Scams", desc: "Avoid unsolicited promotions, flooding chat, or suspicious links." }
+    ];
+    const accepted = Array.isArray(srv.rulesAcceptedBy) && srv.rulesAcceptedBy.includes(state.user?.uid);
+    const canEdit = v8HasServerPerm(srv, "manageChannels");
+
+    document.getElementById("main-header-icon").innerHTML = `<span>📜</span>`;
+    document.getElementById("main-header-title").textContent = ch.name;
+    document.getElementById("main-header-subtitle").textContent = "Server Rules & Guidelines";
+    document.getElementById("main-header-actions").innerHTML = canEdit
+      ? `<button id="v8-edit-rules-shortcut" class="btn-accent px-3 py-1 text-xs font-semibold">Edit Rules</button>`
+      : "";
+    const edBtn = document.getElementById("v8-edit-rules-shortcut");
+    if (edBtn) edBtn.onclick = () => openServerSettingsModal(srv, "rules");
+
+    const view = document.getElementById("main-view");
+    view.innerHTML = `
+      <div class="flex-1 overflow-y-auto p-5">
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="p-5 rad-lg border b-hair relative overflow-hidden" style="background:${escapeHtml(srv.bannerColor || "#5865f2")}22;">
+            <h2 class="text-lg font-extrabold t-1">Welcome to ${escapeHtml(srv.name)}</h2>
+            <p class="text-xs t-2 mt-1">${escapeHtml(srv.welcomeMessage || srv.description || "Please review and accept our community rules below.")}</p>
+          </div>
+          <div class="space-y-2.5">
+            ${rules.map((r, idx) => `
+              <div class="p-4 bg-1 border b-hair rad-md flex items-start gap-3">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0" style="background:var(--accent-subtle);color:var(--accent);">${idx + 1}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold t-1">${escapeHtml(r.title || `Rule ${idx + 1}`)}</div>
+                  <p class="text-xs t-2 mt-1 leading-relaxed">${escapeHtml(r.desc || "")}</p>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="p-4 bg-1 border b-hair rad-md flex items-center justify-between gap-3">
+            <div class="text-xs t-2">${accepted ? "✅ You have accepted the server rules!" : "Click to acknowledge and accept these community rules."}</div>
+            <button id="v8-accept-rules-btn" class="${accepted ? "btn-ghost border b-strong" : "btn-accent"} px-4 py-2 text-xs font-semibold" ${accepted ? "disabled" : ""}>
+              ${accepted ? "Accepted ✓" : "I Agree ✓"}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    const accBtn = document.getElementById("v8-accept-rules-btn");
+    if (accBtn && !accepted) {
+      accBtn.onclick = async () => {
+        await updateDoc(doc(db, "servers", srv.id), { rulesAcceptedBy: arrayUnion(state.user.uid) }).catch(() => {});
+        showToast("Rules accepted! Welcome aboard!", "success");
+      };
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     5. DISCORD SERVER SIDEBAR, DROPDOWN MENU, CATEGORIES & CHANNEL EDITOR
+  -------------------------------------------------------------------------- */
+  let v8SrvMenuOpen = false;
+
+  renderServerSidebar = function (titleEl, actEl, contentEl) {
+    const srv = state.servers.find((s) => s.id === state.activeServerId);
+    if (!srv) return;
+    const isOwner = srv.ownerId === state.user?.uid || state.isAdmin;
+    const canManageCh = v8HasServerPerm(srv, "manageChannels");
+    const boosts = Number(srv.boostCount) || 0;
+    const boostLvl = boosts >= 14 ? 3 : boosts >= 7 ? 2 : boosts >= 2 ? 1 : 0;
+    const events = Array.isArray(srv.events) ? srv.events : [];
+
+    titleEl.textContent = srv.name;
+    titleEl.style.cursor = "pointer";
+    titleEl.onclick = () => { v8SrvMenuOpen = !v8SrvMenuOpen; renderServerSidebar(titleEl, actEl, contentEl); };
+
+    actEl.innerHTML = `
+      <button id="v8-srv-dd-btn" class="btn-ghost px-1.5 py-1 text-xs font-bold" title="Server Menu">${v8SrvMenuOpen ? "✕" : "▾"}</button>
+    `;
+    document.getElementById("v8-srv-dd-btn").onclick = () => {
+      v8SrvMenuOpen = !v8SrvMenuOpen;
+      renderServerSidebar(titleEl, actEl, contentEl);
+    };
+
+    // Dropdown menu element inside #sidebar-header
+    const hdr = document.getElementById("sidebar-header");
+    let dd = document.getElementById("v8-srv-dropdown");
+    if (dd) dd.remove();
+    if (v8SrvMenuOpen && hdr) {
+      dd = document.createElement("div");
+      dd.id = "v8-srv-dropdown";
+      dd.className = "v8-srv-menu space-y-0.5";
+      dd.innerHTML = `
+        <button id="v8-dd-boost" style="color:#c084fc;"><span>🚀 Boost Server (500 🪙)</span><span>Lv.${boostLvl}</span></button>
+        <button id="v8-dd-invite"><span>👥 Invite People</span><span>↗</span></button>
+        ${(isOwner || canManageCh) ? `<button id="v8-dd-settings"><span>⚙️ Server Settings</span><span>›</span></button>` : ""}
+        ${canManageCh ? `<button id="v8-dd-addch"><span>➕ Create Channel</span><span>#</span></button>` : ""}
+        ${canManageCh ? `<button id="v8-dd-addcat"><span>📁 Create Category</span><span>+</span></button>` : ""}
+        <button id="v8-dd-events"><span>📅 Server Events</span><span>${events.length}</span></button>
+        ${!isOwner ? `<div class="h-px bg-[var(--border)] my-1"></div><button id="v8-dd-leave" class="v8-danger"><span>🚪 Leave Server</span><span>↩</span></button>` : ""}
+      `;
+      hdr.appendChild(dd);
+      const closeDd = () => { v8SrvMenuOpen = false; dd.remove(); const b = document.getElementById("v8-srv-dd-btn"); if (b) b.textContent = "▾"; };
+      document.getElementById("v8-dd-boost").onclick = () => { closeDd(); v8BoostServer(srv); };
+      document.getElementById("v8-dd-invite").onclick = () => { closeDd(); openInviteModal(srv); };
+      const stB = document.getElementById("v8-dd-settings");
+      if (stB) stB.onclick = () => { closeDd(); openServerSettingsModal(srv, "overview"); };
+      const acB = document.getElementById("v8-dd-addch");
+      if (acB) acB.onclick = () => { closeDd(); openCreateChannelModal(srv.id, "text"); };
+      const ctB = document.getElementById("v8-dd-addcat");
+      if (ctB) ctB.onclick = () => { closeDd(); v8OpenCreateCategoryModal(srv); };
+      document.getElementById("v8-dd-events").onclick = () => { closeDd(); v8OpenServerEventsModal(srv); };
+      const lvB = document.getElementById("v8-dd-leave");
+      if (lvB) lvB.onclick = () => {
+        closeDd();
+        openConfirmModal({
+          title: "Leave Server",
+          message: `Leave "${srv.name}"? You will need an invite to rejoin if it's private.`,
+          confirmLabel: "Leave",
+          onConfirm: async () => {
+            await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(state.user.uid) });
+            navigate("home", "friends");
+            showToast(`Left ${srv.name}`);
+          }
+        });
+      };
+    }
+
+    // Group channels by custom categories + default Discord buckets
+    const customCats = Array.isArray(srv.categories) ? srv.categories : [];
+    const grouped = [];
+    const placedIds = new Set();
+
+    customCats.forEach((cat) => {
+      const chs = state.channels.filter((c) => c.categoryId === cat.id);
+      chs.forEach((c) => placedIds.add(c.id));
+      grouped.push({ id: cat.id, name: cat.name, channels: chs, defaultType: "text" });
+    });
+
+    const uncat = state.channels.filter((c) => !placedIds.has(c.id));
+    const textBucket = uncat.filter((c) => ["text", "announcement", "rules"].includes(c.type || "text"));
+    const communityBucket = uncat.filter((c) => ["forum", "media"].includes(c.type));
+    const voiceBucket = uncat.filter((c) => ["voice", "stage"].includes(c.type));
+
+    if (textBucket.length > 0 || customCats.length === 0) {
+      grouped.push({ id: "__cat_text", name: "Text Channels", channels: textBucket, defaultType: "text" });
+    }
+    if (communityBucket.length > 0) {
+      grouped.push({ id: "__cat_community", name: "Forums & Media", channels: communityBucket, defaultType: "forum" });
+    }
+    grouped.push({ id: "__cat_voice", name: "Voice & Stage", channels: voiceBucket, defaultType: "voice" });
+
+    const renderChannelRow = (c) => {
+      const cType = c.type || "text";
+      const meta = CHANNEL_TYPES[cType] || CHANNEL_TYPES.text;
+      const isAudio = cType === "voice" || cType === "stage";
+      const active = state.activeChannelId === c.id || (isAudio && v8Voice.channelId === c.id);
+      const vMembers = isAudio && Array.isArray(c.voiceMembers) ? c.voiceMembers : [];
+      return `
+        <div>
+          <div class="ch-row relative flex items-center group">
+            ${state.unreadChannels[c.id] ? `<span class="ch-unread-pill"></span>` : ""}
+            <button data-ch-id="${c.id}" class="flex-1 nav-item px-2 py-1.5 text-xs flex items-center gap-2 text-left truncate ${active ? "active" : ""}">
+              <span class="t-3 font-semibold w-4 text-center shrink-0">${meta.icon}</span>
+              <span class="truncate">${escapeHtml(c.name)}</span>
+              ${c.nsfw ? `<span class="text-[9px] px-1 rounded bg-red-500/20 text-red-400">18+</span>` : ""}
+              ${c.locked ? `<span class="text-[10px] t-3">🔒</span>` : ""}
+              ${isAudio && vMembers.length > 0 ? `<span class="ml-auto text-[10px] t-3">${vMembers.length}${c.userLimit ? "/" + c.userLimit : ""}</span>` : ""}
+            </button>
+            ${canManageCh ? `<button data-v8-ch-gear="${c.id}" class="ch-gear btn-ghost p-1 text-[11px]" title="Edit Channel">⚙️</button>` : ""}
+          </div>
+          ${isAudio && vMembers.length > 0 ? `
+            <div class="pl-7 pr-2 py-1 space-y-1">
+              ${vMembers.map((uid) => {
+                const u = state.usersMap[uid];
+                const isMe = uid === state.user?.uid;
+                const peer = v8Voice.peers[uid];
+                const pSt = v8Voice.peerStates[uid];
+                const spk = isMe ? Boolean(state.isSpeaking && !v8Voice.muted) : Boolean(peer?.speaking || pSt?.speaking);
+                return `
+                  <div class="flex items-center gap-2 text-[11px] t-2">
+                    <img src="${getAvatar(u)}" class="w-5 h-5 rounded-full object-cover ${spk ? "voice-speaking" : ""}" />
+                    <span class="truncate flex-1">${escapeHtml(u?.displayName || u?.username || "User")}</span>
+                    ${(isMe ? v8Voice.muted : pSt?.muted) ? `<span class="text-[10px] text-red-400">🔇</span>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    };
+
+    const bannerStyle = srv.bannerUrl
+      ? `background:url('${escapeHtml(srv.bannerUrl)}') center/cover no-repeat;`
+      : `background:linear-gradient(135deg, ${escapeHtml(srv.bannerColor || "#5865f2")}, #111317);`;
+
+    contentEl.innerHTML = `
+      <!-- Discord Server Banner -->
+      <div id="v8-srv-banner-card" class="v8-srv-banner" style="${bannerStyle}" title="Click for Server Menu">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-bold text-white truncate drop-shadow">${escapeHtml(srv.name)}</span>
+          ${boosts > 0 ? `<span class="px-1.5 py-0.5 rounded bg-purple-600/80 text-[9.5px] font-bold text-white shrink-0">🚀 Lv.${boostLvl}</span>` : ""}
+        </div>
+        ${srv.description ? `<div class="text-[10px] text-white/80 truncate mt-0.5">${escapeHtml(srv.description)}</div>` : ""}
+      </div>
+
+      <!-- Server Events Pill -->
+      <button id="v8-srv-events-row" class="w-full nav-item px-2.5 py-1.5 mb-1 text-xs flex items-center justify-between">
+        <span class="flex items-center gap-2"><span>📅</span><span>Events</span></span>
+        <span class="px-1.5 py-0.2 rounded-full bg-3 text-[10px] font-bold t-2">${events.length}</span>
+      </button>
+
+      <!-- Collapsible Categories & Channels -->
+      ${grouped.map((g) => {
+        const collapsed = Boolean(state.collapsedCategories[g.id]);
+        return `
+          <div class="mb-1">
+            <div class="v8-cat-hdr">
+              <button data-v8-cat-tog="${g.id}" class="v8-cat-toggle">
+                <span>${collapsed ? "▸" : "▾"}</span>
+                <span class="truncate">${escapeHtml(g.name)}</span>
+              </button>
+              ${canManageCh ? `<button data-v8-cat-add="${g.id}" data-v8-cat-dt="${g.defaultType}" class="btn-ghost px-1 text-sm leading-none" title="Create Channel">+</button>` : ""}
+            </div>
+            ${!collapsed ? `<div class="space-y-0.5">${g.channels.map(renderChannelRow).join("") || `<div class="px-3 py-1 text-[10.5px] t-3">Empty</div>`}</div>` : ""}
+          </div>
+        `;
+      }).join("")}
+    `;
+
+    document.getElementById("v8-srv-banner-card").onclick = () => {
+      v8SrvMenuOpen = !v8SrvMenuOpen;
+      renderServerSidebar(titleEl, actEl, contentEl);
+    };
+    document.getElementById("v8-srv-events-row").onclick = () => v8OpenServerEventsModal(srv);
+    contentEl.querySelectorAll("[data-v8-cat-tog]").forEach((b) => {
+      b.onclick = () => {
+        state.collapsedCategories[b.dataset.v8CatTog] = !state.collapsedCategories[b.dataset.v8CatTog];
+        renderServerSidebar(titleEl, actEl, contentEl);
+      };
+    });
+    contentEl.querySelectorAll("[data-v8-cat-add]").forEach((b) => {
+      b.onclick = () => {
+        const catId = b.dataset.v8CatAdd.startsWith("__cat_") ? "" : b.dataset.v8CatAdd;
+        openCreateChannelModal(srv.id, b.dataset.v8CatDt || "text", catId);
+      };
+    });
+    contentEl.querySelectorAll("[data-ch-id]").forEach((b) => { b.onclick = () => selectChannel(b.dataset.chId); });
+    contentEl.querySelectorAll("[data-v8-ch-gear]").forEach((b) => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const ch = state.channels.find((c) => c.id === b.dataset.v8ChGear);
+        if (ch) v8OpenEditChannelModal(srv, ch);
+      };
+    });
+  };
+
+  async function v8BoostServer(srv) {
+    const myCoins = Number(state.profile?.coins) || 0;
+    if (myCoins < 500) return showToast("You need 500 🪙 to boost this server", "error");
+    openConfirmModal({
+      title: `Boost ${srv.name}`,
+      message: "Spend 500 OmniCoins to boost this server and help unlock higher Server Boost Levels?",
+      confirmLabel: "🚀 Boost (500 🪙)",
+      onConfirm: async () => {
+        await updateDoc(doc(db, "users", state.user.uid), { coins: increment(-500) });
+        await updateDoc(doc(db, "servers", srv.id), {
+          boostCount: increment(1),
+          boosters: arrayUnion(state.user.uid)
+        });
+        await v8LogAudit(srv.id, "Server Boosted", `${state.profile?.displayName || "Member"} boosted the server!`);
+        showToast(`🚀 Boosted ${srv.name}!`, "success");
+      }
+    });
+  }
+
+  function v8OpenCreateCategoryModal(srv) {
+    openModal("Create Channel Category", `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium t-2 mb-1">Category Name</label>
+          <input id="v8-newcat-name" type="text" placeholder="e.g. INFORMATION, GAMING, VIP LOUNGE" class="w-full input-field px-3 py-2" />
+        </div>
+        <button id="v8-newcat-save" class="w-full btn-accent py-2 font-semibold">Create Category</button>
+      </div>
+    `);
+    document.getElementById("v8-newcat-save").onclick = async () => {
+      const name = document.getElementById("v8-newcat-name").value.trim();
+      if (!name) return showToast("Enter a category name", "error");
+      const cats = Array.isArray(srv.categories) ? [...srv.categories] : [];
+      cats.push({ id: "cat_" + Date.now().toString(36), name, order: cats.length });
+      await updateDoc(doc(db, "servers", srv.id), { categories: cats });
+      await v8LogAudit(srv.id, "Category Created", name);
+      closeModal();
+      showToast(`Created category "${name}"`, "success");
+    };
+  }
+
+  // Upgrade Create Channel Modal with all 7 Discord channel types & categories
+  openCreateChannelModal = function (serverId, defaultType = "text", defaultCategoryId = "") {
+    const srv = state.servers.find((s) => s.id === serverId);
+    const cats = Array.isArray(srv?.categories) ? srv.categories : [];
+    let selectedType = defaultType || "text";
+
+    openModal("Create Channel", `
+      <div class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-semibold t-2 mb-1.5">Channel Type</label>
+          <div id="v8-cc-types" class="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+        <div>
+          <label class="block font-semibold t-2 mb-1">Channel Name</label>
+          <input id="v8-cc-name" type="text" placeholder="e.g. general, feedback-forum, art-gallery" class="w-full input-field px-3 py-2" />
+        </div>
+        ${cats.length > 0 ? `
+          <div>
+            <label class="block font-semibold t-2 mb-1">Category</label>
+            <select id="v8-cc-cat" class="w-full input-field px-3 py-2">
+              <option value="">Uncategorized (Auto-grouped)</option>
+              ${cats.map((c) => `<option value="${c.id}" ${c.id === defaultCategoryId ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}
+            </select>
+          </div>
+        ` : ""}
+        <div>
+          <label class="block font-semibold t-2 mb-1">Topic / Description (optional)</label>
+          <input id="v8-cc-topic" type="text" placeholder="What is this channel for?" class="w-full input-field px-3 py-2" />
+        </div>
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-1.5 cursor-pointer t-2"><input id="v8-cc-nsfw" type="checkbox" /> 18+ NSFW</label>
+          <label class="flex items-center gap-1.5 cursor-pointer t-2"><input id="v8-cc-lock" type="checkbox" /> Read-Only / Locked</label>
+        </div>
+        <button id="v8-cc-submit" class="w-full btn-accent py-2 font-semibold">Create Channel</button>
+      </div>
+    `);
+
+    const renderTypes = () => {
+      const el = document.getElementById("v8-cc-types");
+      if (!el) return;
+      el.innerHTML = Object.entries(CHANNEL_TYPES).map(([id, m]) => `
+        <button type="button" data-v8-ct="${id}" class="p-2 rad-sm border text-left flex items-center gap-2.5 ${selectedType === id ? "border-[var(--accent)] bg-[var(--accent-subtle)]" : "b-hair bg-2"}">
+          <span class="text-base w-6 text-center shrink-0">${m.icon}</span>
+          <div class="min-w-0">
+            <div class="font-semibold t-1">${m.label}</div>
+            <div class="text-[10.5px] t-3 truncate">${m.desc}</div>
+          </div>
+        </button>
+      `).join("");
+      el.querySelectorAll("[data-v8-ct]").forEach((b) => {
+        b.onclick = () => { selectedType = b.dataset.v8Ct; renderTypes(); };
+      });
+    };
+    renderTypes();
+
+    document.getElementById("v8-cc-submit").onclick = async () => {
+      let name = document.getElementById("v8-cc-name").value.trim();
+      const topic = document.getElementById("v8-cc-topic").value.trim();
+      const categoryId = document.getElementById("v8-cc-cat")?.value || "";
+      const nsfw = document.getElementById("v8-cc-nsfw").checked;
+      const locked = document.getElementById("v8-cc-lock").checked;
+      if (!name) return showToast("Enter a channel name", "error");
+      if (selectedType !== "voice" && selectedType !== "stage") {
+        name = name.toLowerCase().replace(/\s+/g, "-");
+      }
+      try {
+        await addDoc(collection(db, "servers", serverId, "channels"), {
+          name,
+          type: selectedType,
+          topic,
+          categoryId,
+          nsfw,
+          locked,
+          slowmode: 0,
+          userLimit: 0,
+          voiceMembers: [],
+          createdAt: serverTimestamp()
+        });
+        await v8LogAudit(serverId, "Channel Created", `${CHANNEL_TYPES[selectedType]?.icon || "#"} ${name} (${selectedType})`);
+        closeModal();
+        showToast(`Created ${name}!`, "success");
+      } catch (err) {
+        showToast("Create failed: " + err.message, "error");
+      }
+    };
+  };
+
+  function v8OpenEditChannelModal(srv, ch) {
+    const cats = Array.isArray(srv.categories) ? srv.categories : [];
+    const isAudio = ch.type === "voice" || ch.type === "stage";
+    openModal(`Edit Channel — ${ch.name}`, `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold t-2 mb-1">Channel Name</label>
+          <input id="v8-ec-name" type="text" value="${escapeHtml(ch.name || "")}" class="w-full input-field px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold t-2 mb-1">Channel Type</label>
+            <select id="v8-ec-type" class="w-full input-field px-2.5 py-2">
+              ${Object.entries(CHANNEL_TYPES).map(([id, m]) => `<option value="${id}" ${(ch.type || "text") === id ? "selected" : ""}>${m.icon} ${m.label}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold t-2 mb-1">Category</label>
+            <select id="v8-ec-cat" class="w-full input-field px-2.5 py-2">
+              <option value="">Uncategorized</option>
+              ${cats.map((c) => `<option value="${c.id}" ${ch.categoryId === c.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold t-2 mb-1">Topic / Guidelines</label>
+          <input id="v8-ec-topic" type="text" value="${escapeHtml(ch.topic || "")}" class="w-full input-field px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold t-2 mb-1">${isAudio ? "Max Users (0 = unlimited)" : "Channel Slowmode (sec)"}</label>
+            <input id="v8-ec-num" type="number" min="0" max="120" value="${Number(isAudio ? ch.userLimit : ch.slowmode) || 0}" class="w-full input-field px-3 py-2" />
+          </div>
+          <div class="flex flex-col justify-center gap-1.5 pt-4">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-ec-nsfw" type="checkbox" ${ch.nsfw ? "checked" : ""} /> 18+ NSFW</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-ec-lock" type="checkbox" ${ch.locked ? "checked" : ""} /> Locked / Read-Only</label>
+          </div>
+        </div>
+        <button id="v8-ec-save" class="w-full btn-accent py-2 font-semibold">Save Channel</button>
+        <div class="pt-2 border-t b-hair">
+          <button id="v8-ec-del" class="w-full btn-danger py-2 font-semibold">Delete Channel</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("v8-ec-save").onclick = async () => {
+      const type = document.getElementById("v8-ec-type").value;
+      let name = document.getElementById("v8-ec-name").value.trim();
+      if (!name) return showToast("Name cannot be empty", "error");
+      if (type !== "voice" && type !== "stage") name = name.toLowerCase().replace(/\s+/g, "-");
+      const numVal = Math.max(0, Number(document.getElementById("v8-ec-num").value) || 0);
+      await updateDoc(doc(db, "servers", srv.id, "channels", ch.id), {
+        name,
+        type,
+        categoryId: document.getElementById("v8-ec-cat").value,
+        topic: document.getElementById("v8-ec-topic").value.trim(),
+        nsfw: document.getElementById("v8-ec-nsfw").checked,
+        locked: document.getElementById("v8-ec-lock").checked,
+        ...(isAudio ? { userLimit: numVal } : { slowmode: numVal })
+      });
+      await v8LogAudit(srv.id, "Channel Updated", name);
+      closeModal();
+      showToast("Channel updated!", "success");
+    };
+    document.getElementById("v8-ec-del").onclick = () => openConfirmModal({
+      title: "Delete Channel",
+      message: `Permanently delete #${ch.name}?`,
+      confirmLabel: "Delete",
+      onConfirm: async () => {
+        await deleteDoc(doc(db, "servers", srv.id, "channels", ch.id));
+        await v8LogAudit(srv.id, "Channel Deleted", ch.name);
+        closeModal();
+        showToast("Channel deleted");
+      }
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     6. FULL 8-TAB DISCORD SERVER SETTINGS MODAL & SERVER EVENTS MODAL
+  -------------------------------------------------------------------------- */
+  function v8OpenServerEventsModal(srv) {
+    const canManage = v8HasServerPerm(srv, "manageEvents");
+    const renderEv = () => {
+      const liveSrv = state.servers.find((s) => s.id === srv.id) || srv;
+      const events = Array.isArray(liveSrv.events) ? liveSrv.events : [];
+      openModal(`Server Events — ${liveSrv.name}`, `
+        <div class="space-y-4 text-xs">
+          ${canManage ? `
+            <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+              <div class="font-bold t-1">Schedule New Event</div>
+              <input id="v8-ev-title" type="text" placeholder="Event title (e.g. Friday Game Night)" class="w-full input-field px-2.5 py-1.5" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="v8-ev-time" type="datetime-local" class="input-field px-2.5 py-1.5" />
+                <input id="v8-ev-loc" type="text" placeholder="Location or Voice Channel" class="input-field px-2.5 py-1.5" />
+              </div>
+              <input id="v8-ev-desc" type="text" placeholder="Short description..." class="w-full input-field px-2.5 py-1.5" />
+              <button id="v8-ev-create" class="btn-accent px-3 py-1.5 font-semibold">+ Create Event</button>
+            </div>
+          ` : ""}
+          <div class="space-y-2 max-h-72 overflow-y-auto">
+            ${events.length === 0 ? `<div class="py-8 text-center t-3">No scheduled events yet.</div>` : events.map((ev) => {
+              const rsvps = Array.isArray(ev.interested) ? ev.interested : [];
+              const mine = rsvps.includes(state.user?.uid);
+              return `
+                <div class="p-3 bg-2 border b-hair rad-md space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-bold t-1 text-sm">${escapeHtml(ev.title)}</div>
+                      <div class="text-[11px] t-3">🗓️ ${escapeHtml(ev.when || "TBA")} • 📍 ${escapeHtml(ev.location || "Server Voice")}</div>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button data-v8-ev-rsvp="${ev.id}" class="${mine ? "btn-accent" : "btn-ghost border b-hair"} px-2.5 py-1 text-[11px] font-semibold">⭐ ${rsvps.length}</button>
+                      ${canManage ? `<button data-v8-ev-del="${ev.id}" class="btn-ghost p-1" style="color:var(--danger);">🗑️</button>` : ""}
+                    </div>
+                  </div>
+                  ${ev.desc ? `<div class="t-2">${escapeHtml(ev.desc)}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `, "max-w-lg");
+
+      const cBtn = document.getElementById("v8-ev-create");
+      if (cBtn) cBtn.onclick = async () => {
+        const title = document.getElementById("v8-ev-title").value.trim();
+        if (!title) return showToast("Enter an event title", "error");
+        const next = [...events, {
+          id: "ev_" + Date.now().toString(36),
+          title,
+          when: document.getElementById("v8-ev-time").value || "Upcoming",
+          location: document.getElementById("v8-ev-loc").value.trim() || "Voice Lounge",
+          desc: document.getElementById("v8-ev-desc").value.trim(),
+          interested: [state.user.uid],
+          createdBy: state.user.uid
+        }];
+        await updateDoc(doc(db, "servers", liveSrv.id), { events: next });
+        await v8LogAudit(liveSrv.id, "Event Scheduled", title);
+        showToast("Event scheduled!", "success");
+        setTimeout(renderEv, 250);
+      };
+      document.querySelectorAll("[data-v8-ev-rsvp]").forEach((b) => {
+        b.onclick = async () => {
+          const next = events.map((ev) => {
+            if (ev.id !== b.dataset.v8EvRsvp) return ev;
+            const list = Array.isArray(ev.interested) ? ev.interested : [];
+            return { ...ev, interested: list.includes(state.user.uid) ? list.filter((u) => u !== state.user.uid) : [...list, state.user.uid] };
+          });
+          await updateDoc(doc(db, "servers", liveSrv.id), { events: next });
+          setTimeout(renderEv, 200);
+        };
+      });
+      document.querySelectorAll("[data-v8-ev-del]").forEach((b) => {
+        b.onclick = async () => {
+          const next = events.filter((ev) => ev.id !== b.dataset.v8EvDel);
+          await updateDoc(doc(db, "servers", liveSrv.id), { events: next });
+          setTimeout(renderEv, 200);
+        };
+      });
+    };
+    renderEv();
+  }
+
+  openServerSettingsModal = function (srv, initialTab = "overview") {
+    let tab = initialTab;
+    const renderSS = () => {
+      const s = state.servers.find((x) => x.id === srv.id) || srv;
+      const isOwner = s.ownerId === state.user?.uid || state.isAdmin;
+      const roles = Array.isArray(s.roles) ? s.roles : [];
+      const cats = Array.isArray(s.categories) ? s.categories : [];
+      const rules = Array.isArray(s.rules) ? s.rules : [];
+      const bans = Array.isArray(s.bannedMembers) ? s.bannedMembers : [];
+      const logs = Array.isArray(s.auditLog) ? [...s.auditLog].reverse() : [];
+      const members = Array.from(new Set([s.ownerId, ...(s.members || [])].filter(Boolean)));
+
+      const tabs = [
+        ["overview", "Overview"],
+        ["roles", `Roles (${roles.length})`],
+        ["categories", `Categories (${cats.length})`],
+        ["members", `Members (${members.length})`],
+        ["rules", `Rules (${rules.length})`],
+        ["invites", "Invites"],
+        ["audit", "Audit Log"]
+      ];
+
+      let body = "";
+      if (tab === "overview") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold t-2 mb-1">Server Name</label>
+                <input id="v8-ss-name" type="text" value="${escapeHtml(s.name || "")}" class="w-full input-field px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold t-2 mb-1">Banner Accent Color</label>
+                <input id="v8-ss-bcol" type="color" value="${escapeHtml(s.bannerColor || "#5865f2")}" class="w-full h-9 input-field p-1 cursor-pointer" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold t-2 mb-1">Server Description</label>
+              <textarea id="v8-ss-desc" rows="2" placeholder="What is your community about?" class="w-full input-field p-2.5 resize-none">${escapeHtml(s.description || "")}</textarea>
+            </div>
+            <div>
+              <label class="block font-semibold t-2 mb-1">Welcome Message</label>
+              <input id="v8-ss-welc" type="text" value="${escapeHtml(s.welcomeMessage || "")}" placeholder="Welcome to our server! Read the rules and say hi." class="w-full input-field px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold t-2 mb-1">Server Icon URL</label>
+                <div class="flex gap-1.5">
+                  <input id="v8-ss-icon" type="url" value="${escapeHtml(s.iconUrl || "")}" class="flex-1 input-field px-2.5 py-1.5" />
+                  <label class="btn-ghost border b-hair px-2.5 py-1.5 cursor-pointer">Upload<input id="v8-ss-icon-f" type="file" accept="image/*" class="hidden" /></label>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold t-2 mb-1">Server Banner URL</label>
+                <div class="flex gap-1.5">
+                  <input id="v8-ss-ban" type="url" value="${escapeHtml(s.bannerUrl || "")}" class="flex-1 input-field px-2.5 py-1.5" />
+                  <label class="btn-ghost border b-hair px-2.5 py-1.5 cursor-pointer">Upload<input id="v8-ss-ban-f" type="file" accept="image/*" class="hidden" /></label>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold t-2 mb-1">Verification Level</label>
+                <select id="v8-ss-ver" class="w-full input-field px-2.5 py-2">
+                  <option value="none" ${(s.verificationLevel || "none") === "none" ? "selected" : ""}>None — Unrestricted</option>
+                  <option value="low" ${s.verificationLevel === "low" ? "selected" : ""}>Low — Verified Account</option>
+                  <option value="high" ${s.verificationLevel === "high" ? "selected" : ""}>High — Must Accept Rules</option>
+                </select>
+              </div>
+              <div class="flex items-center pt-5">
+                <label class="flex items-center gap-2 cursor-pointer t-2"><input id="v8-ss-pub" type="checkbox" ${s.isPublic !== false ? "checked" : ""} /> Public Server Discovery</label>
+              </div>
+            </div>
+            <button id="v8-ss-save-ov" class="w-full btn-accent py-2 font-semibold">Save Overview Settings</button>
+            ${isOwner ? `<div class="pt-3 border-t b-hair"><button id="v8-ss-del-srv" class="w-full btn-danger py-2 font-semibold">Delete Server Permanently</button></div>` : ""}
+          </div>
+        `;
+      } else if (tab === "roles") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-2 border b-hair rad-md space-y-2.5">
+              <div class="font-bold t-1">Create New Role</div>
+              <div class="flex gap-2">
+                <input id="v8-rl-name" type="text" placeholder="Role name (e.g. Moderator, VIP, Builder)" class="flex-1 input-field px-3 py-1.5" />
+                <input id="v8-rl-col" type="color" value="#5865f2" class="w-10 h-8 input-field p-0.5 cursor-pointer" />
+              </div>
+              <div class="flex flex-wrap gap-3 t-2">
+                <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-rl-hoist" type="checkbox" checked /> Display separately (Hoist)</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-rl-mch" type="checkbox" /> Manage Channels</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-rl-mmsg" type="checkbox" /> Manage Messages</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-rl-mban" type="checkbox" /> Kick / Ban</label>
+                <label class="flex items-center gap-1.5 cursor-pointer"><input id="v8-rl-mev" type="checkbox" /> Manage Events</label>
+              </div>
+              <button id="v8-rl-add" class="btn-accent px-3 py-1.5 font-semibold">+ Create Role</button>
+            </div>
+            <div class="space-y-1.5 max-h-64 overflow-y-auto">
+              ${roles.length === 0 ? `<div class="t-3 text-center py-6">No custom roles yet.</div>` : roles.map((r) => `
+                <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${escapeHtml(r.color || "#5865f2")};"></span>
+                    <div class="min-w-0">
+                      <div class="font-bold t-1 truncate">${escapeHtml(r.name)} ${r.hoist ? `<span class="text-[10px] t-3 font-normal">(Hoisted)</span>` : ""}</div>
+                      <div class="text-[10px] t-3">${Object.entries(r.permissions || {}).filter(([, v]) => v).map(([k]) => k).join(", ") || "Basic member"}</div>
+                    </div>
+                  </div>
+                  <button data-v8-rl-del="${r.id}" class="btn-ghost p-1" style="color:var(--danger);">🗑️</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (tab === "categories") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="flex gap-2">
+              <input id="v8-sc-name" type="text" placeholder="New category name..." class="flex-1 input-field px-3 py-1.5" />
+              <button id="v8-sc-add" class="btn-accent px-3 py-1.5 font-semibold">+ Add</button>
+            </div>
+            <div class="space-y-1.5 max-h-64 overflow-y-auto">
+              ${cats.length === 0 ? `<div class="t-3 text-center py-6">No custom categories yet. Channels auto-group by type.</div>` : cats.map((c) => `
+                <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between">
+                  <span class="font-semibold t-1">📁 ${escapeHtml(c.name)}</span>
+                  <button data-v8-sc-del="${c.id}" class="btn-ghost p-1" style="color:var(--danger);">🗑️</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (tab === "members") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="font-bold t-2">Members (${members.length})</div>
+            <div class="space-y-2 max-h-60 overflow-y-auto">
+              ${members.map((uid) => {
+                const u = state.usersMap[uid];
+                const isSrvOwner = uid === s.ownerId;
+                const uRoles = (s.memberRoles && s.memberRoles[uid]) || [];
+                return `
+                  <div class="p-2.5 bg-2 border b-hair rad-sm space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <img src="${getAvatar(u)}" class="w-7 h-7 rounded-full object-cover" />
+                        <div class="min-w-0">
+                          <div class="font-semibold t-1 truncate">${escapeHtml(u?.displayName || u?.username || uid)} ${isSrvOwner ? "👑" : ""}</div>
+                          <div class="text-[10px] t-3">@${escapeHtml(u?.username || "")}</div>
+                        </div>
+                      </div>
+                      ${!isSrvOwner && v8HasServerPerm(s, "banMembers") ? `
+                        <div class="flex gap-1 shrink-0">
+                          <button data-v8-kick="${uid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10.5px]">Kick</button>
+                          <button data-v8-ban="${uid}" class="btn-danger px-2 py-0.5 text-[10.5px]">Ban</button>
+                        </div>
+                      ` : ""}
+                    </div>
+                    ${roles.length > 0 ? `
+                      <div class="flex flex-wrap gap-1 pt-1 border-t b-hair">
+                        ${roles.map((r) => {
+                          const has = uRoles.includes(r.id);
+                          return `<button data-v8-togrole="${uid}" data-v8-rid="${r.id}" class="px-2 py-0.5 rounded text-[10px] font-semibold border ${has ? "border-white/40" : "b-hair opacity-50"}" style="${has ? `background:${escapeHtml(r.color)}33;color:${escapeHtml(r.color)};` : ""}">${has ? "✓ " : "+ "}${escapeHtml(r.name)}</button>`;
+                        }).join("")}
+                      </div>
+                    ` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="pt-2 border-t b-hair space-y-1.5">
+              <div class="font-bold t-2">Banned Users (${bans.length})</div>
+              ${bans.length === 0 ? `<div class="t-3">No banned members.</div>` : bans.map((bUid) => {
+                const bu = state.usersMap[bUid];
+                return `
+                  <div class="p-2 bg-2 border b-hair rad-sm flex items-center justify-between">
+                    <span>🚫 ${escapeHtml(bu?.displayName || bu?.username || bUid)}</span>
+                    <button data-v8-unban="${bUid}" class="btn-ghost border b-hair px-2 py-0.5 text-[10.5px]">Unban</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else if (tab === "rules") {
+        body = `
+          <div class="space-y-3 text-xs">
+            <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+              <div class="font-bold t-1">Add Server Rule</div>
+              <input id="v8-sr-title" type="text" placeholder="Rule title..." class="w-full input-field px-2.5 py-1.5" />
+              <input id="v8-sr-desc" type="text" placeholder="Rule explanation..." class="w-full input-field px-2.5 py-1.5" />
+              <button id="v8-sr-add" class="btn-accent px-3 py-1.5 font-semibold">+ Add Rule</button>
+            </div>
+            <div class="space-y-1.5 max-h-60 overflow-y-auto">
+              ${rules.length === 0 ? `<div class="t-3 text-center py-4">Using default rules. Add custom ones above!</div>` : rules.map((r, i) => `
+                <div class="p-2.5 bg-2 border b-hair rad-sm flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold t-1">${i + 1}. ${escapeHtml(r.title)}</div>
+                    <div class="t-3 mt-0.5">${escapeHtml(r.desc)}</div>
+                  </div>
+                  <button data-v8-sr-del="${i}" class="btn-ghost p-1" style="color:var(--danger);">🗑️</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (tab === "invites") {
+        const code = s.inviteCode || s.id;
+        const link = `${location.origin}${location.pathname}?invite=${encodeURIComponent(code)}`;
+        body = `
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold t-2 mb-1">Invite Code</label>
+              <div class="flex gap-2">
+                <input type="text" readonly value="${escapeHtml(code)}" class="flex-1 input-field px-3 py-2 font-mono font-bold" />
+                <button id="v8-inv-cp-code" class="btn-accent px-3 py-2 font-semibold">Copy Code</button>
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold t-2 mb-1">Direct Join Link</label>
+              <div class="flex gap-2">
+                <input type="text" readonly value="${escapeHtml(link)}" class="flex-1 input-field px-3 py-2 font-mono text-[11px]" />
+                <button id="v8-inv-cp-link" class="btn-ghost border b-hair px-3 py-2 font-semibold">Copy Link</button>
+              </div>
+            </div>
+            <button id="v8-inv-regen" class="btn-ghost border b-hair px-3 py-2 font-semibold">🔄 Regenerate Invite Code</button>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="space-y-2 text-xs max-h-80 overflow-y-auto">
+            ${logs.length === 0 ? `<div class="t-3 text-center py-8">No audit log entries yet.</div>` : logs.map((l) => {
+              const a = state.usersMap[l.actorId];
+              return `
+                <div class="p-2.5 bg-2 border b-hair rad-sm flex items-start justify-between gap-2">
+                  <div>
+                    <span class="font-bold t-1">${escapeHtml(a?.displayName || a?.username || "System")}</span>
+                    <span class="px-1.5 py-0.2 rounded bg-0 border b-hair text-[10px] mx-1">${escapeHtml(l.action)}</span>
+                    <span class="t-2">${escapeHtml(l.details || "")}</span>
+                  </div>
+                  <span class="text-[10px] t-3 shrink-0">${formatTime(l.createdAt)}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      openModal(`Server Settings — ${s.name}`, `
+        <div class="space-y-4">
+          <div class="flex gap-1 border-b b-hair pb-2 overflow-x-auto">
+            ${tabs.map(([id, lbl]) => `
+              <button data-v8-sstab="${id}" class="px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap ${tab === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
+          </div>
+          <div>${body}</div>
+        </div>
+      `, "max-w-2xl");
+
+      document.querySelectorAll("[data-v8-sstab]").forEach((b) => { b.onclick = () => { tab = b.dataset.v8Sstab; renderSS(); }; });
+
+      if (tab === "overview") {
+        document.getElementById("v8-ss-icon-f").onchange = async (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          try { const res = await uploadMedia(f); document.getElementById("v8-ss-icon").value = res.url; showToast("Icon uploaded!", "success"); } catch (err) { showToast(err.message, "error"); }
+        };
+        document.getElementById("v8-ss-ban-f").onchange = async (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          try { const res = await uploadMedia(f); document.getElementById("v8-ss-ban").value = res.url; showToast("Banner uploaded!", "success"); } catch (err) { showToast(err.message, "error"); }
+        };
+        document.getElementById("v8-ss-save-ov").onclick = async () => {
+          const name = document.getElementById("v8-ss-name").value.trim();
+          if (!name) return showToast("Name required", "error");
+          await updateDoc(doc(db, "servers", s.id), {
+            name,
+            description: document.getElementById("v8-ss-desc").value.trim(),
+            welcomeMessage: document.getElementById("v8-ss-welc").value.trim(),
+            iconUrl: document.getElementById("v8-ss-icon").value.trim(),
+            bannerUrl: document.getElementById("v8-ss-ban").value.trim(),
+            bannerColor: document.getElementById("v8-ss-bcol").value,
+            verificationLevel: document.getElementById("v8-ss-ver").value,
+            isPublic: document.getElementById("v8-ss-pub").checked
+          });
+          await v8LogAudit(s.id, "Overview Updated", name);
+          showToast("Server settings saved!", "success");
+          closeModal();
+        };
+        const delS = document.getElementById("v8-ss-del-srv");
+        if (delS) delS.onclick = () => openConfirmModal({
+          title: "Delete Server",
+          message: `Permanently delete "${s.name}"?`,
+          confirmLabel: "Delete Server",
+          onConfirm: async () => { await deleteDoc(doc(db, "servers", s.id)); closeModal(); navigate("home", "friends"); showToast("Server deleted"); }
+        });
+      } else if (tab === "roles") {
+        document.getElementById("v8-rl-add").onclick = async () => {
+          const name = document.getElementById("v8-rl-name").value.trim();
+          if (!name) return showToast("Enter a role name", "error");
+          const next = [...roles, {
+            id: "role_" + Date.now().toString(36),
+            name,
+            color: document.getElementById("v8-rl-col").value,
+            hoist: document.getElementById("v8-rl-hoist").checked,
+            permissions: {
+              manageChannels: document.getElementById("v8-rl-mch").checked,
+              manageMessages: document.getElementById("v8-rl-mmsg").checked,
+              banMembers: document.getElementById("v8-rl-mban").checked,
+              manageEvents: document.getElementById("v8-rl-mev").checked
+            }
+          }];
+          await updateDoc(doc(db, "servers", s.id), { roles: next });
+          await v8LogAudit(s.id, "Role Created", name);
+          setTimeout(renderSS, 200);
+        };
+        document.querySelectorAll("[data-v8-rl-del]").forEach((b) => {
+          b.onclick = async () => {
+            await updateDoc(doc(db, "servers", s.id), { roles: roles.filter((r) => r.id !== b.dataset.v8RlDel) });
+            setTimeout(renderSS, 200);
+          };
+        });
+      } else if (tab === "categories") {
+        document.getElementById("v8-sc-add").onclick = async () => {
+          const name = document.getElementById("v8-sc-name").value.trim();
+          if (!name) return;
+          await updateDoc(doc(db, "servers", s.id), { categories: [...cats, { id: "cat_" + Date.now().toString(36), name, order: cats.length }] });
+          setTimeout(renderSS, 200);
+        };
+        document.querySelectorAll("[data-v8-sc-del]").forEach((b) => {
+          b.onclick = async () => {
+            await updateDoc(doc(db, "servers", s.id), { categories: cats.filter((c) => c.id !== b.dataset.v8ScDel) });
+            setTimeout(renderSS, 200);
+          };
+        });
+      } else if (tab === "members") {
+        document.querySelectorAll("[data-v8-togrole]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.v8Togrole;
+            const rid = b.dataset.v8Rid;
+            const cur = (s.memberRoles && Array.isArray(s.memberRoles[uid])) ? s.memberRoles[uid] : [];
+            const next = cur.includes(rid) ? cur.filter((x) => x !== rid) : [...cur, rid];
+            await updateDoc(doc(db, "servers", s.id), { [`memberRoles.${uid}`]: next });
+            setTimeout(renderSS, 200);
+          };
+        });
+        document.querySelectorAll("[data-v8-kick]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.v8Kick;
+            await updateDoc(doc(db, "servers", s.id), { members: arrayRemove(uid) });
+            await v8LogAudit(s.id, "Member Kicked", state.usersMap[uid]?.displayName || uid);
+            showToast("Member kicked");
+            setTimeout(renderSS, 200);
+          };
+        });
+        document.querySelectorAll("[data-v8-ban]").forEach((b) => {
+          b.onclick = async () => {
+            const uid = b.dataset.v8Ban;
+            await updateDoc(doc(db, "servers", s.id), { members: arrayRemove(uid), bannedMembers: arrayUnion(uid) });
+            await v8LogAudit(s.id, "Member Banned", state.usersMap[uid]?.displayName || uid);
+            showToast("Member banned");
+            setTimeout(renderSS, 200);
+          };
+        });
+        document.querySelectorAll("[data-v8-unban]").forEach((b) => {
+          b.onclick = async () => {
+            await updateDoc(doc(db, "servers", s.id), { bannedMembers: arrayRemove(b.dataset.v8Unban) });
+            showToast("Member unbanned");
+            setTimeout(renderSS, 200);
+          };
+        });
+      } else if (tab === "rules") {
+        document.getElementById("v8-sr-add").onclick = async () => {
+          const title = document.getElementById("v8-sr-title").value.trim();
+          const desc = document.getElementById("v8-sr-desc").value.trim();
+          if (!title) return showToast("Enter a rule title", "error");
+          await updateDoc(doc(db, "servers", s.id), { rules: [...rules, { title, desc }] });
+          setTimeout(renderSS, 200);
+        };
+        document.querySelectorAll("[data-v8-sr-del]").forEach((b) => {
+          b.onclick = async () => {
+            const idx = Number(b.dataset.v8SrDel);
+            await updateDoc(doc(db, "servers", s.id), { rules: rules.filter((_, i) => i !== idx) });
+            setTimeout(renderSS, 200);
+          };
+        });
+      } else if (tab === "invites") {
+        const code = s.inviteCode || s.id;
+        const link = `${location.origin}${location.pathname}?invite=${encodeURIComponent(code)}`;
+        document.getElementById("v8-inv-cp-code").onclick = () => copyText(code);
+        document.getElementById("v8-inv-cp-link").onclick = () => copyText(link);
+        document.getElementById("v8-inv-regen").onclick = async () => {
+          const nextCode = genInviteCode();
+          await updateDoc(doc(db, "servers", s.id), { inviteCode: nextCode });
+          await v8LogAudit(s.id, "Invite Regenerated", nextCode);
+          showToast("Invite code regenerated!", "success");
+          setTimeout(renderSS, 200);
+        };
+      }
+    };
+    renderSS();
+  };
+
+  /* --------------------------------------------------------------------------
+     7. ROLE-HOISTED DISCORD RIGHT SIDEBAR + CHANNEL ROUTING
+  -------------------------------------------------------------------------- */
+  const __v8OrigSelectChannel = selectChannel;
+  selectChannel = function (channelId) {
+    const ch = state.channels.find((c) => c.id === channelId);
+    if (!ch) return;
+    if (ch.type === "voice" || ch.type === "stage") {
+      state.activeChannelId = channelId;
+      state.activeForumThreadId = null;
+      document.getElementById("left-drawer").classList.remove("open");
+      document.getElementById("mobile-drawer-backdrop").classList.add("hidden");
+      joinVoiceChannel(state.activeServerId, ch);
+      renderMainView();
+      return;
+    }
+    __v8OrigSelectChannel(channelId);
+  };
+
+  const __v8OrigRenderMainView = renderMainView;
+  renderMainView = function () {
+    if (state.scope === "server") {
+      const srv = state.servers.find((s) => s.id === state.activeServerId);
+      const ch = state.channels.find((c) => c.id === state.activeChannelId);
+      if (srv && ch) {
+        if (ch.type === "voice" || ch.type === "stage") return v8RenderVoiceStageMainView(ch);
+        if (ch.type === "forum") return v8RenderForumView(srv, ch);
+        if (ch.type === "media") return v8RenderMediaGalleryView(srv, ch);
+        if (ch.type === "rules") return v8RenderRulesView(srv, ch);
+      }
+    }
+    __v8OrigRenderMainView();
+  };
+
+  const __v8OrigRenderMessagesIntoDom = renderMessagesIntoDom;
+  renderMessagesIntoDom = function () {
+    if (state.scope === "server") {
+      const srv = state.servers.find((s) => s.id === state.activeServerId);
+      const ch = state.channels.find((c) => c.id === state.activeChannelId);
+      if (srv && ch) {
+        if (ch.type === "forum") return v8RenderForumView(srv, ch);
+        if (ch.type === "media") return v8RenderMediaGalleryView(srv, ch);
+      }
+    }
+    __v8OrigRenderMessagesIntoDom();
+  };
+
+  const __v8OrigRenderRightPanel = renderRightPanel;
+  renderRightPanel = function () {
+    if (state.scope !== "server" || !state.rightPanelOpen) return __v8OrigRenderRightPanel();
+    const panel = document.getElementById("right-panel");
+    const srv = state.servers.find((s) => s.id === state.activeServerId);
+    if (!panel || !srv) return __v8OrigRenderRightPanel();
+
+    panel.classList.add("lg:flex");
+    panel.classList.remove("hidden");
+
+    const memberUids = Array.from(new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean)));
+    const roles = Array.isArray(srv.roles) ? srv.roles : [];
+    const hoistedRoles = roles.filter((r) => r.hoist);
+
+    const groups = [];
+    const placed = new Set();
+
+    // Online hoisted role buckets
+    hoistedRoles.forEach((role) => {
+      const bucket = [];
+      memberUids.forEach((uid) => {
+        if (placed.has(uid)) return;
+        const u = state.usersMap[uid];
+        if (!u) return;
+        const st = getEffectiveStatus(u, uid === state.user?.uid);
+        const uRoles = (srv.memberRoles && srv.memberRoles[uid]) || [];
+        if (st !== "offline" && st !== "invisible" && uRoles.includes(role.id)) {
+          bucket.push(u);
+          placed.add(uid);
+        }
+      });
+      if (bucket.length > 0) groups.push({ label: role.name, color: role.color, users: bucket, dim: false });
+    });
+
+    const onlineRest = [];
+    const offline = [];
+    memberUids.forEach((uid) => {
+      if (placed.has(uid)) return;
+      const u = state.usersMap[uid];
+      if (!u) return;
+      const st = getEffectiveStatus(u, uid === state.user?.uid);
+      if (st !== "offline" && st !== "invisible") onlineRest.push(u);
+      else offline.push(u);
+    });
+    if (onlineRest.length > 0) groups.push({ label: "Online", color: "", users: onlineRest, dim: false });
+    if (offline.length > 0) groups.push({ label: "Offline", color: "", users: offline, dim: true });
+
+    const renderMember = (u) => {
+      const topRole = v8GetTopRole(srv, u.uid);
+      const npCls = getNameplateClass(u);
+      const nameStyle = !npCls && topRole?.color ? `color:${escapeHtml(topRole.color)};` : "";
+      return `
+        <button data-rp-uid="${u.uid}" class="w-full nav-item px-2 py-1.5 flex items-center gap-2 text-left">
+          ${renderUserAvatarHtml(u, 30, 9, true, u.uid === state.user?.uid)}
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-medium truncate flex items-center gap-1">
+              <span class="truncate ${npCls}" style="${nameStyle}">${escapeHtml(u.displayName || u.username)}</span>
+              ${u.uid === srv.ownerId ? `<span title="Server Owner" class="text-[10px]">👑</span>` : ""}
+            </div>
+            ${u.customStatus ? `<div class="text-[10px] t-3 truncate">${escapeHtml(u.customStatus)}</div>` : ""}
+          </div>
+        </button>
+      `;
+    };
+
+    panel.innerHTML = groups.map((g) => `
+      <div class="mb-3 ${g.dim ? "opacity-65" : ""}">
+        <div class="text-[10px] font-bold uppercase tracking-wider mb-1.5" style="${g.color ? `color:${escapeHtml(g.color)};` : "color:var(--text-3);"}">${escapeHtml(g.label)} — ${g.users.length}</div>
+        <div class="space-y-0.5">${g.users.map(renderMember).join("")}</div>
+      </div>
+    `).join("") || `<div class="text-xs t-3 px-2">No members</div>`;
+
+    panel.querySelectorAll("[data-rp-uid]").forEach((b) => { b.onclick = () => openUserProfileModal(b.dataset.rpUid); });
+  };
+
+  /* --------------------------------------------------------------------------
+     8. REMOVING DMs & FRIENDS + CANCEL OUTGOING REQUESTS + QUICK SWITCHER
+  -------------------------------------------------------------------------- */
+  async function v8OpenRemoveDmModal(dmId, otherName = "this user") {
+    openModal(`Remove DM with ${otherName}`, `
+      <div class="space-y-3 text-xs">
+        <p class="t-2">Choose how you want to remove this Direct Message conversation:</p>
+        <button id="v8-dm-hide" class="w-full btn-accent py-2 font-semibold">Close / Hide from My DM List</button>
+        <p class="text-[11px] t-3">Hides the conversation from your sidebar like Discord (re-opens automatically if either of you messages again).</p>
+        <div class="pt-2 border-t b-hair space-y-1.5">
+          <button id="v8-dm-delete" class="w-full btn-danger py-2 font-semibold">Delete DM Permanently</button>
+          <p class="text-[11px] t-3">Deletes the DM thread document for both participants.</p>
+        </div>
+      </div>
+    `, "max-w-sm");
+
+    document.getElementById("v8-dm-hide").onclick = async () => {
+      try {
+        await updateDoc(doc(db, "dms", dmId), { hiddenBy: arrayUnion(state.user.uid) });
+        if (state.activeDmId === dmId) { state.activeDmId = null; navigate("home", "friends"); }
+        closeModal();
+        renderSidebar();
+        showToast("DM closed");
+      } catch (err) { showToast("Failed: " + err.message, "error"); }
+    };
+    document.getElementById("v8-dm-delete").onclick = async () => {
+      try {
+        await deleteDoc(doc(db, "dms", dmId));
+        if (state.activeDmId === dmId) { state.activeDmId = null; navigate("home", "friends"); }
+        closeModal();
+        renderSidebar();
+        showToast("DM permanently deleted");
+      } catch (err) { showToast("Delete failed: " + err.message, "error"); }
+    };
+  }
+
+  async function v8CancelOutgoingRequest(targetUid) {
+    try {
+      await updateDoc(doc(db, "users", state.user.uid), { outgoingRequests: arrayRemove(targetUid) });
+      await updateDoc(doc(db, "users", targetUid), { incomingRequests: arrayRemove(state.user.uid) });
+      showToast("Cancelled outgoing friend request");
+    } catch (err) {
+      showToast("Cancel failed: " + err.message, "error");
+    }
+  }
+
+  // Enhance Home Sidebar: Quick Switcher button + hide closed DMs + hover × Remove DM button
+  const __v8OrigRenderSidebar = renderSidebar;
+  renderSidebar = function () {
+    __v8OrigRenderSidebar();
+    if (state.scope === "server") return;
+    const contentEl = document.getElementById("sidebar-content");
+    if (!contentEl) return;
+
+    // Add Discord Quick Switcher search trigger at top of Home sidebar
+    if (!document.getElementById("v8-quick-switch-btn")) {
+      const btn = document.createElement("button");
+      btn.id = "v8-quick-switch-btn";
+      btn.className = "w-full mb-2 px-2.5 py-1.5 rad-sm bg-0 border b-hair text-left text-[11px] t-3 hover:border-[var(--accent)] flex items-center justify-between";
+      btn.innerHTML = `<span>🔍 Find or start a chat...</span><kbd class="text-[9.5px] px-1 rounded bg-2 border b-hair">Ctrl K</kbd>`;
+      btn.onclick = v8OpenQuickSwitcher;
+      contentEl.prepend(btn);
+    }
+
+    // Filter hidden DMs & add hover Close (×) button to every DM row
+    contentEl.querySelectorAll("[data-dm-open]").forEach((dmBtn) => {
+      const dmId = dmBtn.dataset.dmOpen;
+      const dm = state.dms.find((d) => d.id === dmId);
+      if (dm && Array.isArray(dm.hiddenBy) && dm.hiddenBy.includes(state.user?.uid)) {
+        dmBtn.remove();
+        return;
+      }
+      if (dmBtn.parentElement?.classList.contains("v8-dm-row")) return;
+      const otherId = dm ? (dm.participants || []).find((id) => id !== state.user?.uid) : null;
+      const otherName = (otherId && state.usersMap[otherId]?.displayName) || "this user";
+
+      const wrap = document.createElement("div");
+      wrap.className = "v8-dm-row";
+      dmBtn.parentNode.insertBefore(wrap, dmBtn);
+      dmBtn.classList.add("flex-1", "min-w-0");
+      wrap.appendChild(dmBtn);
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "v8-dm-close";
+      closeBtn.title = "Close / Remove DM";
+      closeBtn.textContent = "×";
+      closeBtn.onclick = (e) => {
+        e.stopPropagation();
+        v8OpenRemoveDmModal(dmId, otherName);
+      };
+      wrap.appendChild(closeBtn);
+    });
+  };
+
+  // Unhide DM when starting DM with a user
+  const __v8OrigStartDmWithUser = startDmWithUser;
+  startDmWithUser = async function (targetUid) {
+    if (state.user && targetUid) {
+      const dmId = [state.user.uid, targetUid].sort().join("_");
+      updateDoc(doc(db, "dms", dmId), { hiddenBy: arrayRemove(state.user.uid) }).catch(() => {});
+    }
+    return __v8OrigStartDmWithUser(targetUid);
+  };
+
+  // Enhance Friends View: add working Cancel button on Outgoing Requests
+  const __v8OrigRenderFriendsView = renderFriendsView;
+  renderFriendsView = function () {
+    __v8OrigRenderFriendsView();
+    if (state.friendsTab !== "pending") return;
+    const out = (state.profile?.outgoingRequests || []).map((id) => state.usersMap[id]).filter(Boolean);
+    if (out.length === 0) return;
+    const view = document.getElementById("main-view");
+    const pendingBadges = Array.from(view.querySelectorAll("span")).filter((sp) => sp.textContent.trim() === "Pending");
+    pendingBadges.forEach((sp, idx) => {
+      const u = out[idx];
+      if (!u) return;
+      const btn = document.createElement("button");
+      btn.className = "btn-ghost border b-hair px-2.5 py-1 text-xs";
+      btn.style.color = "var(--danger)";
+      btn.textContent = "Cancel";
+      btn.onclick = () => v8CancelOutgoingRequest(u.uid);
+      sp.replaceWith(btn);
+    });
+  };
+
+  // Enhance Chat Shell: DM Header Remove DM + Unfriend buttons, Slash Commands, Auto-Unhide DM on send
+  const __v8OrigRenderChatShell = renderChatShell;
+  renderChatShell = function () {
+    __v8OrigRenderChatShell();
+    const ctx = getChatContext();
+    if (!ctx) return;
+
+    if (ctx.type === "dm") {
+      const dm = state.dms.find((d) => d.id === ctx.id);
+      const otherId = dm ? (dm.participants || []).find((id) => id !== state.user?.uid) : null;
+      const other = otherId ? state.usersMap[otherId] : null;
+      const isFriend = otherId && (state.profile?.friends || []).includes(otherId);
+      const hdrAct = document.getElementById("main-header-actions");
+      if (hdrAct && !document.getElementById("v8-dm-hdr-rm")) {
+        if (otherId) {
+          const fBtn = document.createElement("button");
+          fBtn.className = "btn-ghost border b-hair px-2 py-1 text-xs";
+          fBtn.title = isFriend ? "Remove Friend" : "Add Friend";
+          fBtn.textContent = isFriend ? "Unfriend" : "+ Friend";
+          if (isFriend) fBtn.style.color = "var(--danger)";
+          fBtn.onclick = () => {
+            if (isFriend) {
+              openConfirmModal({
+                title: "Remove Friend",
+                message: `Remove ${other?.displayName || other?.username || "this user"} from your friends list?`,
+                confirmLabel: "Remove Friend",
+                onConfirm: async () => { await removeFriend(otherId); renderChatShell(); }
+              });
+            } else {
+              sendFriendRequestByUid(otherId);
+            }
+          };
+          hdrAct.appendChild(fBtn);
+        }
+        const rmBtn = document.createElement("button");
+        rmBtn.id = "v8-dm-hdr-rm";
+        rmBtn.className = "btn-ghost border b-hair px-2 py-1 text-xs";
+        rmBtn.style.color = "var(--danger)";
+        rmBtn.title = "Close or Delete DM";
+        rmBtn.textContent = "Remove DM";
+        rmBtn.onclick = () => v8OpenRemoveDmModal(ctx.id, other?.displayName || other?.username || "this user");
+        hdrAct.appendChild(rmBtn);
+      }
+    }
+
+    // Attach Slash Commands & DM unhide on send
+    const form = document.getElementById("chat-compose-form");
+    const inp = document.getElementById("chat-input");
+    if (form && inp && !form.dataset.v8Slash) {
+      form.dataset.v8Slash = "1";
+      form.addEventListener("submit", (e) => {
+        const raw = inp.value.trim();
+        if (raw.startsWith("/")) {
+          const [cmd, ...rest] = raw.split(/\s+/);
+          const arg = rest.join(" ");
+          const lc = cmd.toLowerCase();
+          if (lc === "/shrug") inp.value = (arg ? arg + " " : "") + "¯\\_(ツ)_/¯";
+          else if (lc === "/tableflip") inp.value = (arg ? arg + " " : "") + "(╯°□°)╯︵ ┻━┻";
+          else if (lc === "/unflip") inp.value = (arg ? arg + " " : "") + "┬─┬ノ( º _ ºノ)";
+          else if (lc === "/coinflip") inp.value = `🪙 Flipped a coin: **${Math.random() < 0.5 ? "Heads" : "Tails"}**!`;
+          else if (lc === "/roll") {
+            const max = Math.max(2, Math.min(10000, parseInt(arg, 10) || 100));
+            inp.value = `🎲 Rolled a **${Math.floor(Math.random() * max) + 1}** (1–${max})`;
+          } else if (lc === "/me" && arg) inp.value = `*${arg}*`;
+          else if (lc === "/help") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            inp.value = "";
+            showToast("Slash commands: /shrug, /tableflip, /unflip, /coinflip, /roll [max], /me <action>", "info");
+            return;
+          }
+        }
+        if (ctx.type === "dm") {
+          updateDoc(doc(db, "dms", ctx.id), { hiddenBy: [] }).catch(() => {});
+        }
+      }, true);
+    }
+  };
+
+  /* --------------------------------------------------------------------------
+     9. UPGRADED SETTINGS → APPEARANCE (ALL 15 THEMES + CUSTOM ACCENT + STUDIO)
+  -------------------------------------------------------------------------- */
+  const __v8OrigOpenSettingsModal = openSettingsModal;
+  openSettingsModal = function (initialTab = "profile") {
+    let tab = initialTab;
+    const renderV8Settings = () => {
+      if (tab !== "appearance") {
+        __v8OrigOpenSettingsModal(tab);
+        // Re-bind Appearance tab click so it opens our 15-theme Studio!
+        setTimeout(() => {
+          document.querySelectorAll("[data-st-tab]").forEach((b) => {
+            if (b.dataset.stTab === "appearance") {
+              b.onclick = () => { tab = "appearance"; renderV8Settings(); };
+            }
+          });
+        }, 0);
+        return;
+      }
+
+      const curTheme = localStorage.getItem("omnihub_theme") || "obsidian";
+      const curAccent = localStorage.getItem("omnihub_accent") || "#5865f2";
+      const curDensity = localStorage.getItem("omnihub_density") || "cozy";
+      const curRadius = localStorage.getItem("omnihub_radius") || "standard";
+      const curSize = parseFloat(localStorage.getItem("omnihub_fontsize") || "14.5");
+
+      const savePrefsToCloud = () => {
+        if (!state.user) return;
+        updateDoc(doc(db, "users", state.user.uid), {
+          preferences: {
+            theme: localStorage.getItem("omnihub_theme") || "obsidian",
+            accent: localStorage.getItem("omnihub_accent") || "#5865f2",
+            density: localStorage.getItem("omnihub_density") || "cozy",
+            radius: localStorage.getItem("omnihub_radius") || "standard",
+            fontSize: localStorage.getItem("omnihub_fontsize") || "14.5px",
+            lang: currentLang
+          }
+        }).catch(() => {});
+      };
+
+      openModal("Settings", `
+        <div class="space-y-4">
+          <div class="flex gap-1 border-b b-hair pb-2 overflow-x-auto">
+            ${[
+              ["profile", "Profile"],
+              ["appearance", "Appearance (15 Themes)"],
+              ["notifications", "Notifications"],
+              ["account", "Account"]
+            ].map(([id, lbl]) => `
+              <button data-v8-sttab="${id}" class="px-3 py-1.5 text-xs font-medium shrink-0 ${tab === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
+          </div>
+
+          <div class="space-y-4 text-xs max-h-[68vh] overflow-y-auto pr-1">
+            <div>
+              <div class="font-bold t-1 mb-2">App Themes (${THEMES.length})</div>
+              <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                ${THEMES.map((th) => `
+                  <button data-v8-th="${th.id}" class="p-2 rad-sm border text-center transition ${curTheme === th.id ? "border-[var(--accent)] ring-1 ring-[var(--accent)]" : "b-hair hover:border-[var(--border-strong)]"}">
+                    <div class="w-full h-8 rad-sm mb-1.5 border b-hair" style="background:${th.bg};"></div>
+                    <div class="text-[10.5px] t-1 font-medium truncate">${escapeHtml(th.name)}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div>
+              <div class="font-bold t-1 mb-2">Accent Color</div>
+              <div class="flex items-center flex-wrap gap-2">
+                ${ACCENT_PRESETS.map((c) => `
+                  <button data-v8-acc="${c}" class="w-7 h-7 rounded-full border-2 ${curAccent.toLowerCase() === c ? "border-white scale-110" : "border-transparent"}" style="background:${c};"></button>
+                `).join("")}
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-2 border b-hair rad-sm cursor-pointer">
+                  <span>Custom</span>
+                  <input id="v8-acc-custom" type="color" value="${escapeHtml(curAccent)}" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="font-bold t-1 mb-1.5">Message Density</div>
+                <div class="flex gap-1.5">
+                  ${["compact", "cozy", "spacious"].map((d) => `
+                    <button data-v8-den="${d}" class="flex-1 py-1.5 rad-sm capitalize ${curDensity === d ? "btn-accent font-semibold" : "btn-ghost border b-hair"}">${d}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <div>
+                <div class="font-bold t-1 mb-1.5">Corner Radius</div>
+                <div class="flex gap-1.5">
+                  ${["sharp", "standard", "rounded", "pill"].map((r) => `
+                    <button data-v8-rad="${r}" class="flex-1 py-1.5 rad-sm capitalize ${curRadius === r ? "btn-accent font-semibold" : "btn-ghost border b-hair"}">${r}</button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold t-1 mb-1"><span>Font Size</span><span id="v8-fs-val">${curSize}px</span></div>
+              <input id="v8-fs-slider" type="range" min="12" max="18" step="0.5" value="${curSize}" class="w-full accent-[var(--accent)]" />
+            </div>
+
+            <div>
+              <label class="block font-bold t-1 mb-1">Language</label>
+              <select id="v8-set-lang" class="w-full input-field px-3 py-2">
+                <option value="en" ${currentLang === "en" ? "selected" : ""}>English</option>
+                <option value="zh-TW" ${currentLang === "zh-TW" ? "selected" : ""}>繁體中文</option>
+                <option value="zh-CN" ${currentLang === "zh-CN" ? "selected" : ""}>简体中文</option>
+                <option value="ja" ${currentLang === "ja" ? "selected" : ""}>日本語</option>
+                <option value="ko" ${currentLang === "ko" ? "selected" : ""}>한국어</option>
+                <option value="es" ${currentLang === "es" ? "selected" : ""}>Español</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `, "max-w-xl");
+
+      document.querySelectorAll("[data-v8-sttab]").forEach((b) => {
+        b.onclick = () => { tab = b.dataset.v8Sttab; renderV8Settings(); };
+      });
+      document.querySelectorAll("[data-v8-th]").forEach((b) => {
+        b.onclick = () => { localStorage.setItem("omnihub_theme", b.dataset.v8Th); applyPreferences(); savePrefsToCloud(); renderV8Settings(); };
+      });
+      document.querySelectorAll("[data-v8-acc]").forEach((b) => {
+        b.onclick = () => { localStorage.setItem("omnihub_accent", b.dataset.v8Acc); applyPreferences(); savePrefsToCloud(); renderV8Settings(); };
+      });
+      document.getElementById("v8-acc-custom").onchange = (e) => {
+        localStorage.setItem("omnihub_accent", e.target.value); applyPreferences(); savePrefsToCloud(); renderV8Settings();
+      };
+      document.querySelectorAll("[data-v8-den]").forEach((b) => {
+        b.onclick = () => { localStorage.setItem("omnihub_density", b.dataset.v8Den); applyPreferences(); savePrefsToCloud(); renderV8Settings(); };
+      });
+      document.querySelectorAll("[data-v8-rad]").forEach((b) => {
+        b.onclick = () => { localStorage.setItem("omnihub_radius", b.dataset.v8Rad); applyPreferences(); savePrefsToCloud(); renderV8Settings(); };
+      });
+      document.getElementById("v8-fs-slider").oninput = (e) => {
+        const val = e.target.value + "px";
+        document.getElementById("v8-fs-val").textContent = val;
+        localStorage.setItem("omnihub_fontsize", val);
+        applyPreferences();
+        savePrefsToCloud();
+      };
+      document.getElementById("v8-set-lang").onchange = (e) => {
+        currentLang = e.target.value;
+        localStorage.setItem("omnihub_lang", currentLang);
+        savePrefsToCloud();
+        applyTranslations();
+        renderAll();
+      };
+    };
+    renderV8Settings();
+  };
+
+  /* --------------------------------------------------------------------------
+     10. DISCORD QUICK SWITCHER (Ctrl+K / Cmd+K) & INVITE AUTO-JOIN (?invite=)
+  -------------------------------------------------------------------------- */
+  function v8OpenQuickSwitcher() {
+    if (!state.user) return;
+    openModal("Quick Switcher (Ctrl+K)", `
+      <div class="space-y-3 text-xs">
+        <input id="v8-qs-inp" type="text" placeholder="Jump to a server, friend, DM, or channel..." class="w-full input-field px-3 py-2 text-sm" autofocus />
+        <div id="v8-qs-list" class="space-y-1 max-h-72 overflow-y-auto"></div>
+      </div>
+    `, "max-w-md");
+
+    const inp = document.getElementById("v8-qs-inp");
+    const listEl = document.getElementById("v8-qs-list");
+
+    const buildItems = (q) => {
+      const out = [];
+      state.servers.filter((s) => (s.members || []).includes(state.user.uid) || s.ownerId === state.user.uid || state.isAdmin)
+        .forEach((s) => {
+          if (!q || (s.name || "").toLowerCase().includes(q)) {
+            out.push({ icon: "🛡️", title: s.name, sub: "Server", run: () => openServer(s.id) });
+          }
+        });
+      if (state.scope === "server") {
+        state.channels.forEach((c) => {
+          if (!q || (c.name || "").toLowerCase().includes(q)) {
+            const m = CHANNEL_TYPES[c.type || "text"] || CHANNEL_TYPES.text;
+            out.push({ icon: m.icon, title: c.name, sub: m.label, run: () => selectChannel(c.id) });
+          }
+        });
+      }
+      (state.profile?.friends || []).forEach((uid) => {
+        const u = state.usersMap[uid];
+        if (!u) return;
+        const hay = ((u.displayName || "") + " " + (u.username || "")).toLowerCase();
+        if (!q || hay.includes(q)) {
+          out.push({ icon: "💬", title: u.displayName || u.username, sub: "@" + (u.username || "") + " • DM", run: () => startDmWithUser(uid) });
+        }
+      });
+      return out.slice(0, 15);
+    };
+
+    const renderList = () => {
+      const items = buildItems(inp.value.trim().toLowerCase());
+      listEl.innerHTML = items.length === 0
+        ? `<div class="py-6 text-center t-3">No matches found.</div>`
+        : items.map((it, idx) => `
+          <button data-v8-qs="${idx}" class="w-full nav-item px-3 py-2 flex items-center justify-between gap-2 text-left">
+            <span class="flex items-center gap-2 min-w-0"><span>${it.icon}</span><span class="font-semibold t-1 truncate">${escapeHtml(it.title)}</span></span>
+            <span class="text-[10.5px] t-3 shrink-0">${escapeHtml(it.sub)}</span>
+          </button>
+        `).join("");
+      listEl.querySelectorAll("[data-v8-qs]").forEach((b) => {
+        b.onclick = () => { const it = items[Number(b.dataset.v8Qs)]; closeModal(); if (it) it.run(); };
+      });
+    };
+    inp.oninput = renderList;
+    inp.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        const first = listEl.querySelector("[data-v8-qs]");
+        if (first) first.click();
+      }
+    };
+    renderList();
+    setTimeout(() => inp.focus(), 40);
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      v8OpenQuickSwitcher();
+    }
+  });
+
+  // Auto-join server via ?invite=CODE URL parameter once signed in & servers load
+  const inviteParam = new URLSearchParams(location.search).get("invite");
+  if (inviteParam) {
+    const invTimer = setInterval(async () => {
+      if (!state.user || state.servers.length === 0) return;
+      clearInterval(invTimer);
+      const found = state.servers.find((s) => s.id === inviteParam || (s.inviteCode || "").toUpperCase() === inviteParam.toUpperCase());
+      if (!found) return;
+      if (Array.isArray(found.bannedMembers) && found.bannedMembers.includes(state.user.uid)) {
+        return showToast("You are banned from this server", "error");
+      }
+      if (!(found.members || []).includes(state.user.uid) && found.ownerId !== state.user.uid) {
+        await updateDoc(doc(db, "servers", found.id), { members: arrayUnion(state.user.uid) }).catch(() => {});
+      }
+      openServer(found.id);
+      showToast(`Joined ${found.name}!`, "success");
+    }, 800);
+    setTimeout(() => clearInterval(invTimer), 15000);
+  }
+
+  // Re-apply preferences & refresh UI if already loaded
+  applyPreferences();
+  if (state.user) {
+    renderSidebar();
+    renderMainView();
+    renderRightPanel();
+  }
+  console.log("[OmniHub V8 Discord Suite] Loaded cleanly (add-only).");
+})();
 
 </script>
 
