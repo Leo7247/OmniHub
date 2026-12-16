@@ -3166,6 +3166,119 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     })();
   </script>
 
+
+  <!-- OMNIHUB_V15_TUTORIALS_VARS_HEAD -->
+  <style id="omnihub-v15-tutorials-vars-css">
+    .v15-tut-grid {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .v15-tut-grid { grid-template-columns: 1fr; }
+    }
+    .v15-tut-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 130ms ease;
+    }
+    .v15-tut-nav-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-1);
+      background: var(--bg-hover);
+    }
+    .v15-tut-nav-btn.active {
+      background: var(--accent-subtle);
+      border-color: var(--accent);
+      color: var(--text-1);
+    }
+    .v15-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+    }
+    .v15-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2.5px 8px;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(88, 101, 242, 0.14);
+      color: #818cf8;
+      border: 1px solid rgba(88, 101, 242, 0.35);
+      cursor: pointer;
+      transition: transform 110ms ease, background-color 120ms ease;
+    }
+    .v15-tag-chip:hover {
+      transform: translateY(-1px);
+      background: rgba(88, 101, 242, 0.28);
+      color: #ffffff;
+    }
+    .v15-tag-chip.v15-var-ch {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .v15-tag-chip.v15-var-srv {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.38);
+    }
+    .v15-var-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .v15-code-sample {
+      background: var(--v13-code-bg, #050f0a);
+      color: var(--v13-code-fg, #86efac);
+      border: 1px solid var(--v13-code-border, #14532d);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .v15-floating-help-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.12), rgba(34, 197, 94, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 11.5px;
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -27705,6 +27818,862 @@ api.checkCondition("hasRole"|"inChannel"|"notSelf"|"chance"|"regexMatch", value,
   };
 
   console.log("[OmniHub V14 Server Crash Fix + Rail/Filter/Drafts/HUD] Loaded cleanly (add-only).");
+})();
+
+
+
+/* =========================================================================
+   OMNIHUB_V15_TUTORIALS_VARS_JS
+   Workshop Tutorials + {mention} Placeholders + Local Channel & Server Vars
+========================================================================= */
+(function initOmniHubV15TutorialsMentionsVars() {
+  if (window.__OMNIHUB_V15_READY__) return;
+  window.__OMNIHUB_V15_READY__ = true;
+
+  /* -----------------------------------------------------------------------
+     1. MULTI-MENTION PARSER & USER LOOKUP
+  ----------------------------------------------------------------------- */
+  function v15FindUserByToken(token) {
+    const clean = String(token || "").replace(/^@+/, "").trim().toLowerCase();
+    if (!clean) return null;
+    const users = Object.values((typeof state !== "undefined" && state.usersMap) || {});
+    let hit = users.find((u) => (u.username || "").toLowerCase() === clean);
+    if (hit) return hit;
+    hit = users.find((u) => (u.displayName || "").toLowerCase() === clean);
+    if (hit) return hit;
+    hit = users.find(
+      (u) =>
+        (u.username || "").toLowerCase().startsWith(clean) ||
+        (u.displayName || "").toLowerCase().startsWith(clean)
+    );
+    return hit || null;
+  }
+
+  function v15ParseMentions(rawArgs = "") {
+    const str = String(rawArgs || "");
+    const found = [];
+    const seen = new Set();
+    const regex = /@([a-zA-Z0-9_.\-]+)/g;
+    let m;
+    while ((m = regex.exec(str)) !== null) {
+      const u = v15FindUserByToken(m[1]);
+      if (u && !seen.has(u.uid)) {
+        seen.add(u.uid);
+        found.push(u);
+      } else if (!u) {
+        const key = "raw:" + m[1].toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          found.push({
+            uid: "",
+            username: m[1],
+            displayName: m[1],
+            coins: 0,
+            avatarUrl: ""
+          });
+        }
+      }
+    }
+    return found;
+  }
+
+  function v15FormatMention(u) {
+    if (!u) return "";
+    return "@" + (u.username || u.displayName || "user");
+  }
+
+  /* -----------------------------------------------------------------------
+     2. PERSISTENT LOCAL CHANNEL VARIABLES & SERVER VARIABLES STORE
+  ----------------------------------------------------------------------- */
+  function v15SanitizeKey(key) {
+    return String(key || "")
+      .trim()
+      .replace(/[^a-zA-Z0-9_\-:.]/g, "_")
+      .slice(0, 64);
+  }
+
+  function v15GetChannelObj(channelId) {
+    if (!channelId || typeof state === "undefined") return null;
+    return (state.channels || []).find((c) => c.id === channelId) || null;
+  }
+
+  function v15GetServerObj(serverId) {
+    if (!serverId || typeof state === "undefined") return null;
+    return (state.servers || []).find((s) => s.id === serverId) || null;
+  }
+
+  const v15DryRunChannelVars = {};
+  const v15DryRunServerVars = {};
+
+  function v15BuildVarsStore(scope, { serverId, channelId, dryRun = false, onLog = null }) {
+    const isChannel = scope === "channel";
+    const dryBucket = isChannel ? v15DryRunChannelVars : v15DryRunServerVars;
+    const dryKey = isChannel ? `${serverId || "local"}:${channelId || "ch"}` : `${serverId || "srv"}`;
+    if (!dryBucket[dryKey]) dryBucket[dryKey] = {};
+
+    async function readMap() {
+      if (dryRun || !serverId || (isChannel && !channelId)) {
+        const liveObj = isChannel ? v15GetChannelObj(channelId) : v15GetServerObj(serverId);
+        return { ...(liveObj?.botVars || {}), ...dryBucket[dryKey] };
+      }
+      try {
+        const ref = isChannel
+          ? doc(db, "servers", serverId, "channels", channelId)
+          : doc(db, "servers", serverId);
+        const snap = await getDoc(ref);
+        const data = snap.exists() ? snap.data() : {};
+        return data.botVars && typeof data.botVars === "object" ? { ...data.botVars } : {};
+      } catch (err) {
+        if (typeof onLog === "function") onLog(`[${scope}Vars] read fallback: ${err.message}`);
+        const liveObj = isChannel ? v15GetChannelObj(channelId) : v15GetServerObj(serverId);
+        return { ...(liveObj?.botVars || {}) };
+      }
+    }
+
+    async function writeMap(nextMap) {
+      if (dryRun || !serverId || (isChannel && !channelId)) {
+        dryBucket[dryKey] = { ...nextMap };
+        if (typeof onLog === "function") onLog(`[Dry Run] Updated ${scope}Vars`);
+        return nextMap;
+      }
+      const ref = isChannel
+        ? doc(db, "servers", serverId, "channels", channelId)
+        : doc(db, "servers", serverId);
+      await updateDoc(ref, { botVars: nextMap });
+      const liveObj = isChannel ? v15GetChannelObj(channelId) : v15GetServerObj(serverId);
+      if (liveObj) liveObj.botVars = { ...nextMap };
+      return nextMap;
+    }
+
+    return {
+      async get(key, fallback = "") {
+        const k = v15SanitizeKey(key);
+        if (!k) return fallback;
+        const map = await readMap();
+        return map[k] !== undefined ? map[k] : fallback;
+      },
+      async set(key, value) {
+        const k = v15SanitizeKey(key);
+        if (!k) return null;
+        const map = await readMap();
+        map[k] = value;
+        await writeMap(map);
+        if (typeof onLog === "function") onLog(`[${scope}Var] ${k} = ${JSON.stringify(value)}`);
+        return value;
+      },
+      async inc(key, delta = 1) {
+        const k = v15SanitizeKey(key);
+        if (!k) return 0;
+        const map = await readMap();
+        const cur = Number(map[k]) || 0;
+        const next = cur + (Number(delta) || 0);
+        map[k] = next;
+        await writeMap(map);
+        if (typeof onLog === "function") onLog(`[${scope}Var] ${k} -> ${next}`);
+        return next;
+      },
+      async del(key) {
+        const k = v15SanitizeKey(key);
+        if (!k) return false;
+        const map = await readMap();
+        delete map[k];
+        await writeMap(map);
+        if (typeof onLog === "function") onLog(`[${scope}Var] deleted ${k}`);
+        return true;
+      },
+      async all() {
+        return await readMap();
+      }
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     3. ENHANCED TEMPLATE EXPANDER ({mention}, {channel_var:*}, {server_var:*})
+  ----------------------------------------------------------------------- */
+  function v15ExpandTemplate(tpl = "", ctx = {}, vars = {}) {
+    let out = String(tpl ?? "");
+    const author = ctx.author || (typeof state !== "undefined" ? state.profile : {}) || {};
+    const srvId = ctx.serverId || (typeof state !== "undefined" ? state.activeServerId : null);
+    const chId = ctx.channelId || (typeof state !== "undefined" ? state.activeChannelId : null);
+    const srv = ctx.server || v15GetServerObj(srvId) || {};
+    const ch = ctx.channel || v15GetChannelObj(chId) || {};
+    const rawArgs = String(ctx.rawArgs ?? ctx.args ?? "");
+    const argParts = rawArgs.trim() ? rawArgs.trim().split(/\s+/) : [];
+    const mentions = Array.isArray(ctx.mentions) ? ctx.mentions : v15ParseMentions(rawArgs);
+    const m1 = mentions[0] || ctx.target || author;
+    const m2 = mentions[1] || author;
+
+    const chVars = { ...(ch.botVars || {}), ...(ctx.channelVarsSnapshot || {}) };
+    const srvVars = { ...(srv.botVars || {}), ...(ctx.serverVarsSnapshot || {}) };
+
+    out = out.replace(/\{random:(-?\d+)-(-?\d+)\}/gi, (_, a, b) => {
+      const min = Math.min(Number(a), Number(b));
+      const max = Math.max(Number(a), Number(b));
+      return String(Math.floor(Math.random() * (max - min + 1)) + min);
+    });
+
+    out = out.replace(/\{(?:channel_var|ch_var|cvar):([a-zA-Z0-9_\-:.]+)\}/gi, (_, k) => {
+      const val = chVars[v15SanitizeKey(k)];
+      return val !== undefined && val !== null ? String(val) : "0";
+    });
+    out = out.replace(/\{(?:server_var|srv_var|svar):([a-zA-Z0-9_\-:.]+)\}/gi, (_, k) => {
+      const val = srvVars[v15SanitizeKey(k)];
+      return val !== undefined && val !== null ? String(val) : "0";
+    });
+    out = out.replace(/\{var:([a-zA-Z0-9_\-:.]+)\}/gi, (_, k) => {
+      const val = vars[k];
+      return val !== undefined && val !== null ? String(val) : "";
+    });
+
+    const now = new Date();
+    const replacements = {
+      "{mention}": v15FormatMention(m1),
+      "{mention_name}": m1.displayName || m1.username || "User",
+      "{mention_username}": m1.username || m1.displayName || "user",
+      "{mention_id}": m1.uid || "",
+      "{mention_coins}": String(Number(m1.coins) || 0),
+      "{mention_avatar}": m1.avatarUrl || "",
+      "{mention2}": v15FormatMention(m2),
+      "{mention2_name}": m2.displayName || m2.username || "User",
+      "{mentions}": mentions.length ? mentions.map(v15FormatMention).join(", ") : v15FormatMention(author),
+      "{mentions_count}": String(mentions.length),
+      "{target}": v15FormatMention(m1),
+      "{target_name}": m1.displayName || m1.username || "User",
+      "{author}": author.displayName || author.username || "User",
+      "{user}": author.displayName || author.username || "User",
+      "{author_mention}": v15FormatMention(author),
+      "{author_username}": author.username || "user",
+      "{author_id}": author.uid || (typeof state !== "undefined" ? state.user?.uid : "") || "",
+      "{author_coins}": String(Number(author.coins) || 0),
+      "{channel}": ch.name || ctx.channelName || "channel",
+      "{channel_mention}": "#" + (ch.name || ctx.channelName || "channel"),
+      "{channel_id}": ch.id || chId || "",
+      "{server}": srv.name || ctx.serverName || "Server",
+      "{server_id}": srv.id || srvId || "",
+      "{server_members}": String((srv.members || []).length || 1),
+      "{args}": rawArgs,
+      "{arg1}": argParts[0] || "",
+      "{arg2}": argParts[1] || "",
+      "{arg3}": argParts[2] || "",
+      "{rest}": argParts.slice(1).join(" "),
+      "{random}": String(Math.floor(Math.random() * 100) + 1),
+      "{date}": now.toLocaleDateString(),
+      "{time}": now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+
+    for (const [token, val] of Object.entries(replacements)) {
+      out = out.split(token).join(val);
+    }
+    return out;
+  }
+
+  /* -----------------------------------------------------------------------
+     4. REGISTER CHANNEL & SERVER VARIABLE BLOCKS IN V11 + V13
+  ----------------------------------------------------------------------- */
+  const V15_VAR_BLOCKS = [
+    {
+      type: "ch_var_set",
+      label: "Set Channel Variable",
+      tier: "essential",
+      icon: "📌",
+      desc: "Save a persistent variable local to THIS channel only",
+      defaults: { varKey: "counter", value: "{args}" },
+      fields: [
+        { key: "varKey", label: "Channel Var Key", placeholder: "counter" },
+        { key: "value", label: "Value ({mention}, {args}, {var:x})", placeholder: "{args}" }
+      ]
+    },
+    {
+      type: "ch_var_inc",
+      label: "Increment Channel Variable",
+      tier: "essential",
+      icon: "➕",
+      desc: "Add/subtract a number on a local channel variable and store into {var:...}",
+      defaults: { varKey: "count", delta: "1", saveAs: "new_count" },
+      fields: [
+        { key: "varKey", label: "Channel Var Key", placeholder: "count" },
+        { key: "delta", label: "Amount (+ or -)", placeholder: "1" },
+        { key: "saveAs", label: "Store result in {var:...}", placeholder: "new_count" }
+      ]
+    },
+    {
+      type: "ch_var_get",
+      label: "Read Channel Variable",
+      tier: "basic",
+      icon: "📖",
+      desc: "Load a local channel variable into a temp {var:...}",
+      defaults: { varKey: "count", fallback: "0", saveAs: "val" },
+      fields: [
+        { key: "varKey", label: "Channel Var Key", placeholder: "count" },
+        { key: "fallback", label: "Default if empty", placeholder: "0" },
+        { key: "saveAs", label: "Store into {var:...}", placeholder: "val" }
+      ]
+    },
+    {
+      type: "ch_var_del",
+      label: "Delete Channel Variable",
+      tier: "essential",
+      icon: "🗑️",
+      desc: "Remove a local variable from this channel",
+      defaults: { varKey: "count" },
+      fields: [
+        { key: "varKey", label: "Channel Var Key", placeholder: "count" }
+      ]
+    },
+    {
+      type: "srv_var_set",
+      label: "Set Server Variable",
+      tier: "essential",
+      icon: "🌐",
+      desc: "Save a persistent variable shared across the ENTIRE server",
+      defaults: { varKey: "motd", value: "{args}" },
+      fields: [
+        { key: "varKey", label: "Server Var Key", placeholder: "motd" },
+        { key: "value", label: "Value ({mention}, {args}, {var:x})", placeholder: "{args}" }
+      ]
+    },
+    {
+      type: "srv_var_inc",
+      label: "Increment Server Variable",
+      tier: "essential",
+      icon: "📈",
+      desc: "Add/subtract on a server-wide variable (supports {mention_username} in key!)",
+      defaults: { varKey: "rep_{mention_username}", delta: "1", saveAs: "total_rep" },
+      fields: [
+        { key: "varKey", label: "Server Var Key", placeholder: "rep_{mention_username}" },
+        { key: "delta", label: "Amount (+ or -)", placeholder: "1" },
+        { key: "saveAs", label: "Store result in {var:...}", placeholder: "total_rep" }
+      ]
+    },
+    {
+      type: "srv_var_get",
+      label: "Read Server Variable",
+      tier: "basic",
+      icon: "🗄️",
+      desc: "Load a server-wide variable into a temp {var:...}",
+      defaults: { varKey: "rep_{mention_username}", fallback: "0", saveAs: "srv_val" },
+      fields: [
+        { key: "varKey", label: "Server Var Key", placeholder: "rep_{mention_username}" },
+        { key: "fallback", label: "Default if empty", placeholder: "0" },
+        { key: "saveAs", label: "Store into {var:...}", placeholder: "srv_val" }
+      ]
+    },
+    {
+      type: "srv_var_del",
+      label: "Delete Server Variable",
+      tier: "essential",
+      icon: "🧹",
+      desc: "Remove a server-wide variable",
+      defaults: { varKey: "motd" },
+      fields: [
+        { key: "varKey", label: "Server Var Key", placeholder: "motd" }
+      ]
+    }
+  ];
+
+  if (typeof V11_BLOCK_CATALOG !== "undefined" && Array.isArray(V11_BLOCK_CATALOG)) {
+    V15_VAR_BLOCKS.forEach((blk) => {
+      if (!V11_BLOCK_CATALOG.some((x) => x.type === blk.type)) {
+        V11_BLOCK_CATALOG.push(blk);
+      }
+    });
+  }
+
+  if (typeof V13_PRO_BLOCKS !== "undefined" && Array.isArray(V13_PRO_BLOCKS)) {
+    V15_VAR_BLOCKS.forEach((blk) => {
+      if (!V13_PRO_BLOCKS.some((x) => x.type === blk.type)) {
+        V13_PRO_BLOCKS.push({
+          type: blk.type,
+          label: blk.label,
+          kind: blk.type.startsWith("ch_") ? "user" : "pro",
+          icon: blk.icon,
+          desc: blk.desc,
+          defaults: { ...blk.defaults },
+          fields: blk.fields
+        });
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     5. PATCH COMPILER, TEMPLATE EXPANDER & RUNTIME API
+  ----------------------------------------------------------------------- */
+  if (typeof v11ExpandTemplate === "function") {
+    const _origExpand = v11ExpandTemplate;
+    v11ExpandTemplate = function (tpl, ctx, vars = {}) {
+      const pre = v15ExpandTemplate(tpl, ctx, vars);
+      try { return _origExpand(pre, ctx, vars); } catch { return pre; }
+    };
+  }
+
+  if (typeof v11CompileBlocksToJs === "function") {
+    const _origCompile = v11CompileBlocksToJs;
+    v11CompileBlocksToJs = function (blocks = []) {
+      const hasV15Block = (blocks || []).some((b) =>
+        V15_VAR_BLOCKS.some((v) => v.type === b.type)
+      );
+      if (!hasV15Block) return _origCompile(blocks);
+
+      const lines = [
+        "// Auto-compiled by OmniHub Workshop V15 ({mention}, Channel Vars & Server Vars)",
+        "const vars = {};"
+      ];
+      for (const b of blocks || []) {
+        const t = b.type;
+        const d = b.data || b;
+        if (t === "ch_var_set") {
+          lines.push(`await api.channelVars.set(api.expand(${JSON.stringify(d.varKey || "key")}, vars), api.expand(${JSON.stringify(d.value || "")}, vars));`);
+        } else if (t === "ch_var_inc") {
+          lines.push(`vars[${JSON.stringify(d.saveAs || "new_count")}] = await api.channelVars.inc(api.expand(${JSON.stringify(d.varKey || "count")}, vars), Number(api.expand(${JSON.stringify(d.delta ?? "1")}, vars)) || 1);`);
+        } else if (t === "ch_var_get") {
+          lines.push(`vars[${JSON.stringify(d.saveAs || "val")}] = await api.channelVars.get(api.expand(${JSON.stringify(d.varKey || "count")}, vars), api.expand(${JSON.stringify(d.fallback ?? "0")}, vars));`);
+        } else if (t === "ch_var_del") {
+          lines.push(`await api.channelVars.del(api.expand(${JSON.stringify(d.varKey || "count")}, vars));`);
+        } else if (t === "srv_var_set") {
+          lines.push(`await api.serverVars.set(api.expand(${JSON.stringify(d.varKey || "key")}, vars), api.expand(${JSON.stringify(d.value || "")}, vars));`);
+        } else if (t === "srv_var_inc") {
+          lines.push(`vars[${JSON.stringify(d.saveAs || "total_rep")}] = await api.serverVars.inc(api.expand(${JSON.stringify(d.varKey || "rep")}, vars), Number(api.expand(${JSON.stringify(d.delta ?? "1")}, vars)) || 1);`);
+        } else if (t === "srv_var_get") {
+          lines.push(`vars[${JSON.stringify(d.saveAs || "srv_val")}] = await api.serverVars.get(api.expand(${JSON.stringify(d.varKey || "rep")}, vars), api.expand(${JSON.stringify(d.fallback ?? "0")}, vars));`);
+        } else if (t === "srv_var_del") {
+          lines.push(`await api.serverVars.del(api.expand(${JSON.stringify(d.varKey || "key")}, vars));`);
+        } else {
+          const snippet = _origCompile([b])
+            .split("\n")
+            .filter((ln) => !ln.trim().startsWith("const vars =") && !ln.trim().startsWith("//"))
+            .join("\n");
+          if (snippet.trim()) lines.push(snippet);
+        }
+      }
+      return lines.join("\n");
+    };
+  }
+
+  if (typeof v11BuildRuntimeApi === "function") {
+    const _origBuildApi = v11BuildRuntimeApi;
+    v11BuildRuntimeApi = function (opts = {}) {
+      const api = _origBuildApi(opts);
+      const ctx = opts.ctx || {};
+      const chatCtx = opts.chatCtx || {};
+      const srv = opts.srv || v15GetServerObj(chatCtx.serverId || (typeof state !== "undefined" ? state.activeServerId : null));
+      const serverId = srv?.id || chatCtx.serverId || (typeof state !== "undefined" ? state.activeServerId : null) || null;
+      const channelId = chatCtx.id || (typeof state !== "undefined" ? state.activeChannelId : null) || null;
+
+      const mentions = v15ParseMentions(ctx.rawArgs || ctx.args || "");
+      ctx.mentions = mentions;
+      ctx.mention = mentions[0] ? v15FormatMention(mentions[0]) : v15FormatMention(ctx.author || (typeof state !== "undefined" ? state.profile : null));
+      ctx.mentionUser = mentions[0] || ctx.target || ctx.author || (typeof state !== "undefined" ? state.profile : null) || null;
+      ctx.serverId = serverId;
+      ctx.channelId = channelId;
+      ctx.server = srv;
+      ctx.channel = v15GetChannelObj(channelId);
+
+      api.channelVars = v15BuildVarsStore("channel", {
+        serverId,
+        channelId,
+        dryRun: Boolean(opts.dryRun),
+        onLog: opts.onLog
+      });
+      api.serverVars = v15BuildVarsStore("server", {
+        serverId,
+        channelId,
+        dryRun: Boolean(opts.dryRun),
+        onLog: opts.onLog
+      });
+      api.expand = (text, localVars = {}) => v15ExpandTemplate(text, ctx, localVars);
+      api.getMention = (index = 0) => mentions[index] || null;
+      api.mentions = mentions;
+
+      return api;
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     6. LIVE CHANNEL & SERVER VARIABLE INSPECTOR MODAL
+  ----------------------------------------------------------------------- */
+  async function v15OpenVarsInspectorModal() {
+    const srv = v15GetServerObj(typeof state !== "undefined" ? state.activeServerId : null);
+    const ch = v15GetChannelObj(typeof state !== "undefined" ? state.activeChannelId : null);
+    if (!srv) {
+      showToast("Open a server first to inspect its Channel & Server Variables!", "info");
+      return;
+    }
+    const chStore = v15BuildVarsStore("channel", { serverId: srv.id, channelId: ch?.id });
+    const srvStore = v15BuildVarsStore("server", { serverId: srv.id });
+    const chVars = ch ? await chStore.all() : {};
+    const srvVars = await srvStore.all();
+
+    const renderTable = (scope, map) => {
+      const entries = Object.entries(map || {});
+      if (!entries.length) {
+        return `<div class="text-xs t-3 py-3 text-center">No ${scope} variables saved yet.</div>`;
+      }
+      return `
+        <div class="space-y-1.5">
+          ${entries.map(([k, v]) => `
+            <div class="flex items-center justify-between gap-2 p-2 bg-0 border b-hair rad-sm text-xs">
+              <div class="min-w-0">
+                <code class="font-bold" style="color:${scope === "channel" ? "#38bdf8" : "#4ade80"};">${escapeHtml(k)}</code>
+                <span class="t-3 mx-1">=</span>
+                <span class="t-1 break-all">${escapeHtml(typeof v === "object" ? JSON.stringify(v) : String(v))}</span>
+              </div>
+              <button data-v15-del-scope="${scope}" data-v15-del-key="${escapeHtml(k)}" class="btn-ghost px-2 py-0.5 text-[11px]" style="color:var(--danger);">Delete</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    };
+
+    openModal(`Bot Variables Inspector — ${srv.name}`, `
+      <div class="space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+        <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="font-bold t-1">📌 Local Channel Variables ${ch ? `(#${escapeHtml(ch.name)})` : "(No channel selected)"}</div>
+            <span class="v15-var-badge v15-var-ch">{channel_var:key}</span>
+          </div>
+          ${renderTable("channel", chVars)}
+          ${ch ? `
+            <div class="flex gap-1.5 pt-2 border-t b-hair">
+              <input id="v15-new-chk" placeholder="key" class="input-field px-2 py-1 text-xs w-1/3" />
+              <input id="v15-new-chv" placeholder="value" class="input-field px-2 py-1 text-xs flex-1" />
+              <button id="v15-add-ch" class="btn-accent px-3 py-1 font-semibold">Set</button>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="font-bold t-1">🌐 Server-Wide Variables (${escapeHtml(srv.name)})</div>
+            <span class="v15-var-badge v15-var-srv">{server_var:key}</span>
+          </div>
+          ${renderTable("server", srvVars)}
+          <div class="flex gap-1.5 pt-2 border-t b-hair">
+            <input id="v15-new-srvk" placeholder="key" class="input-field px-2 py-1 text-xs w-1/3" />
+            <input id="v15-new-srvv" placeholder="value" class="input-field px-2 py-1 text-xs flex-1" />
+            <button id="v15-add-srv" class="btn-accent px-3 py-1 font-semibold">Set</button>
+          </div>
+        </div>
+      </div>
+    `, "max-w-xl");
+
+    document.querySelectorAll("[data-v15-del-key]").forEach((btn) => {
+      btn.onclick = async () => {
+        const sc = btn.dataset.v15DelScope;
+        const k = btn.dataset.v15DelKey;
+        await (sc === "channel" ? chStore : srvStore).del(k);
+        showToast(`Deleted ${sc} variable "${k}"`);
+        v15OpenVarsInspectorModal();
+      };
+    });
+    const addCh = document.getElementById("v15-add-ch");
+    if (addCh) addCh.onclick = async () => {
+      const k = document.getElementById("v15-new-chk").value.trim();
+      const v = document.getElementById("v15-new-chv").value;
+      if (!k) return showToast("Enter a key", "error");
+      await chStore.set(k, isNaN(Number(v)) || v.trim() === "" ? v : Number(v));
+      v15OpenVarsInspectorModal();
+    };
+    const addSrv = document.getElementById("v15-add-srv");
+    if (addSrv) addSrv.onclick = async () => {
+      const k = document.getElementById("v15-new-srvk").value.trim();
+      const v = document.getElementById("v15-new-srvv").value;
+      if (!k) return showToast("Enter a key", "error");
+      await srvStore.set(k, isNaN(Number(v)) || v.trim() === "" ? v : Number(v));
+      v15OpenVarsInspectorModal();
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     7. INTERACTIVE BOT COMMAND WORKSHOP TUTORIALS MODAL
+  ----------------------------------------------------------------------- */
+  const V15_TUTORIALS = [
+    {
+      id: "basics",
+      badge: "Lesson 1 • Beginner",
+      title: "Build Your First Bot Command",
+      summary: "Learn triggers, visual blocks vs. JS Code mode, and how to test commands safely before installing them to a server.",
+      steps: [
+        "Open the **Workshop Studio** tab and set a command trigger like `welcome` (users run it with `/welcome`).",
+        "Use **Visual Blocks** to snap actions together, or switch to **JS Code Mode** for full async scripting.",
+        "Add a **Send Reply Message** or **Send Rich Embed** block and use placeholders like `{author}` or `{server}`.",
+        "Click **Dry-Run Test** with sample args (e.g. `@alex hello!`) to preview the bot output safely.",
+        "Click **Install to Server** (or attach it to a V13 Bot Account) so every member can trigger it live!"
+      ],
+      sampleCode: `// Simple /hello command
+await api.sendEmbed({
+  title: "👋 Hello from " + api.expand("{server}"),
+  description: api.expand("Welcome {author_mention}! You have **{author_coins} 🪙**."),
+  color: "#5865f2"
+});`
+    },
+    {
+      id: "mentions",
+      badge: "Lesson 2 • Mentions",
+      title: "Targeting Users with {mention} & Multi-Mentions",
+      summary: "Use {mention}, {mention_name}, {mention_coins}, and {mention2} to build social, duel, and moderation commands.",
+      steps: [
+        "Whenever someone runs `/hug @alex` or `/duel @alex @sam`, OmniHub automatically parses all `@mentions`.",
+        "Use `{mention}` for `@alex`, `{mention_name}` for their display name, and `{mention_coins}` for their coin balance.",
+        "Need two users? Use `{mention}` and `{mention2}` (or `{mentions}` for a comma-separated list of all pinged users).",
+        "If nobody is mentioned, `{mention}` automatically falls back to the command runner."
+      ],
+      sampleCode: `// Social /hug @user command
+const target = api.getMention(0);
+if (!target) {
+  return api.reply(api.expand("🤗 {author_mention} hugged themselves! Try `/hug @someone`."));
+}
+const power = Math.floor(Math.random() * 100) + 1;
+await api.sendEmbed({
+  title: "💖 Mega Hug!",
+  description: api.expand("{author_mention} gave {mention} ({mention_name}) a **{var:power}%** power hug!", { power }),
+  color: "#ec4899"
+});`
+    },
+    {
+      id: "channel_vars",
+      badge: "Lesson 3 • Local Channel Vars",
+      title: "Local Channel Variables (Per-Channel Memory)",
+      summary: "Store counters, channel topics, or mini-games that stay isolated inside each individual channel.",
+      steps: [
+        "Local Channel Variables live on each channel (`#general` and `#memes` each keep their own separate `count`).",
+        "**In Blocks:** Add `Increment Channel Variable` (`varKey: count`, `delta: 1`, `saveAs: new_count`), then reply `Channel count is {var:new_count}!` (or `{channel_var:count}`).",
+        "**In JS Code:** Use `await api.channelVars.get(key, fallback)`, `.set(key, val)`, `.inc(key, delta)`, `.del(key)`, and `.all()`.",
+        "Click **📦 Channel & Server Vars** anytime to inspect, edit, or delete saved values."
+      ],
+      sampleCode: `// Per-channel /count command (isolated to THIS channel!)
+const next = await api.channelVars.inc("count", 1);
+await api.channelVars.set("last_user", api.expand("{author_mention}"));
+await api.reply(
+  api.expand("🔢 **#{channel}** count is now **#" + next + "** (last bumped by {author_mention})!")
+);`
+    },
+    {
+      id: "server_vars",
+      badge: "Lesson 4 • Server Variables",
+      title: "Server-Wide Variables (Shared Across All Channels)",
+      summary: "Build reputation systems, server-wide announcements, and global counters shared across every channel in the server.",
+      steps: [
+        "Server Variables are shared across **every channel** in the server—ideal for `/rep @user`, `/motd`, or global counters.",
+        "Use `{mention_username}` inside a key name—like `rep_{mention_username}`—to track stats per member!",
+        "**In Blocks:** Add `Increment Server Variable` with `varKey: rep_{mention_username}`, `delta: 1`, `saveAs: total_rep`, then reply `{mention} now has {var:total_rep} ⭐ rep!`.",
+        "**In JS Code:** Use `await api.serverVars.get(...)`, `.set(...)`, `.inc(...)`, `.del(...)`, and `.all()`."
+      ],
+      sampleCode: `// Server-wide /rep @user reputation command
+const target = api.getMention(0);
+if (!target || target.uid === ctx.author?.uid) {
+  return api.reply("⚠️ Mention someone else to give them +1 rep! Example: `/rep @alex`");
+}
+const key = "rep_" + (target.username || target.displayName).toLowerCase();
+const total = await api.serverVars.inc(key, 1);
+await api.sendEmbed({
+  title: "⭐ Reputation Awarded!",
+  description: api.expand("{author_mention} gave **+1 Rep** to {mention}!\\nTotal Server Rep: **" + total + " ⭐**"),
+  color: "#22c55e"
+});`
+    },
+    {
+      id: "cheatsheet",
+      badge: "Lesson 5 • Cheat Sheet",
+      title: "Complete Placeholder & JS API Reference",
+      summary: "Click any placeholder chip below to copy it straight to your clipboard and paste it into any Block or Code command.",
+      steps: [
+        "Placeholders work inside **Send Reply Message**, **Send Rich Embed**, **Channel Variable** blocks, **Server Variable** blocks, and `api.expand(...)`.",
+        "Ensure the updated `firestore.rules` / `firestorerules.json` is published so non-mod members can also trigger commands that write `botVars`."
+      ],
+      sampleCode: `// Full JS Code API Cheat Sheet
+const mentionedUser = api.getMention(0);       // { uid, username, displayName, coins }
+const allMentions   = api.mentions;            // Array of all @mentioned users
+const text          = api.expand("Hi {mention}! Ch={channel_var:count}, Srv={server_var:motd}");
+
+// Local Channel Variables (per-channel)
+await api.channelVars.set("topic", "Game Night");
+const topic = await api.channelVars.get("topic", "General");
+const n     = await api.channelVars.inc("clicks", 1);
+await api.channelVars.del("old_key");
+const allCh = await api.channelVars.all();
+
+// Server-Wide Variables (all channels)
+await api.serverVars.set("motd", "Welcome!");
+const motd   = await api.serverVars.get("motd", "");
+const rep    = await api.serverVars.inc("rep_alex", 1);
+await api.serverVars.del("temp");
+const allSrv = await api.serverVars.all();`
+    }
+  ];
+
+  const V15_QUICK_TAGS = [
+    { tag: "{mention}", cls: "" },
+    { tag: "{mention_name}", cls: "" },
+    { tag: "{mention_username}", cls: "" },
+    { tag: "{mention_coins}", cls: "" },
+    { tag: "{mention2}", cls: "" },
+    { tag: "{mentions}", cls: "" },
+    { tag: "{mentions_count}", cls: "" },
+    { tag: "{author}", cls: "" },
+    { tag: "{author_mention}", cls: "" },
+    { tag: "{args}", cls: "" },
+    { tag: "{arg1}", cls: "" },
+    { tag: "{rest}", cls: "" },
+    { tag: "{random:1-100}", cls: "" },
+    { tag: "{channel}", cls: "" },
+    { tag: "{server}", cls: "" },
+    { tag: "{channel_var:count}", cls: "v15-var-ch" },
+    { tag: "{server_var:motd}", cls: "v15-var-srv" },
+    { tag: "{var:result}", cls: "" }
+  ];
+
+  function v15OpenTutorialsModal(activeId = "basics") {
+    const cur = V15_TUTORIALS.find((x) => x.id === activeId) || V15_TUTORIALS[0];
+    openModal("🎓 Bot Command Workshop Tutorials", `
+      <div class="v15-tut-grid max-h-[76vh] overflow-y-auto pr-1">
+        <div class="space-y-1.5">
+          ${V15_TUTORIALS.map((tut) => `
+            <button data-v15-tut="${tut.id}" class="v15-tut-nav-btn ${tut.id === cur.id ? "active" : ""}">
+              <span class="truncate">${escapeHtml(tut.title)}</span>
+              <span class="text-[10px] opacity-75">→</span>
+            </button>
+          `).join("")}
+          <div class="pt-2 border-t b-hair space-y-1.5">
+            <button id="v15-tut-open-vars" class="w-full btn-ghost border b-hair py-1.5 text-xs font-semibold">📦 Inspect Live Variables</button>
+          </div>
+        </div>
+
+        <div class="space-y-3 min-w-0">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="v11-pill v11-mode-blocks">${escapeHtml(cur.badge)}</span>
+            <button id="v15-copy-sample" class="btn-accent px-3 py-1 text-xs font-semibold">📋 Copy Starter Code</button>
+          </div>
+          <div>
+            <h4 class="text-base font-bold t-1">${escapeHtml(cur.title)}</h4>
+            <p class="text-xs t-2 mt-1">${escapeHtml(cur.summary)}</p>
+          </div>
+
+          <ol class="space-y-1.5 pl-4 list-decimal text-xs t-2">
+            ${cur.steps.map((s) => `<li>${renderMarkdown(s)}</li>`).join("")}
+          </ol>
+
+          <div>
+            <div class="text-[10.5px] font-bold uppercase tracking-wider t-3 mb-1">Click to Copy Placeholders</div>
+            <div class="v15-chip-bar">
+              ${V15_QUICK_TAGS.map((item) => `
+                <button type="button" data-v15-copy-tag="${escapeHtml(item.tag)}" class="v15-tag-chip ${item.cls}" title="Click to copy">${escapeHtml(item.tag)}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[10.5px] font-bold uppercase tracking-wider t-3 mb-1">Example Code</div>
+            <pre class="v15-code-sample">${escapeHtml(cur.sampleCode)}</pre>
+          </div>
+        </div>
+      </div>
+    `, "max-w-4xl");
+
+    document.querySelectorAll("[data-v15-tut]").forEach((b) => {
+      b.onclick = () => v15OpenTutorialsModal(b.dataset.v15Tut);
+    });
+    document.getElementById("v15-tut-open-vars").onclick = () => v15OpenVarsInspectorModal();
+    document.getElementById("v15-copy-sample").onclick = () => copyText(cur.sampleCode);
+    document.querySelectorAll("[data-v15-copy-tag]").forEach((b) => {
+      b.onclick = () => copyText(b.dataset.v15CopyTag);
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     8. AUTO-INJECT TUTORIALS BAR, VARS INSPECTOR & V15 BLOCK INPUT FIELDS
+  ----------------------------------------------------------------------- */
+  function v15EnhanceV15BlockCards() {
+    // Render editable inputs on any V15 block node in V11 Studio or V13 Pro Flow Builder
+    document.querySelectorAll(".v11-block-node, .v13-pro-block-node").forEach((node) => {
+      if (node.dataset.v15Bound === "1") return;
+      const titleText = node.textContent || "";
+      const meta = V15_VAR_BLOCKS.find((m) => titleText.includes(m.label));
+      if (!meta) return;
+      if (node.querySelector("input, select, textarea")) {
+        node.dataset.v15Bound = "1";
+        return;
+      }
+      const delBtn = node.querySelector("[data-bk-del], [data-bdel]");
+      const idx = delBtn ? Number(delBtn.getAttribute("data-bk-del") ?? delBtn.getAttribute("data-bdel")) : -1;
+      const isV13 = node.classList.contains("v13-pro-block-node");
+      node.dataset.v15Bound = "1";
+
+      const wrap = document.createElement("div");
+      wrap.className = "grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2";
+      wrap.innerHTML = meta.fields.map((f) => `
+        <div>
+          <label class="block text-[10px] t-3 mb-0.5">${escapeHtml(f.label)}</label>
+          <input
+            type="text"
+            ${isV13 ? `data-bf-idx="${idx}" data-bf-key="${f.key}"` : `data-bk-idx="${idx}" data-bk-field="${f.key}"`}
+            value="${escapeHtml(meta.defaults[f.key] ?? "")}"
+            placeholder="${escapeHtml(f.placeholder || "")}"
+            class="w-full input-field px-2 py-1 text-[11.5px]"
+          />
+        </div>
+      `).join("");
+      node.appendChild(wrap);
+    });
+  }
+
+  function v15InjectWorkshopToolbar() {
+    v15EnhanceV15BlockCards();
+
+    const shell = document.querySelector(".v11-shell");
+    if (!shell || document.getElementById("v15-workshop-bar")) return;
+    const tabBar = shell.querySelector(".v11-tab-bar");
+    if (!tabBar) return;
+
+    const tutBtn = document.createElement("button");
+    tutBtn.id = "v15-tab-tutorials-btn";
+    tutBtn.type = "button";
+    tutBtn.className = "v11-tab-btn";
+    tutBtn.innerHTML = `<span>🎓</span><span>Tutorials</span>`;
+    tutBtn.onclick = () => v15OpenTutorialsModal("basics");
+    tabBar.appendChild(tutBtn);
+
+    const varBtn = document.createElement("button");
+    varBtn.id = "v15-tab-vars-btn";
+    varBtn.type = "button";
+    varBtn.className = "v11-tab-btn";
+    varBtn.innerHTML = `<span>📦</span><span>Channel & Server Vars</span>`;
+    varBtn.onclick = () => v15OpenVarsInspectorModal();
+    tabBar.appendChild(varBtn);
+
+    const bar = document.createElement("div");
+    bar.id = "v15-workshop-bar";
+    bar.className = "v15-floating-help-bar";
+    bar.innerHTML = `
+      <span class="font-bold t-1">✨ Quick Tags (click to copy):</span>
+      ${V15_QUICK_TAGS.slice(0, 8).map((item) => `
+        <button type="button" data-v15-quick="${escapeHtml(item.tag)}" class="v15-tag-chip ${item.cls}">${escapeHtml(item.tag)}</button>
+      `).join("")}
+      <button type="button" id="v15-more-tags" class="btn-ghost px-2 py-0.5 text-[11px] font-semibold">All Tags & Guide →</button>
+    `;
+    tabBar.insertAdjacentElement("afterend", bar);
+
+    bar.querySelectorAll("[data-v15-quick]").forEach((b) => {
+      b.onclick = () => copyText(b.dataset.v15Quick);
+    });
+    document.getElementById("v15-more-tags").onclick = () => v15OpenTutorialsModal("cheatsheet");
+  }
+
+  const rootTarget = document.getElementById("main-view") || document.body;
+  if (rootTarget) {
+    new MutationObserver(() => v15InjectWorkshopToolbar()).observe(rootTarget, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  window.omniHubV15 = {
+    openTutorials: v15OpenTutorialsModal,
+    openVarsInspector: v15OpenVarsInspectorModal,
+    expandTemplate: v15ExpandTemplate,
+    parseMentions: v15ParseMentions
+  };
+
+  console.log("[OmniHub V15 Tutorials + {mention} + Channel/Server Vars] Loaded cleanly (add-only).");
 })();
 
 </script>
