@@ -2541,6 +2541,87 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <style id="omnihub-v12-turbo-compress-css">
+    /* OMNIHUB_V12_SMART_COMPRESS_TURBO_CSS */
+    #v12-turbo-hud {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      z-index: 9960;
+      width: min(350px, calc(100vw - 28px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .v12-hud-card {
+      pointer-events: auto;
+      background: var(--bg-1, #111317);
+      color: var(--text-1, #f2f3f5);
+      border: 1px solid var(--accent, #5865f2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11.5px;
+      animation: v12SlideUp 180ms ease-out;
+    }
+    @keyframes v12SlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .v12-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 7px;
+      border-radius: 9999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .v12-phase-compress {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .v12-phase-upload {
+      background: rgba(88, 101, 242, 0.2);
+      color: #818cf8;
+      border: 1px solid rgba(88, 101, 242, 0.5);
+    }
+    .v12-phase-done {
+      background: rgba(35, 165, 90, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(35, 165, 90, 0.5);
+    }
+    .v12-prog-fill-compress {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #f97316) !important;
+      background-size: 200% 100% !important;
+    }
+    .v12-saved-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(35, 165, 90, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(35, 165, 90, 0.4);
+    }
+    .v12-drop-highlight {
+      outline: 2px dashed var(--accent, #5865f2) !important;
+      outline-offset: -4px;
+      background-color: var(--accent-subtle, rgba(88, 101, 242, 0.12)) !important;
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -22478,6 +22559,1437 @@ await api.embed({
   }
 
   console.log("[OmniHub V11 Command Creation Workshop & Marketplace] Loaded cleanly (add-only).");
+})();
+
+
+
+/* OMNIHUB_V12_SMART_COMPRESS_TURBO_JS */
+(function initOmniHubV12SmartCompressTurbo() {
+  if (window.__OMNIHUB_V12_TURBO_COMPRESS_READY__) return;
+  window.__OMNIHUB_V12_TURBO_COMPRESS_READY__ = true;
+
+  // =========================================================================
+  // 1. LIMITS & CONFIGURATION
+  //    Upload ceiling stays 10 MB, but users can pick much larger videos/images
+  //    (up to 150 MB video / 50 MB image) which auto-compress to <= 9.4 MB!
+  // =========================================================================
+  const UPLOAD_LIMIT_BYTES = 10 * 1024 * 1024;           // 10.00 MB hard upload ceiling
+  const COMPRESS_TARGET_BYTES = Math.floor(9.4 * 1024 * 1024); // 9.40 MB safe target
+  const INPUT_MAX_VIDEO_BYTES = 150 * 1024 * 1024;       // Accept up to 150 MB raw video
+  const INPUT_MAX_IMAGE_BYTES = 50 * 1024 * 1024;        // Accept up to 50 MB raw image
+  const INPUT_MAX_OTHER_BYTES = 10 * 1024 * 1024;        // 10 MB for non-compressible files
+  const CLOUDINARY_CHUNK_BYTES = Math.floor(5.5 * 1024 * 1024); // >= 5 MB Cloudinary chunk rule
+  const DEFAULT_CLOUD_NAME = "hrps5vph";
+  const DEFAULT_UPLOAD_PRESET = "omnihub_media";
+
+  const v12FmtBytes = (b = 0) => {
+    const n = Number(b) || 0;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + " MB";
+    return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+  };
+
+  const v12FmtEta = (sec) => {
+    if (!isFinite(sec) || sec <= 0) return "finishing...";
+    if (sec < 60) return `~${Math.ceil(sec)}s left`;
+    const m = Math.floor(sec / 60);
+    const s = Math.ceil(sec % 60);
+    return `~${m}m ${s}s left`;
+  };
+
+  const v12GetCloudConfig = () => ({
+    cloudName: (
+      state?.mediaSettings?.cloudName ||
+      localStorage.getItem("omnihub_cloud_name") ||
+      DEFAULT_CLOUD_NAME
+    ).trim(),
+    uploadPreset: (
+      state?.mediaSettings?.uploadPreset ||
+      localStorage.getItem("omnihub_upload_preset") ||
+      DEFAULT_UPLOAD_PRESET
+    ).trim()
+  });
+
+  const v12IsVideoFile = (file) => {
+    if (!file) return false;
+    if ((file.type || "").startsWith("video/")) return true;
+    return /\.(mp4|webm|mov|m4v|mkv|ogv|avi|3gp)$/i.test(file.name || "");
+  };
+
+  const v12IsImageFile = (file) => {
+    if (!file) return false;
+    if ((file.type || "").startsWith("image/")) return true;
+    return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || "");
+  };
+
+  const v12ReplaceExt = (name, newExt) => {
+    const base = (name || "media").replace(/\.[^.]+$/, "");
+    return `${base}.${newExt}`;
+  };
+
+  // =========================================================================
+  // 2. FLOATING TURBO UPLOAD & AUTO-COMPRESS HUD (Used by all background calls)
+  // =========================================================================
+  function ensureHudContainer() {
+    let el = document.getElementById("v12-turbo-hud");
+    if (!el && document.body) {
+      el = document.createElement("div");
+      el.id = "v12-turbo-hud";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function createHudTask(fileName, onCancel) {
+    const root = ensureHudContainer();
+    if (!root) return { update: () => {}, remove: () => {} };
+    const card = document.createElement("div");
+    card.className = "v12-hud-card space-y-1.5";
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="v12-hud-pill v12-phase-pill v12-phase-upload">⚡ Turbo</span>
+          <span class="font-semibold truncate">${escapeHtml(fileName || "attachment")}</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="v12-hud-pct font-bold" style="color:var(--accent);">0%</span>
+          <button type="button" class="v12-hud-cancel btn-ghost px-1.5 py-0.5 text-[10px]" style="color:var(--danger);">Cancel</button>
+        </div>
+      </div>
+      <div class="oh-prog-track"><div class="v12-hud-fill oh-prog-fill"></div></div>
+      <div class="v12-hud-meta text-[10.5px] t-3 truncate">Preparing Turbo pipeline...</div>
+    `;
+    root.appendChild(card);
+    const cancelBtn = card.querySelector(".v12-hud-cancel");
+    if (cancelBtn) {
+      cancelBtn.onclick = () => {
+        if (typeof onCancel === "function") onCancel();
+      };
+    }
+    return {
+      update({ phase, pct, detail }) {
+        const pill = card.querySelector(".v12-hud-pill");
+        const fill = card.querySelector(".v12-hud-fill");
+        const pctEl = card.querySelector(".v12-hud-pct");
+        const metaEl = card.querySelector(".v12-hud-meta");
+        if (pill) {
+          if (phase === "compressing") {
+            pill.className = "v12-hud-pill v12-phase-pill v12-phase-compress";
+            pill.textContent = "🗜️ Compressing";
+          } else if (phase === "done") {
+            pill.className = "v12-hud-pill v12-phase-pill v12-phase-done";
+            pill.textContent = "✓ Ready";
+          } else {
+            pill.className = "v12-hud-pill v12-phase-pill v12-phase-upload";
+            pill.textContent = "⚡ Turbo";
+          }
+        }
+        if (fill) {
+          fill.style.width = `${Math.max(2, Math.min(100, pct || 0))}%`;
+          fill.classList.toggle("v12-prog-fill-compress", phase === "compressing");
+        }
+        if (pctEl) pctEl.textContent = `${Math.round(pct || 0)}%`;
+        if (metaEl && detail) metaEl.textContent = detail;
+      },
+      remove(delayMs = 0) {
+        if (delayMs > 0) setTimeout(() => card.remove(), delayMs);
+        else card.remove();
+      }
+    };
+  }
+
+  // =========================================================================
+  // 3. SMART CLIENT-SIDE IMAGE AUTO-COMPRESSOR (>10 MB -> <= 9.4 MB)
+  // =========================================================================
+  function loadImageElement(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not decode image file for compression."));
+      };
+      img.src = url;
+    });
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), mime, quality);
+    });
+  }
+
+  async function compressImageUnderLimit(file, { targetBytes = COMPRESS_TARGET_BYTES, onProgress, signal } = {}) {
+    if (signal?.aborted) throw new Error("Upload cancelled");
+    if (file.size <= UPLOAD_LIMIT_BYTES) {
+      return { file, compressed: false, originalSize: file.size, finalSize: file.size, savedPct: 0 };
+    }
+
+    if (typeof onProgress === "function") {
+      onProgress({
+        phase: "compressing",
+        pct: 10,
+        detail: `Auto-compressing image (${v12FmtBytes(file.size)} → ≤ ${v12FmtBytes(targetBytes)})...`
+      });
+    }
+
+    let source;
+    let srcW = 0;
+    let srcH = 0;
+    let closeBitmap = false;
+
+    if (typeof createImageBitmap === "function") {
+      try {
+        source = await createImageBitmap(file);
+        srcW = source.width;
+        srcH = source.height;
+        closeBitmap = true;
+      } catch (_) {
+        source = await loadImageElement(file);
+        srcW = source.naturalWidth || source.width;
+        srcH = source.naturalHeight || source.height;
+      }
+    } else {
+      source = await loadImageElement(file);
+      srcW = source.naturalWidth || source.width;
+      srcH = source.naturalHeight || source.height;
+    }
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    // Check WebP encoding support for superior quality-per-byte
+    canvas.width = 4;
+    canvas.height = 4;
+    const testWebp = await canvasToBlob(canvas, "image/webp", 0.8);
+    const outMime = testWebp && testWebp.type === "image/webp" ? "image/webp" : "image/jpeg";
+    const outExt = outMime === "image/webp" ? "webp" : "jpg";
+
+    const maxDims = [3840, 2560, 1920, 1600, 1280, 960, 720];
+    const qualities = [0.90, 0.82, 0.72, 0.62, 0.50, 0.38];
+
+    let bestBlob = null;
+    let stepIdx = 0;
+    const totalSteps = maxDims.length * qualities.length;
+
+    try {
+      outer:
+      for (const maxDim of maxDims) {
+        let w = srcW;
+        let h = srcH;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        canvas.width = w;
+        canvas.height = h;
+        ctx.clearRect(0, 0, w, h);
+        if (outMime === "image/jpeg") {
+          ctx.fillStyle = "#111317";
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(source, 0, 0, w, h);
+
+        for (const q of qualities) {
+          if (signal?.aborted) throw new Error("Upload cancelled");
+          stepIdx++;
+          const blob = await canvasToBlob(canvas, outMime, q);
+          if (!blob) continue;
+          if (!bestBlob || blob.size < bestBlob.size) bestBlob = blob;
+
+          const pct = Math.min(95, 15 + Math.round((stepIdx / totalSteps) * 80));
+          if (typeof onProgress === "function") {
+            onProgress({
+              phase: "compressing",
+              pct,
+              detail: `Compressing image ${w}x${h} (Q${Math.round(q * 100)}) • ${v12FmtBytes(blob.size)} / ${v12FmtBytes(targetBytes)}`
+            });
+          }
+
+          if (blob.size <= targetBytes) {
+            bestBlob = blob;
+            break outer;
+          }
+        }
+      }
+    } finally {
+      if (closeBitmap && source && typeof source.close === "function") {
+        try { source.close(); } catch (_) {}
+      }
+    }
+
+    if (!bestBlob || bestBlob.size > UPLOAD_LIMIT_BYTES) {
+      throw new Error(`Image could not be compressed below 10 MB (got ${v12FmtBytes(bestBlob?.size || file.size)}).`);
+    }
+
+    const outFile = new File([bestBlob], v12ReplaceExt(file.name, outExt), {
+      type: outMime,
+      lastModified: Date.now()
+    });
+    const savedPct = Math.max(0, Math.round((1 - outFile.size / file.size) * 100));
+
+    if (typeof onProgress === "function") {
+      onProgress({
+        phase: "compressing",
+        pct: 100,
+        detail: `Compressed ${v12FmtBytes(file.size)} → ${v12FmtBytes(outFile.size)} (-${savedPct}%)`
+      });
+    }
+
+    return {
+      file: outFile,
+      compressed: true,
+      originalSize: file.size,
+      finalSize: outFile.size,
+      savedPct
+    };
+  }
+
+  // =========================================================================
+  // 4. SMART CLIENT-SIDE VIDEO AUTO-COMPRESSOR (>10 MB -> <= 9.4 MB)
+  //    Native HTMLVideo + Canvas + Silent WebAudio + MediaRecorder
+  //    Preserves audio, calculates exact target bitrate, auto-tightens pass 2
+  // =========================================================================
+  function pickSupportedVideoMime() {
+    if (typeof MediaRecorder === "undefined") return "";
+    const candidates = [
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4;codecs=avc1.4d401f,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm;codecs=h264,opus",
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm"
+    ];
+    for (const mime of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      } catch (_) {}
+    }
+    return "";
+  }
+
+  function runSingleVideoCompressPass(file, {
+    targetBytes,
+    bitrateScale = 0.86,
+    maxDimOverride = 0,
+    passLabel = "Pass 1",
+    onProgress,
+    signal
+  }) {
+    return new Promise((resolve, reject) => {
+      if (signal?.aborted) return reject(new Error("Upload cancelled"));
+      const mimeType = pickSupportedVideoMime();
+      if (!mimeType) {
+        return reject(new Error("Your browser does not support in-browser video compression (MediaRecorder)."));
+      }
+
+      const objUrl = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.playsInline = true;
+      video.crossOrigin = "anonymous";
+      video.style.cssText = "position:fixed;left:-99999px;top:-99999px;width:2px;height:2px;opacity:0;pointer-events:none;";
+      document.body.appendChild(video);
+
+      let audioCtx = null;
+      let recorder = null;
+      let combinedStream = null;
+      let canvasStream = null;
+      let rafId = 0;
+      let rvfcId = 0;
+      let settled = false;
+      let cleaned = false;
+
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        if (rvfcId && typeof video.cancelVideoFrameCallback === "function") {
+          try { video.cancelVideoFrameCallback(rvfcId); } catch (_) {}
+        }
+        try { video.pause(); } catch (_) {}
+        try { video.removeAttribute("src"); video.load(); } catch (_) {}
+        try { video.remove(); } catch (_) {}
+        try { URL.revokeObjectURL(objUrl); } catch (_) {}
+        if (canvasStream) canvasStream.getTracks().forEach((tr) => { try { tr.stop(); } catch (_) {} });
+        if (combinedStream) combinedStream.getTracks().forEach((tr) => { try { tr.stop(); } catch (_) {} });
+        if (audioCtx) audioCtx.close().catch(() => {});
+      };
+
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        if (signal) signal.removeEventListener("abort", onAbort);
+        try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch (_) {}
+        cleanup();
+        reject(err instanceof Error ? err : new Error(String(err)));
+      };
+
+      const succeed = (blob, meta) => {
+        if (settled) return;
+        settled = true;
+        if (signal) signal.removeEventListener("abort", onAbort);
+        cleanup();
+        resolve({ blob, ...meta });
+      };
+
+      const onAbort = () => fail(new Error("Upload cancelled"));
+      if (signal) signal.addEventListener("abort", onAbort, { once: true });
+
+      video.onerror = () => fail(new Error("Could not decode this video format in the browser."));
+
+      video.onloadedmetadata = async () => {
+        try {
+          const duration = (isFinite(video.duration) && video.duration > 0)
+            ? video.duration
+            : Math.max(5, Math.min(300, file.size / (450 * 1024)));
+
+          const rawW = video.videoWidth || 1280;
+          const rawH = video.videoHeight || 720;
+
+          // Exact bitrate budget to fit safely under targetBytes
+          const totalBudgetBps = Math.floor((targetBytes * 8 * bitrateScale) / Math.max(1, duration));
+          const audioBps = totalBudgetBps >= 1400000 ? 96000 : totalBudgetBps >= 600000 ? 64000 : 48000;
+          const videoBps = Math.max(140000, Math.min(4200000, totalBudgetBps - audioBps));
+
+          // Adaptive resolution matched to bitrate (never upscales, always even dimensions)
+          let autoMaxDim = videoBps >= 2200000 ? 1280 : videoBps >= 1000000 ? 960 : videoBps >= 480000 ? 720 : 540;
+          if (maxDimOverride > 0) autoMaxDim = Math.min(autoMaxDim, maxDimOverride);
+
+          let outW = rawW;
+          let outH = rawH;
+          if (outW > autoMaxDim || outH > autoMaxDim) {
+            const ratio = Math.min(autoMaxDim / outW, autoMaxDim / outH);
+            outW = Math.round(outW * ratio);
+            outH = Math.round(outH * ratio);
+          }
+          outW = Math.max(2, outW & ~1);
+          outH = Math.max(2, outH & ~1);
+
+          const targetFps = videoBps >= 800000 ? 30 : 24;
+          const canvas = document.createElement("canvas");
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext("2d");
+
+          canvasStream = canvas.captureStream(targetFps);
+          const tracks = [...canvasStream.getVideoTracks()];
+
+          // Preserve audio silently without blasting speakers
+          let audioAttached = false;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              audioCtx = new AudioCtx();
+              if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
+              const srcNode = audioCtx.createMediaElementSource(video);
+              const destNode = audioCtx.createMediaStreamDestination();
+              srcNode.connect(destNode);
+              // Intentionally NOT connected to audioCtx.destination so compression is silent!
+              const aTracks = destNode.stream.getAudioTracks();
+              if (aTracks.length > 0) {
+                tracks.push(...aTracks);
+                audioAttached = true;
+              }
+            }
+          } catch (_) {}
+
+          if (!audioAttached) {
+            try {
+              const vStream = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
+              const aTracks = vStream ? vStream.getAudioTracks() : [];
+              if (aTracks.length > 0) {
+                tracks.push(...aTracks);
+                audioAttached = true;
+              }
+            } catch (_) {}
+          }
+
+          combinedStream = new MediaStream(tracks);
+
+          const recOpts = {
+            mimeType,
+            videoBitsPerSecond: videoBps,
+            ...(audioAttached ? { audioBitsPerSecond: audioBps } : {})
+          };
+          try {
+            recorder = new MediaRecorder(combinedStream, recOpts);
+          } catch (_) {
+            recorder = new MediaRecorder(combinedStream, { mimeType });
+          }
+
+          const chunks = [];
+          let encodedBytes = 0;
+          const startedAt = performance.now();
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) {
+              chunks.push(ev.data);
+              encodedBytes += ev.data.size;
+            }
+          };
+
+          recorder.onerror = (ev) => {
+            fail(ev?.error || new Error("Video recorder failed during compression."));
+          };
+
+          recorder.onstop = () => {
+            if (settled) return;
+            const finalMime = (recorder.mimeType || mimeType || "video/webm").split(";")[0];
+            const blob = new Blob(chunks, { type: finalMime });
+            succeed(blob, { mime: finalMime, width: outW, height: outH, duration });
+          };
+
+          const drawFrame = () => {
+            if (settled || video.paused || video.ended) return;
+            try { ctx.drawImage(video, 0, 0, outW, outH); } catch (_) {}
+
+            const pct = Math.min(99, Math.max(1, Math.round((video.currentTime / Math.max(0.5, duration)) * 100)));
+            const elapsedSec = Math.max(0.2, (performance.now() - startedAt) / 1000);
+            const remSec = pct > 2 ? (elapsedSec / (pct / 100)) - elapsedSec : Math.max(0, duration - video.currentTime);
+            const mbps = (videoBps / 1000000).toFixed(2);
+            if (typeof onProgress === "function") {
+              onProgress({
+                phase: "compressing",
+                pct,
+                detail: `${passLabel} • ${outW}x${outH} @ ${mbps} Mbps • ${v12FmtBytes(encodedBytes)} encoded • ${v12FmtEta(remSec)}`
+              });
+            }
+
+            if (typeof video.requestVideoFrameCallback === "function") {
+              rvfcId = video.requestVideoFrameCallback(drawFrame);
+            } else {
+              rafId = requestAnimationFrame(drawFrame);
+            }
+          };
+
+          video.onended = () => {
+            if (settled) return;
+            try { ctx.drawImage(video, 0, 0, outW, outH); } catch (_) {}
+            if (recorder && recorder.state !== "inactive") {
+              try { recorder.stop(); } catch (_) {}
+            }
+          };
+
+          // Start recording & playback (auto-fallback to muted if autoplay blocks unmuted)
+          video.muted = !audioAttached;
+          video.currentTime = 0;
+          recorder.start(400);
+
+          try {
+            await video.play();
+          } catch (_) {
+            video.muted = true;
+            await video.play();
+          }
+          drawFrame();
+        } catch (err) {
+          fail(err);
+        }
+      };
+
+      video.src = objUrl;
+    });
+  }
+
+  async function compressVideoUnderLimit(file, { targetBytes = COMPRESS_TARGET_BYTES, onProgress, signal } = {}) {
+    if (signal?.aborted) throw new Error("Upload cancelled");
+    if (file.size <= UPLOAD_LIMIT_BYTES) {
+      return { file, compressed: false, originalSize: file.size, finalSize: file.size, savedPct: 0 };
+    }
+
+    const passes = [
+      { scale: 0.85, maxDim: 0, label: "Auto-Compressing (Pass 1)" },
+      { scale: 0.58, maxDim: 640, label: "Tightening Size (Pass 2)" },
+      { scale: 0.40, maxDim: 480, label: "Compact Pass (Pass 3)" }
+    ];
+
+    let bestResult = null;
+    for (let i = 0; i < passes.length; i++) {
+      const p = passes[i];
+      if (typeof onProgress === "function") {
+        onProgress({
+          phase: "compressing",
+          pct: 2,
+          detail: `${p.label}: ${v12FmtBytes(file.size)} → target ≤ ${v12FmtBytes(targetBytes)}...`
+        });
+      }
+      const res = await runSingleVideoCompressPass(file, {
+        targetBytes,
+        bitrateScale: p.scale,
+        maxDimOverride: p.maxDim,
+        passLabel: p.label,
+        onProgress,
+        signal
+      });
+      if (!bestResult || res.blob.size < bestResult.blob.size) {
+        bestResult = res;
+      }
+      if (res.blob.size <= UPLOAD_LIMIT_BYTES) {
+        bestResult = res;
+        break;
+      }
+    }
+
+    if (!bestResult || bestResult.blob.size > UPLOAD_LIMIT_BYTES) {
+      throw new Error(
+        `Video is too long to compress below 10 MB (${v12FmtBytes(bestResult?.blob?.size || file.size)}). Try trimming the clip slightly.`
+      );
+    }
+
+    const ext = (bestResult.mime || "").includes("mp4") ? "mp4" : "webm";
+    const outFile = new File([bestResult.blob], v12ReplaceExt(file.name, ext), {
+      type: bestResult.mime || "video/webm",
+      lastModified: Date.now()
+    });
+    const savedPct = Math.max(0, Math.round((1 - outFile.size / file.size) * 100));
+
+    if (typeof onProgress === "function") {
+      onProgress({
+        phase: "compressing",
+        pct: 100,
+        detail: `Compressed ${v12FmtBytes(file.size)} → ${v12FmtBytes(outFile.size)} (-${savedPct}%)`
+      });
+    }
+
+    return {
+      file: outFile,
+      compressed: true,
+      originalSize: file.size,
+      finalSize: outFile.size,
+      savedPct,
+      duration: bestResult.duration || 0,
+      width: bestResult.width || 0,
+      height: bestResult.height || 0
+    };
+  }
+
+  // =========================================================================
+  // 5. ALWAYS-ON TURBO UPLOAD TRANSPORT (Direct + 5.5 MB Chunked + 3x Auto-Retry)
+  // =========================================================================
+  async function v12DirectTurboPost(file, endpoint, uploadPreset, { onBytes, signal }) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (signal?.aborted) throw new Error("Upload cancelled");
+      try {
+        return await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          const fd = new FormData();
+          fd.append("file", file, file.name || "attachment");
+          fd.append("upload_preset", uploadPreset);
+
+          const onAbort = () => {
+            try { xhr.abort(); } catch (_) {}
+            reject(new Error("Upload cancelled"));
+          };
+          if (signal) {
+            if (signal.aborted) return onAbort();
+            signal.addEventListener("abort", onAbort, { once: true });
+          }
+
+          xhr.open("POST", endpoint);
+          xhr.upload.onprogress = (ev) => {
+            if (ev.lengthComputable && typeof onBytes === "function") {
+              onBytes(ev.loaded, attempt > 1 ? `Turbo Direct (Retry ${attempt}/3)` : "Turbo Direct Stream");
+            }
+          };
+          xhr.onerror = () => {
+            if (signal) signal.removeEventListener("abort", onAbort);
+            reject(new Error("Network error during Turbo upload"));
+          };
+          xhr.onload = () => {
+            if (signal) signal.removeEventListener("abort", onAbort);
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                resolve(JSON.parse(xhr.responseText));
+              } catch (_) {
+                reject(new Error("Invalid JSON response from media host"));
+              }
+            } else {
+              let msg = `Media upload failed (HTTP ${xhr.status})`;
+              try {
+                const ej = JSON.parse(xhr.responseText);
+                if (ej?.error?.message) msg = ej.error.message;
+              } catch (_) {}
+              reject(new Error(msg));
+            }
+          };
+          xhr.send(fd);
+        });
+      } catch (err) {
+        lastErr = err;
+        if (signal?.aborted || attempt >= 3) throw err;
+        await new Promise((r) => setTimeout(r, 600 * attempt));
+      }
+    }
+    throw lastErr || new Error("Upload failed");
+  }
+
+  async function v12ChunkedTurboPost(file, endpoint, uploadPreset, { onBytes, signal }) {
+    const total = file.size || 1;
+    const uniqueUploadId = "oh12_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    const totalChunks = Math.ceil(total / CLOUDINARY_CHUNK_BYTES);
+    let finalData = null;
+
+    for (let idx = 0; idx < totalChunks; idx++) {
+      if (signal?.aborted) throw new Error("Upload cancelled");
+      const start = idx * CLOUDINARY_CHUNK_BYTES;
+      const end = Math.min(total, start + CLOUDINARY_CHUNK_BYTES);
+      const slice = file.slice(start, end);
+
+      let chunkResp = null;
+      let attempt = 0;
+      while (attempt < 3) {
+        attempt++;
+        try {
+          chunkResp = await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            const fd = new FormData();
+            fd.append("file", slice, file.name || "video.mp4");
+            fd.append("upload_preset", uploadPreset);
+
+            const onAbort = () => {
+              try { xhr.abort(); } catch (_) {}
+              reject(new Error("Upload cancelled"));
+            };
+            if (signal) {
+              if (signal.aborted) return onAbort();
+              signal.addEventListener("abort", onAbort, { once: true });
+            }
+
+            xhr.open("POST", endpoint);
+            xhr.setRequestHeader("X-Unique-Upload-Id", uniqueUploadId);
+            xhr.setRequestHeader("Content-Range", `bytes ${start}-${end - 1}/${total}`);
+            xhr.upload.onprogress = (ev) => {
+              if (ev.lengthComputable && typeof onBytes === "function") {
+                onBytes(start + ev.loaded, `Turbo Chunk ${idx + 1}/${totalChunks}`);
+              }
+            };
+            xhr.onerror = () => {
+              if (signal) signal.removeEventListener("abort", onAbort);
+              reject(new Error(`Network blip on chunk ${idx + 1}`));
+            };
+            xhr.onload = () => {
+              if (signal) signal.removeEventListener("abort", onAbort);
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try { resolve(JSON.parse(xhr.responseText)); } catch (_) { resolve({}); }
+              } else {
+                let errMsg = `Chunk ${idx + 1} failed (HTTP ${xhr.status})`;
+                try {
+                  const ej = JSON.parse(xhr.responseText);
+                  if (ej?.error?.message) errMsg = ej.error.message;
+                } catch (_) {}
+                reject(new Error(errMsg));
+              }
+            };
+            xhr.send(fd);
+          });
+          break;
+        } catch (err) {
+          if (signal?.aborted || attempt >= 3) throw err;
+          await new Promise((r) => setTimeout(r, 650 * attempt));
+        }
+      }
+      finalData = chunkResp;
+    }
+
+    if (!finalData || !(finalData.secure_url || finalData.url)) {
+      throw new Error("Chunked Turbo upload did not return a URL.");
+    }
+    return finalData;
+  }
+
+  // =========================================================================
+  // 6. UNIFIED SMART AUTO-COMPRESS + ALWAYS-ON TURBO UPLOAD PIPELINE
+  // =========================================================================
+  async function v12SmartTurboUpload(rawFile, options = {}) {
+    if (!rawFile) throw new Error("No file selected.");
+
+    // Support both legacy callback uploadMedia(file, fn) and options object { onProgress, signal, showHud }
+    const opts = typeof options === "function" ? { onProgress: options } : (options || {});
+    const isVideo = v12IsVideoFile(rawFile);
+    const isImage = !isVideo && v12IsImageFile(rawFile);
+
+    // Validate generous input limits before compression
+    if (isVideo && rawFile.size > INPUT_MAX_VIDEO_BYTES) {
+      throw new Error(`Video exceeds ${v12FmtBytes(INPUT_MAX_VIDEO_BYTES)} max input size (got ${v12FmtBytes(rawFile.size)}).`);
+    }
+    if (isImage && rawFile.size > INPUT_MAX_IMAGE_BYTES) {
+      throw new Error(`Image exceeds ${v12FmtBytes(INPUT_MAX_IMAGE_BYTES)} max input size (got ${v12FmtBytes(rawFile.size)}).`);
+    }
+    if (!isVideo && !isImage && rawFile.size > INPUT_MAX_OTHER_BYTES) {
+      throw new Error(`File exceeds the 10 MB upload limit (${v12FmtBytes(rawFile.size)}).`);
+    }
+
+    const internalAbort = opts.signal ? null : new AbortController();
+    const signal = opts.signal || internalAbort.signal;
+    const useHud = opts.showHud !== false && !opts.customProgressUi;
+    const hud = useHud
+      ? createHudTask(rawFile.name, () => { if (internalAbort) internalAbort.abort(); })
+      : null;
+
+    const notify = (payload) => {
+      if (hud) {
+        hud.update({
+          phase: payload.phase || "uploading",
+          pct: payload.pct || 0,
+          detail: payload.detail || payload.chunkInfo || ""
+        });
+      }
+      if (typeof opts.onProgress === "function") {
+        // Legacy callers expect a number (0..100); modern Turbo callers expect an object
+        try {
+          if (opts.legacyNumericProgress) opts.onProgress(payload.pct || 0);
+          else opts.onProgress(payload);
+        } catch (_) {}
+      }
+    };
+
+    try {
+      let uploadFile = rawFile;
+      let compInfo = { compressed: false, originalSize: rawFile.size, finalSize: rawFile.size, savedPct: 0 };
+
+      // STEP 1: Automatic compression whenever file exceeds 10 MB ceiling
+      if (rawFile.size > UPLOAD_LIMIT_BYTES) {
+        if (isVideo) {
+          showToast(`🗜️ Video is ${v12FmtBytes(rawFile.size)} (>10 MB) — auto-compressing before Turbo upload...`, "info");
+          compInfo = await compressVideoUnderLimit(rawFile, {
+            targetBytes: COMPRESS_TARGET_BYTES,
+            signal,
+            onProgress: ({ pct, detail }) => {
+              notify({
+                phase: "compressing",
+                pct,
+                loaded: 0,
+                total: rawFile.size,
+                speedBps: 0,
+                etaSec: 0,
+                chunkInfo: detail,
+                detail,
+                originalSize: rawFile.size
+              });
+            }
+          });
+          uploadFile = compInfo.file;
+        } else if (isImage) {
+          showToast(`🗜️ Image is ${v12FmtBytes(rawFile.size)} (>10 MB) — auto-compressing before Turbo upload...`, "info");
+          compInfo = await compressImageUnderLimit(rawFile, {
+            targetBytes: COMPRESS_TARGET_BYTES,
+            signal,
+            onProgress: ({ pct, detail }) => {
+              notify({
+                phase: "compressing",
+                pct,
+                loaded: 0,
+                total: rawFile.size,
+                speedBps: 0,
+                etaSec: 0,
+                chunkInfo: detail,
+                detail,
+                originalSize: rawFile.size
+              });
+            }
+          });
+          uploadFile = compInfo.file;
+        }
+      }
+
+      // STEP 2: Always-On Turbo Upload
+      const { cloudName, uploadPreset } = v12GetCloudConfig();
+      if (!cloudName || !uploadPreset) {
+        if (isVideo) {
+          throw new Error("Configure Cloudinary in Settings to upload video files.");
+        }
+        notify({ phase: "uploading", pct: 55, loaded: uploadFile.size / 2, total: uploadFile.size, speedBps: 0, etaSec: 0, chunkInfo: "Encoding inline image...", detail: "Encoding inline image..." });
+        const fallback = await compressImageToDataUrl(uploadFile);
+        notify({ phase: "done", pct: 100, loaded: uploadFile.size, total: uploadFile.size, speedBps: 0, etaSec: 0, chunkInfo: "Complete!", detail: "Uploaded!" });
+        if (hud) hud.remove(900);
+        return { ...fallback, ...compInfo };
+      }
+
+      const resourceType = isVideo ? "video" : isImage ? "image" : "auto";
+      const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/upload`;
+      const total = uploadFile.size || 1;
+      const startTime = performance.now();
+      let smoothedSpeed = 0;
+
+      const onBytes = (loaded, modeLabel) => {
+        const elapsedSec = Math.max(0.12, (performance.now() - startTime) / 1000);
+        const instSpeed = loaded / elapsedSec;
+        smoothedSpeed = smoothedSpeed ? smoothedSpeed * 0.65 + instSpeed * 0.35 : instSpeed;
+        const pct = Math.min(99, Math.max(1, Math.round((loaded / total) * 100)));
+        const etaSec = smoothedSpeed > 0 ? (total - loaded) / smoothedSpeed : 0;
+        const savedTag = compInfo.compressed ? ` (compressed -${compInfo.savedPct}%)` : "";
+        const detail = `${v12FmtBytes(loaded)} / ${v12FmtBytes(total)}${savedTag} • ${v12FmtBytes(smoothedSpeed)}/s • ${v12FmtEta(etaSec)} • ${modeLabel}`;
+        notify({
+          phase: "uploading",
+          pct,
+          loaded,
+          total,
+          speedBps: smoothedSpeed,
+          etaSec,
+          chunkInfo: modeLabel,
+          detail,
+          compressed: compInfo.compressed,
+          originalSize: compInfo.originalSize,
+          finalSize: compInfo.finalSize,
+          savedPct: compInfo.savedPct
+        });
+      };
+
+      let data;
+      // Videos > 6 MB use 5.5 MB Cloudinary chunked streaming with automatic direct fallback
+      if (isVideo && total > 6 * 1024 * 1024) {
+        try {
+          data = await v12ChunkedTurboPost(uploadFile, endpoint, uploadPreset, { onBytes, signal });
+        } catch (chunkErr) {
+          if (signal?.aborted) throw chunkErr;
+          data = await v12DirectTurboPost(uploadFile, endpoint, uploadPreset, { onBytes, signal });
+        }
+      } else {
+        data = await v12DirectTurboPost(uploadFile, endpoint, uploadPreset, { onBytes, signal });
+      }
+
+      const secureUrl = data?.secure_url || data?.url;
+      if (!secureUrl) throw new Error("Media host did not return a file URL.");
+      const thumb = isVideo
+        ? secureUrl.replace(/\.(mp4|webm|mov|mkv|m4v)(\?.*)?$/i, ".jpg")
+        : secureUrl;
+
+      const doneMsg = compInfo.compressed
+        ? `Done! ${v12FmtBytes(compInfo.originalSize)} → ${v12FmtBytes(compInfo.finalSize)} (-${compInfo.savedPct}%)`
+        : `Turbo upload complete (${v12FmtBytes(total)})!`;
+
+      notify({
+        phase: "done",
+        pct: 100,
+        loaded: total,
+        total,
+        speedBps: smoothedSpeed,
+        etaSec: 0,
+        chunkInfo: doneMsg,
+        detail: doneMsg,
+        compressed: compInfo.compressed,
+        originalSize: compInfo.originalSize,
+        finalSize: compInfo.finalSize,
+        savedPct: compInfo.savedPct
+      });
+      if (hud) hud.remove(1400);
+
+      return {
+        url: secureUrl,
+        mediaType: isVideo ? "video" : "image",
+        thumbnailUrl: thumb,
+        duration: data?.duration || compInfo.duration || 0,
+        ...compInfo
+      };
+    } catch (err) {
+      if (hud) hud.remove(0);
+      throw err;
+    }
+  }
+
+  // Rebind module-scoped uploadMedia & globals so EVERY upload in OmniHub uses V12!
+  try {
+    uploadMedia = function v12BoundUploadMedia(file, onProgress) {
+      return v12SmartTurboUpload(file, {
+        onProgress,
+        legacyNumericProgress: typeof onProgress === "function",
+        showHud: true
+      });
+    };
+  } catch (_) {}
+  window.turboUploadMedia = v12SmartTurboUpload;
+
+  // =========================================================================
+  // 7. UPGRADED WATCH HUB TURBO VIDEO UPLOADER MODAL (Up to 150 MB Input!)
+  // =========================================================================
+  function v12ExtractPoster(file) {
+    return new Promise((resolve) => {
+      try {
+        const video = document.createElement("video");
+        const objUrl = URL.createObjectURL(file);
+        let settled = false;
+        const done = (v) => {
+          if (settled) return;
+          settled = true;
+          URL.revokeObjectURL(objUrl);
+          resolve(v);
+        };
+        const timer = setTimeout(() => done(null), 5000);
+        video.preload = "metadata";
+        video.muted = true;
+        video.playsInline = true;
+        video.onloadeddata = () => {
+          try { video.currentTime = Math.min(1.2, Math.max(0.1, (video.duration || 2) * 0.15)); }
+          catch (_) { clearTimeout(timer); done(null); }
+        };
+        video.onseeked = () => {
+          try {
+            const w = Math.min(640, video.videoWidth || 640);
+            const h = Math.round(w * ((video.videoHeight || 360) / (video.videoWidth || 640)));
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            c.getContext("2d").drawImage(video, 0, 0, w, h);
+            clearTimeout(timer);
+            done({ dataUrl: c.toDataURL("image/jpeg", 0.78), duration: video.duration || 0, width: video.videoWidth || 0, height: video.videoHeight || 0 });
+          } catch (_) { clearTimeout(timer); done(null); }
+        };
+        video.onerror = () => { clearTimeout(timer); done(null); };
+        video.src = objUrl;
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  function v12OpenTurboUploadVideoModal() {
+    if (state.platformSettings?.allowVideoUploads === false && !state.isAdmin) {
+      return showToast("Video uploads are currently paused by an administrator.", "error");
+    }
+
+    let abortCtrl = null;
+    let extractedPoster = "";
+    const allUsers = Object.values(state.usersMap || {}).filter((u) => u && u.uid !== state.user?.uid);
+
+    openModal("⚡ Turbo Video Uploader (Auto-Compress)", `
+      <div class="space-y-3 text-xs">
+        <div id="v12-tuv-dropzone" class="oh-dropzone">
+          <div class="text-2xl mb-1">🎬</div>
+          <div class="font-bold t-1">Drop a video file here or click to choose (up to 150 MB)</div>
+          <div class="text-[11px] t-3 mt-0.5">
+            Max upload payload is 10 MB • Files over 10 MB (e.g. 20 MB+) <strong>automatically compress</strong> before Turbo Upload!
+          </div>
+          <input id="v12-tuv-file" type="file" accept="video/*" class="hidden" />
+        </div>
+
+        <div id="v12-tuv-prog-box" class="hidden p-3 bg-2 border b-strong rad-md space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="v12-tuv-phase" class="v12-phase-pill v12-phase-upload">⚡ Turbo</span>
+              <span id="v12-tuv-prog-file" class="font-semibold t-1 truncate">Preparing...</span>
+            </div>
+            <span id="v12-tuv-prog-pct" class="font-bold shrink-0" style="color:var(--accent);">0%</span>
+          </div>
+          <div class="oh-prog-track"><div id="v12-tuv-prog-fill" class="oh-prog-fill"></div></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] t-3">
+            <span id="v12-tuv-prog-stats">Starting...</span>
+            <span id="v12-tuv-prog-saved"></span>
+          </div>
+          <div class="flex justify-end">
+            <button id="v12-tuv-cancel" type="button" class="btn-danger px-2.5 py-1 text-[11px] font-semibold">Cancel</button>
+          </div>
+        </div>
+
+        <div id="v12-tuv-preview" class="hidden flex items-center gap-3 p-2 bg-2 border b-hair rad-sm">
+          <img id="v12-tuv-poster" src="" class="w-24 aspect-video object-cover rad-sm bg-0 border b-hair shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div id="v12-tuv-meta-name" class="font-semibold t-1 truncate"></div>
+            <div id="v12-tuv-meta-info" class="text-[11px] t-3"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Video Title</label>
+          <input id="v12-tuv-title" type="text" placeholder="Give your video a catchy title..." class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-medium t-2 mb-1">Category</label>
+            <select id="v12-tuv-cat" class="w-full input-field px-2.5 py-2">
+              ${["Gaming", "Music", "Tech", "Education", "Vlogs", "Clips", "Other"].map((c) => `<option value="${c}">${c}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium t-2 mb-1">Visibility</label>
+            <select id="v12-tuv-vis" class="w-full input-field px-2.5 py-2">
+              <option value="public">🌍 Public — Discoverable in Watch Hub</option>
+              <option value="unlisted">🔗 People with Link</option>
+              <option value="specific">👥 Specific Users Only</option>
+              <option value="private">🔒 Private — Only Me</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="v12-tuv-specific-wrap" class="hidden p-2.5 bg-2 border b-hair rad-sm space-y-1.5">
+          <div class="font-semibold t-2">Select Allowed Viewers</div>
+          <div class="max-h-28 overflow-y-auto space-y-1">
+            ${allUsers.map((u) => `
+              <label class="flex items-center gap-2 text-[11px] t-1 cursor-pointer">
+                <input type="checkbox" class="v12-tuv-allow-u" value="${escapeHtml(u.uid)}" />
+                <span>${escapeHtml(u.displayName || u.username)} (@${escapeHtml(u.username || "")})</span>
+              </label>
+            `).join("") || `<div class="t-3">No other users found.</div>`}
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Video URL (auto-filled on upload, or paste YouTube / MP4 link)</label>
+          <input id="v12-tuv-url" type="url" placeholder="https://..." class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Thumbnail URL (auto-generated or custom)</label>
+          <input id="v12-tuv-thumb" type="url" placeholder="https://..." class="w-full input-field px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Description</label>
+          <textarea id="v12-tuv-desc" rows="2" placeholder="Describe your video..." class="w-full input-field p-2.5 resize-none"></textarea>
+        </div>
+
+        <button id="v12-tuv-publish" class="w-full btn-accent py-2.5 font-semibold text-xs">Publish Video (+25 🪙)</button>
+      </div>
+    `, "max-w-lg");
+
+    const dz = document.getElementById("v12-tuv-dropzone");
+    const fileInput = document.getElementById("v12-tuv-file");
+    const progBox = document.getElementById("v12-tuv-prog-box");
+    const phaseEl = document.getElementById("v12-tuv-phase");
+    const progFill = document.getElementById("v12-tuv-prog-fill");
+    const progPct = document.getElementById("v12-tuv-prog-pct");
+    const progFile = document.getElementById("v12-tuv-prog-file");
+    const progStats = document.getElementById("v12-tuv-prog-stats");
+    const progSaved = document.getElementById("v12-tuv-prog-saved");
+    const cancelBtn = document.getElementById("v12-tuv-cancel");
+    const pubBtn = document.getElementById("v12-tuv-publish");
+    const visSel = document.getElementById("v12-tuv-vis");
+
+    visSel.onchange = () => {
+      document.getElementById("v12-tuv-specific-wrap").classList.toggle("hidden", visSel.value !== "specific");
+    };
+
+    const startUpload = async (file) => {
+      if (!file) return;
+      if (!v12IsVideoFile(file)) {
+        return showToast("Please pick a video file (MP4, WebM, MOV).", "error");
+      }
+      if (abortCtrl) abortCtrl.abort();
+      abortCtrl = new AbortController();
+
+      const titleInp = document.getElementById("v12-tuv-title");
+      if (!titleInp.value.trim()) {
+        titleInp.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      }
+
+      progBox.classList.remove("hidden");
+      cancelBtn.classList.remove("hidden");
+      progFile.textContent = file.name;
+      progFill.style.width = "2%";
+      progPct.textContent = "0%";
+      progSaved.innerHTML = "";
+      progStats.textContent = file.size > UPLOAD_LIMIT_BYTES
+        ? `File is ${v12FmtBytes(file.size)} (>10 MB) — preparing auto-compression...`
+        : `Initializing Turbo stream (${v12FmtBytes(file.size)})...`;
+      pubBtn.disabled = true;
+
+      v12ExtractPoster(file).then((meta) => {
+        if (!meta) return;
+        extractedPoster = meta.dataUrl;
+        const pw = document.getElementById("v12-tuv-preview");
+        const pi = document.getElementById("v12-tuv-poster");
+        if (pw && pi) {
+          pi.src = meta.dataUrl;
+          document.getElementById("v12-tuv-meta-name").textContent = file.name;
+          const durStr = meta.duration ? `${Math.floor(meta.duration / 60)}:${String(Math.floor(meta.duration % 60)).padStart(2, "0")}` : "";
+          document.getElementById("v12-tuv-meta-info").textContent =
+            `${v12FmtBytes(file.size)}${durStr ? " • " + durStr : ""}${meta.width ? ` • ${meta.width}x${meta.height}` : ""}`;
+          pw.classList.remove("hidden");
+        }
+      });
+
+      try {
+        const res = await v12SmartTurboUpload(file, {
+          signal: abortCtrl.signal,
+          customProgressUi: true,
+          onProgress: ({ phase, pct, detail, compressed, originalSize, finalSize, savedPct }) => {
+            progFill.style.width = `${Math.max(2, Math.min(100, pct || 0))}%`;
+            progFill.classList.toggle("v12-prog-fill-compress", phase === "compressing");
+            progPct.textContent = `${Math.round(pct || 0)}%`;
+            if (phase === "compressing") {
+              phaseEl.className = "v12-phase-pill v12-phase-compress";
+              phaseEl.textContent = "🗜️ Compressing";
+            } else if (phase === "done") {
+              phaseEl.className = "v12-phase-pill v12-phase-done";
+              phaseEl.textContent = "✓ Complete";
+            } else {
+              phaseEl.className = "v12-phase-pill v12-phase-upload";
+              phaseEl.textContent = "⚡ Turbo";
+            }
+            if (detail) progStats.textContent = detail;
+            if (compressed && originalSize && finalSize) {
+              progSaved.innerHTML = `<span class="v12-saved-badge">${v12FmtBytes(originalSize)} → ${v12FmtBytes(finalSize)} (-${savedPct}%)</span>`;
+            }
+          }
+        });
+
+        document.getElementById("v12-tuv-url").value = res.url;
+        const thumbInp = document.getElementById("v12-tuv-thumb");
+        if (!thumbInp.value.trim() && res.thumbnailUrl) thumbInp.value = res.thumbnailUrl;
+        progPct.textContent = "100% ✓";
+        cancelBtn.classList.add("hidden");
+        showToast(
+          res.compressed
+            ? `⚡ Auto-compressed (-${res.savedPct}%) & uploaded at Turbo speed!`
+            : "⚡ Video uploaded at Turbo speed!",
+          "success"
+        );
+      } catch (err) {
+        if (err?.message === "Upload cancelled") showToast("Upload cancelled.", "info");
+        else showToast(err?.message || "Upload failed", "error");
+        progBox.classList.add("hidden");
+      } finally {
+        pubBtn.disabled = false;
+        abortCtrl = null;
+      }
+    };
+
+    dz.onclick = () => fileInput.click();
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("dragover"); };
+    dz.ondragleave = () => dz.classList.remove("dragover");
+    dz.ondrop = (e) => {
+      e.preventDefault();
+      dz.classList.remove("dragover");
+      const f = e.dataTransfer?.files?.[0];
+      if (f) startUpload(f);
+    };
+    fileInput.onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (f) startUpload(f);
+      e.target.value = "";
+    };
+    cancelBtn.onclick = () => { if (abortCtrl) abortCtrl.abort(); };
+
+    pubBtn.onclick = async () => {
+      const title = document.getElementById("v12-tuv-title").value.trim();
+      const videoUrl = document.getElementById("v12-tuv-url").value.trim();
+      const thumbnailUrl = document.getElementById("v12-tuv-thumb").value.trim() || extractedPoster || "";
+      const category = document.getElementById("v12-tuv-cat").value;
+      const visibility = visSel.value;
+      const description = document.getElementById("v12-tuv-desc").value.trim();
+      const allowedUsers = visibility === "specific"
+        ? Array.from(document.querySelectorAll(".v12-tuv-allow-u:checked")).map((c) => c.value)
+        : [];
+
+      if (!title || !videoUrl) return showToast("Title and Video URL are required.", "error");
+      pubBtn.disabled = true;
+      try {
+        await addDoc(collection(db, "videos"), {
+          authorId: state.user.uid,
+          title,
+          videoUrl,
+          thumbnailUrl,
+          category,
+          visibility,
+          allowedUsers,
+          description,
+          views: 0,
+          likes: [],
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+        awardCoins(25);
+        trackUserAction("videosCreated");
+        closeModal();
+        showToast("🎬 Video published! (+25 🪙)", "success");
+      } catch (err) {
+        showToast("Publish failed: " + (err?.message || err), "error");
+      } finally {
+        pubBtn.disabled = false;
+      }
+    };
+  }
+  window.openTurboUploadVideoModal = v12OpenTurboUploadVideoModal;
+
+  // =========================================================================
+  // 8. SHARED INLINE TURBO ATTACHMENT HANDLER FOR CHAT & FEED
+  // =========================================================================
+  async function v12HandleInlineAttachment(file, targetKind) {
+    if (!file) return;
+    const isChat = targetKind === "chat";
+    const anchor = isChat
+      ? document.getElementById("chat-compose-form")
+      : document.getElementById("feed-create-form");
+    const barId = isChat ? "oh-chat-up-bar" : "oh-feed-up-bar";
+    document.getElementById(barId)?.remove();
+
+    const ctrl = new AbortController();
+    const bar = document.createElement("div");
+    bar.id = barId;
+    bar.className = "oh-inline-upload-bar space-y-1.5";
+    bar.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="v12-bar-phase v12-phase-pill ${file.size > UPLOAD_LIMIT_BYTES ? "v12-phase-compress" : "v12-phase-upload"}">
+            ${file.size > UPLOAD_LIMIT_BYTES ? "🗜️ Compressing" : "⚡ Turbo"}
+          </span>
+          <span class="font-semibold t-1 truncate">${escapeHtml(file.name)}</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="oh-up-pct font-bold" style="color:var(--accent);">0%</span>
+          <button type="button" class="oh-up-cancel btn-ghost px-1.5 text-[10px]" style="color:var(--danger);">Cancel</button>
+        </div>
+      </div>
+      <div class="oh-prog-track"><div class="oh-prog-fill"></div></div>
+      <div class="oh-up-meta text-[10px] t-3 truncate">Starting Turbo pipeline (${v12FmtBytes(file.size)})...</div>
+    `;
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(bar, anchor);
+    }
+    bar.querySelector(".oh-up-cancel").onclick = () => ctrl.abort();
+
+    try {
+      const res = await v12SmartTurboUpload(file, {
+        signal: ctrl.signal,
+        customProgressUi: true,
+        onProgress: ({ phase, pct, detail }) => {
+          const fill = bar.querySelector(".oh-prog-fill");
+          const phaseBadge = bar.querySelector(".v12-bar-phase");
+          if (fill) {
+            fill.style.width = `${Math.max(2, Math.min(100, pct || 0))}%`;
+            fill.classList.toggle("v12-prog-fill-compress", phase === "compressing");
+          }
+          if (phaseBadge) {
+            if (phase === "compressing") {
+              phaseBadge.className = "v12-bar-phase v12-phase-pill v12-phase-compress";
+              phaseBadge.textContent = "🗜️ Compressing";
+            } else if (phase === "done") {
+              phaseBadge.className = "v12-bar-phase v12-phase-pill v12-phase-done";
+              phaseBadge.textContent = "✓ Ready";
+            } else {
+              phaseBadge.className = "v12-bar-phase v12-phase-pill v12-phase-upload";
+              phaseBadge.textContent = "⚡ Turbo";
+            }
+          }
+          bar.querySelector(".oh-up-pct").textContent = `${Math.round(pct || 0)}%`;
+          if (detail) bar.querySelector(".oh-up-meta").textContent = detail;
+        }
+      });
+
+      bar.remove();
+      const sizeSummary = res.compressed
+        ? ` (${v12FmtBytes(res.originalSize)} → ${v12FmtBytes(res.finalSize)}, -${res.savedPct}%)`
+        : ` (${v12FmtBytes(res.finalSize)})`;
+
+      if (isChat) {
+        state.pendingAttachment = res;
+        const lbl = document.getElementById("chat-attach-label");
+        const prev = document.getElementById("chat-attach-preview");
+        if (lbl) lbl.textContent = `Attached ${res.mediaType}: ${file.name}${sizeSummary}`;
+        if (prev) prev.classList.remove("hidden");
+      } else {
+        state.pendingPostMedia = res;
+        const lbl = document.getElementById("feed-media-label");
+        const prev = document.getElementById("feed-media-preview");
+        if (lbl) lbl.textContent = `Attached ${res.mediaType}: ${file.name}${sizeSummary}`;
+        if (prev) prev.classList.remove("hidden");
+      }
+      showToast(
+        res.compressed
+          ? `⚡ Auto-compressed (-${res.savedPct}%) & Turbo uploaded!`
+          : "⚡ Turbo uploaded & ready!",
+        "success"
+      );
+    } catch (err) {
+      bar.remove();
+      if (err?.message !== "Upload cancelled") {
+        showToast(err?.message || "Upload failed", "error");
+      }
+    }
+  }
+
+  // =========================================================================
+  // 9. WINDOW-CAPTURE INTERCEPTORS (Run BEFORE document-level legacy handlers!)
+  // =========================================================================
+  window.addEventListener("click", (e) => {
+    const upBtn = e.target?.closest?.("#watch-upload-btn");
+    if (upBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      v12OpenTurboUploadVideoModal();
+    }
+  }, true);
+
+  window.addEventListener("change", (e) => {
+    const target = e.target;
+    if (!target || (target.id !== "chat-file-input" && target.id !== "feed-file-input")) return;
+    const f = target.files?.[0];
+    if (!f) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    target.value = "";
+    v12HandleInlineAttachment(f, target.id === "chat-file-input" ? "chat" : "feed");
+  }, true);
+
+  // Clipboard Paste Auto-Compress + Turbo Upload in Chat & Feed
+  window.addEventListener("paste", (e) => {
+    const active = document.activeElement;
+    const inChat = active && (active.id === "chat-input" || active.closest?.("#chat-compose-form"));
+    const inFeed = active && (active.id === "feed-post-text" || active.closest?.("#feed-create-form"));
+    if (!inChat && !inFeed) return;
+
+    const items = Array.from(e.clipboardData?.items || []);
+    const mediaItem = items.find((it) => it.kind === "file" && (it.type.startsWith("image/") || it.type.startsWith("video/")));
+    if (!mediaItem) return;
+
+    const f = mediaItem.getAsFile();
+    if (!f) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    v12HandleInlineAttachment(f, inChat ? "chat" : "feed");
+  }, true);
+
+  // Drag & Drop Auto-Compress + Turbo Upload onto Chat Compose or Feed Compose
+  window.addEventListener("dragover", (e) => {
+    const zone = e.target?.closest?.("#chat-compose-form, #feed-create-form");
+    if (!zone) return;
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+      e.preventDefault();
+      zone.classList.add("v12-drop-highlight");
+    }
+  }, true);
+
+  window.addEventListener("dragleave", (e) => {
+    const zone = e.target?.closest?.("#chat-compose-form, #feed-create-form");
+    if (zone) zone.classList.remove("v12-drop-highlight");
+  }, true);
+
+  window.addEventListener("drop", (e) => {
+    const zone = e.target?.closest?.("#chat-compose-form, #feed-create-form");
+    if (!zone) return;
+    zone.classList.remove("v12-drop-highlight");
+    const f = e.dataTransfer?.files?.[0];
+    if (!f || (!v12IsImageFile(f) && !v12IsVideoFile(f))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    v12HandleInlineAttachment(f, zone.id === "chat-compose-form" ? "chat" : "feed");
+  }, true);
+
+  window.OmniHubV12 = {
+    UPLOAD_LIMIT_BYTES,
+    COMPRESS_TARGET_BYTES,
+    INPUT_MAX_VIDEO_BYTES,
+    INPUT_MAX_IMAGE_BYTES,
+    smartTurboUpload: v12SmartTurboUpload,
+    compressVideoUnderLimit,
+    compressImageUnderLimit,
+    openTurboUploadVideoModal: v12OpenTurboUploadVideoModal
+  };
+
+  console.log("[OmniHub V12 Auto-Compress (<=10MB) + Always-On Turbo Upload] Loaded cleanly (add-only).");
 })();
 
 </script>
