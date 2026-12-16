@@ -2060,6 +2060,237 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <style id="omnihub-v10-mentions-commands-css">
+    /* OMNIHUB_V10_MENTIONS_COMMANDS_CSS */
+
+    /* =========================================================================
+       1. @ MENTION & / COMMAND AUTOCOMPLETE POPOVER
+    ========================================================================= */
+    .v10-ac-popover {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      max-width: 440px;
+      max-height: 270px;
+      overflow-y: auto;
+      z-index: 65;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(10px);
+    }
+    .v10-ac-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .v10-ac-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-1);
+      transition: background-color 110ms ease;
+    }
+    .v10-ac-item:hover,
+    .v10-ac-item.active {
+      background: var(--accent-subtle);
+    }
+    .v10-ac-item.active {
+      outline: 1px solid var(--accent);
+    }
+
+    /* =========================================================================
+       2. MENTION PILLS, #CHANNEL PILLS & MENTIONED-ME MESSAGE HIGHLIGHT
+    ========================================================================= */
+    .v10-mention-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-weight: 600;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      cursor: pointer;
+      transition: filter 120ms ease, background-color 120ms ease;
+    }
+    .v10-mention-pill:hover {
+      filter: brightness(1.16);
+      text-decoration: underline;
+    }
+    .v10-mention-pill.v10-mention-mass {
+      background: rgba(240, 178, 50, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(240, 178, 50, 0.38);
+    }
+    .v10-mention-pill.v10-mention-self {
+      background: rgba(240, 178, 50, 0.24);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+    }
+    .v10-ch-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      border-radius: 6px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      cursor: pointer;
+    }
+    .v10-ch-pill:hover {
+      background: rgba(56, 189, 248, 0.24);
+      text-decoration: underline;
+    }
+
+    .msg-row.v10-mentioned-me {
+      background-color: rgba(240, 178, 50, 0.085) !important;
+      border-left: 3px solid #f0b232 !important;
+    }
+    .msg-row.v10-mentioned-me:hover {
+      background-color: rgba(240, 178, 50, 0.13) !important;
+    }
+
+    /* =========================================================================
+       3. RICH BOT / CUSTOM COMMAND EMBED CARDS
+    ========================================================================= */
+    .v10-embed {
+      margin-top: 6px;
+      max-width: 480px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 13px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .v10-embed-bot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .v10-embed-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-top: 4px;
+    }
+    .v10-embed-desc {
+      font-size: 12.5px;
+      color: var(--text-2);
+      margin-top: 4px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .v10-embed-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .v10-embed-footer {
+      font-size: 10px;
+      color: var(--text-3);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       4. HEADER @ MENTIONS BUTTON & LIVE BADGE + SERVER COMMAND STRIP
+    ========================================================================= */
+    #v10-mentions-hdr-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 9999px !important;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    #v10-mentions-count {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #e5484d;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+      box-shadow: 0 0 0 2px var(--bg-2);
+    }
+    .v10-mention-toast {
+      position: fixed;
+      top: 60px;
+      right: 16px;
+      z-index: 9990;
+      width: min(350px, calc(100vw - 32px));
+      background: var(--bg-1);
+      border: 1px solid #f0b232;
+      border-left: 4px solid #f0b232;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      animation: v10PopIn 180ms ease-out;
+    }
+    @keyframes v10PopIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .v10-cmd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      border: 1px solid rgba(88, 101, 242, 0.35);
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -17295,6 +17526,1718 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     if (typeof renderRightPanel === "function") renderRightPanel();
   }
   console.log("[OmniHub V9 Polish & UX Upgrade] Loaded cleanly (add-only).");
+})();
+
+
+
+/* ============================================================================
+   OMNIHUB_V10_MENTIONS_COMMANDS_JS (STRICT ADD-ONLY UPGRADE)
+   1. Real-Time @ Mention Notifications (users/{uid}/notifications) + Autocomplete
+   2. Server Custom Command Studio (Create/Edit/Delete/Templates/Variables/Embeds)
+   3. Slash Command Autocomplete + Built-In Power Commands + Keyword Auto-Responders
+   4. Clickable #channel Links, @ Mentions Inbox Modal & Personal /remind Timers
+============================================================================ */
+(function __omniHubV10MentionsCommandsSuite() {
+  if (window.__OMNIHUB_V10_MENTIONS_COMMANDS__) return;
+  window.__OMNIHUB_V10_MENTIONS_COMMANDS__ = true;
+
+  const v10 = {
+    mentions: [],
+    mentionsUnsub: null,
+    mentionsReady: false,
+    mentionsUid: null,
+    acMode: null, // "mention" | "command" | null
+    acItems: [],
+    acIndex: 0,
+    acStartPos: 0,
+    cooldowns: {},
+    autoRespCooldowns: {},
+    reminders: [],
+    studioTab: "commands",
+    editingCmdId: null,
+    mentionsFilter: "unread"
+  };
+
+  /* --------------------------------------------------------------------------
+     1. HELPERS: SERVER PERMISSIONS, ROLES & COMMAND LISTS
+  -------------------------------------------------------------------------- */
+  function v10GetActiveServer() {
+    if (state.scope !== "server" || !state.activeServerId) return null;
+    return state.servers.find((s) => s.id === state.activeServerId) || null;
+  }
+
+  function v10CanManageCommands(srv) {
+    if (!srv || !state.user) return false;
+    if (state.isAdmin || srv.ownerId === state.user.uid) return true;
+    const roleIds = srv.memberRoles?.[state.user.uid] || [];
+    if (!Array.isArray(roleIds) || roleIds.length === 0) return false;
+    const roles = Array.isArray(srv.roles) ? srv.roles : [];
+    return roles.some((r) => roleIds.includes(r.id) && (r.admin || r.manageServer || r.manageChannels || r.manageMessages));
+  }
+
+  function v10GetServerMembers(srv) {
+    if (!srv) return [];
+    const uids = Array.from(new Set([srv.ownerId, ...(srv.members || [])].filter(Boolean)));
+    return uids.map((uid) => state.usersMap[uid]).filter(Boolean);
+  }
+
+  function v10GetServerRoles(srv) {
+    return Array.isArray(srv?.roles) ? srv.roles : [];
+  }
+
+  function v10GetServerCommands(srv) {
+    return Array.isArray(srv?.customCommands) ? srv.customCommands : [];
+  }
+
+  function v10GetServerAutoResponders(srv) {
+    return Array.isArray(srv?.autoResponders) ? srv.autoResponders : [];
+  }
+
+  function v10SlugRole(name = "") {
+    return String(name).trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_-]/g, "");
+  }
+
+  const V10_BUILTIN_COMMANDS = [
+    { name: "commands",   usage: "/commands",                      desc: "Open this server's Custom Command & Bot Studio", serverOnly: true },
+    { name: "serverinfo", usage: "/serverinfo",                    desc: "Post a rich stats embed card for this server",   serverOnly: true },
+    { name: "userinfo",   usage: "/userinfo [@user]",              desc: "Post a profile info embed card for a user",      serverOnly: false },
+    { name: "8ball",      usage: "/8ball <question>",              desc: "Ask the Magic 8-Ball a yes/no question",         serverOnly: false },
+    { name: "pick",       usage: "/pick opt1 | opt2 | opt3",       desc: "Randomly pick one option separated by |",        serverOnly: false },
+    { name: "remind",     usage: "/remind <minutes> <note>",       desc: "Set a personal timer reminder with OS alert",    serverOnly: false },
+    { name: "poll",       usage: "/poll Question | Opt 1 | Opt 2", desc: "Instantly create an interactive chat poll",      serverOnly: false },
+    { name: "announce",   usage: "/announce Title | Message",      desc: "Post a styled announcement embed (Owner/Mod)",   serverOnly: true },
+    { name: "slowmode",   usage: "/slowmode <seconds>",            desc: "View or set channel slowmode note (Owner/Mod)",  serverOnly: true },
+    { name: "roll",       usage: "/roll [max]",                    desc: "Roll a random dice (default 1-100)",             serverOnly: false },
+    { name: "coinflip",   usage: "/coinflip",                      desc: "Flip a coin (Heads or Tails)",                   serverOnly: false },
+    { name: "shrug",      usage: "/shrug [text]",                  desc: "Append ¯\\_(ツ)_/¯ to your message",              serverOnly: false }
+  ];
+
+  const V10_CMD_TEMPLATES = [
+    {
+      label: "Welcome Card",
+      prefix: "/", trigger: "welcome", aliases: ["wb", "hi"],
+      mode: "embed", color: "#23a55a", botName: "Welcome Bot",
+      description: "Greet a member with a styled welcome card",
+      response: "Welcome to **{server}**, {target}! 🎉\nWe now have **{members}** members. Check out {channel} and say hello!"
+    },
+    {
+      label: "Server Rules",
+      prefix: "/", trigger: "rules", aliases: ["info"],
+      mode: "embed", color: "#5865f2", botName: "Server Guide",
+      description: "Display quick server rules embed",
+      response: "1. Be respectful to everyone in **{server}**.\n2. Keep channels on-topic.\n3. No spam or unsolicited links.\n4. Have fun & build cool things!"
+    },
+    {
+      label: "Random Quote",
+      prefix: "/", trigger: "quote", aliases: ["motivate"],
+      mode: "random", color: "#f59e0b", botName: "Quote Bot",
+      description: "Reply with a random line each time",
+      response: "✨ Keep shipping — small steps beat big plans.\n🚀 Every expert was once a beginner.\n💎 Creativity is intelligence having fun.\n⚡ Focus on progress, not perfection."
+    },
+    {
+      label: "Giveaway Roll",
+      prefix: "!", trigger: "raffle", aliases: ["luck"],
+      mode: "embed", color: "#ec4899", botName: "Raffle Bot",
+      description: "Roll a lucky raffle number 1-100",
+      response: "🎟️ {mention} entered the **{server}** raffle and rolled **{random:1-100}**!\nResult: {pick:🏆 Jackpot!|✨ Lucky Spin!|🎲 Close Call!|🍀 Try Again!}"
+    },
+    {
+      label: "Support Ping",
+      prefix: "/", trigger: "support", aliases: ["ticket", "helpme"],
+      mode: "embed", color: "#38bdf8", botName: "Support Desk",
+      description: "Log a quick support request in chat",
+      response: "🛠️ **Support Request from {mention}**\nDetails: {args}\nRequested at {time} on {date} (Ticket #{uses})"
+    }
+  ];
+
+  /* --------------------------------------------------------------------------
+     2. REAL-TIME @ MENTION NOTIFICATIONS (FIRESTORE users/{uid}/notifications)
+  -------------------------------------------------------------------------- */
+  function v10EnsureHeaderMentionButton() {
+    const inboxBtn = document.getElementById("open-inbox-btn");
+    if (!inboxBtn || document.getElementById("v10-mentions-hdr-btn")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "v10-mentions-hdr-btn";
+    btn.type = "button";
+    btn.className = "btn-ghost";
+    btn.title = "@ Mentions Inbox (Ctrl+Shift+M)";
+    btn.innerHTML = `<span>@</span><span id="v10-mentions-count" class="hidden">0</span>`;
+    btn.onclick = () => v10OpenMentionsInboxModal();
+    inboxBtn.parentElement.insertBefore(btn, inboxBtn);
+    v10UpdateMentionBadge();
+  }
+
+  function v10UpdateMentionBadge() {
+    const badge = document.getElementById("v10-mentions-count");
+    if (!badge) return;
+    const unread = v10.mentions.filter((n) => !n.read).length;
+    if (unread > 0) {
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+  }
+
+  function v10ShowMentionToast(notif) {
+    document.querySelectorAll(".v10-mention-toast").forEach((el) => el.remove());
+    const el = document.createElement("div");
+    el.className = "v10-mention-toast";
+    el.innerHTML = `
+      <div class="flex items-start gap-2.5">
+        <img src="${escapeHtml(notif.senderAvatar || getAvatar(state.usersMap[notif.senderId]))}" class="w-9 h-9 rounded-full object-cover shrink-0 bg-3" />
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold t-1 truncate">📣 ${escapeHtml(notif.senderName || "Someone")} mentioned you</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold" style="background:rgba(240,178,50,0.2);color:#fbbf24;">${escapeHtml(notif.mentionTag || "@you")}</span>
+          </div>
+          <div class="text-[10.5px] t-3 truncate mt-0.5">${escapeHtml(notif.contextLabel || "OmniHub")}</div>
+          <div class="text-xs t-2 line-clamp-2 mt-1">${escapeHtml(notif.preview || "")}</div>
+        </div>
+      </div>
+    `;
+    el.onclick = () => {
+      el.remove();
+      v10JumpToMention(notif);
+    };
+    document.body.appendChild(el);
+    setTimeout(() => { if (el.isConnected) el.remove(); }, 6500);
+  }
+
+  function v10StartMentionsListener() {
+    if (!state.user) {
+      if (v10.mentionsUnsub) { try { v10.mentionsUnsub(); } catch (_) {} v10.mentionsUnsub = null; }
+      v10.mentions = [];
+      v10.mentionsUid = null;
+      v10.mentionsReady = false;
+      v10UpdateMentionBadge();
+      return;
+    }
+    if (v10.mentionsUid === state.user.uid && v10.mentionsUnsub) return;
+    if (v10.mentionsUnsub) { try { v10.mentionsUnsub(); } catch (_) {} }
+
+    v10.mentionsUid = state.user.uid;
+    v10.mentionsReady = false;
+
+    const qRef = query(
+      collection(db, "users", state.user.uid, "notifications"),
+      orderBy("createdAt", "desc"),
+      limit(60)
+    );
+
+    v10.mentionsUnsub = onSnapshot(qRef, (snap) => {
+      const prevIds = new Set(v10.mentions.map((x) => x.id));
+      const next = [];
+      snap.forEach((d) => next.push({ id: d.id, ...d.data() }));
+
+      if (v10.mentionsReady) {
+        next.forEach((n) => {
+          if (!prevIds.has(n.id) && !n.read && n.senderId !== state.user.uid) {
+            const viewingSameChannel =
+              !document.hidden &&
+              ((n.route?.type === "channel" && state.scope === "server" && state.activeServerId === n.route.serverId && state.activeChannelId === n.route.channelId) ||
+               (n.route?.type === "dm" && state.scope === "home" && state.homeSub === "dm" && state.activeDmId === n.route.dmId));
+
+            if (!viewingSameChannel) {
+              if (typeof playNotificationChime === "function") playNotificationChime();
+              if (!document.hidden) v10ShowMentionToast(n);
+              if (typeof triggerBackgroundNotification === "function") {
+                triggerBackgroundNotification({
+                  title: `${n.senderName || "Someone"} mentioned you (${n.mentionTag || "@"})`,
+                  body: `${n.contextLabel ? n.contextLabel + ": " : ""}${n.preview || ""}`,
+                  icon: n.senderAvatar || getAvatar(state.usersMap[n.senderId]),
+                  tag: `mention_${n.id}`,
+                  route: n.route || null,
+                  force: document.hidden
+                });
+              }
+            } else {
+              // Auto-mark read if user is actively looking at that exact channel
+              updateDoc(doc(db, "users", state.user.uid, "notifications", n.id), { read: true }).catch(() => {});
+            }
+          }
+        });
+      }
+
+      v10.mentionsReady = true;
+      v10.mentions = next;
+      v10EnsureHeaderMentionButton();
+      v10UpdateMentionBadge();
+    }, (err) => {
+      console.warn("[OmniHub V10] Notifications listener note:", err?.code || err?.message);
+    });
+  }
+
+  async function v10JumpToMention(notif) {
+    if (!notif) return;
+    if (!notif.read && state.user) {
+      updateDoc(doc(db, "users", state.user.uid, "notifications", notif.id), { read: true }).catch(() => {});
+    }
+    if (typeof closeModal === "function") closeModal();
+    if (notif.route && typeof handleNotificationRoute === "function") {
+      handleNotificationRoute(notif.route);
+    }
+  }
+
+  function v10OpenMentionsInboxModal(filter = v10.mentionsFilter) {
+    v10.mentionsFilter = filter;
+    const all = v10.mentions;
+    const unreadCount = all.filter((n) => !n.read).length;
+
+    const shown = all.filter((n) => {
+      if (filter === "unread") return !n.read;
+      if (filter === "mass") return n.kind === "everyone" || n.kind === "here";
+      if (filter === "role") return n.kind === "role";
+      return true;
+    });
+
+    openModal("@ Mentions & Pings", `
+      <div class="space-y-3 text-xs max-h-[76vh] flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b b-hair">
+          <div class="flex items-center gap-1 flex-wrap">
+            ${[
+              ["unread", `Unread (${unreadCount})`],
+              ["all", `All (${all.length})`],
+              ["role", "Roles"],
+              ["mass", "@everyone / @here"]
+            ].map(([id, lbl]) => `
+              <button data-v10-mf="${id}" class="px-2.5 py-1 font-semibold ${filter === id ? "btn-accent" : "btn-ghost"}">${lbl}</button>
+            `).join("")}
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${unreadCount > 0 ? `<button id="v10-m-readall" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]">Mark All Read</button>` : ""}
+            ${all.some((n) => n.read) ? `<button id="v10-m-clearread" class="btn-ghost border b-hair px-2.5 py-1 text-[11px]" style="color:var(--danger);">Clear Read</button>` : ""}
+          </div>
+        </div>
+
+        <div class="space-y-2 overflow-y-auto pr-1 flex-1">
+          ${shown.length === 0
+            ? `<div class="text-center py-10 t-3">No mentions in this tab. Use <strong>@username</strong>, <strong>@Role</strong>, <strong>@here</strong>, or <strong>@everyone</strong> in any server channel!</div>`
+            : shown.map((n) => `
+              <div class="p-3 bg-2 border ${n.read ? "b-hair opacity-80" : "border-[#f0b232]"} rad-md flex items-start gap-2.5">
+                <img src="${escapeHtml(n.senderAvatar || getAvatar(state.usersMap[n.senderId]))}" class="w-9 h-9 rounded-full object-cover shrink-0 bg-3" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                      <span class="font-bold t-1 truncate">${escapeHtml(n.senderName || "User")}</span>
+                      <span class="px-1.5 py-0.2 rounded-full text-[9.5px] font-bold" style="background:rgba(240,178,50,0.18);color:#fbbf24;">${escapeHtml(n.mentionTag || "@mention")}</span>
+                      <span class="text-[10.5px] t-3 truncate">${escapeHtml(n.contextLabel || "")}</span>
+                    </div>
+                    <span class="text-[10px] t-3 shrink-0">${formatTime(n.createdAt)}</span>
+                  </div>
+                  <div class="t-2 mt-1 break-words">${renderMarkdown(n.preview || "")}</div>
+                  <div class="flex items-center gap-2 mt-2">
+                    ${n.route ? `<button data-v10-mjump="${n.id}" class="btn-accent px-2.5 py-1 text-[11px] font-semibold">Jump to Chat →</button>` : ""}
+                    ${!n.read ? `<button data-v10-mread="${n.id}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">Mark Read</button>` : ""}
+                    <button data-v10-mdel="${n.id}" class="btn-ghost px-2 py-1 text-[11px]" style="color:var(--danger);">Delete</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+        </div>
+      </div>
+    `, "max-w-xl");
+
+    document.querySelectorAll("[data-v10-mf]").forEach((b) => {
+      b.onclick = () => v10OpenMentionsInboxModal(b.dataset.v10Mf);
+    });
+    const readAllBtn = document.getElementById("v10-m-readall");
+    if (readAllBtn) {
+      readAllBtn.onclick = async () => {
+        await Promise.all(
+          v10.mentions.filter((n) => !n.read).map((n) =>
+            updateDoc(doc(db, "users", state.user.uid, "notifications", n.id), { read: true }).catch(() => {})
+          )
+        );
+        showToast("All mentions marked read", "success");
+        setTimeout(() => v10OpenMentionsInboxModal(filter), 200);
+      };
+    }
+    const clearReadBtn = document.getElementById("v10-m-clearread");
+    if (clearReadBtn) {
+      clearReadBtn.onclick = async () => {
+        await Promise.all(
+          v10.mentions.filter((n) => n.read).map((n) =>
+            deleteDoc(doc(db, "users", state.user.uid, "notifications", n.id)).catch(() => {})
+          )
+        );
+        showToast("Cleared read mentions");
+        setTimeout(() => v10OpenMentionsInboxModal(filter), 200);
+      };
+    }
+    document.querySelectorAll("[data-v10-mjump]").forEach((b) => {
+      b.onclick = () => {
+        const n = v10.mentions.find((x) => x.id === b.dataset.v10Mjump);
+        if (n) v10JumpToMention(n);
+      };
+    });
+    document.querySelectorAll("[data-v10-mread]").forEach((b) => {
+      b.onclick = async () => {
+        await updateDoc(doc(db, "users", state.user.uid, "notifications", b.dataset.v10Mread), { read: true }).catch(() => {});
+        setTimeout(() => v10OpenMentionsInboxModal(filter), 150);
+      };
+    });
+    document.querySelectorAll("[data-v10-mdel]").forEach((b) => {
+      b.onclick = async () => {
+        await deleteDoc(doc(db, "users", state.user.uid, "notifications", b.dataset.v10Mdel)).catch(() => {});
+        setTimeout(() => v10OpenMentionsInboxModal(filter), 150);
+      };
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     3. PARSE & DISPATCH @ MENTIONS ON OUTGOING MESSAGES
+  -------------------------------------------------------------------------- */
+  async function v10DispatchMentions(ctx, rawText) {
+    if (!ctx || !rawText || !state.user) return;
+    const tokens = rawText.match(/@([a-zA-Z0-9_-]+)/g);
+    if (!tokens || tokens.length === 0) return;
+
+    const myUid = state.user.uid;
+    const senderName = state.profile?.displayName || state.profile?.username || "User";
+    const senderAvatar = getAvatar(state.profile);
+    const recipients = new Map(); // uid -> { kind, mentionTag }
+
+    const srv = ctx.type === "channel" ? (ctx.server || state.servers.find((s) => s.id === ctx.serverId)) : null;
+    const members = srv ? v10GetServerMembers(srv) : Object.values(state.usersMap);
+    const roles = srv ? v10GetServerRoles(srv) : [];
+    const canMassPing = !srv || v10CanManageCommands(srv) || isUserVip();
+
+    for (const rawTok of tokens) {
+      const key = rawTok.slice(1).toLowerCase();
+      if (!key) continue;
+
+      if (key === "everyone" && srv) {
+        if (!canMassPing) {
+          showToast("Note: Only server owners, mods, or VIPs trigger @everyone notifications.", "info");
+          continue;
+        }
+        members.forEach((m) => {
+          if (m.uid !== myUid && !recipients.has(m.uid)) {
+            recipients.set(m.uid, { kind: "everyone", mentionTag: "@everyone" });
+          }
+        });
+        continue;
+      }
+
+      if (key === "here" && srv) {
+        members.forEach((m) => {
+          const st = typeof getEffectiveStatus === "function" ? getEffectiveStatus(m) : "online";
+          if (m.uid !== myUid && st !== "offline" && st !== "invisible" && !recipients.has(m.uid)) {
+            recipients.set(m.uid, { kind: "here", mentionTag: "@here" });
+          }
+        });
+        continue;
+      }
+
+      // Check server role match
+      if (srv && roles.length > 0) {
+        const roleMatch = roles.find((r) => v10SlugRole(r.name) === key || String(r.name || "").toLowerCase() === key);
+        if (roleMatch) {
+          const mr = srv.memberRoles || {};
+          Object.entries(mr).forEach(([uid, rIds]) => {
+            if (uid !== myUid && Array.isArray(rIds) && rIds.includes(roleMatch.id) && !recipients.has(uid)) {
+              recipients.set(uid, { kind: "role", mentionTag: `@${roleMatch.name}` });
+            }
+          });
+          continue;
+        }
+      }
+
+      // Check user match by username or compact displayName
+      const matchedUser = members.find((u) => {
+        const un = String(u.username || "").toLowerCase();
+        const dn = String(u.displayName || "").toLowerCase().replace(/\s+/g, "");
+        return un === key || dn === key;
+      });
+      if (matchedUser && matchedUser.uid !== myUid) {
+        recipients.set(matchedUser.uid, { kind: "user", mentionTag: `@${matchedUser.username || matchedUser.displayName}` });
+      }
+    }
+
+    if (recipients.size === 0) return;
+
+    const contextLabel = ctx.type === "channel"
+      ? `${srv?.name || "Server"} • ${ctx.title}`
+      : `Direct Message`;
+    const route = ctx.type === "channel"
+      ? { type: "channel", serverId: ctx.serverId, channelId: ctx.id }
+      : { type: "dm", dmId: ctx.id };
+    const preview = rawText.slice(0, 220);
+
+    // Cap batch writes at 45 to keep client snappy on large servers
+    const batch = Array.from(recipients.entries()).slice(0, 45);
+    await Promise.all(batch.map(([targetUid, info]) =>
+      addDoc(collection(db, "users", targetUid, "notifications"), {
+        type: "mention",
+        kind: info.kind,
+        mentionTag: info.mentionTag,
+        senderId: myUid,
+        senderName,
+        senderAvatar,
+        contextLabel,
+        preview,
+        route,
+        read: false,
+        createdAt: serverTimestamp()
+      }).catch(() => {})
+    ));
+  }
+
+  /* --------------------------------------------------------------------------
+     4. RICH MARKDOWN FOR @MENTIONS & #CHANNELS + EMBED RENDERING
+  -------------------------------------------------------------------------- */
+  if (typeof renderMarkdown === "function") {
+    const __v10OrigRenderMarkdown = renderMarkdown;
+    renderMarkdown = function (raw = "") {
+      let html = __v10OrigRenderMarkdown(raw);
+      const srv = v10GetActiveServer();
+      const myUn = String(state.profile?.username || "").toLowerCase();
+      const roles = srv ? v10GetServerRoles(srv) : [];
+      const myRoleIds = srv ? (srv.memberRoles?.[state.user?.uid] || []) : [];
+
+      // Upgrade existing @mention spans into interactive user/role/mass mention pills
+      html = html.replace(
+        /<span class="px-1 rounded font-semibold" style="background:var\(--accent-subtle\);color:var\(--accent\);">(@[a-zA-Z0-9_-]+)<\/span>/g,
+        (_, fullTag) => {
+          const key = fullTag.slice(1).toLowerCase();
+          if (key === "everyone" || key === "here") {
+            return `<span class="v10-mention-pill v10-mention-mass" title="Notifies ${key === "everyone" ? "all server members" : "all online members"}">${fullTag}</span>`;
+          }
+          const role = roles.find((r) => v10SlugRole(r.name) === key || String(r.name || "").toLowerCase() === key);
+          if (role) {
+            const c = role.color || "#5865f2";
+            const mine = myRoleIds.includes(role.id);
+            return `<span class="v10-mention-pill ${mine ? "v10-mention-self" : ""}" style="background:${hexAlpha(c, 0.18)};color:${escapeHtml(c)};border:1px solid ${hexAlpha(c, 0.42)};" title="Role mention: ${escapeHtml(role.name)}">${fullTag}</span>`;
+          }
+          const matchedUser = Object.values(state.usersMap || {}).find((u) => String(u.username || "").toLowerCase() === key);
+          if (matchedUser) {
+            const isMe = key === myUn;
+            return `<span class="v10-mention-pill ${isMe ? "v10-mention-self" : ""}" data-v10-muid="${escapeHtml(matchedUser.uid)}" title="View ${escapeHtml(matchedUser.displayName || matchedUser.username)}'s profile">${fullTag}</span>`;
+          }
+          return `<span class="v10-mention-pill">${fullTag}</span>`;
+        }
+      );
+
+      // Clickable #channel pills inside server channels
+      if (srv && Array.isArray(state.channels) && state.channels.length > 0) {
+        html = html.replace(/(^|\s)#([a-zA-Z0-9_-]+)/g, (match, pre, chName) => {
+          const foundCh = state.channels.find((c) => String(c.name || "").toLowerCase() === chName.toLowerCase());
+          if (!foundCh) return match;
+          return `${pre}<span class="v10-ch-pill" data-v10-chid="${escapeHtml(foundCh.id)}" title="Jump to #${escapeHtml(foundCh.name)}">#${escapeHtml(foundCh.name)}</span>`;
+        });
+      }
+
+      return html;
+    };
+  }
+
+  function v10DoesMessageMentionMe(m) {
+    if (!m || !m.text || !state.profile) return false;
+    const lower = m.text.toLowerCase();
+    const myUn = String(state.profile.username || "").toLowerCase();
+    if (myUn && new RegExp(`(^|\\s)@${myUn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\b|$)`).test(lower)) return true;
+    if (/(^|\s)@(everyone|here)(\b|$)/.test(lower)) return true;
+    const srv = v10GetActiveServer();
+    if (srv) {
+      const myRoleIds = srv.memberRoles?.[state.user?.uid] || [];
+      const roles = v10GetServerRoles(srv);
+      for (const r of roles) {
+        if (myRoleIds.includes(r.id)) {
+          const slug = v10SlugRole(r.name);
+          if (slug && lower.includes("@" + slug)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function v10EnhanceMessagesDom() {
+    const area = document.getElementById("chat-scroll-area");
+    if (!area) return;
+
+    // Click handlers for @user pills and #channel pills
+    area.querySelectorAll("[data-v10-muid]").forEach((el) => {
+      if (el.dataset.v10Bound) return;
+      el.dataset.v10Bound = "1";
+      el.onclick = (e) => { e.stopPropagation(); openUserProfileModal(el.dataset.v10Muid); };
+    });
+    area.querySelectorAll("[data-v10-chid]").forEach((el) => {
+      if (el.dataset.v10Bound) return;
+      el.dataset.v10Bound = "1";
+      el.onclick = (e) => { e.stopPropagation(); selectChannel(el.dataset.v10Chid); };
+    });
+
+    // Highlight rows mentioning me + render rich command embeds
+    state.messages.forEach((m) => {
+      const row = area.querySelector(`[data-msg-id="${m.id}"]`);
+      if (!row) return;
+      if (v10DoesMessageMentionMe(m)) {
+        row.classList.add("v10-mentioned-me");
+      }
+      if (m.embed && !row.querySelector(".v10-embed")) {
+        const em = m.embed;
+        const box = document.createElement("div");
+        box.className = "v10-embed";
+        if (em.color) box.style.borderLeftColor = em.color;
+        const fieldsHtml = Array.isArray(em.fields) && em.fields.length > 0
+          ? `<div class="v10-embed-fields">${em.fields.map((f) => `
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider t-3">${escapeHtml(f.name || "")}</div>
+                <div class="text-xs font-semibold t-1 mt-0.5">${escapeHtml(f.value || "")}</div>
+              </div>
+            `).join("")}</div>`
+          : "";
+        box.innerHTML = `
+          <div class="flex items-center gap-1.5">
+            <span class="v10-embed-bot-tag">⚡ ${escapeHtml(em.botName || "BOT")}</span>
+            ${em.command ? `<span class="text-[10px] font-mono t-3">${escapeHtml(em.command)}</span>` : ""}
+          </div>
+          ${em.title ? `<div class="v10-embed-title">${escapeHtml(em.title)}</div>` : ""}
+          ${em.description ? `<div class="v10-embed-desc">${renderMarkdown(em.description)}</div>` : ""}
+          ${fieldsHtml}
+          ${em.footer ? `<div class="v10-embed-footer"><span>${escapeHtml(em.footer)}</span></div>` : ""}
+        `;
+        const target = row.querySelector(".min-w-0.flex-1") || row;
+        target.appendChild(box);
+      }
+    });
+  }
+
+  if (typeof renderMessagesIntoDom === "function") {
+    const __v10OrigRenderMessages = renderMessagesIntoDom;
+    renderMessagesIntoDom = function () {
+      __v10OrigRenderMessages();
+      v10EnhanceMessagesDom();
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     5. INTERACTIVE @ MENTION & / COMMAND AUTOCOMPLETE IN CHAT COMPOSER
+  -------------------------------------------------------------------------- */
+  function v10CloseAutocomplete() {
+    v10.acMode = null;
+    v10.acItems = [];
+    v10.acIndex = 0;
+    const pop = document.getElementById("v10-ac-popover");
+    if (pop) pop.remove();
+  }
+
+  function v10ApplyAutocomplete(item, inp) {
+    if (!item || !inp) return;
+    const val = inp.value;
+    const caret = inp.selectionStart ?? val.length;
+    const before = val.slice(0, v10.acStartPos);
+    const after = val.slice(caret);
+    const insertText = item.insertText;
+    inp.value = before + insertText + after;
+    const nextPos = before.length + insertText.length;
+    inp.focus();
+    inp.setSelectionRange(nextPos, nextPos);
+    v10CloseAutocomplete();
+  }
+
+  function v10RenderAutocomplete(form, inp) {
+    let pop = document.getElementById("v10-ac-popover");
+    if (!v10.acMode || v10.acItems.length === 0) {
+      if (pop) pop.remove();
+      return;
+    }
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "v10-ac-popover";
+      pop.className = "v10-ac-popover";
+      form.style.position = "relative";
+      form.appendChild(pop);
+    }
+
+    const hdrLabel = v10.acMode === "mention"
+      ? "Mention Member, Role or @everyone"
+      : "Server & Built-In Commands";
+
+    pop.innerHTML = `
+      <div class="v10-ac-hdr">
+        <span>${hdrLabel}</span>
+        <span class="font-normal">↑↓ Navigate • Tab/Enter Select</span>
+      </div>
+      <div class="space-y-0.5">
+        ${v10.acItems.map((it, idx) => `
+          <button type="button" data-v10-ac="${idx}" class="v10-ac-item ${idx === v10.acIndex ? "active" : ""}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${it.avatar
+                ? `<img src="${escapeHtml(it.avatar)}" class="w-6 h-6 rounded-full object-cover shrink-0 bg-3" />`
+                : `<span class="w-6 h-6 rounded-full bg-2 border b-hair flex items-center justify-center text-xs shrink-0">${it.icon || "⚡"}</span>`}
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate" ${it.color ? `style="color:${escapeHtml(it.color)};"` : ""}>${escapeHtml(it.label)}</div>
+                ${it.sub ? `<div class="text-[10.5px] t-3 truncate">${escapeHtml(it.sub)}</div>` : ""}
+              </div>
+            </div>
+            ${it.badge ? `<span class="text-[9.5px] px-1.5 py-0.5 rounded-full bg-2 border b-hair t-2 font-semibold shrink-0">${escapeHtml(it.badge)}</span>` : ""}
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+    pop.querySelectorAll("[data-v10-ac]").forEach((btn) => {
+      btn.onmousedown = (e) => {
+        e.preventDefault();
+        const picked = v10.acItems[Number(btn.dataset.v10Ac)];
+        v10ApplyAutocomplete(picked, inp);
+      };
+    });
+
+    const activeEl = pop.querySelector(".v10-ac-item.active");
+    if (activeEl) activeEl.scrollIntoView({ block: "nearest" });
+  }
+
+  function v10UpdateAutocomplete(form, inp) {
+    const val = inp.value;
+    const caret = inp.selectionStart ?? val.length;
+    const beforeCaret = val.slice(0, caret);
+    const srv = v10GetActiveServer();
+
+    // Case A: Slash / Custom Command at start of message
+    const cmdMatch = beforeCaret.match(/^([/!?.])([a-zA-Z0-9_-]*)$/);
+    if (cmdMatch) {
+      const pfx = cmdMatch[1];
+      const q = cmdMatch[2].toLowerCase();
+      const items = [];
+
+      // Server Custom Commands first
+      if (srv) {
+        v10GetServerCommands(srv)
+          .filter((c) => c.enabled !== false)
+          .forEach((c) => {
+            const cPfx = c.prefix || "/";
+            const trig = String(c.trigger || "").toLowerCase();
+            if (cPfx === pfx && (!q || trig.includes(q) || (c.description || "").toLowerCase().includes(q))) {
+              items.push({
+                icon: "⚡",
+                label: `${cPfx}${c.trigger}`,
+                sub: c.description || "Custom server command",
+                badge: "CUSTOM",
+                insertText: `${cPfx}${c.trigger} `
+              });
+            }
+          });
+      }
+
+      // Built-in Commands (when prefix is /)
+      if (pfx === "/") {
+        V10_BUILTIN_COMMANDS.forEach((b) => {
+          if (b.serverOnly && !srv) return;
+          if (!q || b.name.includes(q) || b.desc.toLowerCase().includes(q)) {
+            items.push({
+              icon: "⌘",
+              label: b.usage,
+              sub: b.desc,
+              badge: "BUILT-IN",
+              insertText: `/${b.name} `
+            });
+          }
+        });
+      }
+
+      v10.acMode = items.length ? "command" : null;
+      v10.acStartPos = 0;
+      v10.acItems = items.slice(0, 10);
+      v10.acIndex = 0;
+      v10RenderAutocomplete(form, inp);
+      return;
+    }
+
+    // Case B: @ Mention anywhere in text
+    const mMatch = beforeCaret.match(/(^|\s)@([a-zA-Z0-9_-]*)$/);
+    if (mMatch) {
+      const q = mMatch[2].toLowerCase();
+      const atPos = caret - mMatch[2].length - 1;
+      const items = [];
+
+      if (srv) {
+        // @everyone and @here
+        if (!q || "everyone".startsWith(q)) {
+          items.push({
+            icon: "📣",
+            label: "@everyone",
+            sub: "Notify all members in this server",
+            badge: "ALL",
+            color: "#fbbf24",
+            insertText: "@everyone "
+          });
+        }
+        if (!q || "here".startsWith(q)) {
+          items.push({
+            icon: "🟢",
+            label: "@here",
+            sub: "Notify all currently online members",
+            badge: "ONLINE",
+            color: "#34d399",
+            insertText: "@here "
+          });
+        }
+
+        // Server Roles
+        v10GetServerRoles(srv).forEach((r) => {
+          const slug = v10SlugRole(r.name);
+          if (!slug) return;
+          if (!q || slug.includes(q) || String(r.name || "").toLowerCase().includes(q)) {
+            items.push({
+              icon: "🏷️",
+              label: `@${r.name}`,
+              sub: "Notify members with this role",
+              badge: "ROLE",
+              color: r.color || "#818cf8",
+              insertText: `@${slug} `
+            });
+          }
+        });
+      }
+
+      // Users (server members or DM peer)
+      const userPool = srv
+        ? v10GetServerMembers(srv)
+        : (() => {
+            const dm = state.dms.find((d) => d.id === state.activeDmId);
+            if (!dm) return [];
+            return (dm.participants || []).map((uid) => state.usersMap[uid]).filter(Boolean);
+          })();
+
+      userPool.forEach((u) => {
+        const un = String(u.username || "").toLowerCase();
+        const dn = String(u.displayName || "").toLowerCase();
+        if (!q || un.includes(q) || dn.includes(q)) {
+          const st = typeof getEffectiveStatus === "function" ? getEffectiveStatus(u, u.uid === state.user?.uid) : "online";
+          items.push({
+            avatar: getAvatar(u),
+            label: u.displayName || u.username || "User",
+            sub: `@${u.username || "user"} • ${st}`,
+            badge: u.uid === srv?.ownerId ? "OWNER" : (u.isVip ? "VIP" : ""),
+            insertText: `@${u.username || (u.displayName || "user").replace(/\s+/g, "")} `
+          });
+        }
+      });
+
+      v10.acMode = items.length ? "mention" : null;
+      v10.acStartPos = atPos;
+      v10.acItems = items.slice(0, 10);
+      v10.acIndex = 0;
+      v10RenderAutocomplete(form, inp);
+      return;
+    }
+
+    v10CloseAutocomplete();
+  }
+
+  function v10BindComposerTools() {
+    const form = document.getElementById("chat-compose-form");
+    const inp = document.getElementById("chat-input");
+    if (!form || !inp) return;
+
+    // Quick "@" and "/" buttons inside chat bar
+    if (!document.getElementById("v10-quick-triggers")) {
+      const wrap = document.createElement("div");
+      wrap.id = "v10-quick-triggers";
+      wrap.className = "flex items-center gap-0.5 shrink-0";
+      wrap.innerHTML = `
+        <button type="button" id="v10-ins-at" class="btn-ghost px-1.5 py-1 text-xs font-bold" title="Mention a user or role (@)">@</button>
+        <button type="button" id="v10-ins-slash" class="btn-ghost px-1.5 py-1 text-xs font-bold" title="Browse Server & Slash Commands (/)">/</button>
+      `;
+      const anchor = document.getElementById("v9-composer-tools") || form.querySelector('button[type="submit"]');
+      if (anchor) form.insertBefore(wrap, anchor);
+      else form.appendChild(wrap);
+
+      document.getElementById("v10-ins-at").onclick = () => {
+        const needsSpace = inp.value.length > 0 && !inp.value.endsWith(" ");
+        inp.value += (needsSpace ? " @" : "@");
+        inp.focus();
+        v10UpdateAutocomplete(form, inp);
+      };
+      document.getElementById("v10-ins-slash").onclick = () => {
+        inp.value = "/";
+        inp.focus();
+        v10UpdateAutocomplete(form, inp);
+      };
+    }
+
+    if (!inp.dataset.v10AcBound) {
+      inp.dataset.v10AcBound = "1";
+      inp.addEventListener("input", () => v10UpdateAutocomplete(form, inp));
+      inp.addEventListener("click", () => v10UpdateAutocomplete(form, inp));
+      inp.addEventListener("blur", () => setTimeout(v10CloseAutocomplete, 160));
+    }
+  }
+
+  // Capture-phase keyboard handler so Enter/Tab selects autocomplete instead of sending
+  document.addEventListener("keydown", (e) => {
+    const inp = document.activeElement;
+    if (!inp || inp.id !== "chat-input") return;
+    if (!v10.acMode || v10.acItems.length === 0) return;
+
+    const form = document.getElementById("chat-compose-form");
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      v10.acIndex = (v10.acIndex + 1) % v10.acItems.length;
+      if (form) v10RenderAutocomplete(form, inp);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      v10.acIndex = (v10.acIndex - 1 + v10.acItems.length) % v10.acItems.length;
+      if (form) v10RenderAutocomplete(form, inp);
+    } else if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      v10ApplyAutocomplete(v10.acItems[v10.acIndex], inp);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      v10CloseAutocomplete();
+    }
+  }, true);
+
+  /* --------------------------------------------------------------------------
+     6. TEMPLATE VARIABLE ENGINE & CUSTOM/BUILT-IN COMMAND EXECUTION
+  -------------------------------------------------------------------------- */
+  function v10ExpandVariables(template, { srv, ctx, argsStr, cmd }) {
+    const parts = argsStr ? argsStr.split(/\s+/).filter(Boolean) : [];
+    const targetMatch = argsStr.match(/@[a-zA-Z0-9_-]+/);
+    const myName = state.profile?.displayName || state.profile?.username || "User";
+    const myMention = `@${state.profile?.username || myName.replace(/\s+/g, "")}`;
+    const now = new Date();
+
+    let out = String(template || "");
+    out = out
+      .replace(/\{user\}/gi, myName)
+      .replace(/\{mention\}/gi, myMention)
+      .replace(/\{target\}/gi, targetMatch ? targetMatch[0] : (parts[0] || myMention))
+      .replace(/\{args\}/gi, argsStr || "(none)")
+      .replace(/\{arg1\}/gi, parts[0] || "")
+      .replace(/\{arg2\}/gi, parts[1] || "")
+      .replace(/\{server\}/gi, srv?.name || "OmniHub")
+      .replace(/\{channel\}/gi, ctx?.title || "#chat")
+      .replace(/\{members\}/gi, String(srv ? v10GetServerMembers(srv).length : 2))
+      .replace(/\{date\}/gi, now.toLocaleDateString())
+      .replace(/\{time\}/gi, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))
+      .replace(/\{uses\}/gi, String((Number(cmd?.uses) || 0) + 1));
+
+    // {random:min-max}
+    out = out.replace(/\{random:(\d+)-(\d+)\}/gi, (_, lo, hi) => {
+      const a = Math.min(Number(lo), Number(hi));
+      const b = Math.max(Number(lo), Number(hi));
+      return String(Math.floor(Math.random() * (b - a + 1)) + a);
+    });
+
+    // {pick:a|b|c}
+    out = out.replace(/\{pick:([^}]+)\}/gi, (_, list) => {
+      const opts = list.split("|").map((s) => s.trim()).filter(Boolean);
+      return opts.length ? opts[Math.floor(Math.random() * opts.length)] : "";
+    });
+
+    return out;
+  }
+
+  async function v10PostBotMessage(ctx, { text = "", embed = null, poll = null }) {
+    const colRef = ctx.type === "dm"
+      ? collection(db, "dms", ctx.id, "messages")
+      : collection(db, "servers", ctx.serverId, "channels", ctx.id, "messages");
+
+    const payload = {
+      authorId: state.user.uid,
+      text,
+      mediaUrl: "",
+      mediaType: "",
+      replyTo: null,
+      reactions: {},
+      pinned: false,
+      edited: false,
+      createdAt: serverTimestamp()
+    };
+    if (embed) payload.embed = embed;
+    if (poll) payload.poll = poll;
+
+    await addDoc(colRef, payload);
+    if (ctx.type === "dm") {
+      await updateDoc(doc(db, "dms", ctx.id), {
+        lastMessage: text || embed?.title || "[Command]",
+        lastSenderId: state.user.uid,
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    }
+    if (text) v10DispatchMentions(ctx, text);
+    if (embed?.description) v10DispatchMentions(ctx, embed.description);
+  }
+
+  async function v10TryExecuteBuiltInCommand(ctx, srv, rawText) {
+    if (!rawText.startsWith("/")) return false;
+    const spIdx = rawText.indexOf(" ");
+    const cmdName = (spIdx === -1 ? rawText.slice(1) : rawText.slice(1, spIdx)).toLowerCase();
+    const argsStr = spIdx === -1 ? "" : rawText.slice(spIdx + 1).trim();
+
+    if (cmdName === "commands") {
+      if (!srv) { showToast("Open a server to manage Custom Commands", "info"); return true; }
+      v10OpenCommandStudioModal(srv);
+      return true;
+    }
+
+    if (cmdName === "serverinfo") {
+      if (!srv) { showToast("/serverinfo can only be used in a server", "error"); return true; }
+      const owner = state.usersMap[srv.ownerId];
+      const members = v10GetServerMembers(srv);
+      const onlineCnt = members.filter((u) => getEffectiveStatus(u) !== "offline").length;
+      await v10PostBotMessage(ctx, {
+        embed: {
+          botName: "Server Info",
+          command: "/serverinfo",
+          color: "#5865f2",
+          title: `🏰 ${srv.name}`,
+          description: srv.description || "OmniHub Community Server",
+          fields: [
+            { name: "Owner", value: owner?.displayName || owner?.username || "Owner" },
+            { name: "Members", value: `${members.length} (${onlineCnt} online)` },
+            { name: "Channels", value: String(state.channels.length) },
+            { name: "Roles", value: String(v10GetServerRoles(srv).length) },
+            { name: "Custom Commands", value: String(v10GetServerCommands(srv).length) },
+            { name: "Invite Code", value: srv.inviteCode || srv.id.slice(0, 6).toUpperCase() }
+          ],
+          footer: `Requested by ${state.profile?.displayName || "User"}`
+        }
+      });
+      return true;
+    }
+
+    if (cmdName === "userinfo") {
+      const m = argsStr.match(/@([a-zA-Z0-9_-]+)/);
+      let target = state.profile;
+      if (m) {
+        const key = m[1].toLowerCase();
+        target = Object.values(state.usersMap).find((u) => String(u.username || "").toLowerCase() === key) || state.profile;
+      }
+      await v10PostBotMessage(ctx, {
+        embed: {
+          botName: "User Card",
+          command: "/userinfo",
+          color: target?.bannerColor || "#38bdf8",
+          title: `${target?.displayName || "User"} (@${target?.username || "user"})`,
+          description: target?.bio || "No bio set.",
+          fields: [
+            { name: "Status", value: getStatusLabel(getEffectiveStatus(target, target?.uid === state.user?.uid)) },
+            { name: "OmniCoins", value: `🪙 ${(Number(target?.coins) || 0).toLocaleString()}` },
+            { name: "VIP", value: target?.isVip ? "👑 Active" : "Standard" },
+            { name: "Achievements", value: String((target?.achievements || []).length) }
+          ],
+          footer: "OmniHub Directory"
+        }
+      });
+      return true;
+    }
+
+    if (cmdName === "8ball") {
+      if (!argsStr) { showToast("Usage: /8ball <your question>", "error"); return true; }
+      const answers = [
+        "🎱 It is certain.", "🎱 Without a doubt.", "🎱 Yes — definitely!",
+        "🎱 Outlook good.", "🎱 Ask again later.", "🎱 Better not tell you now.",
+        "🎱 Don't count on it.", "🎱 My sources say no.", "🎱 Very doubtful."
+      ];
+      const pick = answers[Math.floor(Math.random() * answers.length)];
+      await v10PostBotMessage(ctx, {
+        embed: {
+          botName: "Magic 8-Ball",
+          command: "/8ball",
+          color: "#a855f7",
+          title: argsStr,
+          description: `**${pick}**`,
+          footer: `Asked by ${state.profile?.displayName || "User"}`
+        }
+      });
+      return true;
+    }
+
+    if (cmdName === "pick") {
+      const opts = argsStr.split("|").map((s) => s.trim()).filter(Boolean);
+      if (opts.length < 2) { showToast("Usage: /pick option1 | option2 | option3", "error"); return true; }
+      const winner = opts[Math.floor(Math.random() * opts.length)];
+      await v10PostBotMessage(ctx, {
+        embed: {
+          botName: "Random Picker",
+          command: "/pick",
+          color: "#10b981",
+          title: `🎯 Selected: ${winner}`,
+          description: `Choices: ${opts.join(" • ")}`,
+          footer: `Picked for ${state.profile?.displayName || "User"}`
+        }
+      });
+      return true;
+    }
+
+    if (cmdName === "remind") {
+      const rm = argsStr.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+      if (!rm) { showToast("Usage: /remind <minutes> <reminder text>", "error"); return true; }
+      const mins = Math.max(0.1, Math.min(1440, Number(rm[1])));
+      const note = rm[2].trim();
+      const ms = Math.round(mins * 60000);
+      const dueTime = new Date(Date.now() + ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setTimeout(() => {
+        if (typeof playNotificationChime === "function") playNotificationChime();
+        showToast(`⏰ Reminder: ${note}`, "success");
+        if (typeof triggerBackgroundNotification === "function") {
+          triggerBackgroundNotification({
+            title: "⏰ OmniHub Reminder",
+            body: note,
+            tag: "v10_remind_" + Date.now(),
+            force: true
+          });
+        }
+      }, ms);
+      showToast(`⏰ Reminder set for ${dueTime} (${mins}m): "${note}"`, "success");
+      return true;
+    }
+
+    if (cmdName === "poll") {
+      const parts = argsStr.split("|").map((s) => s.trim()).filter(Boolean);
+      if (parts.length < 3) { showToast("Usage: /poll Question | Option 1 | Option 2", "error"); return true; }
+      const question = parts[0];
+      const options = parts.slice(1, 6).map((label, idx) => ({ id: "opt_" + idx, label, votes: [] }));
+      await v10PostBotMessage(ctx, {
+        text: `📊 **Poll:** ${question}`,
+        poll: { question, options }
+      });
+      return true;
+    }
+
+    if (cmdName === "announce") {
+      if (!srv || !v10CanManageCommands(srv)) {
+        showToast("Only the server owner or moderators can use /announce", "error");
+        return true;
+      }
+      const parts = argsStr.split("|").map((s) => s.trim());
+      const title = parts.length > 1 ? parts[0] : `Announcement — ${srv.name}`;
+      const body = parts.length > 1 ? parts.slice(1).join(" | ") : argsStr;
+      if (!body) { showToast("Usage: /announce Title | Your message", "error"); return true; }
+      await v10PostBotMessage(ctx, {
+        embed: {
+          botName: "Server Announcement",
+          command: "/announce",
+          color: "#f59e0b",
+          title: `📣 ${title}`,
+          description: body,
+          footer: `Posted by ${state.profile?.displayName || "Admin"}`
+        }
+      });
+      return true;
+    }
+
+    if (cmdName === "slowmode") {
+      if (!srv || !v10CanManageCommands(srv)) {
+        showToast("Only the server owner or moderators can configure slowmode", "error");
+        return true;
+      }
+      const secs = Math.max(0, Math.min(300, parseInt(argsStr, 10) || 0));
+      await updateDoc(doc(db, "servers", srv.id, "channels", ctx.id), { slowmode: secs }).catch(() => {});
+      showToast(secs === 0 ? "Channel slowmode disabled" : `Channel slowmode set to ${secs}s`, "success");
+      return true;
+    }
+
+    return false;
+  }
+
+  async function v10TryExecuteServerCustomCommand(ctx, srv, rawText) {
+    if (!srv || !rawText) return false;
+    const cmds = v10GetServerCommands(srv).filter((c) => c.enabled !== false);
+    if (cmds.length === 0) return false;
+
+    const spIdx = rawText.indexOf(" ");
+    const head = (spIdx === -1 ? rawText : rawText.slice(0, spIdx)).toLowerCase();
+    const argsStr = spIdx === -1 ? "" : rawText.slice(spIdx + 1).trim();
+
+    const matched = cmds.find((c) => {
+      const pfx = String(c.prefix || "/").toLowerCase();
+      const allTriggers = [c.trigger, ...(Array.isArray(c.aliases) ? c.aliases : [])]
+        .filter(Boolean)
+        .map((t) => pfx + String(t).toLowerCase());
+      return allTriggers.includes(head);
+    });
+    if (!matched) return false;
+
+    // Permission check
+    if (matched.modOnly && !v10CanManageCommands(srv)) {
+      showToast(`Command ${matched.prefix || "/"}${matched.trigger} is restricted to Server Mods/Owner.`, "error");
+      return true;
+    }
+
+    // Cooldown check
+    const cdSec = Number(matched.cooldown) || 0;
+    const cdKey = `${srv.id}_${matched.id}`;
+    if (cdSec > 0 && !v10CanManageCommands(srv)) {
+      const elapsed = (Date.now() - (v10.cooldowns[cdKey] || 0)) / 1000;
+      if (elapsed < cdSec) {
+        showToast(`⏳ Wait ${Math.ceil(cdSec - elapsed)}s before using ${matched.prefix || "/"}${matched.trigger} again.`, "info");
+        return true;
+      }
+    }
+    v10.cooldowns[cdKey] = Date.now();
+
+    // Build response text
+    let rawResp = matched.response || "";
+    if (matched.mode === "random") {
+      const lines = rawResp.split("\n").map((s) => s.trim()).filter(Boolean);
+      rawResp = lines.length ? lines[Math.floor(Math.random() * lines.length)] : rawResp;
+    }
+    const finalText = v10ExpandVariables(rawResp, { srv, ctx, argsStr, cmd: matched });
+
+    // Increment command usage count in Firestore
+    const updatedList = v10GetServerCommands(srv).map((c) =>
+      c.id === matched.id ? { ...c, uses: (Number(c.uses) || 0) + 1 } : c
+    );
+    updateDoc(doc(db, "servers", srv.id), { customCommands: updatedList }).catch(() => {});
+
+    // Dispatch output according to mode
+    if (matched.mode === "ephemeral") {
+      showToast(`⚡ ${matched.prefix || "/"}${matched.trigger}: ${finalText}`, "info");
+      return true;
+    }
+
+    if (matched.mode === "embed") {
+      await v10PostBotMessage(ctx, {
+        text: matched.deleteTrigger ? "" : rawText,
+        embed: {
+          botName: matched.botName || `${srv.name} Bot`,
+          command: `${matched.prefix || "/"}${matched.trigger}`,
+          color: matched.color || "#5865f2",
+          title: matched.embedTitle ? v10ExpandVariables(matched.embedTitle, { srv, ctx, argsStr, cmd: matched }) : `${matched.prefix || "/"}${matched.trigger}`,
+          description: finalText,
+          footer: `${srv.name} • Used ${(Number(matched.uses) || 0) + 1}x`
+        }
+      });
+      return true;
+    }
+
+    // Standard message or Random line
+    await v10PostBotMessage(ctx, {
+      text: matched.deleteTrigger ? finalText : `${rawText}\n${finalText}`
+    });
+    return true;
+  }
+
+  async function v10CheckAutoResponders(ctx, srv, rawText) {
+    if (!srv || !rawText) return;
+    const list = v10GetServerAutoResponders(srv).filter((r) => r.enabled !== false && r.keyword);
+    if (list.length === 0) return;
+
+    const lower = rawText.toLowerCase();
+    for (const r of list) {
+      const kw = String(r.keyword).trim().toLowerCase();
+      if (!kw) continue;
+      const hit = r.exactMatch ? (lower.trim() === kw) : lower.includes(kw);
+      if (!hit) continue;
+
+      const cdMs = Math.max(5, Number(r.cooldown) || 15) * 1000;
+      const key = `${srv.id}_ar_${r.id}`;
+      if (Date.now() - (v10.autoRespCooldowns[key] || 0) < cdMs) continue;
+      v10.autoRespCooldowns[key] = Date.now();
+
+      const reply = v10ExpandVariables(r.response || "", { srv, ctx, argsStr: rawText, cmd: { uses: 0 } });
+      setTimeout(() => {
+        v10PostBotMessage(ctx, {
+          embed: {
+            botName: r.botName || "Auto-Responder",
+            command: `trigger: "${r.keyword}"`,
+            color: r.color || "#10b981",
+            title: r.title || "",
+            description: reply,
+            footer: `${srv.name} Auto-Bot`
+          }
+        }).catch(() => {});
+      }, 350);
+      break;
+    }
+  }
+
+  // Capture-phase form submit handler for custom commands, built-ins, mentions & auto-responders
+  document.addEventListener("submit", async (e) => {
+    const form = e.target;
+    if (!form || form.id !== "chat-compose-form") return;
+    const inp = document.getElementById("chat-input");
+    if (!inp) return;
+    const rawText = inp.value.trim();
+    if (!rawText) return;
+
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!ctx) return;
+    const srv = ctx.type === "channel" ? (ctx.server || v10GetActiveServer()) : null;
+
+    // 1. Check Server Custom Commands first
+    const handledCustom = await v10TryExecuteServerCustomCommand(ctx, srv, rawText);
+    if (handledCustom) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      inp.value = "";
+      inp.style.height = "auto";
+      v10CloseAutocomplete();
+      return;
+    }
+
+    // 2. Check V10 Built-In Power Commands
+    const handledBuiltIn = await v10TryExecuteBuiltInCommand(ctx, srv, rawText);
+    if (handledBuiltIn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      inp.value = "";
+      inp.style.height = "auto";
+      v10CloseAutocomplete();
+      return;
+    }
+
+    // 3. Normal message: let default submit send it, and fire @ mention notifications + auto-responders
+    v10CloseAutocomplete();
+    const isMuted = Boolean(state.profile?.muted && !state.isAdmin);
+    if (!isMuted) {
+      setTimeout(() => {
+        v10DispatchMentions(ctx, rawText).catch(() => {});
+        if (srv) v10CheckAutoResponders(ctx, srv, rawText).catch(() => {});
+      }, 120);
+    }
+  }, true);
+
+  /* --------------------------------------------------------------------------
+     7. SERVER CUSTOM COMMAND & AUTO-RESPONDER STUDIO MODAL
+  -------------------------------------------------------------------------- */
+  function v10OpenCommandStudioModal(srvRef, tab = v10.studioTab) {
+    const srv = state.servers.find((s) => s.id === srvRef?.id) || srvRef;
+    if (!srv) return;
+    v10.studioTab = tab;
+    const canEdit = v10CanManageCommands(srv);
+    const cmds = v10GetServerCommands(srv);
+    const autos = v10GetServerAutoResponders(srv);
+
+    openModal(`⚡ ${srv.name} — Custom Commands & Bot Studio`, `
+      <div class="space-y-4 text-xs max-h-[78vh] overflow-y-auto pr-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b b-hair">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-v10-stab="commands" class="px-3 py-1.5 font-semibold ${tab === "commands" ? "btn-accent" : "btn-ghost"}">⚡ Custom Commands (${cmds.length})</button>
+            <button data-v10-stab="auto" class="px-3 py-1.5 font-semibold ${tab === "auto" ? "btn-accent" : "btn-ghost"}">🤖 Auto-Responders (${autos.length})</button>
+            <button data-v10-stab="templates" class="px-3 py-1.5 font-semibold ${tab === "templates" ? "btn-accent" : "btn-ghost"}">✨ Templates</button>
+            <button data-v10-stab="vars" class="px-3 py-1.5 font-semibold ${tab === "vars" ? "btn-accent" : "btn-ghost"}">📖 Variables</button>
+          </div>
+          <span class="text-[11px] t-3">${canEdit ? "Owner/Mod Edit Access" : "Read-Only Member View"}</span>
+        </div>
+        <div id="v10-studio-body" class="space-y-3"></div>
+      </div>
+    `, "max-w-2xl");
+
+    document.querySelectorAll("[data-v10-stab]").forEach((b) => {
+      b.onclick = () => v10OpenCommandStudioModal(srv, b.dataset.v10Stab);
+    });
+
+    const body = document.getElementById("v10-studio-body");
+
+    if (tab === "vars") {
+      body.innerHTML = `
+        <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+          <div class="font-bold t-1">Dynamic Command Variables</div>
+          <p class="t-3">Drop any of these variables inside a Custom Command or Auto-Responder response:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            ${[
+              ["{user}", "Display name of whoever ran the command"],
+              ["{mention}", "@username ping of the sender"],
+              ["{target}", "First @mentioned user or first argument"],
+              ["{args}", "Full text typed after the command"],
+              ["{arg1} / {arg2}", "First or second word after the command"],
+              ["{server}", "Current server name"],
+              ["{channel}", "Current #channel name"],
+              ["{members}", "Total server member count"],
+              ["{date} / {time}", "Current local date or clock time"],
+              ["{uses}", "How many times this command has run"],
+              ["{random:1-100}", "Random integer in any range"],
+              ["{pick:Yes|No|Maybe}", "Picks a random choice separated by |"]
+            ].map(([k, d]) => `
+              <div class="p-2 bg-1 border b-hair rad-sm flex items-center justify-between gap-2">
+                <code class="v10-cmd-chip">${escapeHtml(k)}</code>
+                <span class="t-2 text-[11px] text-right">${escapeHtml(d)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (tab === "templates") {
+      body.innerHTML = `
+        <div class="text-xs t-2">Install ready-made server commands with one click:</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${V10_CMD_TEMPLATES.map((tpl, idx) => `
+            <div class="p-3 bg-2 border b-hair rad-md flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold t-1">${escapeHtml(tpl.label)}</span>
+                  <span class="v10-cmd-chip">${escapeHtml(tpl.prefix + tpl.trigger)}</span>
+                </div>
+                <p class="text-[11px] t-3 mt-1">${escapeHtml(tpl.description)}</p>
+                <pre class="mt-2 p-2 bg-0 border b-hair rad-sm text-[10.5px] t-2 whitespace-pre-wrap">${escapeHtml(tpl.response)}</pre>
+              </div>
+              ${canEdit ? `<button data-v10-install-tpl="${idx}" class="w-full btn-accent py-1.5 font-semibold">+ Add to Server</button>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      `;
+      body.querySelectorAll("[data-v10-install-tpl]").forEach((b) => {
+        b.onclick = async () => {
+          const tpl = V10_CMD_TEMPLATES[Number(b.dataset.v10InstallTpl)];
+          if (!tpl) return;
+          const cur = v10GetServerCommands(srv);
+          if (cur.some((c) => c.trigger.toLowerCase() === tpl.trigger.toLowerCase() && (c.prefix || "/") === tpl.prefix)) {
+            return showToast(`Command ${tpl.prefix}${tpl.trigger} already exists!`, "info");
+          }
+          const newCmd = {
+            id: "cmd_" + Date.now().toString(36),
+            prefix: tpl.prefix,
+            trigger: tpl.trigger,
+            aliases: tpl.aliases || [],
+            description: tpl.description,
+            response: tpl.response,
+            mode: tpl.mode || "embed",
+            color: tpl.color || "#5865f2",
+            botName: tpl.botName || "Server Bot",
+            embedTitle: tpl.label,
+            cooldown: 3,
+            modOnly: false,
+            deleteTrigger: false,
+            enabled: true,
+            uses: 0,
+            createdBy: state.user.uid
+          };
+          await updateDoc(doc(db, "servers", srv.id), { customCommands: [...cur, newCmd] });
+          showToast(`Installed ${tpl.prefix}${tpl.trigger}!`, "success");
+          setTimeout(() => v10OpenCommandStudioModal(srv, "commands"), 250);
+        };
+      });
+      return;
+    }
+
+    if (tab === "auto") {
+      body.innerHTML = `
+        ${canEdit ? `
+          <form id="v10-ar-form" class="p-3 bg-2 border b-hair rad-md space-y-2.5">
+            <div class="font-bold t-1">➕ Add Keyword Auto-Responder</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="v10-ar-kw" type="text" placeholder="Keyword (e.g. invite, faq)" class="input-field px-2.5 py-1.5" required />
+              <input id="v10-ar-bot" type="text" placeholder="Bot Name (Auto-Bot)" class="input-field px-2.5 py-1.5" />
+              <input id="v10-ar-cd" type="number" min="5" max="300" value="15" placeholder="Cooldown (s)" class="input-field px-2.5 py-1.5" />
+            </div>
+            <textarea id="v10-ar-resp" rows="2" placeholder="Bot reply... supports {user}, {mention}, {server}!" class="w-full input-field p-2 resize-none" required></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-1.5 t-2 cursor-pointer">
+                <input id="v10-ar-exact" type="checkbox" /> Exact message match only
+              </label>
+              <button type="submit" class="btn-accent px-3.5 py-1.5 font-semibold">Add Trigger</button>
+            </div>
+          </form>
+        ` : ""}
+        <div class="space-y-2">
+          ${autos.length === 0
+            ? `<div class="text-center py-6 t-3">No auto-responders configured yet.</div>`
+            : autos.map((a) => `
+              <div class="p-3 bg-2 border b-hair rad-md flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="v10-cmd-chip">${escapeHtml(a.keyword)}</span>
+                    <span class="text-[10.5px] t-3">${a.exactMatch ? "Exact" : "Contains"} • ${a.cooldown || 15}s cooldown</span>
+                  </div>
+                  <div class="t-2 mt-1 whitespace-pre-wrap">${escapeHtml(a.response)}</div>
+                </div>
+                ${canEdit ? `<button data-v10-ardel="${a.id}" class="btn-ghost px-2 py-1 text-xs" style="color:var(--danger);">🗑️</button>` : ""}
+              </div>
+            `).join("")}
+        </div>
+      `;
+      const arForm = document.getElementById("v10-ar-form");
+      if (arForm) {
+        arForm.onsubmit = async (e) => {
+          e.preventDefault();
+          const kw = document.getElementById("v10-ar-kw").value.trim();
+          const resp = document.getElementById("v10-ar-resp").value.trim();
+          if (!kw || !resp) return;
+          const entry = {
+            id: "ar_" + Date.now().toString(36),
+            keyword: kw,
+            response: resp,
+            botName: document.getElementById("v10-ar-bot").value.trim() || "Auto-Bot",
+            cooldown: Number(document.getElementById("v10-ar-cd").value) || 15,
+            exactMatch: document.getElementById("v10-ar-exact").checked,
+            enabled: true
+          };
+          await updateDoc(doc(db, "servers", srv.id), { autoResponders: [...autos, entry] });
+          showToast(`Auto-responder for "${kw}" added!`, "success");
+          setTimeout(() => v10OpenCommandStudioModal(srv, "auto"), 200);
+        };
+      }
+      body.querySelectorAll("[data-v10-ardel]").forEach((b) => {
+        b.onclick = async () => {
+          const next = autos.filter((x) => x.id !== b.dataset.v10Ardel);
+          await updateDoc(doc(db, "servers", srv.id), { autoResponders: next });
+          showToast("Auto-responder deleted");
+          setTimeout(() => v10OpenCommandStudioModal(srv, "auto"), 200);
+        };
+      });
+      return;
+    }
+
+    // Default tab: Custom Commands list + Creator/Editor
+    const editObj = v10.editingCmdId ? cmds.find((c) => c.id === v10.editingCmdId) : null;
+    body.innerHTML = `
+      ${canEdit ? `
+        <form id="v10-cmd-form" class="p-3.5 bg-2 border b-strong rad-md space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold t-1">${editObj ? `✏️ Edit ${editObj.prefix || "/"}${editObj.trigger}` : "➕ Create Custom Server Command"}</span>
+            ${editObj ? `<button type="button" id="v10-cmd-cancel-edit" class="btn-ghost px-2 py-0.5 text-[11px]">Cancel Edit</button>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[10.5px] t-3 mb-0.5">Prefix</label>
+              <select id="v10-c-pfx" class="w-full input-field px-2 py-1.5">
+                ${["/", "!", "?", "."].map((p) => `<option value="${p}" ${(editObj?.prefix || "/") === p ? "selected" : ""}>${p}</option>`).join("")}
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10.5px] t-3 mb-0.5">Trigger Name</label>
+              <input id="v10-c-trig" type="text" value="${escapeHtml(editObj?.trigger || "")}" placeholder="e.g. rules, welcome, rank" class="w-full input-field px-2.5 py-1.5" required />
+            </div>
+            <div>
+              <label class="block text-[10.5px] t-3 mb-0.5">Response Mode</label>
+              <select id="v10-c-mode" class="w-full input-field px-2 py-1.5">
+                ${[
+                  ["embed", "Rich Embed"],
+                  ["message", "Chat Message"],
+                  ["random", "Random Line"],
+                  ["ephemeral", "Private Toast"]
+                ].map(([m, lbl]) => `<option value="${m}" ${(editObj?.mode || "embed") === m ? "selected" : ""}>${lbl}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="v10-c-desc" type="text" value="${escapeHtml(editObj?.description || "")}" placeholder="Short description for / menu" class="input-field px-2.5 py-1.5 sm:col-span-2" />
+            <input id="v10-c-aliases" type="text" value="${escapeHtml((editObj?.aliases || []).join(", "))}" placeholder="Aliases (e.g. info, r)" class="input-field px-2.5 py-1.5" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="v10-c-title" type="text" value="${escapeHtml(editObj?.embedTitle || "")}" placeholder="Embed Title (optional)" class="input-field px-2.5 py-1.5" />
+            <input id="v10-c-bot" type="text" value="${escapeHtml(editObj?.botName || "")}" placeholder="Bot Label (default: Server Bot)" class="input-field px-2.5 py-1.5" />
+            <div class="flex items-center gap-2">
+              <input id="v10-c-color" type="color" value="${escapeHtml(editObj?.color || "#5865f2")}" class="h-8 w-10 rounded cursor-pointer bg-transparent border b-hair" title="Embed Color" />
+              <input id="v10-c-cd" type="number" min="0" max="600" value="${Number(editObj?.cooldown ?? 3)}" placeholder="Cooldown (s)" class="flex-1 input-field px-2 py-1.5" title="Cooldown in seconds" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10.5px] t-3 mb-0.5">Response Content (use {user}, {mention}, {target}, {args}, {server}, {random:1-100}, {pick:a|b})</label>
+            <textarea id="v10-c-resp" rows="3" placeholder="Hey {mention}! Welcome to {server}..." class="w-full input-field p-2.5 resize-none" required>${escapeHtml(editObj?.response || "")}</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-3 flex-wrap">
+              <label class="flex items-center gap-1.5 t-2 cursor-pointer">
+                <input id="v10-c-mod" type="checkbox" ${editObj?.modOnly ? "checked" : ""} /> Owner/Mod Only
+              </label>
+              <label class="flex items-center gap-1.5 t-2 cursor-pointer">
+                <input id="v10-c-deltrig" type="checkbox" ${editObj?.deleteTrigger ? "checked" : ""} /> Hide Trigger Text
+              </label>
+            </div>
+            <button type="submit" class="btn-accent px-4 py-1.5 font-semibold">${editObj ? "Save Command" : "Create Command"}</button>
+          </div>
+        </form>
+      ` : ""}
+
+      <div class="space-y-2">
+        ${cmds.length === 0
+          ? `<div class="text-center py-8 bg-2 border b-hair rad-md t-3">No custom commands in this server yet. Create one above or grab a starter from <strong>✨ Templates</strong>!</div>`
+          : cmds.map((c) => `
+            <div class="p-3 bg-2 border b-hair rad-md flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="v10-cmd-chip">${escapeHtml((c.prefix || "/") + c.trigger)}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-1 border b-hair t-2 uppercase">${escapeHtml(c.mode || "embed")}</span>
+                  ${c.modOnly ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold" style="background:rgba(240,178,50,0.18);color:#fbbf24;">MOD ONLY</span>` : ""}
+                  <span class="text-[10.5px] t-3">Used ${Number(c.uses) || 0}x</span>
+                </div>
+                ${c.description ? `<div class="text-[11px] t-2 mt-1">${escapeHtml(c.description)}</div>` : ""}
+                <div class="text-[11px] t-3 mt-1 truncate font-mono">${escapeHtml((c.response || "").slice(0, 120))}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-v10-crun="${c.id}" class="btn-accent px-2.5 py-1 text-[11px] font-semibold" title="Test in current channel">▶ Run</button>
+                ${canEdit ? `
+                  <button data-v10-cedit="${c.id}" class="btn-ghost border b-hair px-2 py-1 text-[11px]">✏️</button>
+                  <button data-v10-cdel="${c.id}" class="btn-ghost border b-hair px-2 py-1 text-[11px]" style="color:var(--danger);">🗑️</button>
+                ` : ""}
+              </div>
+            </div>
+          `).join("")}
+      </div>
+    `;
+
+    const cancelEditBtn = document.getElementById("v10-cmd-cancel-edit");
+    if (cancelEditBtn) {
+      cancelEditBtn.onclick = () => { v10.editingCmdId = null; v10OpenCommandStudioModal(srv, "commands"); };
+    }
+
+    const cmdForm = document.getElementById("v10-cmd-form");
+    if (cmdForm) {
+      cmdForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const trigger = document.getElementById("v10-c-trig").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        const response = document.getElementById("v10-c-resp").value.trim();
+        if (!trigger || !response) return showToast("Trigger name (letters/numbers) and response are required", "error");
+
+        const entry = {
+          id: editObj ? editObj.id : ("cmd_" + Date.now().toString(36)),
+          prefix: document.getElementById("v10-c-pfx").value || "/",
+          trigger,
+          aliases: document.getElementById("v10-c-aliases").value.split(",").map((s) => s.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "")).filter(Boolean),
+          description: document.getElementById("v10-c-desc").value.trim(),
+          embedTitle: document.getElementById("v10-c-title").value.trim(),
+          botName: document.getElementById("v10-c-bot").value.trim() || `${srv.name} Bot`,
+          color: document.getElementById("v10-c-color").value || "#5865f2",
+          mode: document.getElementById("v10-c-mode").value || "embed",
+          cooldown: Math.max(0, Number(document.getElementById("v10-c-cd").value) || 0),
+          modOnly: document.getElementById("v10-c-mod").checked,
+          deleteTrigger: document.getElementById("v10-c-deltrig").checked,
+          response,
+          enabled: true,
+          uses: editObj ? (Number(editObj.uses) || 0) : 0,
+          createdBy: editObj ? editObj.createdBy : state.user.uid
+        };
+
+        const cur = v10GetServerCommands(srv);
+        const next = editObj
+          ? cur.map((c) => (c.id === editObj.id ? entry : c))
+          : [...cur.filter((c) => !(c.trigger === entry.trigger && (c.prefix || "/") === entry.prefix)), entry];
+
+        await updateDoc(doc(db, "servers", srv.id), { customCommands: next });
+        v10.editingCmdId = null;
+        showToast(editObj ? `Updated ${entry.prefix}${entry.trigger}!` : `Created ${entry.prefix}${entry.trigger}!`, "success");
+        setTimeout(() => v10OpenCommandStudioModal(srv, "commands"), 250);
+      };
+    }
+
+    body.querySelectorAll("[data-v10-crun]").forEach((b) => {
+      b.onclick = async () => {
+        const c = cmds.find((x) => x.id === b.dataset.v10Crun);
+        const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+        if (!c || !ctx || ctx.type !== "channel") {
+          return showToast("Select a server text channel first to run this command", "info");
+        }
+        closeModal();
+        await v10TryExecuteServerCustomCommand(ctx, srv, `${c.prefix || "/"}${c.trigger}`);
+      };
+    });
+
+    body.querySelectorAll("[data-v10-cedit]").forEach((b) => {
+      b.onclick = () => {
+        v10.editingCmdId = b.dataset.v10Cedit;
+        v10OpenCommandStudioModal(srv, "commands");
+      };
+    });
+
+    body.querySelectorAll("[data-v10-cdel]").forEach((b) => {
+      b.onclick = () => openConfirmModal({
+        title: "Delete Custom Command",
+        message: "Remove this custom command from the server?",
+        confirmLabel: "Delete",
+        onConfirm: async () => {
+          const next = cmds.filter((x) => x.id !== b.dataset.v10Cdel);
+          await updateDoc(doc(db, "servers", srv.id), { customCommands: next });
+          showToast("Command deleted");
+          setTimeout(() => v10OpenCommandStudioModal(srv, "commands"), 200);
+        }
+      });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     8. HOOK INTO SERVER SIDEBAR, CHAT SHELL, SERVER SETTINGS & KEYBOARD SHORTCUTS
+  -------------------------------------------------------------------------- */
+  if (typeof renderServerSidebar === "function") {
+    const __v10OrigRenderServerSidebar = renderServerSidebar;
+    renderServerSidebar = function (titleEl, actEl, contentEl) {
+      __v10OrigRenderServerSidebar(titleEl, actEl, contentEl);
+      const srv = v10GetActiveServer();
+      if (!srv || !actEl) return;
+      if (!document.getElementById("v10-srv-cmd-btn")) {
+        const btn = document.createElement("button");
+        btn.id = "v10-srv-cmd-btn";
+        btn.type = "button";
+        btn.className = "btn-ghost p-1 text-xs font-bold";
+        btn.title = "Custom Commands & Bot Studio";
+        btn.textContent = "⚡";
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          v10OpenCommandStudioModal(srv, "commands");
+        };
+        actEl.insertBefore(btn, actEl.firstChild);
+      }
+    };
+  }
+
+  if (typeof openServerSettingsModal === "function") {
+    const __v10OrigOpenServerSettings = openServerSettingsModal;
+    openServerSettingsModal = function (srv, initialTab = "overview") {
+      __v10OrigOpenServerSettings(srv, initialTab);
+      const tabBar = document.querySelector("#modal-root .border-b.b-hair .flex, #modal-root [data-sstab]")?.parentElement;
+      if (tabBar && !document.getElementById("v10-ss-cmd-tab")) {
+        const btn = document.createElement("button");
+        btn.id = "v10-ss-cmd-tab";
+        btn.type = "button";
+        btn.className = "px-2.5 py-1 text-xs font-semibold btn-ghost";
+        btn.textContent = "⚡ Commands";
+        btn.onclick = () => v10OpenCommandStudioModal(srv, "commands");
+        tabBar.appendChild(btn);
+      }
+    };
+  }
+
+  if (typeof renderChatShell === "function") {
+    const __v10OrigRenderChatShell = renderChatShell;
+    renderChatShell = function () {
+      __v10OrigRenderChatShell();
+      v10BindComposerTools();
+      v10EnhanceMessagesDom();
+      v10EnsureHeaderMentionButton();
+    };
+  }
+
+  if (typeof renderUserBar === "function") {
+    const __v10OrigRenderUserBar = renderUserBar;
+    renderUserBar = function () {
+      __v10OrigRenderUserBar();
+      v10EnsureHeaderMentionButton();
+      v10StartMentionsListener();
+    };
+  }
+
+  // Global Keyboard Shortcut: Ctrl+Shift+M opens @ Mentions Inbox
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "m") {
+      e.preventDefault();
+      v10OpenMentionsInboxModal();
+    }
+  });
+
+  // Expose public helper API
+  window.OmniHubV10 = {
+    openMentionsInbox: v10OpenMentionsInboxModal,
+    openCommandStudio: v10OpenCommandStudioModal
+  };
+
+  // Boot immediately if already signed in
+  v10EnsureHeaderMentionButton();
+  if (state?.user) {
+    v10StartMentionsListener();
+    if (typeof renderSidebar === "function") renderSidebar();
+    if (typeof renderMainView === "function") renderMainView();
+  }
+
+  console.log("[OmniHub V10 Mentions & Custom Commands Suite] Loaded cleanly (add-only).");
 })();
 
 </script>
