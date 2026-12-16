@@ -1809,6 +1809,257 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <style id="omnihub-v9-polish-css">
+    /* OMNIHUB_V9_POLISH_UPGRADE_CSS */
+
+    /* =========================================================================
+       1. ROUNDER BUTTONS, INPUTS, CARDS, POPOVERS & MODALS
+    ========================================================================= */
+    :root,
+    [data-radius="standard"] {
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+    [data-radius="sharp"] {
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-lg: 11px;
+    }
+    [data-radius="rounded"] {
+      --radius-sm: 14px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+    }
+    [data-radius="pill"] {
+      --radius-sm: 9999px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+    }
+
+    .btn-accent,
+    .btn-ghost,
+    .btn-danger,
+    .oh-hdr-chip,
+    .oh-new-dm-mini,
+    .v8-srv-menu button,
+    .v8-srv-hub-btn,
+    .oh-srv-hub-btn {
+      border-radius: var(--radius-sm) !important;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 110ms ease, box-shadow 140ms ease;
+    }
+    .btn-accent:active:not(:disabled),
+    .btn-ghost:active:not(:disabled),
+    .btn-danger:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .input-field,
+    select.input-field,
+    textarea.input-field {
+      border-radius: 11px !important;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .input-field:focus {
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+
+    .nav-item {
+      border-radius: 10px !important;
+    }
+
+    #modal-root > div,
+    #confirm-modal-root > div {
+      border-radius: var(--radius-lg) !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62) !important;
+    }
+
+    .msg-toolbar {
+      border-radius: 9999px !important;
+      padding: 3px 6px !important;
+      gap: 3px !important;
+    }
+    .msg-toolbar button {
+      border-radius: 9999px !important;
+    }
+
+    /* Reaction chips & pill buttons */
+    .msg-row button[data-react],
+    .msg-row .react-pill {
+      border-radius: 9999px !important;
+    }
+
+    #toast-root > div {
+      border-radius: 12px !important;
+      backdrop-filter: blur(8px);
+    }
+
+    /* =========================================================================
+       2. SMALLER, ULTRA-ROUND PILL USER BADGES (VIP, ADMIN, COSMETICS, ROLES)
+    ========================================================================= */
+    .v9-badge {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 2.5px !important;
+      padding: 1.5px 6px !important;
+      border-radius: 9999px !important;
+      font-size: 8.5px !important;
+      line-height: 1.15 !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.04em !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Also shrink & round inline ADMIN / VIP / status / role / rarity pills across app */
+    .msg-row span[class*="text-[9.5px]"],
+    #modal-root span[class*="text-[9.5px]"],
+    #right-panel span[class*="text-[9.5px]"],
+    .role-pill,
+    .rarity-pill,
+    .oh-dm-req-pill {
+      border-radius: 9999px !important;
+      font-size: 8.5px !important;
+      line-height: 1.15 !important;
+      padding: 1.5px 6px !important;
+    }
+
+    /* =========================================================================
+       3. V9 POLISH UI: SPOILERS, EMOJI PICKER, TYPING BAR, POLLS & JUMP PILL
+    ========================================================================= */
+    .v9-spoiler {
+      background-color: var(--bg-0);
+      color: transparent;
+      border-radius: 6px;
+      padding: 1px 5px;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid var(--border-strong);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .v9-spoiler:hover {
+      background-color: var(--bg-3);
+    }
+    .v9-spoiler.revealed {
+      background-color: var(--bg-3);
+      color: var(--text-1);
+      user-select: text;
+    }
+
+    .v9-emoji-popover {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 8px;
+      z-index: 40;
+      width: 268px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .v9-emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .v9-emoji-btn {
+      height: 32px;
+      border-radius: 9px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 110ms ease, transform 110ms ease;
+    }
+    .v9-emoji-btn:hover {
+      background: var(--bg-hover);
+      transform: scale(1.14);
+    }
+
+    .v9-typing-bar {
+      min-height: 18px;
+      padding: 2px 16px 4px;
+      font-size: 11px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .v9-typing-dots {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+    .v9-typing-dots span {
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--accent);
+      animation: v9Bounce 1.1s infinite ease-in-out;
+    }
+    .v9-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .v9-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes v9Bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-3px); opacity: 1; }
+    }
+
+    .v9-jump-bottom {
+      position: sticky;
+      bottom: 10px;
+      margin: 0 auto;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 130ms ease, background-color 130ms ease;
+    }
+    .v9-jump-bottom:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .v9-poll-box {
+      margin-top: 6px;
+      padding: 10px 12px;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      max-width: 420px;
+    }
+    .v9-poll-opt {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      padding: 7px 10px;
+      text-align: left;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 130ms ease;
+    }
+    .v9-poll-opt:hover {
+      border-color: var(--accent);
+    }
+    .v9-poll-opt.voted {
+      border-color: var(--accent);
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -16610,6 +16861,440 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     renderRightPanel();
   }
   console.log("[OmniHub V8 Discord Suite] Loaded cleanly (add-only).");
+})();
+
+
+
+/* ============================================================================
+   OMNIHUB_V9_POLISH_UPGRADE_JS (STRICT ADD-ONLY UPGRADE)
+   - Smaller, rounder pill user badges across the whole app
+   - Rounder buttons, inputs, cards & modals
+   - Chat Emoji Picker (😊) & Spoiler Tags (||text||)
+   - Live Typing Indicators in Channels & DMs
+   - Interactive Chat Polls (📊)
+   - Clipboard Image Paste & Drag-and-Drop Upload in Chat
+   - Up-Arrow (↑) Quick Edit Last Message & Jump-to-Present Pill (↓)
+   - Private Discord-style User Notes & Keyboard Shortcuts Modal (Ctrl+/)
+============================================================================ */
+(function __omniHubV9PolishUpgrade() {
+  if (window.__OMNIHUB_V9_POLISH_UPGRADE__) return;
+  window.__OMNIHUB_V9_POLISH_UPGRADE__ = true;
+
+  /* --------------------------------------------------------------------------
+     1. COMPACT PILL USER BADGES & SPOILER MARKDOWN
+  -------------------------------------------------------------------------- */
+  if (typeof renderUserBadgesHtml === "function") {
+    renderUserBadgesHtml = function (u) {
+      if (!u) return "";
+      let html = "";
+      if (u.isVip) {
+        const vLabel = (u.vipBadgeText || "VIP").slice(0, 12);
+        const vColor = u.vipBadgeColor || "#eab308";
+        html += `<span class="v9-badge" style="background:${hexAlpha(vColor, 0.18)};color:${escapeHtml(vColor)};border:1px solid ${hexAlpha(vColor, 0.45)};">👑 ${escapeHtml(vLabel)}</span>`;
+      }
+      const bdg = typeof getEquippedCosmetic === "function" ? getEquippedCosmetic(u, "badge") : null;
+      if (bdg) {
+        html += `<span title="${escapeHtml(bdg.name)}" class="v9-badge" style="background:${hexAlpha(bdg.color, 0.16)};color:${bdg.color};border:1px solid ${hexAlpha(bdg.color, 0.4)};">${bdg.icon} ${escapeHtml(bdg.badgeText)}</span>`;
+      }
+      return html;
+    };
+  }
+
+  if (typeof renderMarkdown === "function") {
+    const __v9OrigRenderMarkdown = renderMarkdown;
+    renderMarkdown = function (raw = "") {
+      let html = __v9OrigRenderMarkdown(raw);
+      html = html.replace(/\|\|([^|]+)\|\|/g, '<span class="v9-spoiler" title="Click to reveal spoiler" onclick="this.classList.toggle(\'revealed\')">$1</span>');
+      return html;
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     2. INTERACTIVE CHAT POLLS & SCROLL-TO-BOTTOM PILL
+  -------------------------------------------------------------------------- */
+  function v9OpenCreatePollModal(ctx) {
+    openModal("Create Live Poll", `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold t-2 mb-1">Question</label>
+          <input id="v9-poll-q" type="text" placeholder="Ask the chat something..." class="w-full input-field px-3 py-2" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block font-semibold t-2">Options (2 to 5)</label>
+          <input class="v9-poll-choice w-full input-field px-3 py-1.5" type="text" placeholder="Option 1" />
+          <input class="v9-poll-choice w-full input-field px-3 py-1.5" type="text" placeholder="Option 2" />
+          <input class="v9-poll-choice w-full input-field px-3 py-1.5" type="text" placeholder="Option 3 (optional)" />
+          <input class="v9-poll-choice w-full input-field px-3 py-1.5" type="text" placeholder="Option 4 (optional)" />
+        </div>
+        <button id="v9-poll-send" class="w-full btn-accent py-2 font-semibold">Post Poll</button>
+      </div>
+    `, "max-w-sm");
+
+    document.getElementById("v9-poll-send").onclick = async () => {
+      const question = document.getElementById("v9-poll-q").value.trim();
+      const opts = Array.from(document.querySelectorAll(".v9-poll-choice"))
+        .map((i) => i.value.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+      if (!question) return showToast("Enter a poll question", "error");
+      if (opts.length < 2) return showToast("Provide at least 2 options", "error");
+
+      const colRef = ctx.type === "dm"
+        ? collection(db, "dms", ctx.id, "messages")
+        : collection(db, "servers", ctx.serverId, "channels", ctx.id, "messages");
+
+      try {
+        await addDoc(colRef, {
+          authorId: state.user.uid,
+          text: `📊 **Poll:** ${question}`,
+          poll: {
+            question,
+            options: opts.map((label, idx) => ({ id: "opt_" + idx, label, votes: [] }))
+          },
+          reactions: {},
+          pinned: false,
+          edited: false,
+          createdAt: serverTimestamp()
+        });
+        if (ctx.type === "dm") {
+          await updateDoc(doc(db, "dms", ctx.id), {
+            lastMessage: `📊 Poll: ${question}`,
+            lastSenderId: state.user.uid,
+            updatedAt: serverTimestamp()
+          }).catch(() => {});
+        }
+        closeModal();
+        showToast("Poll posted!", "success");
+      } catch (err) {
+        showToast("Failed to post poll: " + err.message, "error");
+      }
+    };
+  }
+
+  function v9EnhanceRenderedMessages() {
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!ctx) return;
+    const colRef = ctx.type === "dm"
+      ? collection(db, "dms", ctx.id, "messages")
+      : collection(db, "servers", ctx.serverId, "channels", ctx.id, "messages");
+
+    // Render interactive poll cards on any message with m.poll
+    state.messages.forEach((m) => {
+      if (!m.poll || !Array.isArray(m.poll.options)) return;
+      const row = document.querySelector(`[data-msg-id="${m.id}"]`);
+      if (!row || row.querySelector(".v9-poll-box")) return;
+
+      const totalVotes = m.poll.options.reduce((sum, o) => sum + (Array.isArray(o.votes) ? o.votes.length : 0), 0);
+      const box = document.createElement("div");
+      box.className = "v9-poll-box space-y-1.5";
+      box.innerHTML = `
+        <div class="text-xs font-bold t-1">${escapeHtml(m.poll.question || "Poll")}</div>
+        <div class="space-y-1.5">
+          ${m.poll.options.map((opt, idx) => {
+            const votes = Array.isArray(opt.votes) ? opt.votes : [];
+            const voted = votes.includes(state.user?.uid);
+            const pct = totalVotes > 0 ? Math.round((votes.length / totalVotes) * 100) : 0;
+            return `
+              <button type="button" data-v9-vote="${idx}" class="v9-poll-opt ${voted ? "voted" : ""}">
+                <div class="poll-bar absolute inset-y-0 left-0 pointer-events-none" style="width:${pct}%;background:var(--accent-subtle);"></div>
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                  <span class="font-medium t-1">${voted ? "✓ " : ""}${escapeHtml(opt.label)}</span>
+                  <span class="text-[10.5px] font-semibold t-2">${pct}% (${votes.length})</span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="text-[10px] t-3">${totalVotes} total vote${totalVotes === 1 ? "" : "s"} • Click an option to vote</div>
+      `;
+
+      box.querySelectorAll("[data-v9-vote]").forEach((btn) => {
+        btn.onclick = async () => {
+          const chosenIdx = Number(btn.dataset.v9Vote);
+          const uid = state.user.uid;
+          const nextOpts = m.poll.options.map((o, i) => {
+            const cleanVotes = (Array.isArray(o.votes) ? o.votes : []).filter((u) => u !== uid);
+            const alreadyVotedThis = i === chosenIdx && (Array.isArray(o.votes) && o.votes.includes(uid));
+            if (i === chosenIdx && !alreadyVotedThis) cleanVotes.push(uid);
+            return { ...o, votes: cleanVotes };
+          });
+          await updateDoc(doc(colRef, m.id), { "poll.options": nextOpts }).catch(() => {});
+        };
+      });
+
+      const contentTarget = row.querySelector(".min-w-0.flex-1") || row;
+      contentTarget.appendChild(box);
+    });
+  }
+
+  if (typeof renderMessagesIntoDom === "function") {
+    const __v9OrigRenderMessagesIntoDom = renderMessagesIntoDom;
+    renderMessagesIntoDom = function () {
+      __v9OrigRenderMessagesIntoDom();
+      v9EnhanceRenderedMessages();
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     3. LIVE TYPING INDICATORS, EMOJI POPOVER, PASTE/DROP & UP-ARROW EDIT
+  -------------------------------------------------------------------------- */
+  let v9TypingUnsub = null;
+  let v9LastTypingPing = 0;
+
+  function v9BindTypingAndComposerEnhancements() {
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    const form = document.getElementById("chat-compose-form");
+    const inp = document.getElementById("chat-input");
+    const mainView = document.getElementById("main-view");
+    if (!ctx || !form || !inp || !mainView) return;
+
+    // 1. Live Typing Indicator Bar right above composer
+    if (!document.getElementById("v9-typing-bar")) {
+      const tBar = document.createElement("div");
+      tBar.id = "v9-typing-bar";
+      tBar.className = "v9-typing-bar";
+      form.parentElement.insertBefore(tBar, form);
+    }
+
+    if (v9TypingUnsub) {
+      try { v9TypingUnsub(); } catch (_) {}
+      v9TypingUnsub = null;
+    }
+
+    const typingCol = ctx.type === "dm"
+      ? collection(db, "dms", ctx.id, "typing")
+      : collection(db, "servers", ctx.serverId, "channels", ctx.id, "typing");
+
+    v9TypingUnsub = onSnapshot(typingCol, (snap) => {
+      const tBar = document.getElementById("v9-typing-bar");
+      if (!tBar) return;
+      const now = Date.now();
+      const activeNames = [];
+      snap.forEach((d) => {
+        if (!d.id.startsWith("__typ_")) return;
+        const data = d.data() || {};
+        if (data.uid === state.user?.uid) return;
+        if (now - (Number(data.ts) || 0) < 6000) {
+          const u = state.usersMap[data.uid];
+          activeNames.push(u?.displayName || u?.username || "Someone");
+        }
+      });
+      if (activeNames.length === 0) {
+        tBar.innerHTML = "";
+      } else {
+        const label = activeNames.length === 1
+          ? `<strong>${escapeHtml(activeNames[0])}</strong> is typing...`
+          : `<strong>${escapeHtml(activeNames.slice(0, 3).join(", "))}</strong> are typing...`;
+        tBar.innerHTML = `<span class="v9-typing-dots"><span></span><span></span><span></span></span><span>${label}</span>`;
+      }
+    }, () => {});
+
+    if (!inp.dataset.v9Bound) {
+      inp.dataset.v9Bound = "1";
+
+      // Ping typing state while user types
+      inp.addEventListener("input", () => {
+        if (!state.user || !inp.value.trim()) return;
+        const now = Date.now();
+        if (now - v9LastTypingPing < 2800) return;
+        v9LastTypingPing = now;
+        setDoc(doc(typingCol, `__typ_${state.user.uid}`), {
+          uid: state.user.uid,
+          ts: now
+        }).catch(() => {});
+      });
+
+      // Up-Arrow in empty composer edits user's last message
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp" && !inp.value.trim()) {
+          const myMsgs = state.messages.filter((m) => m.authorId === state.user?.uid && !m.poll);
+          const last = myMsgs[myMsgs.length - 1];
+          if (last) {
+            const editBtn = document.querySelector(`[data-msg-id="${last.id}"] [data-edit-msg]`);
+            if (editBtn) {
+              e.preventDefault();
+              editBtn.click();
+            }
+          }
+        }
+      });
+
+      // Clipboard image paste support (Ctrl+V screenshot)
+      inp.addEventListener("paste", async (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const it of items) {
+          if (it.type && it.type.startsWith("image/")) {
+            const file = it.getAsFile();
+            if (!file) continue;
+            e.preventDefault();
+            showToast("Uploading pasted image...");
+            try {
+              const res = await uploadMedia(file);
+              state.pendingAttachment = res;
+              renderChatShell();
+              showToast("Image attached from clipboard!", "success");
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    // 2. Emoji Picker (😊) & Poll (📊) Buttons in Composer
+    if (!document.getElementById("v9-composer-tools")) {
+      form.style.position = "relative";
+      const tools = document.createElement("div");
+      tools.id = "v9-composer-tools";
+      tools.className = "flex items-center gap-1 shrink-0";
+      tools.innerHTML = `
+        <button type="button" id="v9-poll-btn" class="btn-ghost p-1.5 text-sm" title="Create Live Poll">📊</button>
+        <button type="button" id="v9-emoji-btn" class="btn-ghost p-1.5 text-sm" title="Insert Emoji">😊</button>
+      `;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) form.insertBefore(tools, submitBtn);
+      else form.appendChild(tools);
+
+      document.getElementById("v9-poll-btn").onclick = () => v9OpenCreatePollModal(ctx);
+      document.getElementById("v9-emoji-btn").onclick = (e) => {
+        e.stopPropagation();
+        let pop = document.getElementById("v9-emoji-popover");
+        if (pop) {
+          pop.remove();
+          return;
+        }
+        pop = document.createElement("div");
+        pop.id = "v9-emoji-popover";
+        pop.className = "v9-emoji-popover";
+        const emojis = Array.isArray(CHAT_EMOJIS) ? CHAT_EMOJIS : ["😀","😂","🔥","❤️","👍","🎉","💎","👑","🚀","✨"];
+        pop.innerHTML = `
+          <div class="text-[10.5px] font-bold t-3 mb-1.5 px-1">Quick Emoji</div>
+          <div class="v9-emoji-grid">
+            ${emojis.map((em) => `<button type="button" class="v9-emoji-btn" data-v9-em="${em}">${em}</button>`).join("")}
+          </div>
+        `;
+        form.appendChild(pop);
+        pop.querySelectorAll("[data-v9-em]").forEach((b) => {
+          b.onclick = () => {
+            inp.value += b.dataset.v9Em;
+            inp.focus();
+            pop.remove();
+          };
+        });
+        const closePop = (ev) => {
+          if (!pop.contains(ev.target) && ev.target.id !== "v9-emoji-btn") {
+            pop.remove();
+            document.removeEventListener("click", closePop);
+          }
+        };
+        setTimeout(() => document.addEventListener("click", closePop), 0);
+      };
+    }
+
+    // 3. Scroll-to-Bottom Floating Pill when scrolled up
+    const scroller = mainView.querySelector(".overflow-y-auto");
+    if (scroller && !scroller.dataset.v9ScrollBound) {
+      scroller.dataset.v9ScrollBound = "1";
+      const jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "v9-jump-bottom hidden";
+      jumpBtn.innerHTML = `<span>↓ Jump to Present</span>`;
+      jumpBtn.onclick = () => { scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" }); };
+      scroller.appendChild(jumpBtn);
+
+      scroller.addEventListener("scroll", () => {
+        const distFromBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+        jumpBtn.classList.toggle("hidden", distFromBottom < 260);
+      }, { passive: true });
+    }
+  }
+
+  if (typeof renderChatShell === "function") {
+    const __v9OrigRenderChatShell = renderChatShell;
+    renderChatShell = function () {
+      __v9OrigRenderChatShell();
+      v9BindTypingAndComposerEnhancements();
+      v9EnhanceRenderedMessages();
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     4. PRIVATE DISCORD-STYLE USER NOTES IN PROFILE MODAL & SHORTCUTS (Ctrl+/)
+  -------------------------------------------------------------------------- */
+  if (typeof openUserProfileModal === "function") {
+    const __v9OrigOpenUserProfileModal = openUserProfileModal;
+    openUserProfileModal = function (uid) {
+      __v9OrigOpenUserProfileModal(uid);
+      if (!uid || uid === state.user?.uid) return;
+      const modalBody = document.querySelector("#modal-root .p-4.overflow-y-auto > div");
+      if (!modalBody || document.getElementById("v9-user-note-box")) return;
+
+      const notesKey = "omnihub_user_notes";
+      let notesMap = {};
+      try { notesMap = JSON.parse(localStorage.getItem(notesKey) || "{}"); } catch (_) {}
+
+      const noteWrap = document.createElement("div");
+      noteWrap.id = "v9-user-note-box";
+      noteWrap.className = "px-4 pb-4 pt-1";
+      noteWrap.innerHTML = `
+        <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1">Personal Note (Private)</div>
+        <textarea id="v9-user-note-inp" rows="2" placeholder="Click to add a private note about this user..." class="w-full input-field px-2.5 py-1.5 text-xs resize-none">${escapeHtml(notesMap[uid] || "")}</textarea>
+      `;
+      modalBody.appendChild(noteWrap);
+
+      const noteInp = document.getElementById("v9-user-note-inp");
+      noteInp.oninput = () => {
+        try {
+          const cur = JSON.parse(localStorage.getItem(notesKey) || "{}");
+          cur[uid] = noteInp.value;
+          localStorage.setItem(notesKey, JSON.stringify(cur));
+        } catch (_) {}
+      };
+    };
+  }
+
+  function v9OpenShortcutsModal() {
+    openModal("Keyboard Shortcuts", `
+      <div class="space-y-2 text-xs">
+        ${[
+          ["Ctrl + K / Cmd + K", "Open Quick Switcher (Servers, Channels & DMs)"],
+          ["Ctrl + /", "Open Keyboard Shortcuts"],
+          ["↑ (Empty Chat Box)", "Edit your most recent message"],
+          ["Ctrl + V (Chat Box)", "Paste & upload image from clipboard"],
+          ["||spoiler||", "Wrap message text in clickable spoiler tags"],
+          ["/shrug, /roll, /coinflip", "Built-in slash commands in chat"],
+          ["Esc", "Close active modal or lightbox"]
+        ].map(([k, desc]) => `
+          <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-3">
+            <span class="t-2">${escapeHtml(desc)}</span>
+            <kbd class="px-2 py-0.5 rounded-full bg-0 border b-strong font-mono text-[10.5px] t-1 shrink-0">${escapeHtml(k)}</kbd>
+          </div>
+        `).join("")}
+      </div>
+    `, "max-w-md");
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+      e.preventDefault();
+      v9OpenShortcutsModal();
+    } else if (e.key === "Escape") {
+      const lb = document.getElementById("lightbox-root");
+      if (lb && !lb.classList.contains("hidden")) lb.classList.add("hidden");
+      else if (typeof closeModal === "function") closeModal();
+    }
+  });
+
+  // Refresh active UI immediately
+  if (typeof applyPreferences === "function") applyPreferences();
+  if (state?.user) {
+    if (typeof renderSidebar === "function") renderSidebar();
+    if (typeof renderMainView === "function") renderMainView();
+    if (typeof renderRightPanel === "function") renderRightPanel();
+  }
+  console.log("[OmniHub V9 Polish & UX Upgrade] Loaded cleanly (add-only).");
 })();
 
 </script>
