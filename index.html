@@ -2871,6 +2871,301 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <!-- OMNIHUB_V14_SERVER_FIX_HEAD -->
+  <style id="omnihub-v14-server-fix-css">
+    /* Server Channel Quick-Filter */
+    .v14-ch-filter-wrap {
+      padding: 4px 4px 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .v14-ch-filter-input {
+      width: 100%;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-radius: 8px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+    .v14-ch-filter-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Pinned & Muted Server Rail Indicators */
+    .rail-btn.v14-pinned-srv::after {
+      content: "📌";
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      font-size: 10px;
+      line-height: 1;
+      background: var(--bg-0);
+      border: 1px solid var(--border-strong);
+      border-radius: 9999px;
+      padding: 2px;
+      pointer-events: none;
+    }
+    .rail-btn.v14-muted-srv {
+      opacity: 0.58;
+    }
+
+    /* Floating Server Rail Context Menu */
+    #v14-rail-ctx-menu {
+      position: fixed;
+      z-index: 9980;
+      min-width: 196px;
+      background: var(--bg-0);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
+      display: none;
+    }
+    #v14-rail-ctx-menu button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-1);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 120ms ease;
+    }
+    #v14-rail-ctx-menu button:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Shield & FPS Header Chip */
+    #v14-shield-hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(34, 197, 94, 0.42);
+      background: rgba(20, 83, 45, 0.22);
+      color: #4ade80;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 140ms ease, transform 110ms ease;
+    }
+    #v14-shield-hud-btn:hover {
+      background: rgba(34, 197, 94, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Draft Restored Pill */
+    .v14-draft-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 7px;
+      margin-bottom: 5px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--accent-subtle);
+      color: var(--accent);
+      border: 1px solid rgba(88, 101, 242, 0.35);
+    }
+  </style>
+
+  <script id="omnihub-v14-early-observer-guard">
+    /* Runs synchronously in <head> BEFORE <script type="module"> so V4, V5, and V13
+       MutationObservers inherit self-mutation suppression and storm throttling. */
+    (function installOmniHubV14ObserverShield() {
+      if (window.__OMNIHUB_V14_MO_SHIELD__) return;
+      window.__OMNIHUB_V14_MO_SHIELD__ = true;
+
+      const NativeMO = window.MutationObserver || window.WebKitMutationObserver;
+      if (!NativeMO) return;
+
+      const stats = (window.__OMNIHUB_V14_SHIELD_STATS__ = {
+        wrappedObservers: 0,
+        selfMutationsBlocked: 0,
+        stormsThrottled: 0,
+        errorsCaught: 0,
+        lastServerSwitchMs: 0
+      });
+
+      function isOnlyV13BotSectionMutation(records) {
+        if (!records || !records.length) return false;
+        let sawBotSection = false;
+        for (let i = 0; i < records.length; i++) {
+          const r = records[i];
+          if (r.type !== "childList") return false;
+          const added = r.addedNodes || [];
+          const removed = r.removedNodes || [];
+          if (!added.length && !removed.length) continue;
+          for (let j = 0; j < added.length; j++) {
+            const n = added[j];
+            if (n && n.nodeType === 1 && n.id === "v13-rp-bots-section") {
+              sawBotSection = true;
+            } else {
+              return false;
+            }
+          }
+          for (let j = 0; j < removed.length; j++) {
+            const n = removed[j];
+            if (n && n.nodeType === 1 && n.id === "v13-rp-bots-section") {
+              sawBotSection = true;
+            } else {
+              return false;
+            }
+          }
+        }
+        return sawBotSection;
+      }
+
+      class SafeMutationObserver {
+        constructor(callback) {
+          stats.wrappedObservers += 1;
+          this._cb = callback;
+          this._targets = new Set();
+          this._scheduled = false;
+          this._timer = null;
+          this._pending = [];
+          this._running = false;
+          this._windowStart = 0;
+          this._hitsInWindow = 0;
+          this._cooldownUntil = 0;
+
+          const self = this;
+          this._native = new NativeMO(function (records) {
+            if (self._running) {
+              stats.selfMutationsBlocked += records.length || 1;
+              return;
+            }
+
+            // Primary crash fix: stop V13's #right-panel bot section from triggering itself forever
+            if (self._observesRightPanel() && isOnlyV13BotSectionMutation(records)) {
+              stats.selfMutationsBlocked += 1;
+              return;
+            }
+
+            for (let i = 0; i < records.length; i++) {
+              self._pending.push(records[i]);
+            }
+            if (self._pending.length > 160) {
+              self._pending = self._pending.slice(-80);
+            }
+
+            if (self._scheduled) return;
+            self._scheduled = true;
+
+            const now = performance.now();
+            if (now - self._windowStart > 1000) {
+              self._windowStart = now;
+              self._hitsInWindow = 0;
+            }
+            self._hitsInWindow += 1;
+
+            const isHeavyRoot = self._observesDocumentRoot();
+            let delay = isHeavyRoot ? 80 : 16;
+
+            // Storm circuit-breaker: back off runaway observers (>18 triggers/sec)
+            if (self._hitsInWindow > 18) {
+              stats.stormsThrottled += 1;
+              self._cooldownUntil = Math.max(self._cooldownUntil, now + 260);
+            }
+            if (now < self._cooldownUntil) {
+              delay = Math.max(delay, Math.ceil(self._cooldownUntil - now));
+            }
+
+            const flush = function () {
+              self._scheduled = false;
+              self._timer = null;
+              const batch = self._pending;
+              self._pending = [];
+              if (!batch.length) return;
+
+              self._running = true;
+              try {
+                self._cb.call(self, batch, self);
+              } catch (err) {
+                stats.errorsCaught += 1;
+                console.warn("[OmniHub V14 Shield] Caught observer error:", err);
+              } finally {
+                // Flush synchronous self-mutations so callbacks never loop on their own DOM edits
+                try {
+                  const selfRecs = self._native.takeRecords();
+                  if (selfRecs && selfRecs.length) {
+                    stats.selfMutationsBlocked += selfRecs.length;
+                  }
+                } catch (_) {}
+                self._running = false;
+              }
+            };
+
+            if (delay <= 16 && typeof requestAnimationFrame === "function") {
+              requestAnimationFrame(flush);
+            } else {
+              self._timer = setTimeout(flush, delay);
+            }
+          });
+        }
+
+        _observesRightPanel() {
+          for (const t of this._targets) {
+            if (t && t.id === "right-panel") return true;
+          }
+          return false;
+        }
+
+        _observesDocumentRoot() {
+          for (const t of this._targets) {
+            if (t === document.body || t === document.documentElement) return true;
+          }
+          return false;
+        }
+
+        observe(target, options) {
+          if (!target) return;
+          this._targets.add(target);
+          return this._native.observe(target, options);
+        }
+
+        disconnect() {
+          this._targets.clear();
+          this._pending = [];
+          this._scheduled = false;
+          if (this._timer) {
+            clearTimeout(this._timer);
+            this._timer = null;
+          }
+          return this._native.disconnect();
+        }
+
+        takeRecords() {
+          const out = this._pending.splice(0);
+          try {
+            const extra = this._native.takeRecords();
+            if (extra && extra.length) out.push(...extra);
+          } catch (_) {}
+          return out;
+        }
+      }
+
+      window.MutationObserver = SafeMutationObserver;
+      if (window.WebKitMutationObserver) {
+        window.WebKitMutationObserver = SafeMutationObserver;
+      }
+    })();
+  </script>
+
 </head>
 <body class="select-none">
 
@@ -26938,6 +27233,478 @@ api.checkCondition("hasRole"|"inChannel"|"notSelf"|"chance"|"regexMatch", value,
   };
 
   console.log("[OmniHub V13 Dark-Green/Black JS Palette + Bot Accounts + Workshop Pro] Loaded cleanly (add-only).");
+})();
+
+
+
+/* ============================================================================
+   OMNIHUB_V14_SERVER_FIX_JS
+   1. Safe Server Switch Guard (prevents duplicate listener / rapid-click freezes)
+   2. Server Pinning, Server Muting & Right-Click Rail Context Menu
+   3. Live Channel Quick-Filter Search Bar inside Server Sidebar
+   4. Per-Channel & Per-DM Message Draft Auto-Saver
+   5. Performance & Shield HUD (Ctrl+Shift+P) + 1-Click Soft UI Refresh
+   6. Keyboard Navigation (Alt+Up/Down channels, Alt+Shift+Up/Down servers)
+   Strictly ADD-ONLY — Zero bytes deleted from original HTML.
+============================================================================ */
+(function initOmniHubV14ServerFixAndBoost() {
+  if (window.__OMNIHUB_V14_READY__) return;
+  window.__OMNIHUB_V14_READY__ = true;
+
+  const PINNED_KEY = "omnihub_v14_pinned_servers";
+  const MUTED_KEY = "omnihub_v14_muted_servers";
+  const DRAFTS_KEY = "omnihub_v14_msg_drafts";
+
+  function loadJsonSet(key) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(key) || "[]");
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+  function saveJsonSet(key, setObj) {
+    try { localStorage.setItem(key, JSON.stringify(Array.from(setObj))); } catch (_) {}
+  }
+  function loadDrafts() {
+    try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "{}") || {}; } catch (_) { return {}; }
+  }
+  function saveDrafts(map) {
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+
+  const pinnedServers = loadJsonSet(PINNED_KEY);
+  const mutedServers = loadJsonSet(MUTED_KEY);
+  const draftsMap = loadDrafts();
+
+  // =========================================================================
+  // 1. SAFE SERVER SWITCH GUARD (DEFENSIVE WRAPPER AROUND openServer)
+  // =========================================================================
+  let lastOpenSrvId = null;
+  let lastOpenSrvAt = 0;
+
+  if (typeof openServer === "function") {
+    const _origOpenServer = openServer;
+    openServer = function safeOpenServer(serverId) {
+      if (!serverId) return;
+      const now = performance.now();
+      if (serverId === lastOpenSrvId && state.scope === "server" && now - lastOpenSrvAt < 180) {
+        return; // debounce rapid double-click on same server icon
+      }
+      lastOpenSrvId = serverId;
+      lastOpenSrvAt = now;
+
+      const t0 = performance.now();
+      try {
+        const res = _origOpenServer.apply(this, arguments);
+        if (window.__OMNIHUB_V14_SHIELD_STATS__) {
+          window.__OMNIHUB_V14_SHIELD_STATS__.lastServerSwitchMs = Math.round(performance.now() - t0);
+        }
+        setTimeout(() => {
+          injectChannelFilterBar();
+          applyRailEnhancements();
+          restoreChatDraft();
+        }, 60);
+        return res;
+      } catch (err) {
+        console.error("[OmniHub V14] Caught openServer error:", err);
+        if (typeof showToast === "function") {
+          showToast("Server recovery triggered — retrying view...", "error");
+        }
+        try {
+          if (typeof renderSidebar === "function") renderSidebar();
+          if (typeof renderRightPanel === "function") renderRightPanel();
+        } catch (_) {}
+      }
+    };
+  }
+
+  // =========================================================================
+  // 2. SERVER RAIL PINNING, MUTING & RIGHT-CLICK CONTEXT MENU
+  // =========================================================================
+  function getCtxMenu() {
+    let menu = document.getElementById("v14-rail-ctx-menu");
+    if (!menu) {
+      menu = document.createElement("div");
+      menu.id = "v14-rail-ctx-menu";
+      document.body.appendChild(menu);
+    }
+    return menu;
+  }
+
+  function hideCtxMenu() {
+    const menu = document.getElementById("v14-rail-ctx-menu");
+    if (menu) menu.style.display = "none";
+  }
+
+  function findServerFromRailBtn(btn) {
+    if (!btn || !Array.isArray(state.servers)) return null;
+    if (btn.dataset.serverId) {
+      return state.servers.find((s) => s.id === btn.dataset.serverId) || null;
+    }
+    if (btn.dataset.srvId) {
+      return state.servers.find((s) => s.id === btn.dataset.srvId) || null;
+    }
+    const title = (btn.getAttribute("title") || "").trim();
+    if (title) {
+      return state.servers.find((s) => s.name === title) || null;
+    }
+    return null;
+  }
+
+  function applyRailEnhancements() {
+    const rail = document.getElementById("server-rail-list");
+    if (!rail) return;
+    const btns = Array.from(rail.children).filter((el) => el.classList && el.classList.contains("rail-btn"));
+    if (!btns.length) return;
+
+    const pinnedEls = [];
+    btns.forEach((btn) => {
+      const srv = findServerFromRailBtn(btn);
+      if (!srv) return;
+      btn.dataset.v14SrvId = srv.id;
+
+      const isPinned = pinnedServers.has(srv.id);
+      const isMuted = mutedServers.has(srv.id);
+      btn.classList.toggle("v14-pinned-srv", isPinned);
+      btn.classList.toggle("v14-muted-srv", isMuted);
+      if (isPinned) pinnedEls.push(btn);
+
+      if (!btn.dataset.v14CtxWired) {
+        btn.dataset.v14CtxWired = "1";
+        btn.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openServerRailContextMenu(srv, e.clientX, e.clientY);
+        });
+      }
+    });
+
+    // Move pinned server buttons smoothly to the top of #server-rail-list
+    for (let i = pinnedEls.length - 1; i >= 0; i--) {
+      if (rail.firstElementChild !== pinnedEls[i]) {
+        rail.insertBefore(pinnedEls[i], rail.firstElementChild);
+      }
+    }
+  }
+
+  function openServerRailContextMenu(srv, x, y) {
+    const menu = getCtxMenu();
+    const isPinned = pinnedServers.has(srv.id);
+    const isMuted = mutedServers.has(srv.id);
+    menu.innerHTML = `
+      <div class="px-2.5 py-1 text-[10.5px] font-bold t-3 truncate border-b b-hair mb-1">${escapeHtml(srv.name || "Server")}</div>
+      <button type="button" id="v14-ctx-pin"><span>${isPinned ? "Unpin Server" : "Pin to Top"}</span><span>📌</span></button>
+      <button type="button" id="v14-ctx-mute"><span>${isMuted ? "Unmute Server" : "Mute Server"}</span><span>${isMuted ? "🔔" : "🔕"}</span></button>
+      ${srv.inviteCode ? `<button type="button" id="v14-ctx-inv"><span>Copy Invite (${escapeHtml(srv.inviteCode)})</span><span>🔗</span></button>` : ""}
+      <button type="button" id="v14-ctx-refresh"><span>Soft Refresh View</span><span>🔄</span></button>
+    `;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    menu.style.display = "block";
+    menu.style.left = Math.min(x, vw - 215) + "px";
+    menu.style.top = Math.min(y, vh - 180) + "px";
+
+    menu.querySelector("#v14-ctx-pin").onclick = () => {
+      if (isPinned) pinnedServers.delete(srv.id);
+      else pinnedServers.add(srv.id);
+      saveJsonSet(PINNED_KEY, pinnedServers);
+      hideCtxMenu();
+      applyRailEnhancements();
+      showToast(isPinned ? `Unpinned ${srv.name}` : `Pinned ${srv.name} to top!`, "success");
+    };
+    menu.querySelector("#v14-ctx-mute").onclick = () => {
+      if (isMuted) mutedServers.delete(srv.id);
+      else mutedServers.add(srv.id);
+      saveJsonSet(MUTED_KEY, mutedServers);
+      hideCtxMenu();
+      applyRailEnhancements();
+      showToast(isMuted ? `Unmuted ${srv.name}` : `Muted ${srv.name}`, "info");
+    };
+    const invBtn = menu.querySelector("#v14-ctx-inv");
+    if (invBtn) {
+      invBtn.onclick = () => {
+        copyText(srv.inviteCode);
+        hideCtxMenu();
+      };
+    }
+    menu.querySelector("#v14-ctx-refresh").onclick = () => {
+      hideCtxMenu();
+      softRefreshUi();
+    };
+  }
+
+  document.addEventListener("click", (e) => {
+    const menu = document.getElementById("v14-rail-ctx-menu");
+    if (menu && menu.style.display === "block" && !menu.contains(e.target)) {
+      hideCtxMenu();
+    }
+  });
+
+  // =========================================================================
+  // 3. LIVE CHANNEL QUICK-FILTER SEARCH BAR INSIDE SERVER SIDEBAR
+  // =========================================================================
+  let currentChannelFilter = "";
+
+  function applyChannelFilter(term) {
+    const sc = document.getElementById("sidebar-content");
+    if (!sc) return;
+    const q = String(term || "").trim().toLowerCase();
+    sc.querySelectorAll(".ch-row, button[data-channel-id], button[data-ch-id]").forEach((row) => {
+      const txt = (row.textContent || "").toLowerCase();
+      row.style.display = !q || txt.includes(q) ? "" : "none";
+    });
+  }
+
+  function injectChannelFilterBar() {
+    const sc = document.getElementById("sidebar-content");
+    if (!sc) return;
+    const existing = document.getElementById("v14-ch-filter-wrap");
+    if (state.scope !== "server" || !state.activeServerId) {
+      if (existing) existing.remove();
+      currentChannelFilter = "";
+      return;
+    }
+    if (existing) {
+      if (currentChannelFilter) applyChannelFilter(currentChannelFilter);
+      return;
+    }
+    const wrap = document.createElement("div");
+    wrap.id = "v14-ch-filter-wrap";
+    wrap.className = "v14-ch-filter-wrap";
+    wrap.innerHTML = `<input id="v14-ch-filter-input" type="search" class="v14-ch-filter-input" placeholder="🔍 Filter channels..." value="${escapeHtml(currentChannelFilter)}" autocomplete="off" />`;
+    sc.insertBefore(wrap, sc.firstChild);
+
+    const inp = wrap.querySelector("#v14-ch-filter-input");
+    inp.addEventListener("input", () => {
+      currentChannelFilter = inp.value;
+      applyChannelFilter(currentChannelFilter);
+    });
+    if (currentChannelFilter) applyChannelFilter(currentChannelFilter);
+  }
+
+  // =========================================================================
+  // 4. PER-CHANNEL & PER-DM MESSAGE DRAFT AUTO-SAVER
+  // =========================================================================
+  function getActiveDraftKey() {
+    if (state.scope === "server" && state.activeServerId && state.activeChannelId) {
+      return `ch:${state.activeServerId}:${state.activeChannelId}`;
+    }
+    if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+      return `dm:${state.activeDmId}`;
+    }
+    return "";
+  }
+
+  function restoreChatDraft() {
+    const key = getActiveDraftKey();
+    const inp = document.getElementById("chat-input");
+    if (!key || !inp) return;
+    if (inp.dataset.v14DraftKey === key) return;
+    inp.dataset.v14DraftKey = key;
+
+    const saved = draftsMap[key];
+    if (saved && !inp.value.trim()) {
+      inp.value = saved;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
+  document.addEventListener("input", (e) => {
+    if (!e.target || e.target.id !== "chat-input") return;
+    const key = getActiveDraftKey();
+    if (!key) return;
+    const val = e.target.value;
+    if (val.trim()) draftsMap[key] = val;
+    else delete draftsMap[key];
+    saveDrafts(draftsMap);
+  });
+
+  window.addEventListener("submit", (e) => {
+    if (!e.target || e.target.id !== "chat-compose-form") return;
+    const key = getActiveDraftKey();
+    if (key && draftsMap[key]) {
+      delete draftsMap[key];
+      saveDrafts(draftsMap);
+    }
+  }, true);
+
+  // =========================================================================
+  // 5. PERFORMANCE & SHIELD HUD (Ctrl+Shift+P) + SOFT UI REFRESH
+  // =========================================================================
+  let liveFps = 60;
+  (function trackFps() {
+    let frames = 0;
+    let last = performance.now();
+    function step(now) {
+      frames += 1;
+      if (now - last >= 1000) {
+        liveFps = Math.round((frames * 1000) / (now - last));
+        frames = 0;
+        last = now;
+        const chip = document.getElementById("v14-shield-fps");
+        if (chip) chip.textContent = `${liveFps} FPS`;
+      }
+      if (!document.hidden) requestAnimationFrame(step);
+      else setTimeout(() => requestAnimationFrame(step), 1000);
+    }
+    requestAnimationFrame(step);
+  })();
+
+  function softRefreshUi() {
+    try {
+      if (typeof renderRail === "function") renderRail();
+      if (typeof renderSidebar === "function") renderSidebar();
+      if (typeof renderRightPanel === "function") renderRightPanel();
+      applyRailEnhancements();
+      injectChannelFilterBar();
+      showToast("UI refreshed cleanly!", "success");
+    } catch (err) {
+      showToast("Soft refresh error: " + (err?.message || err), "error");
+    }
+  }
+
+  function openPerformanceShieldHud() {
+    const st = window.__OMNIHUB_V14_SHIELD_STATS__ || {};
+    const memMb = performance.memory
+      ? `${Math.round(performance.memory.usedJSHeapSize / 1048576)} MB`
+      : "Browser managed";
+    const srv = state.servers.find((s) => s.id === state.activeServerId);
+    const ch = state.channels.find((c) => c.id === state.activeChannelId);
+
+    openModal("⚡ OmniHub V14 Shield & Performance HUD", `
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="p-2.5 bg-2 border b-hair rad-sm text-center">
+            <div class="text-base font-bold" style="color:#4ade80;">${liveFps}</div>
+            <div class="text-[10px] t-3">Live FPS</div>
+          </div>
+          <div class="p-2.5 bg-2 border b-hair rad-sm text-center">
+            <div class="text-base font-bold" style="color:#38bdf8;">${st.selfMutationsBlocked || 0}</div>
+            <div class="text-[10px] t-3">Loops Blocked</div>
+          </div>
+          <div class="p-2.5 bg-2 border b-hair rad-sm text-center">
+            <div class="text-base font-bold" style="color:#fbbf24;">${st.stormsThrottled || 0}</div>
+            <div class="text-[10px] t-3">Storms Cooled</div>
+          </div>
+          <div class="p-2.5 bg-2 border b-hair rad-sm text-center">
+            <div class="text-base font-bold t-1">${st.lastServerSwitchMs || 0}ms</div>
+            <div class="text-[10px] t-3">Server Switch</div>
+          </div>
+        </div>
+
+        <div class="p-3 bg-2 border b-hair rad-sm space-y-1">
+          <div><strong class="t-1">Active Context:</strong> <span class="t-2">${escapeHtml(state.scope)} ${srv ? `→ ${escapeHtml(srv.name)}` : ""} ${ch ? `(#${escapeHtml(ch.name)})` : ""}</span></div>
+          <div><strong class="t-1">Protected Observers:</strong> <span class="t-2">${st.wrappedObservers || 0} active • Errors caught: ${st.errorsCaught || 0}</span></div>
+          <div><strong class="t-1">JS Memory:</strong> <span class="t-2">${escapeHtml(memMb)} • Saved Drafts: ${Object.keys(draftsMap).length}</span></div>
+          <div><strong class="t-1">Shortcuts:</strong> <span class="t-2"><code>Alt+↑/↓</code> Channels • <code>Alt+Shift+↑/↓</code> Servers • <code>Ctrl+Shift+P</code> HUD</span></div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-1">
+          <button id="v14-hud-clear-drafts" type="button" class="btn-ghost border b-hair px-3 py-1.5">Clear Drafts</button>
+          <button id="v14-hud-soft-refresh" type="button" class="btn-accent px-3.5 py-1.5 font-semibold" style="background:#16a34a;">🔄 Soft Refresh UI</button>
+        </div>
+      </div>
+    `, "max-w-lg");
+
+    document.getElementById("v14-hud-clear-drafts").onclick = () => {
+      Object.keys(draftsMap).forEach((k) => delete draftsMap[k]);
+      saveDrafts(draftsMap);
+      showToast("Cleared saved message drafts", "info");
+      closeModal();
+    };
+    document.getElementById("v14-hud-soft-refresh").onclick = () => {
+      closeModal();
+      softRefreshUi();
+    };
+  }
+
+  function injectShieldHeaderChip() {
+    if (document.getElementById("v14-shield-hud-btn")) return;
+    const inboxBtn = document.getElementById("open-inbox-btn");
+    if (!inboxBtn || !inboxBtn.parentElement) return;
+    const btn = document.createElement("button");
+    btn.id = "v14-shield-hud-btn";
+    btn.type = "button";
+    btn.title = "OmniHub V14 Crash Shield & Performance HUD (Ctrl+Shift+P)";
+    btn.innerHTML = `<span>⚡</span><span id="v14-shield-fps">${liveFps} FPS</span>`;
+    btn.onclick = openPerformanceShieldHud;
+    inboxBtn.parentElement.insertBefore(btn, inboxBtn);
+  }
+
+  // =========================================================================
+  // 6. KEYBOARD NAVIGATION (Alt+Up/Down Channels, Alt+Shift+Up/Down Servers)
+  // =========================================================================
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "p") {
+      e.preventDefault();
+      openPerformanceShieldHud();
+      return;
+    }
+    if (e.key === "Escape") {
+      hideCtxMenu();
+      return;
+    }
+    if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    const dir = e.key === "ArrowDown" ? 1 : -1;
+
+    if (e.shiftKey && Array.isArray(state.servers) && state.servers.length > 0 && typeof openServer === "function") {
+      e.preventDefault();
+      const idx = state.servers.findIndex((s) => s.id === state.activeServerId);
+      const next = state.servers[(idx + dir + state.servers.length) % state.servers.length];
+      if (next) openServer(next.id);
+      return;
+    }
+
+    if (state.scope === "server" && Array.isArray(state.channels) && state.channels.length > 0 && typeof selectChannel === "function") {
+      const textChs = state.channels.filter((c) => (c.type || "text") !== "voice");
+      if (!textChs.length) return;
+      e.preventDefault();
+      const idx = textChs.findIndex((c) => c.id === state.activeChannelId);
+      const next = textChs[(idx + dir + textChs.length) % textChs.length];
+      if (next) selectChannel(next.id);
+    }
+  });
+
+  // =========================================================================
+  // 7. LIGHTWEIGHT SYNC HOOKS (USING SAFE WRAPPED OBSERVER)
+  // =========================================================================
+  function syncV14Chrome() {
+    injectShieldHeaderChip();
+    applyRailEnhancements();
+    injectChannelFilterBar();
+    restoreChatDraft();
+  }
+
+  function bootV14() {
+    syncV14Chrome();
+    const sidebar = document.getElementById("sidebar-content");
+    if (sidebar) {
+      new MutationObserver(() => injectChannelFilterBar()).observe(sidebar, { childList: true });
+    }
+    const rail = document.getElementById("server-rail-list");
+    if (rail) {
+      new MutationObserver(() => applyRailEnhancements()).observe(rail, { childList: true });
+    }
+    const mv = document.getElementById("main-view");
+    if (mv) {
+      new MutationObserver(() => restoreChatDraft()).observe(mv, { childList: true });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootV14);
+  else bootV14();
+
+  window.OmniHubV14 = {
+    openHud: openPerformanceShieldHud,
+    softRefresh: softRefreshUi,
+    getShieldStats: () => ({ ...(window.__OMNIHUB_V14_SHIELD_STATS__ || {}) }),
+    getPinnedServers: () => Array.from(pinnedServers),
+    getMutedServers: () => Array.from(mutedServers)
+  };
+
+  console.log("[OmniHub V14 Server Crash Fix + Rail/Filter/Drafts/HUD] Loaded cleanly (add-only).");
 })();
 
 </script>
