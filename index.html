@@ -3342,8 +3342,23 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       setAuthMode(authMode);
     };
 
+    window.__ohAuthModeHint = "login";
+    document.addEventListener("click", (ev) => {
+      const t = ev.target && ev.target.closest ? ev.target.closest("#tab-login, #tab-register, #google-signin-btn") : null;
+      if (!t) return;
+      if (t.id === "tab-login") window.__ohAuthModeHint = "login";
+      else if (t.id === "tab-register") window.__ohAuthModeHint = "register";
+      else if (t.id === "google-signin-btn") window.__ohAuthIntent = "google";
+    }, true);
+    document.addEventListener("submit", (ev) => {
+      if (ev.target && ev.target.id === "auth-form") {
+        window.__ohAuthIntent = (typeof authMode === "string" ? authMode : window.__ohAuthModeHint) || "login";
+      }
+    }, true);
+
     document.getElementById("google-signin-btn").onclick = async () => {
       authError.classList.add("hidden");
+      window.__ohAuthIntent = "google";
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
@@ -3368,12 +3383,15 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       authSubmit.disabled = true;
       try {
         if (authMode === "login") {
+          window.__ohAuthIntent = "login";
           await signInWithEmailAndPassword(auth, email, pass);
         } else {
           if (state.platformSettings.allowRegistrations === false && !ADMIN_EMAILS.includes(email.toLowerCase())) {
             throw new Error("New registrations are currently disabled by an administrator.");
           }
-          await createUserWithEmailAndPassword(auth, email, pass);
+          window.__ohAuthIntent = "register";
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (cred?.user?.uid) window.__ohJustRegisteredUid = cred.user.uid;
         }
       } catch (err) {
         authError.textContent = err.message.replace("Firebase: ", "");
@@ -3451,8 +3469,19 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     document.getElementById("maint-logout-btn").onclick = handleLogout;
 
     function showScreen(id) {
+      let target = id;
+      if (target === "onboarding-screen" && state.user) {
+        const uid = state.user.uid;
+        const locallyDone = (() => {
+          try { return localStorage.getItem("omnihub_onboarded_" + uid) === "true"; } catch { return false; }
+        })();
+        if (state.profile?.onboarded === true || locallyDone) {
+          target = "app-shell";
+        }
+      }
       ["auth-screen", "onboarding-screen", "banned-screen", "maintenance-screen", "app-shell"].forEach((sid) => {
-        document.getElementById(sid).classList.toggle("hidden", sid !== id);
+        const el = document.getElementById(sid);
+        if (el) el.classList.toggle("hidden", sid !== target);
       });
     }
 
@@ -3550,32 +3579,70 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       syncStepUi();
 
       document.getElementById("ob-back-btn").onclick = () => { if (step > 1) { step--; syncStepUi(); } };
-      document.getElementById("ob-next-btn").onclick = async () => {
+      const obNextBtn = document.getElementById("ob-next-btn");
+      obNextBtn.onclick = async () => {
         if (step < 3) { step++; syncStepUi(); return; }
+        if (obNextBtn.disabled) return;
+        obNextBtn.disabled = true;
+        const prevBtnText = obNextBtn.textContent;
+        obNextBtn.textContent = "Saving...";
+
         const dn = dnInput.value.trim() || initialProfile.displayName || "OmniUser";
         const un = (unInput.value.trim() || dn).toLowerCase().replace(/[^a-z0-9_]/g, "") || ("user" + Math.floor(Math.random() * 9999));
         currentLang = langInput.value;
         localStorage.setItem("omnihub_lang", currentLang);
         applyTranslations();
+
+        const uid = state.user.uid;
+        const payload = {
+          displayName: dn,
+          username: un,
+          avatarUrl: avUrl.value.trim(),
+          bannerColor: selectedBanner,
+          bio: bioInput.value.trim(),
+          preferredStatus: stInput.value,
+          status: stInput.value,
+          customStatus: csInput.value.trim(),
+          interests: Array.from(chosenInterests),
+          onboarded: true,
+          onboardingCompletedAt: serverTimestamp(),
+          isOnline: stInput.value !== "invisible",
+          lastSeen: serverTimestamp()
+        };
+
         try {
-          await setDoc(doc(db, "users", state.user.uid), {
-            displayName: dn,
-            username: un,
-            avatarUrl: avUrl.value.trim(),
-            bannerColor: selectedBanner,
-            bio: bioInput.value.trim(),
-            preferredStatus: stInput.value,
-            status: stInput.value,
-            customStatus: csInput.value.trim(),
-            interests: Array.from(chosenInterests),
+          const uRef = doc(db, "users", uid);
+          try {
+            await updateDoc(uRef, payload);
+          } catch (updErr) {
+            await setDoc(uRef, payload, { merge: true });
+          }
+
+          // Immediately sync in-memory profile & localStorage so re-login / snapshots never revert
+          const mergedProfile = {
+            ...(state.profile || initialProfile || {}),
+            ...payload,
+            uid,
             onboarded: true,
-            isOnline: stInput.value !== "invisible",
-            lastSeen: serverTimestamp()
-          }, { merge: true });
+            onboardingCompletedAt: Date.now()
+          };
+          state.profile = mergedProfile;
+          state.usersMap[uid] = mergedProfile;
+          window.__ohJustRegisteredUid = null;
+          window.__ohAuthIntent = "login";
+          try {
+            localStorage.setItem("omnihub_onboarded_" + uid, "true");
+            localStorage.setItem("omnihub_profile_cache_" + uid, JSON.stringify(mergedProfile));
+          } catch (_) {}
+
           showScreen("app-shell");
           renderAll();
         } catch (err) {
-          showToast("Could not save onboarding: " + err.message, "error");
+          console.error("[OmniHub] Onboarding save failed:", err);
+          showToast("Could not save onboarding: " + (err?.message || err), "error");
+        } finally {
+          obNextBtn.disabled = false;
+          obNextBtn.textContent = prevBtnText;
         }
       };
     }
@@ -3625,8 +3692,19 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         state.usersMap = map;
         if (state.user && map[state.user.uid]) {
           const prevReqs = state.knownIncomingReqs;
-          state.profile = map[state.user.uid];
+          const incomingProfile = normalizeUserProfileDoc(state.user.uid, map[state.user.uid], state.user);
+          if (state.profile?.onboarded === true) {
+            incomingProfile.onboarded = true;
+          }
+          state.profile = incomingProfile;
+          state.usersMap[state.user.uid] = incomingProfile;
           state.isAdmin = Boolean(state.profile.isAdmin || isEmailAdmin(state.user.email));
+          try {
+            if (incomingProfile.onboarded) {
+              localStorage.setItem("omnihub_onboarded_" + state.user.uid, "true");
+            }
+            localStorage.setItem("omnihub_profile_cache_" + state.user.uid, JSON.stringify(incomingProfile));
+          } catch (_) {}
 
           const incoming = state.profile.incomingRequests || [];
           if (prevReqs !== null) {
@@ -3732,7 +3810,42 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       });
     }
 
-    /* === OMNIHUB V6 SAFE LEGACY-ACCOUNT AUTH LOADER === */
+    /* === OMNIHUB V7 ONBOARDING RE-LOGIN FIX === */
+    function isFreshSignupSession(uid, authUser, rawDoc) {
+      // Explicit local completion flag or explicit Firestore completion always wins
+      try {
+        if (localStorage.getItem("omnihub_onboarded_" + uid) === "true") return false;
+      } catch (_) {}
+      if (rawDoc && (rawDoc.onboarded === true || rawDoc.onboardingCompletedAt)) return false;
+
+      // Explicit sign-in click -> ALWAYS a re-login, never onboarding
+      if (window.__ohAuthIntent === "login") return false;
+
+      // Explicit register click in this tab for this exact UID -> brand-new signup
+      if (window.__ohAuthIntent === "register" || window.__ohJustRegisteredUid === uid) {
+        return true;
+      }
+
+      // Check Firebase Auth metadata: if account was created > 20s before this sign-in, it is a re-login
+      const createdMs = Date.parse(authUser?.metadata?.creationTime || "") || 0;
+      const lastSignInMs = Date.parse(authUser?.metadata?.lastSignInTime || "") || 0;
+      if (createdMs > 0 && lastSignInMs > 0) {
+        const signInGapMs = Math.abs(lastSignInMs - createdMs);
+        const ageMs = Date.now() - createdMs;
+        if (signInGapMs > 20000 || ageMs > 120000) {
+          return false;
+        }
+      }
+
+      // If Firestore doc already has createdAt older than 60s, it is an existing account
+      const docCreatedMs = getTsMillis(rawDoc?.createdAt);
+      if (docCreatedMs > 0 && (Date.now() - docCreatedMs) > 60000) {
+        return false;
+      }
+
+      return !rawDoc;
+    }
+
     function normalizeUserProfileDoc(uid, raw, authUser) {
       const d = raw || {};
       const email = d.email || authUser?.email || "";
@@ -3745,9 +3858,14 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         (displayName.toLowerCase().replace(/[^a-z0-9_]/g, "") || "user") + uid.slice(0, 4).toLowerCase();
       const avatarUrl = d.avatarUrl || d.photoURL || d.avatar || d.photo || authUser?.photoURL || "";
 
-      // Detect pre-update legacy accounts so they NEVER get trapped in onboarding
-      const hasLegacyData = Boolean(
+      const locallyOnboarded = (() => {
+        try { return localStorage.getItem("omnihub_onboarded_" + uid) === "true"; } catch { return false; }
+      })();
+
+      const hasExistingProfileData = Boolean(
         d.onboarded === true ||
+        d.onboardingCompletedAt ||
+        locallyOnboarded ||
         d.username ||
         d.handle ||
         d.displayName ||
@@ -3755,10 +3873,18 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         d.bio ||
         d.avatarUrl ||
         d.photoURL ||
+        (Array.isArray(d.interests) && d.interests.length > 0) ||
         (Array.isArray(d.friends) && d.friends.length > 0) ||
         (typeof d.coins === "number" && d.coins > 0) ||
         d.createdAt
       );
+
+      // Only stay onboarded:false during the brand-new signup session itself.
+      // Any re-login to an existing Firestore profile automatically resolves to onboarded:true.
+      const freshSignup = isFreshSignupSession(uid, authUser, raw);
+      const resolvedOnboarded = (d.onboarded === true || Boolean(d.onboardingCompletedAt) || locallyOnboarded)
+        ? true
+        : (freshSignup ? false : hasExistingProfileData);
 
       const baseStats = {
         messagesSent: 0,
@@ -3793,7 +3919,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         outgoingRequests: Array.isArray(d.outgoingRequests) ? d.outgoingRequests : [],
         stats: { ...baseStats, ...(d.stats && typeof d.stats === "object" ? d.stats : {}) },
         preferences: d.preferences && typeof d.preferences === "object" ? d.preferences : {},
-        onboarded: d.onboarded === false ? false : hasLegacyData,
+        onboarded: resolvedOnboarded,
         isOnline: d.isOnline !== false,
       };
     }
@@ -3817,7 +3943,11 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       if (!Array.isArray(raw.incomingRequests)) patch.incomingRequests = [];
       if (!Array.isArray(raw.outgoingRequests)) patch.outgoingRequests = [];
       if (!raw.stats || typeof raw.stats !== "object") patch.stats = normalized.stats;
-      if (raw.onboarded === undefined && normalized.onboarded) patch.onboarded = true;
+      // Heal BOTH missing `onboarded` AND stale `onboarded: false` on re-logged-in accounts
+      if (raw.onboarded !== true && normalized.onboarded === true) {
+        patch.onboarded = true;
+        patch.onboardingCompletedAt = serverTimestamp();
+      }
       return patch;
     }
 
@@ -3839,40 +3969,58 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
       return { ok: false, exists: false, data: null, err: lastErr };
     }
 
+    let __ohAuthRunId = 0;
+
     onAuthStateChanged(auth, async (user) => {
+      const runId = ++__ohAuthRunId;
+
       if (!user) {
         state.user = null;
         state.profile = null;
         state.isAdmin = false;
+        window.__ohBootedUid = null;
+        window.__ohJustRegisteredUid = null;
+        window.__ohAuthIntent = null;
         clearAllListeners();
         showScreen("auth-screen");
         applyTranslations();
         return;
       }
 
+      // Prevent duplicate auth-state callbacks for an already-booted session from resetting screens
+      if (window.__ohBootedUid === user.uid && state.profile && state.profile.uid === user.uid) {
+        state.user = user;
+        return;
+      }
+
       state.user = user;
       try { await user.getIdToken(); } catch (_) {}
+      if (runId !== __ohAuthRunId) return;
 
       const uRef = doc(db, "users", user.uid);
       const emailLower = (user.email || "").toLowerCase();
       const autoAdmin = isEmailAdmin(emailLower);
 
       const readRes = await readUserDocSafely(uRef, 4);
+      if (runId !== __ohAuthRunId) return;
+
+      let shouldRunOnboarding = false;
 
       if (readRes.ok && readRes.exists) {
-        // EXISTING / OLD ACCOUNT FOUND — NEVER OVERWRITE OR RESET!
+        // EXISTING ACCOUNT FOUND — NEVER OVERWRITE OR RESET!
         const raw = readRes.data || {};
         const normalized = normalizeUserProfileDoc(user.uid, raw, user);
         state.profile = normalized;
         state.usersMap[user.uid] = normalized;
         state.isAdmin = Boolean(normalized.isAdmin || autoAdmin);
+        shouldRunOnboarding = !normalized.onboarded;
 
-        // Gently backfill ONLY missing legacy fields (zero destructive overwrites)
+        // Gently backfill missing fields & auto-heal stale `onboarded: false` in Firestore
         const backfill = computeLegacyBackfillPatch(raw, normalized);
         if (autoAdmin && raw.isAdmin !== true) backfill.isAdmin = true;
         if (Object.keys(backfill).length > 0) {
           backfill.lastSeen = serverTimestamp();
-          updateDoc(uRef, backfill).catch((e) => console.warn("[OmniHub V6] Legacy backfill note:", e?.code || e?.message));
+          updateDoc(uRef, backfill).catch((e) => console.warn("[OmniHub V7] Profile heal note:", e?.code || e?.message));
         }
 
         // Restore cloud-synced user preferences if present
@@ -3920,23 +4068,32 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         try {
           await setDoc(uRef, fresh);
         } catch (setErr) {
-          console.warn("[OmniHub V6] New account create error:", setErr?.code || setErr?.message);
+          console.warn("[OmniHub V7] New account create error:", setErr?.code || setErr?.message);
           showToast("Profile creation blocked — publish the new firestore.rules in Firebase Console.", "error");
         }
+        window.__ohJustRegisteredUid = user.uid;
         state.profile = normalizeUserProfileDoc(user.uid, fresh, user);
+        state.profile.onboarded = false;
         state.usersMap[user.uid] = state.profile;
+        shouldRunOnboarding = true;
       } else {
         // READ FAILED (permission-denied or offline): DO NOT OVERWRITE EXISTING DATA!
-        console.warn("[OmniHub V6] Profile read failed — preserving cloud data:", readRes.err);
+        console.warn("[OmniHub V7] Profile read failed — preserving cloud data:", readRes.err);
         const cached = (() => {
           try { return JSON.parse(localStorage.getItem("omnihub_profile_cache_" + user.uid) || "null"); } catch { return null; }
         })();
-        state.profile = normalizeUserProfileDoc(user.uid, cached || { onboarded: true }, user);
+        state.profile = normalizeUserProfileDoc(user.uid, { ...(cached || {}), onboarded: true }, user);
+        state.profile.onboarded = true;
         state.usersMap[user.uid] = state.profile;
+        shouldRunOnboarding = false;
         showToast("Could not load cloud profile — publish updated firestore.rules & refresh.", "error");
       }
 
+      window.__ohBootedUid = user.uid;
       try {
+        if (state.profile.onboarded) {
+          localStorage.setItem("omnihub_onboarded_" + user.uid, "true");
+        }
         localStorage.setItem("omnihub_profile_cache_" + user.uid, JSON.stringify(state.profile));
       } catch (_) {}
 
@@ -3948,7 +4105,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
         showScreen("banned-screen");
         return;
       }
-      if (!state.profile.onboarded) {
+      if (shouldRunOnboarding && !state.profile.onboarded) {
         openOnboarding(state.profile);
         return;
       }
@@ -12517,7 +12674,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
             incomingRequests: [],
             outgoingRequests: [],
             stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0 },
-            onboarded: false,
+            onboarded: true,
             isOnline: true,
             createdAt: serverTimestamp(),
             lastSeen: serverTimestamp()
@@ -12770,7 +12927,7 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
               incomingRequests: [],
               outgoingRequests: [],
               stats: { messagesSent: 0, videosCreated: 0, videosWatched: 0, postsCreated: 0, serversCreated: 0 },
-              onboarded: false,
+              onboarded: true,
               isOnline: true,
               createdAt: serverTimestamp(),
               lastSeen: serverTimestamp()
