@@ -2291,6 +2291,256 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
     }
   </style>
 
+
+  <style id="omnihub-v11-command-workshop-css">
+    /* OMNIHUB_V11_COMMAND_WORKSHOP_CSS */
+
+    .v11-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    .v11-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.2), rgba(168, 85, 247, 0.14) 52%, rgba(245, 158, 11, 0.14));
+      padding: 18px 20px;
+    }
+
+    .v11-tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .v11-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .v11-tab-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+      border-color: var(--border-strong);
+    }
+    .v11-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(88, 101, 242, 0.32);
+    }
+
+    .v11-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .v11-kpi {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .v11-market-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .v11-market-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+    .v11-market-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    }
+    .v11-market-card.v11-featured {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--bg-1) 45%);
+    }
+
+    .v11-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .v11-tier-basic { background: rgba(35, 165, 90, 0.16); color: #4ade80; border: 1px solid rgba(35, 165, 90, 0.35); }
+    .v11-tier-essential { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38); }
+    .v11-tier-hard { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .v11-mode-blocks { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .v11-mode-code { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.38); }
+    .v11-price-paid { background: rgba(251, 191, 36, 0.18); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .v11-price-free { background: rgba(35, 165, 90, 0.16); color: #4ade80; border: 1px solid rgba(35, 165, 90, 0.35); }
+
+    /* Studio Layout */
+    .v11-studio-grid {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 310px;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .v11-studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .v11-panel {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .v11-block-palette-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: left;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .v11-block-palette-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+      transform: translateX(2px);
+    }
+
+    .v11-block-node {
+      position: relative;
+      background: var(--bg-2);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .v11-block-node.tier-basic { border-left-color: #22c55e; }
+    .v11-block-node.tier-essential { border-left-color: #f59e0b; }
+    .v11-block-node.tier-hard { border-left-color: #ef4444; }
+    .v11-block-connector {
+      width: 2px;
+      height: 10px;
+      background: var(--border-strong);
+      margin: -6px auto 4px;
+    }
+
+    .v11-code-editor {
+      width: 100%;
+      min-height: 360px;
+      background: var(--bg-0);
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      tab-size: 2;
+      resize: vertical;
+      outline: none;
+    }
+    .v11-code-editor:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+
+    .v11-console {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      max-height: 230px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .v11-locked-code {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-0);
+      padding: 16px;
+      text-align: center;
+    }
+    .v11-locked-blur {
+      filter: blur(5px);
+      opacity: 0.35;
+      user-select: none;
+      pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    .v11-star {
+      color: #fbbf24;
+      letter-spacing: 1px;
+    }
+
+    .v11-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .v11-table th, .v11-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .v11-table th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-3);
+    }
+  </style>
+
 </head>
 <body class="select-none">
 
@@ -19238,6 +19488,2996 @@ html[data-radius="pill"] * { --rad-md: 16px; --rad-lg: 22px; }
   }
 
   console.log("[OmniHub V10 Mentions & Custom Commands Suite] Loaded cleanly (add-only).");
+})();
+
+
+
+/* ============================================================================
+   OMNIHUB_V11_COMMAND_WORKSHOP_JS
+   Custom Command Creation Workshop (Visual Blocks + Sandboxed Code)
+   + Full Command Marketplace (Buy / Sell for OmniCoins, Ratings, Sandbox)
+   + Basic -> Essential (Warn/Ban/Kick/Timeout/Role/Purge) -> Hard (AI APIs/HTTP/KV)
+   Strictly ADD-ONLY — Zero deletions to original index.html
+============================================================================ */
+(function __omniHubV11CommandWorkshop() {
+  if (window.__OMNIHUB_V11_WORKSHOP__) return;
+  window.__OMNIHUB_V11_WORKSHOP__ = true;
+
+  const V11_MARKET_COL = ["artifacts", "omnihub", "public", "data", "workshop_commands"];
+  const V11_REVIEW_COL = ["artifacts", "omnihub", "public", "data", "workshop_reviews"];
+  const V11_VAULT_KEY = "omnihub_v11_api_vault";
+
+  const V11_CATEGORIES = ["All", "Moderation", "AI & APIs", "Economy & Games", "Utility", "Fun & Social", "Automation"];
+
+  /* --------------------------------------------------------------------------
+     1. BLOCK DEFINITIONS (BASIC -> ESSENTIAL -> HARD)
+  -------------------------------------------------------------------------- */
+  const V11_BLOCK_CATALOG = [
+    // BASIC
+    {
+      type: "reply", tier: "basic", icon: "💬", label: "Send Reply Message",
+      desc: "Send a chat message using variables like {user}, {target}, {args}",
+      defaults: { text: "Hello {user}! You said: {args}" }
+    },
+    {
+      type: "embed", tier: "basic", icon: "🪪", label: "Send Rich Embed",
+      desc: "Post a styled bot card with title, body, color & footer",
+      defaults: { botName: "Workshop Bot", title: "Command Output", description: "Triggered by {user} in {server}", color: "#5865f2", footer: "OmniHub Workshop" }
+    },
+    {
+      type: "set_var", tier: "basic", icon: "📦", label: "Set Variable",
+      desc: "Store text, math, {random:1-100} or {pick:a|b} into a variable",
+      defaults: { varName: "result", value: "{random:1-100}" }
+    },
+    {
+      type: "toast", tier: "basic", icon: "🔔", label: "Private Ephemeral Toast",
+      desc: "Show a private notification only to the command runner",
+      defaults: { message: "Done! {user}", tone: "success" }
+    },
+    {
+      type: "delay", tier: "basic", icon: "⏱️", label: "Wait / Delay",
+      desc: "Pause execution for a number of milliseconds (max 5000ms)",
+      defaults: { ms: 800 }
+    },
+
+    // ESSENTIAL
+    {
+      type: "require_arg", tier: "essential", icon: "❗", label: "Require Argument",
+      desc: "Stop with an error message if user did not pass arguments",
+      defaults: { errorMsg: "Please provide arguments! Example: {usage}" }
+    },
+    {
+      type: "condition", tier: "essential", icon: "🔀", label: "If / Guard Condition",
+      desc: "Require a condition (isMod, isOwner, isVip, hasTarget, minCoins, varEquals)",
+      defaults: { check: "isMod", compareValue: "", failMsg: "⛔ You do not meet the requirement for this command." }
+    },
+    {
+      type: "poll", tier: "essential", icon: "📊", label: "Create Interactive Poll",
+      desc: "Post a live clickable poll into the channel",
+      defaults: { question: "{args}", options: "Yes|No|Maybe" }
+    },
+    {
+      type: "warn", tier: "essential", icon: "⚠️", label: "Warn Member",
+      desc: "Log a formal warning on the server + notify target user",
+      defaults: { reason: "{arg2} {args_rest}" }
+    },
+    {
+      type: "check_warns", tier: "essential", icon: "📋", label: "View / Clear Warnings",
+      desc: "Show warning history or clear warnings for @target",
+      defaults: { action: "view" }
+    },
+    {
+      type: "timeout", tier: "essential", icon: "🔇", label: "Timeout / Mute Member",
+      desc: "Temporarily mute @target from chatting in this server",
+      defaults: { minutes: 10, reason: "Timed out by {user}" }
+    },
+    {
+      type: "kick", tier: "essential", icon: "🥾", label: "Kick Member",
+      desc: "Remove @target from this server with audit embed",
+      defaults: { reason: "Kicked by {user}" }
+    },
+    {
+      type: "ban", tier: "essential", icon: "🔨", label: "Ban Member",
+      desc: "Permanently ban @target from this server & notify them",
+      defaults: { reason: "Banned by {user}" }
+    },
+    {
+      type: "unban", tier: "essential", icon: "🔓", label: "Unban Member",
+      desc: "Lift a server ban for @target",
+      defaults: { reason: "Unbanned by {user}" }
+    },
+    {
+      type: "role", tier: "essential", icon: "🏷️", label: "Add / Remove Role",
+      desc: "Assign or remove a server role on @target",
+      defaults: { mode: "add", roleName: "Member" }
+    },
+    {
+      type: "purge", tier: "essential", icon: "🧹", label: "Purge Messages",
+      desc: "Delete the last N messages in this channel (max 25)",
+      defaults: { count: 5 }
+    },
+    {
+      type: "slowmode", tier: "essential", icon: "🐌", label: "Set Slowmode",
+      desc: "Update channel slowmode in seconds (0 to disable)",
+      defaults: { seconds: 5 }
+    },
+    {
+      type: "coins", tier: "essential", icon: "🪙", label: "Award OmniCoins",
+      desc: "Reward the runner with bonus OmniCoins (capped safely)",
+      defaults: { amount: 25 }
+    },
+    {
+      type: "notify", tier: "essential", icon: "📩", label: "Notify Target User",
+      desc: "Send a persistent inbox notification to @target",
+      defaults: { title: "Message from {server}", body: "{user} pinged you: {args}" }
+    },
+
+    // HARD / PRO
+    {
+      type: "ai_api", tier: "hard", icon: "🤖", label: "Ask AI API (Gemini / OpenAI / Free)",
+      desc: "Call an AI model and save its answer to {ai_reply}",
+      defaults: {
+        provider: "pollinations",
+        model: "gemini-2.0-flash",
+        systemPrompt: "You are a helpful, witty Discord-style bot inside OmniHub. Keep answers concise.",
+        prompt: "{args}",
+        saveAs: "ai_reply"
+      }
+    },
+    {
+      type: "http_fetch", tier: "hard", icon: "🌐", label: "HTTP JSON API Fetch",
+      desc: "Fetch live data from a public JSON API & extract a field",
+      defaults: {
+        url: "https://official-joke-api.appspot.com/random_joke",
+        jsonPath: "setup",
+        saveAs: "api_result"
+      }
+    },
+    {
+      type: "kv_storage", tier: "hard", icon: "💾", label: "Server KV Storage",
+      desc: "Read, write, or increment persistent per-server data",
+      defaults: { op: "inc", key: "counter_{target_id}", value: "1", saveAs: "kv_val" }
+    },
+    {
+      type: "auto_escalate", tier: "hard", icon: "🛡️", label: "Auto-Escalate on Warnings",
+      desc: "Auto-timeout or auto-ban @target when warnings hit threshold",
+      defaults: { warnThreshold: 3, punishment: "timeout", timeoutMinutes: 15, reason: "Auto-escalation: reached warning threshold" }
+    }
+  ];
+
+  /* --------------------------------------------------------------------------
+     2. 14 BUILT-IN STARTER BLUEPRINTS (BASIC -> ESSENTIAL -> HARD)
+  -------------------------------------------------------------------------- */
+  const V11_BLUEPRINTS = [
+    {
+      id: "bp_welcome", name: "Styled Welcome Card", icon: "👋", prefix: "/", trigger: "welcome",
+      category: "Fun & Social", tier: "basic", mode: "blocks", permission: "everyone", cooldown: 5,
+      color: "#22c55e", usage: "/welcome @user", description: "Greets a new member with a sleek server card & member count.",
+      suggestedPrice: 0,
+      blocks: [
+        { type: "embed", botName: "Greeter Bot", title: "👋 Welcome to {server}!", description: "Glad you're here, {target}! You are part of our **{members}**-member community.\nCheck out the channels and say hi!", color: "#22c55e", footer: "Welcomed by {user}" }
+      ]
+    },
+    {
+      id: "bp_coinflip", name: "Coinflip Duel", icon: "🪙", prefix: "/", trigger: "coinflip",
+      category: "Economy & Games", tier: "basic", mode: "blocks", permission: "everyone", cooldown: 3,
+      color: "#f59e0b", usage: "/coinflip [call]", description: "Flips a virtual coin with an animated-feel suspense delay.",
+      suggestedPrice: 150,
+      blocks: [
+        { type: "set_var", varName: "flip", value: "{pick:🪙 HEADS|🦅 TAILS}" },
+        { type: "delay", ms: 400 },
+        { type: "embed", botName: "Arcade Bot", title: "Coinflip Result: {flip}", description: "**{user}** flipped the coin (call: `{args}`) and landed on **{flip}**!", color: "#f59e0b", footer: "OmniHub Arcade" }
+      ]
+    },
+    {
+      id: "bp_hug", name: "Wholesome Hug Action", icon: "🫂", prefix: "/", trigger: "hug",
+      category: "Fun & Social", tier: "basic", mode: "blocks", permission: "everyone", cooldown: 3,
+      color: "#ec4899", usage: "/hug @user", description: "Sends a randomized wholesome hug embed to any mentioned member.",
+      suggestedPrice: 100,
+      blocks: [
+        { type: "set_var", varName: "vibe", value: "{pick:gives a giant bear hug to|wraps a cozy blanket around|sends mega positive energy to|high-fives and hugs}" },
+        { type: "embed", botName: "Vibe Bot", title: "🫂 Wholesome Moment", description: "**{user}** {vibe} **{target}**!", color: "#ec4899", footer: "Spread kindness" }
+      ]
+    },
+    {
+      id: "bp_warn", name: "Smart Warn + Auto-Escalate", icon: "⚠️", prefix: "/", trigger: "warn",
+      category: "Moderation", tier: "essential", mode: "blocks", permission: "mod", cooldown: 2,
+      color: "#f59e0b", usage: "/warn @user <reason>", description: "Issues a logged warning, notifies the user, and auto-timeouts at 3 warnings!",
+      suggestedPrice: 600,
+      blocks: [
+        { type: "condition", check: "isMod", compareValue: "", failMsg: "⛔ Only server mods/owners can warn members." },
+        { type: "condition", check: "hasTarget", compareValue: "", failMsg: "Usage: /warn @user <reason>" },
+        { type: "warn", reason: "{args_no_target}" },
+        { type: "auto_escalate", warnThreshold: 3, punishment: "timeout", timeoutMinutes: 15, reason: "Reached 3 server warnings" }
+      ]
+    },
+    {
+      id: "bp_warnings", name: "Warning History Inspector", icon: "📋", prefix: "/", trigger: "warnings",
+      category: "Moderation", tier: "essential", mode: "blocks", permission: "everyone", cooldown: 3,
+      color: "#38bdf8", usage: "/warnings @user", description: "Displays all recorded warnings for a member in this server.",
+      suggestedPrice: 250,
+      blocks: [
+        { type: "check_warns", action: "view" }
+      ]
+    },
+    {
+      id: "bp_ban", name: "Moderation Ban Hammer", icon: "🔨", prefix: "/", trigger: "ban",
+      category: "Moderation", tier: "essential", mode: "blocks", permission: "mod", cooldown: 2,
+      color: "#ef4444", usage: "/ban @user <reason>", description: "Bans a user from the server, sends them a ban notice, and posts a modlog card.",
+      suggestedPrice: 800,
+      blocks: [
+        { type: "condition", check: "isMod", compareValue: "", failMsg: "⛔ Moderator permissions required." },
+        { type: "condition", check: "hasTarget", compareValue: "", failMsg: "Usage: /ban @user <reason>" },
+        { type: "ban", reason: "{args_no_target}" }
+      ]
+    },
+    {
+      id: "bp_kick", name: "Moderation Kick", icon: "🥾", prefix: "/", trigger: "kick",
+      category: "Moderation", tier: "essential", mode: "blocks", permission: "mod", cooldown: 2,
+      color: "#f97316", usage: "/kick @user <reason>", description: "Kicks a member from the server with reason logging.",
+      suggestedPrice: 500,
+      blocks: [
+        { type: "condition", check: "isMod", compareValue: "", failMsg: "⛔ Moderator permissions required." },
+        { type: "condition", check: "hasTarget", compareValue: "", failMsg: "Usage: /kick @user <reason>" },
+        { type: "kick", reason: "{args_no_target}" }
+      ]
+    },
+    {
+      id: "bp_timeout", name: "Timed Server Mute", icon: "🔇", prefix: "/", trigger: "timeout",
+      category: "Moderation", tier: "essential", mode: "blocks", permission: "mod", cooldown: 2,
+      color: "#eab308", usage: "/timeout @user <reason>", description: "Mutes a member in this server for 10 minutes (enforced live in chat).",
+      suggestedPrice: 650,
+      blocks: [
+        { type: "condition", check: "isMod", compareValue: "", failMsg: "⛔ Moderator permissions required." },
+        { type: "condition", check: "hasTarget", compareValue: "", failMsg: "Usage: /timeout @user <reason>" },
+        { type: "timeout", minutes: 10, reason: "{args_no_target}" }
+      ]
+    },
+    {
+      id: "bp_purge", name: "Channel Message Purge", icon: "🧹", prefix: "/", trigger: "purge",
+      category: "Moderation", tier: "essential", mode: "blocks", permission: "mod", cooldown: 5,
+      color: "#06b6d4", usage: "/purge", description: "Bulk deletes the last 5 messages in the current channel.",
+      suggestedPrice: 700,
+      blocks: [
+        { type: "condition", check: "isMod", compareValue: "", failMsg: "⛔ Moderator permissions required." },
+        { type: "purge", count: 5 }
+      ]
+    },
+    {
+      id: "bp_role", name: "Quick Role Assigner", icon: "🏷️", prefix: "/", trigger: "giverole",
+      category: "Utility", tier: "essential", mode: "blocks", permission: "mod", cooldown: 2,
+      color: "#8b5cf6", usage: "/giverole @user <RoleName>", description: "Instantly assigns a server role to a mentioned member.",
+      suggestedPrice: 450,
+      blocks: [
+        { type: "condition", check: "isMod", compareValue: "", failMsg: "⛔ Moderator permissions required." },
+        { type: "condition", check: "hasTarget", compareValue: "", failMsg: "Usage: /giverole @user <RoleName>" },
+        { type: "role", mode: "add", roleName: "{args_no_target}" }
+      ]
+    },
+    {
+      id: "bp_ai", name: "OmniAI Assistant (Gemini / OpenAI / Free)", icon: "🤖", prefix: "/", trigger: "ai",
+      category: "AI & APIs", tier: "hard", mode: "blocks", permission: "everyone", cooldown: 8,
+      color: "#6366f1", usage: "/ai <your question>", description: "Calls AI (zero-key Pollinations by default, or your Gemini/OpenAI key in API Vault) and posts a clean AI card.",
+      suggestedPrice: 1500,
+      blocks: [
+        { type: "require_arg", errorMsg: "Ask me anything! Usage: /ai <your question>" },
+        { type: "ai_api", provider: "pollinations", model: "gemini-2.0-flash", systemPrompt: "You are OmniAI inside OmniHub chat. Be concise, smart, and helpful.", prompt: "{args}", saveAs: "ai_reply" },
+        { type: "embed", botName: "OmniAI", title: "🤖 {args}", description: "{ai_reply}", color: "#6366f1", footer: "Asked by {user} • Powered by Workshop AI" }
+      ]
+    },
+    {
+      id: "bp_rep", name: "Reputation & Leaderboard (KV DB)", icon: "⭐", prefix: "/", trigger: "rep",
+      category: "Economy & Games", tier: "hard", mode: "code", permission: "everyone", cooldown: 15,
+      color: "#fbbf24", usage: "/rep @user [or /rep top]", description: "Persistent server reputation points & Top 5 leaderboard using Server KV Storage.",
+      suggestedPrice: 1200,
+      code: `// Persistent Server Reputation & Leaderboard
+if ((ctx.args[0] || "").toLowerCase() === "top") {
+  const all = await api.storage.all();
+  const rows = Object.entries(all)
+    .filter(([k]) => k.startsWith("rep_"))
+    .map(([k, v]) => ({ uid: k.slice(4), pts: Number(v) || 0 }))
+    .sort((a, b) => b.pts - a.pts)
+    .slice(0, 5);
+
+  if (!rows.length) {
+    return api.embed({ title: "⭐ Reputation Leaderboard", description: "No reputation points awarded yet! Use \`/rep @user\` to thank someone.", color: "#fbbf24" });
+  }
+  const lines = rows.map((r, i) => {
+    const u = api.getUser(r.uid);
+    return \`**#\${i + 1}** \${u ? u.displayName : "Member"} — **\${r.pts} rep**\`;
+  }).join("\\n");
+  return api.embed({ botName: "Rep System", title: "🏆 Server Reputation Top 5", description: lines, color: "#fbbf24", footer: ctx.server ? ctx.server.name : "OmniHub" });
+}
+
+if (!ctx.targetUser) return api.toast("Usage: /rep @user  (or /rep top)", "info");
+if (ctx.targetUser.uid === ctx.user.uid) return api.toast("You cannot give rep to yourself!", "error");
+
+const next = await api.storage.inc("rep_" + ctx.targetUser.uid, 1);
+await api.notify(ctx.targetUser, "⭐ +1 Reputation!", \`\${ctx.profile.displayName} gave you +1 rep in \${ctx.server ? ctx.server.name : "chat"}!\`);
+await api.embed({
+  botName: "Rep System",
+  title: "⭐ Reputation Awarded!",
+  description: \`**\${ctx.profile.displayName}** thanked **@\${ctx.targetUser.username}**!\`,
+  color: "#fbbf24",
+  fields: [{ name: "New Total", value: \`\${next} rep\` }],
+  footer: "Use /rep top to see leaderboard"
+});`
+    },
+    {
+      id: "bp_crypto", name: "Live Crypto Price Ticker (HTTP API)", icon: "📈", prefix: "/", trigger: "crypto",
+      category: "AI & APIs", tier: "hard", mode: "code", permission: "everyone", cooldown: 10,
+      color: "#10b981", usage: "/crypto bitcoin", description: "Fetches real-time cryptocurrency USD prices & 24h change from CoinGecko JSON API.",
+      suggestedPrice: 950,
+      code: `// Live CoinGecko Price Checker
+const coin = (ctx.args[0] || "bitcoin").toLowerCase().replace(/[^a-z0-9-]/g, "");
+const data = await api.fetchJson(\`https://api.coingecko.com/api/v3/simple/price?ids=\${coin}&vs_currencies=usd&include_24hr_change=true\`);
+const info = data && data[coin];
+if (!info || info.usd === undefined) {
+  return api.toast(\`Coin "\${coin}" not found. Try: bitcoin, ethereum, solana, dogecoin\`, "error");
+}
+const chg = Number(info.usd_24h_change || 0);
+const sign = chg >= 0 ? "+" : "";
+await api.embed({
+  botName: "Market Pulse",
+  title: \`📈 \${coin.toUpperCase()} Live Price\`,
+  description: \`Real-time market quote via CoinGecko API\`,
+  color: chg >= 0 ? "#22c55e" : "#ef4444",
+  fields: [
+    { name: "USD Price", value: \`$\${Number(info.usd).toLocaleString()}\` },
+    { name: "24h Change", value: \`\${sign}\${chg.toFixed(2)}%\` }
+  ],
+  footer: \`Requested by \${ctx.profile.displayName}\`
+});`
+    },
+    {
+      id: "bp_automod_ai", name: "AI Toxicity & Moderation Analyzer", icon: "🛡️", prefix: "/", trigger: "aicheck",
+      category: "AI & APIs", tier: "hard", mode: "code", permission: "mod", cooldown: 8,
+      color: "#ef4444", usage: "/aicheck @user <message text>", description: "Uses AI to score a message for toxicity/spam and lets mods log an instant warning.",
+      suggestedPrice: 2200,
+      code: `// AI Moderation Safety Analyzer
+if (!ctx.isMod) return api.toast("⛔ Only moderators can run /aicheck", "error");
+const textToCheck = ctx.rawArgs.replace(/@[a-zA-Z0-9_-]+/g, "").trim();
+if (!textToCheck) return api.toast("Usage: /aicheck @user <text to evaluate>", "info");
+
+const verdict = await api.ai(
+  \`Evaluate this chat message for rule violations (spam, harassment, hate, scam). Reply in 3 concise lines: Risk (LOW/MEDIUM/HIGH), Reason, Recommended Action.\\nMessage: "\${textToCheck}"\`,
+  { provider: "auto", systemPrompt: "You are an objective community moderation assistant." }
+);
+
+const isHigh = /\\bHIGH\\b/i.test(verdict);
+if (isHigh && ctx.targetUser) {
+  await api.warn(ctx.targetUser, "AI AutoMod flagged high-risk message");
+}
+
+await api.embed({
+  botName: "AI Guardian",
+  title: isHigh ? "🚨 High Risk Detected" : "🛡️ AI Moderation Report",
+  description: verdict,
+  color: isHigh ? "#ef4444" : "#38bdf8",
+  fields: ctx.targetUser ? [{ name: "Target", value: "@" + ctx.targetUser.username }] : [],
+  footer: isHigh && ctx.targetUser ? "Auto-warn logged" : "Reviewed by " + ctx.profile.displayName
+});`
+    }
+  ];
+
+  /* --------------------------------------------------------------------------
+     3. V11 STATE & API VAULT HELPERS
+  -------------------------------------------------------------------------- */
+  const v11 = {
+    tab: "marketplace", // marketplace | studio | library | creator | templates
+    marketItems: [],
+    reviews: [],
+    marketSearch: "",
+    marketCat: "All",
+    marketTier: "all",
+    marketPrice: "all",
+    marketSort: "trending",
+    libServerId: null,
+    listenersStarted: false,
+    cooldowns: {},
+    studio: createBlankDraft(),
+    sandboxLogs: [],
+    sandboxEmbeds: [],
+    sandboxBusy: false
+  };
+
+  function createBlankDraft() {
+    return {
+      id: null,
+      publishedId: null,
+      name: "My Custom Command",
+      icon: "⚡",
+      prefix: "/",
+      trigger: "hello",
+      aliases: [],
+      category: "Utility",
+      tier: "basic",
+      mode: "blocks", // blocks | code
+      permission: "everyone", // everyone | mod | owner | vip
+      cooldown: 5,
+      deleteTrigger: false,
+      allowInDm: true,
+      color: "#5865f2",
+      usage: "/hello [text]",
+      description: "A custom command created in the OmniHub Workshop.",
+      price: 0,
+      openSource: false,
+      blocks: [
+        { type: "embed", botName: "Workshop Bot", title: "⚡ Hello {user}!", description: "You ran **{trigger}** with: `{args}`", color: "#5865f2", footer: "Built in OmniHub Workshop" }
+      ],
+      code: `// Sandboxed Async Command Script\n// Available: ctx (user, profile, server, channel, args, rawArgs, targetUser, isMod, isOwner)\n// Available: api (reply, embed, toast, poll, warn, timeout, kick, ban, role, purge, ai, fetchJson, storage, giveCoins, notify)\n\nawait api.embed({\n  botName: "Workshop Pro",\n  title: "⚡ Hello " + ctx.profile.displayName + "!",\n  description: ctx.rawArgs ? "You said: **" + ctx.rawArgs + "**" : "Pass any arguments after the command!",\n  color: "#5865f2",\n  footer: ctx.server ? ctx.server.name : "OmniHub"\n});`
+    };
+  }
+
+  function v11GetVault() {
+    try {
+      return JSON.parse(localStorage.getItem(V11_VAULT_KEY) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+  function v11SaveVault(obj) {
+    try {
+      localStorage.setItem(V11_VAULT_KEY, JSON.stringify(obj || {}));
+    } catch {}
+  }
+
+  function v11GetManagedServers() {
+    if (!state.user) return [];
+    return (state.servers || []).filter((s) => v11CanManageServer(s));
+  }
+
+  function v11CanManageServer(srv) {
+    if (!srv || !state.user) return false;
+    if (state.isAdmin || srv.ownerId === state.user.uid) return true;
+    const myRoles = srv.memberRoles?.[state.user.uid] || [];
+    return Array.isArray(myRoles) && myRoles.length > 0;
+  }
+
+  function v11IsServerOwner(srv) {
+    if (!srv || !state.user) return false;
+    return state.isAdmin || srv.ownerId === state.user.uid;
+  }
+
+  function v11GetOwnedIds() {
+    const owned = new Set(state.profile?.ownedWorkshopCommands || []);
+    // Creators automatically own their own published listings
+    v11.marketItems.forEach((it) => {
+      if (it.authorId === state.user?.uid) owned.add(it.id);
+    });
+    return owned;
+  }
+
+  function v11GetItemReviews(cmdId) {
+    return v11.reviews.filter((r) => r.cmdId === cmdId);
+  }
+
+  function v11GetItemRating(cmdId) {
+    const list = v11GetItemReviews(cmdId);
+    if (!list.length) return { avg: 0, count: 0 };
+    const sum = list.reduce((s, r) => s + (Number(r.rating) || 0), 0);
+    return { avg: sum / list.length, count: list.length };
+  }
+
+  function v11StarsHtml(avg) {
+    const rounded = Math.round(avg);
+    return "★".repeat(rounded) + "☆".repeat(Math.max(0, 5 - rounded));
+  }
+
+  function v11MarketDocRef(id) {
+    return doc(db, ...V11_MARKET_COL, id);
+  }
+  function v11MarketColRef() {
+    return collection(db, ...V11_MARKET_COL);
+  }
+  function v11ReviewColRef() {
+    return collection(db, ...V11_REVIEW_COL);
+  }
+
+  function v11StartListeners() {
+    if (v11.listenersStarted || !state.user) return;
+    v11.listenersStarted = true;
+
+    state.unsubs.v11Market = onSnapshot(v11MarketColRef(), (snap) => {
+      const list = [];
+      snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => getTsMillis(b.createdAt) - getTsMillis(a.createdAt));
+      v11.marketItems = list;
+      if (state.scope === "workshop") renderMainView();
+      if (state.scope !== "server") renderSidebar();
+    }, (err) => {
+      console.warn("[OmniHub V11] Marketplace listener note:", err?.code || err?.message);
+    });
+
+    state.unsubs.v11Reviews = onSnapshot(v11ReviewColRef(), (snap) => {
+      const list = [];
+      snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => getTsMillis(b.createdAt) - getTsMillis(a.createdAt));
+      v11.reviews = list;
+      if (state.scope === "workshop") renderMainView();
+    }, () => {});
+  }
+
+  /* --------------------------------------------------------------------------
+     4. BLOCKS -> JAVASCRIPT COMPILER
+  -------------------------------------------------------------------------- */
+  function v11CompileBlocksToJs(blocks = []) {
+    const lines = [
+      "// Auto-compiled from OmniHub Visual Blocks",
+      "const vars = {};",
+      "const expand = (tpl) => api.expand(tpl, vars);",
+      ""
+    ];
+
+    (blocks || []).forEach((b, idx) => {
+      lines.push(`// Step ${idx + 1}: ${b.type}`);
+      const q = (v) => JSON.stringify(String(v ?? ""));
+      switch (b.type) {
+        case "reply":
+          lines.push(`await api.reply(expand(${q(b.text)}));`);
+          break;
+        case "embed":
+          lines.push(`await api.embed({ botName: expand(${q(b.botName || "Workshop Bot")}), title: expand(${q(b.title)}), description: expand(${q(b.description)}), color: ${q(b.color || "#5865f2")}, footer: expand(${q(b.footer || "")}) });`);
+          break;
+        case "set_var":
+          lines.push(`vars[${q(b.varName || "val")}] = expand(${q(b.value)});`);
+          break;
+        case "toast":
+          lines.push(`api.toast(expand(${q(b.message)}), ${q(b.tone || "info")});`);
+          break;
+        case "delay":
+          lines.push(`await api.sleep(${Math.min(5000, Math.max(50, Number(b.ms) || 500))});`);
+          break;
+        case "require_arg":
+          lines.push(`if (!ctx.rawArgs) return api.toast(expand(${q(b.errorMsg || "Arguments required!")}), "error");`);
+          break;
+        case "condition":
+          if (b.check === "isMod") lines.push(`if (!ctx.isMod) return api.toast(expand(${q(b.failMsg)}), "error");`);
+          else if (b.check === "isOwner") lines.push(`if (!ctx.isOwner) return api.toast(expand(${q(b.failMsg)}), "error");`);
+          else if (b.check === "isVip") lines.push(`if (!ctx.isVip) return api.toast(expand(${q(b.failMsg)}), "error");`);
+          else if (b.check === "hasTarget") lines.push(`if (!ctx.targetUser) return api.toast(expand(${q(b.failMsg)}), "error");`);
+          else if (b.check === "minCoins") lines.push(`if ((ctx.profile.coins || 0) < ${Number(b.compareValue) || 0}) return api.toast(expand(${q(b.failMsg)}), "error");`);
+          else lines.push(`if (!ctx.rawArgs.toLowerCase().includes(${q((b.compareValue || "").toLowerCase())})) return api.toast(expand(${q(b.failMsg)}), "error");`);
+          break;
+        case "poll":
+          lines.push(`await api.poll(expand(${q(b.question)}), expand(${q(b.options)}).split("|").map(s => s.trim()).filter(Boolean));`);
+          break;
+        case "warn":
+          lines.push(`await api.warn(ctx.targetUser, expand(${q(b.reason || "Rule violation")}));`);
+          break;
+        case "check_warns":
+          if (b.action === "clear") lines.push(`await api.clearWarnings(ctx.targetUser);`);
+          else lines.push(`await api.showWarnings(ctx.targetUser || ctx.profile);`);
+          break;
+        case "timeout":
+          lines.push(`await api.timeout(ctx.targetUser, ${Math.max(1, Number(b.minutes) || 10)}, expand(${q(b.reason)}));`);
+          break;
+        case "kick":
+          lines.push(`await api.kick(ctx.targetUser, expand(${q(b.reason)}));`);
+          break;
+        case "ban":
+          lines.push(`await api.ban(ctx.targetUser, expand(${q(b.reason)}));`);
+          break;
+        case "unban":
+          lines.push(`await api.unban(ctx.targetUser, expand(${q(b.reason)}));`);
+          break;
+        case "role":
+          if (b.mode === "remove") lines.push(`await api.removeRole(ctx.targetUser, expand(${q(b.roleName)}));`);
+          else lines.push(`await api.addRole(ctx.targetUser, expand(${q(b.roleName)}));`);
+          break;
+        case "purge":
+          lines.push(`await api.purge(${Math.min(25, Math.max(1, Number(b.count) || 5))});`);
+          break;
+        case "slowmode":
+          lines.push(`await api.slowmode(${Math.min(300, Math.max(0, Number(b.seconds) || 0))});`);
+          break;
+        case "coins":
+          lines.push(`await api.giveCoins(${Math.min(250, Math.max(1, Number(b.amount) || 10))});`);
+          break;
+        case "notify":
+          lines.push(`await api.notify(ctx.targetUser || ctx.profile, expand(${q(b.title)}), expand(${q(b.body)}));`);
+          break;
+        case "ai_api":
+          lines.push(`vars[${q(b.saveAs || "ai_reply")}] = await api.ai(expand(${q(b.prompt || "{args}")}), { provider: ${q(b.provider || "pollinations")}, model: ${q(b.model || "gemini-2.0-flash")}, systemPrompt: expand(${q(b.systemPrompt || "")}) });`);
+          break;
+        case "http_fetch":
+          lines.push(`vars[${q(b.saveAs || "api_result")}] = await api.fetchField(expand(${q(b.url)}), ${q(b.jsonPath || "")});`);
+          break;
+        case "kv_storage":
+          if (b.op === "set") lines.push(`vars[${q(b.saveAs || "kv_val")}] = await api.storage.set(expand(${q(b.key)}), expand(${q(b.value)}));`);
+          else if (b.op === "get") lines.push(`vars[${q(b.saveAs || "kv_val")}] = await api.storage.get(expand(${q(b.key)}));`);
+          else lines.push(`vars[${q(b.saveAs || "kv_val")}] = await api.storage.inc(expand(${q(b.key)}), Number(expand(${q(b.value || "1")})) || 1);`);
+          break;
+        case "auto_escalate":
+          lines.push(`await api.autoEscalate(ctx.targetUser, { warnThreshold: ${Number(b.warnThreshold) || 3}, punishment: ${q(b.punishment || "timeout")}, timeoutMinutes: ${Number(b.timeoutMinutes) || 15}, reason: expand(${q(b.reason)}) });`);
+          break;
+      }
+      lines.push("");
+    });
+
+    return lines.join("\n");
+  }
+
+  /* --------------------------------------------------------------------------
+     5. AI API, HTTP FETCH, VARIABLE EXPANDER & SANDBOXED COMMAND ENGINE
+  -------------------------------------------------------------------------- */
+  function v11ResolveTargetUser(rawArgs, srv) {
+    const m = String(rawArgs || "").match(/@([a-zA-Z0-9_-]+)/);
+    if (!m) return null;
+    const handle = m[1].toLowerCase();
+    const pool = srv
+      ? Array.from(new Set([srv.ownerId, ...(srv.members || [])])).map((id) => state.usersMap[id]).filter(Boolean)
+      : Object.values(state.usersMap || {});
+    return pool.find((u) =>
+      String(u.username || "").toLowerCase() === handle ||
+      String(u.displayName || "").toLowerCase().replace(/\s+/g, "") === handle
+    ) || Object.values(state.usersMap || {}).find((u) => String(u.username || "").toLowerCase() === handle) || null;
+  }
+
+  function v11ExpandTemplate(tpl, ctx, vars = {}) {
+    let out = String(tpl ?? "");
+    const parts = ctx.args || [];
+    const noTarget = String(ctx.rawArgs || "").replace(/@[a-zA-Z0-9_-]+/, "").trim();
+    const now = new Date();
+    const myName = ctx.profile?.displayName || ctx.profile?.username || "User";
+    const myMention = "@" + (ctx.profile?.username || myName.replace(/\s+/g, ""));
+    const targetName = ctx.targetUser ? (ctx.targetUser.displayName || ctx.targetUser.username) : (parts[0] || myName);
+    const targetMention = ctx.targetUser ? ("@" + (ctx.targetUser.username || targetName)) : (parts[0] || myMention);
+
+    // Custom script variables {varName}
+    Object.entries(vars || {}).forEach(([k, v]) => {
+      const re = new RegExp("\\{" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\}", "gi");
+      out = out.replace(re, String(v ?? ""));
+    });
+
+    out = out
+      .replace(/\{user\}/gi, myName)
+      .replace(/\{mention\}/gi, myMention)
+      .replace(/\{target\}/gi, targetMention)
+      .replace(/\{target_name\}/gi, targetName)
+      .replace(/\{target_id\}/gi, ctx.targetUser?.uid || ctx.user?.uid || "self")
+      .replace(/\{args\}/gi, ctx.rawArgs || "(none)")
+      .replace(/\{args_no_target\}/gi, noTarget || "No reason specified")
+      .replace(/\{arg1\}/gi, parts[0] || "")
+      .replace(/\{arg2\}/gi, parts[1] || "")
+      .replace(/\{args_rest\}/gi, parts.slice(1).join(" "))
+      .replace(/\{trigger\}/gi, (ctx.command?.prefix || "/") + (ctx.command?.trigger || "cmd"))
+      .replace(/\{usage\}/gi, ctx.command?.usage || ((ctx.command?.prefix || "/") + (ctx.command?.trigger || "cmd")))
+      .replace(/\{server\}/gi, ctx.server?.name || "Direct Message")
+      .replace(/\{channel\}/gi, ctx.channel?.name || ctx.chatCtx?.title || "chat")
+      .replace(/\{members\}/gi, String(ctx.server ? Array.from(new Set([ctx.server.ownerId, ...(ctx.server.members || [])])).length : 2))
+      .replace(/\{date\}/gi, now.toLocaleDateString())
+      .replace(/\{time\}/gi, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+
+    out = out.replace(/\{random:(\d+)-(\d+)\}/gi, (_, lo, hi) => {
+      const a = Math.min(Number(lo), Number(hi));
+      const b = Math.max(Number(lo), Number(hi));
+      return String(Math.floor(Math.random() * (b - a + 1)) + a);
+    });
+    out = out.replace(/\{pick:([^}]+)\}/gi, (_, list) => {
+      const opts = list.split("|").map((s) => s.trim()).filter(Boolean);
+      return opts.length ? opts[Math.floor(Math.random() * opts.length)] : "";
+    });
+
+    return out;
+  }
+
+  async function v11CallAiProvider(prompt, opts = {}, dryRun = false) {
+    const vault = v11GetVault();
+    const provider = opts.provider || "pollinations";
+    const sysPrompt = opts.systemPrompt || "You are a helpful bot inside OmniHub chat.";
+    const cleanPrompt = String(prompt || "").trim() || "Say hello!";
+
+    if (dryRun && !vault.geminiKey && !vault.openaiKey && provider !== "pollinations") {
+      return `[Sandbox AI Preview (${provider})] Ready to answer: "${cleanPrompt.slice(0, 80)}". Add your API key in Creator Studio → API Key Vault for live calls.`;
+    }
+
+    // Resolve "auto": Gemini key -> OpenAI key -> Pollinations zero-key fallback
+    let resolved = provider;
+    if (provider === "auto") {
+      if (vault.geminiKey) resolved = "gemini";
+      else if (vault.openaiKey) resolved = "openai";
+      else resolved = "pollinations";
+    }
+
+    if (resolved === "gemini") {
+      const key = opts.apiKey || vault.geminiKey;
+      if (!key) throw new Error("Gemini API key missing — add it in Workshop → Creator Studio → API Key Vault (or switch provider to Pollinations Free).");
+      const model = opts.model || "gemini-2.0-flash";
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents: [{ role: "user", parts: [{ text: cleanPrompt }] }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "(Empty AI response)";
+    }
+
+    if (resolved === "openai" || resolved === "custom") {
+      const key = opts.apiKey || vault.openaiKey;
+      const base = (opts.baseUrl || vault.customBaseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
+      if (!key) throw new Error("OpenAI/Custom API key missing — add it in Workshop → Creator Studio → API Key Vault.");
+      const model = opts.model || vault.customModel || "gpt-4o-mini";
+      const res = await fetch(`${base}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: cleanPrompt }
+          ]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `AI HTTP ${res.status}`);
+      return data?.choices?.[0]?.message?.content || "(Empty AI response)";
+    }
+
+    // Default zero-key Pollinations text endpoint (works immediately out of the box!)
+    const combined = `${sysPrompt}\n\nUser: ${cleanPrompt}`;
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(combined)}`);
+    if (!res.ok) throw new Error(`Pollinations AI HTTP ${res.status}`);
+    const txt = await res.text();
+    return (txt || "").trim().slice(0, 1800) || "(Empty AI response)";
+  }
+
+  function v11GetByPath(obj, pathStr) {
+    if (!pathStr) return typeof obj === "object" ? JSON.stringify(obj).slice(0, 500) : String(obj);
+    const parts = String(pathStr).split(".").filter(Boolean);
+    let cur = obj;
+    for (const p of parts) {
+      if (cur == null) return "";
+      cur = cur[p];
+    }
+    return typeof cur === "object" ? JSON.stringify(cur).slice(0, 500) : String(cur ?? "");
+  }
+
+  function v11BuildRuntimeApi({ ctx, chatCtx, srv, dryRun = false, onLog = null, onPreviewEmbed = null }) {
+    const log = (msg) => {
+      if (typeof onLog === "function") onLog(msg);
+    };
+
+    const postMsg = async ({ text = "", embed = null, poll = null }) => {
+      if (dryRun) {
+        if (embed && onPreviewEmbed) onPreviewEmbed(embed);
+        if (text) log(`💬 [Reply] ${text}`);
+        if (poll) log(`📊 [Poll] ${poll.question} (${(poll.options || []).map((o) => o.label).join(" | ")})`);
+        return;
+      }
+      if (!chatCtx) return;
+      const colRef = chatCtx.type === "dm"
+        ? collection(db, "dms", chatCtx.id, "messages")
+        : collection(db, "servers", chatCtx.serverId, "channels", chatCtx.id, "messages");
+      const payload = {
+        authorId: state.user.uid,
+        text,
+        mediaUrl: "",
+        mediaType: "",
+        replyTo: null,
+        reactions: {},
+        pinned: false,
+        edited: false,
+        createdAt: serverTimestamp()
+      };
+      if (embed) payload.embed = embed;
+      if (poll) payload.poll = poll;
+      await addDoc(colRef, payload);
+      if (chatCtx.type === "dm") {
+        await updateDoc(doc(db, "dms", chatCtx.id), {
+          lastMessage: text || embed?.title || "[Workshop Command]",
+          lastSenderId: state.user.uid,
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
+    };
+
+    const assertServerMod = (actionName) => {
+      if (!srv && !dryRun) throw new Error(`${actionName} can only be used inside a server.`);
+      if (!ctx.isMod && !dryRun) throw new Error(`⛔ Moderator or Owner permission required for ${actionName}.`);
+    };
+
+    const mockKv = {};
+
+    const api = {
+      expand: (tpl, vars = {}) => v11ExpandTemplate(tpl, ctx, vars),
+      getUser: (uid) => state.usersMap[uid] || null,
+      findUser: (q) => v11ResolveTargetUser(q.startsWith("@") ? q : "@" + q, srv),
+      random: (min, max) => Math.floor(Math.random() * (Math.max(min, max) - Math.min(min, max) + 1)) + Math.min(min, max),
+      pick: (arr) => Array.isArray(arr) && arr.length ? arr[Math.floor(Math.random() * arr.length)] : "",
+      sleep: (ms) => new Promise((r) => setTimeout(r, Math.min(5000, Math.max(20, Number(ms) || 100)))),
+
+      reply: async (text) => {
+        await postMsg({ text: String(text ?? "") });
+      },
+
+      embed: async ({ botName, title, description, color, fields, footer }) => {
+        await postMsg({
+          embed: {
+            botName: botName || ctx.command?.name || "Workshop Bot",
+            command: (ctx.command?.prefix || "/") + (ctx.command?.trigger || "cmd"),
+            color: color || ctx.command?.color || "#5865f2",
+            title: title || "",
+            description: description || "",
+            fields: Array.isArray(fields) ? fields.slice(0, 8) : [],
+            footer: footer || `${srv?.name || "OmniHub"} • Workshop`
+          }
+        });
+      },
+
+      toast: (msg, type = "info") => {
+        if (dryRun) log(`🔔 [Toast:${type}] ${msg}`);
+        else showToast(String(msg || ""), type);
+      },
+
+      poll: async (question, options = []) => {
+        const cleanOpts = (Array.isArray(options) ? options : []).slice(0, 6).map((label, i) => ({
+          id: "v11_opt_" + i,
+          label: String(label),
+          votes: []
+        }));
+        if (cleanOpts.length < 2) throw new Error("Poll requires at least 2 options.");
+        await postMsg({ text: `📊 **Poll:** ${question}`, poll: { question, options: cleanOpts } });
+      },
+
+      notify: async (target, title, body) => {
+        const u = target || ctx.targetUser || ctx.profile;
+        if (!u?.uid) return;
+        if (dryRun) {
+          log(`📩 [Notify @${u.username || u.displayName}] ${title}: ${body}`);
+          return;
+        }
+        await addDoc(collection(db, "users", u.uid, "notifications"), {
+          type: "workshop_cmd",
+          title: String(title || "Notification"),
+          body: String(body || ""),
+          fromUid: state.user.uid,
+          read: false,
+          createdAt: serverTimestamp()
+        }).catch(() => {});
+      },
+
+      giveCoins: async (amount) => {
+        const safeAmt = Math.min(250, Math.max(1, Math.floor(Number(amount) || 0)));
+        if (dryRun) {
+          log(`🪙 [Coins] Would award +${safeAmt} OmniCoins to ${ctx.profile.displayName}`);
+          return safeAmt;
+        }
+        await updateDoc(doc(db, "users", state.user.uid), { coins: increment(safeAmt) }).catch(() => {});
+        showToast(`🪙 +${safeAmt} OmniCoins from ${(ctx.command?.prefix || "/") + ctx.command?.trigger}!`, "success");
+        return safeAmt;
+      },
+
+      // ---- MODERATION SUITE ----
+      warn: async (target, reason = "Rule violation") => {
+        assertServerMod("Warn");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a member to warn (e.g. @username).");
+        if (u.uid === srv?.ownerId && !state.isAdmin) throw new Error("Cannot warn the server owner.");
+
+        const entry = {
+          id: "w_" + Date.now().toString(36),
+          uid: u.uid,
+          username: u.username || u.displayName || "User",
+          modUid: state.user.uid,
+          modName: state.profile?.displayName || "Mod",
+          reason: String(reason || "Rule violation").slice(0, 240),
+          createdAt: Date.now()
+        };
+
+        let count = 1;
+        if (dryRun) {
+          log(`⚠️ [Warn] Simulated warning for @${entry.username}: "${entry.reason}"`);
+        } else {
+          const logArr = [...(Array.isArray(srv.workshopWarnLog) ? srv.workshopWarnLog : []), entry];
+          count = logArr.filter((w) => w.uid === u.uid).length;
+          await updateDoc(doc(db, "servers", srv.id), { workshopWarnLog: logArr });
+          await api.notify(u, `⚠️ Warning in ${srv.name}`, `You were warned by ${entry.modName}: ${entry.reason} (Total warnings: ${count})`);
+        }
+
+        await api.embed({
+          botName: "Moderation",
+          title: `⚠️ Member Warned`,
+          description: `**@${u.username || u.displayName}** has been warned.`,
+          color: "#f59e0b",
+          fields: [
+            { name: "Reason", value: entry.reason },
+            { name: "Total Warnings", value: String(count) },
+            { name: "Moderator", value: entry.modName }
+          ]
+        });
+        return count;
+      },
+
+      getWarnings: async (target) => {
+        const u = target || ctx.targetUser || ctx.profile;
+        if (!srv || !u?.uid) return [];
+        return (Array.isArray(srv.workshopWarnLog) ? srv.workshopWarnLog : []).filter((w) => w.uid === u.uid);
+      },
+
+      showWarnings: async (target) => {
+        const u = target || ctx.targetUser || ctx.profile;
+        const list = await api.getWarnings(u);
+        const desc = list.length === 0
+          ? `✅ **@${u?.username || "User"}** has a clean record (0 warnings).`
+          : list.slice(-8).map((w, i) => `**${i + 1}.** ${w.reason} — *by ${w.modName} (${new Date(w.createdAt).toLocaleDateString()})*`).join("\n");
+        await api.embed({
+          botName: "Moderation",
+          title: `📋 Warnings for ${u?.displayName || u?.username || "Member"} (${list.length})`,
+          description: desc,
+          color: list.length ? "#f59e0b" : "#22c55e"
+        });
+        return list;
+      },
+
+      clearWarnings: async (target) => {
+        assertServerMod("Clear Warnings");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a member whose warnings you want to clear.");
+        if (dryRun) {
+          log(`🧹 [Clear Warnings] Would clear warnings for @${u.username}`);
+        } else {
+          const next = (Array.isArray(srv.workshopWarnLog) ? srv.workshopWarnLog : []).filter((w) => w.uid !== u.uid);
+          await updateDoc(doc(db, "servers", srv.id), { workshopWarnLog: next });
+        }
+        await api.embed({
+          botName: "Moderation",
+          title: "✅ Warnings Cleared",
+          description: `Cleared all warnings for **@${u.username || u.displayName}**.`,
+          color: "#22c55e"
+        });
+      },
+
+      timeout: async (target, minutes = 10, reason = "Timed out by moderator") => {
+        assertServerMod("Timeout");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a member to timeout.");
+        if (u.uid === srv?.ownerId && !state.isAdmin) throw new Error("Cannot timeout the server owner.");
+        const mins = Math.max(1, Math.min(1440, Number(minutes) || 10));
+        const until = Date.now() + mins * 60000;
+
+        if (dryRun) {
+          log(`🔇 [Timeout] Would mute @${u.username} for ${mins}m (${reason})`);
+        } else {
+          const map = { ...(srv.workshopTimeouts || {}) };
+          map[u.uid] = { until, reason: String(reason || "Timed out"), modName: state.profile?.displayName || "Mod", at: Date.now() };
+          await updateDoc(doc(db, "servers", srv.id), { workshopTimeouts: map });
+          await api.notify(u, `🔇 Timed out in ${srv.name}`, `You cannot send messages in ${srv.name} for ${mins} minutes. Reason: ${reason}`);
+        }
+
+        await api.embed({
+          botName: "Moderation",
+          title: "🔇 Member Timed Out",
+          description: `**@${u.username || u.displayName}** has been muted for **${mins} minute${mins === 1 ? "" : "s"}**.`,
+          color: "#eab308",
+          fields: [{ name: "Reason", value: String(reason || "Timed out") }]
+        });
+      },
+
+      untimeout: async (target) => {
+        assertServerMod("Untimeout");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a member to unmute.");
+        if (!dryRun) {
+          const map = { ...(srv.workshopTimeouts || {}) };
+          delete map[u.uid];
+          await updateDoc(doc(db, "servers", srv.id), { workshopTimeouts: map });
+        }
+        await api.embed({ botName: "Moderation", title: "🔊 Timeout Lifted", description: `**@${u.username || u.displayName}** can chat again.`, color: "#22c55e" });
+      },
+
+      kick: async (target, reason = "Kicked by moderator") => {
+        assertServerMod("Kick");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a member to kick.");
+        if (u.uid === srv?.ownerId) throw new Error("Cannot kick the server owner.");
+        if (dryRun) {
+          log(`🥾 [Kick] Would kick @${u.username} (${reason})`);
+        } else {
+          await updateDoc(doc(db, "servers", srv.id), { members: arrayRemove(u.uid) });
+          await api.notify(u, `🥾 Kicked from ${srv.name}`, `You were removed from ${srv.name}. Reason: ${reason}`);
+        }
+        await api.embed({
+          botName: "Moderation",
+          title: "🥾 Member Kicked",
+          description: `**@${u.username || u.displayName}** was removed from the server.`,
+          color: "#f97316",
+          fields: [{ name: "Reason", value: String(reason || "Kicked") }]
+        });
+      },
+
+      ban: async (target, reason = "Banned by moderator") => {
+        assertServerMod("Ban");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a member to ban.");
+        if (u.uid === srv?.ownerId) throw new Error("Cannot ban the server owner.");
+        if (dryRun) {
+          log(`🔨 [Ban] Would ban @${u.username} (${reason})`);
+        } else {
+          await updateDoc(doc(db, "servers", srv.id), {
+            members: arrayRemove(u.uid),
+            bannedMembers: arrayUnion(u.uid)
+          });
+          await api.notify(u, `🔨 Banned from ${srv.name}`, `You were banned from ${srv.name}. Reason: ${reason}`);
+        }
+        await api.embed({
+          botName: "Moderation",
+          title: "🔨 Member Banned",
+          description: `**@${u.username || u.displayName}** has been banned from **${srv?.name || "server"}**.`,
+          color: "#ef4444",
+          fields: [
+            { name: "Reason", value: String(reason || "Banned") },
+            { name: "Moderator", value: state.profile?.displayName || "Mod" }
+          ]
+        });
+      },
+
+      unban: async (target, reason = "Unbanned by moderator") => {
+        assertServerMod("Unban");
+        const u = target || ctx.targetUser;
+        if (!u?.uid) throw new Error("Mention a user to unban.");
+        if (dryRun) {
+          log(`🔓 [Unban] Would unban @${u.username}`);
+        } else {
+          await updateDoc(doc(db, "servers", srv.id), { bannedMembers: arrayRemove(u.uid) });
+          await api.notify(u, `🔓 Unbanned from ${srv.name}`, `Your ban in ${srv.name} has been lifted.`);
+        }
+        await api.embed({ botName: "Moderation", title: "🔓 Member Unbanned", description: `**@${u.username || u.displayName}** is now unbanned.`, color: "#22c55e" });
+      },
+
+      addRole: async (target, roleName) => {
+        assertServerMod("Add Role");
+        const u = target || ctx.targetUser;
+        if (!u?.uid || !roleName) throw new Error("Provide @target and role name.");
+        if (dryRun) {
+          log(`🏷️ [Add Role] Would assign role "${roleName}" to @${u.username}`);
+        } else {
+          const roles = Array.isArray(srv.roles) ? srv.roles : [];
+          let found = roles.find((r) => String(r.name || "").toLowerCase() === String(roleName).trim().toLowerCase());
+          let nextRoles = roles;
+          if (!found) {
+            found = { id: "role_" + Date.now().toString(36), name: String(roleName).trim(), color: "#818cf8" };
+            nextRoles = [...roles, found];
+          }
+          const mr = { ...(srv.memberRoles || {}) };
+          const cur = Array.isArray(mr[u.uid]) ? mr[u.uid] : [];
+          if (!cur.includes(found.id)) mr[u.uid] = [...cur, found.id];
+          await updateDoc(doc(db, "servers", srv.id), { roles: nextRoles, memberRoles: mr });
+        }
+        await api.embed({ botName: "Roles", title: "🏷️ Role Assigned", description: `Gave **${roleName}** to **@${u.username || u.displayName}**.`, color: "#8b5cf6" });
+      },
+
+      removeRole: async (target, roleName) => {
+        assertServerMod("Remove Role");
+        const u = target || ctx.targetUser;
+        if (!u?.uid || !roleName) throw new Error("Provide @target and role name.");
+        if (!dryRun) {
+          const roles = Array.isArray(srv.roles) ? srv.roles : [];
+          const found = roles.find((r) => String(r.name || "").toLowerCase() === String(roleName).trim().toLowerCase());
+          if (found) {
+            const mr = { ...(srv.memberRoles || {}) };
+            mr[u.uid] = (Array.isArray(mr[u.uid]) ? mr[u.uid] : []).filter((id) => id !== found.id);
+            await updateDoc(doc(db, "servers", srv.id), { memberRoles: mr });
+          }
+        }
+        await api.embed({ botName: "Roles", title: "🏷️ Role Removed", description: `Removed **${roleName}** from **@${u.username || u.displayName}**.`, color: "#64748b" });
+      },
+
+      purge: async (count = 5) => {
+        assertServerMod("Purge");
+        const n = Math.min(25, Math.max(1, parseInt(count, 10) || 5));
+        if (dryRun) {
+          log(`🧹 [Purge] Would delete last ${n} messages in channel`);
+          return n;
+        }
+        if (!chatCtx || chatCtx.type !== "channel") throw new Error("Purge only works inside a server channel.");
+        const recent = [...(state.messages || [])].slice(-n);
+        let deleted = 0;
+        for (const m of recent) {
+          try {
+            await deleteDoc(doc(db, "servers", srv.id, "channels", chatCtx.id, "messages", m.id));
+            deleted++;
+          } catch {}
+        }
+        showToast(`🧹 Purged ${deleted} message${deleted === 1 ? "" : "s"}`, "success");
+        return deleted;
+      },
+
+      slowmode: async (seconds = 0) => {
+        assertServerMod("Slowmode");
+        const secs = Math.min(300, Math.max(0, parseInt(seconds, 10) || 0));
+        if (dryRun) {
+          log(`🐌 [Slowmode] Would set channel slowmode to ${secs}s`);
+          return;
+        }
+        if (chatCtx && chatCtx.type === "channel") {
+          await updateDoc(doc(db, "servers", srv.id, "channels", chatCtx.id), { slowmode: secs }).catch(() => {});
+        }
+        showToast(secs ? `🐌 Slowmode set to ${secs}s` : "Slowmode disabled", "success");
+      },
+
+      autoEscalate: async (target, { warnThreshold = 3, punishment = "timeout", timeoutMinutes = 15, reason = "Auto-escalation" } = {}) => {
+        const u = target || ctx.targetUser;
+        if (!u?.uid) return;
+        const warns = dryRun ? [{ id: "sim" }] : await api.getWarnings(u);
+        const cnt = dryRun ? Number(warnThreshold) : warns.length;
+        if (cnt >= (Number(warnThreshold) || 3)) {
+          if (punishment === "ban") await api.ban(u, reason);
+          else if (punishment === "kick") await api.kick(u, reason);
+          else await api.timeout(u, timeoutMinutes, reason);
+        }
+      },
+
+      // ---- HARD / PRO: AI API, HTTP FETCH & PERSISTENT KV STORAGE ----
+      ai: async (prompt, opts = {}) => {
+        log(`🤖 Calling AI (${opts.provider || "pollinations"})...`);
+        const ans = await v11CallAiProvider(prompt, opts, dryRun);
+        log(`🤖 AI replied (${ans.length} chars)`);
+        return ans;
+      },
+
+      fetchJson: async (url, fetchOpts = {}) => {
+        const cleanUrl = String(url || "").trim();
+        if (!/^https:\/\//i.test(cleanUrl)) throw new Error("HTTP Fetch only allows https:// URLs.");
+        log(`🌐 Fetching ${cleanUrl}`);
+        const res = await fetch(cleanUrl, {
+          method: (fetchOpts.method || "GET").toUpperCase(),
+          headers: fetchOpts.headers || undefined,
+          body: fetchOpts.body ? (typeof fetchOpts.body === "string" ? fetchOpts.body : JSON.stringify(fetchOpts.body)) : undefined
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} from ${cleanUrl}`);
+        return await res.json();
+      },
+
+      fetchField: async (url, jsonPath = "") => {
+        const data = await api.fetchJson(url);
+        return v11GetByPath(data, jsonPath);
+      },
+
+      storage: {
+        all: async () => {
+          if (dryRun || !srv) return { ...mockKv };
+          return { ...(srv.workshopKV || {}) };
+        },
+        get: async (key) => {
+          const k = String(key || "").slice(0, 80);
+          if (dryRun || !srv) return mockKv[k] ?? null;
+          return srv.workshopKV?.[k] ?? null;
+        },
+        set: async (key, val) => {
+          const k = String(key || "").slice(0, 80);
+          if (dryRun || !srv) {
+            mockKv[k] = val;
+            log(`💾 [KV Set] ${k} = ${JSON.stringify(val)}`);
+            return val;
+          }
+          const next = { ...(srv.workshopKV || {}), [k]: val };
+          await updateDoc(doc(db, "servers", srv.id), { workshopKV: next });
+          return val;
+        },
+        inc: async (key, delta = 1) => {
+          const k = String(key || "").slice(0, 80);
+          const cur = Number((dryRun || !srv) ? (mockKv[k] || 0) : (srv.workshopKV?.[k] || 0)) || 0;
+          const nextVal = cur + (Number(delta) || 1);
+          await api.storage.set(k, nextVal);
+          return nextVal;
+        }
+      }
+    };
+
+    return api;
+  }
+
+  function v11ValidateUserCode(codeStr) {
+    const forbidden = [
+      { re: /\bdocument\s*\.\s*cookie\b/i, msg: "Access to document.cookie is blocked." },
+      { re: /\blocalStorage\b/i, msg: "Direct localStorage access is blocked (use api.storage instead)." },
+      { re: /\bsessionStorage\b/i, msg: "Direct sessionStorage access is blocked." },
+      { re: /\bwindow\s*\.\s*location\b/i, msg: "Redirecting window.location is blocked." },
+      { re: /\beval\s*\(/i, msg: "eval() is blocked in Workshop scripts." },
+      { re: /\bnew\s+Function\b/i, msg: "new Function() is blocked in Workshop scripts." },
+      { re: /\bindexedDB\b/i, msg: "Direct indexedDB access is blocked." },
+      { re: /\bimport\s*\(/i, msg: "Dynamic import() is blocked." }
+    ];
+    for (const rule of forbidden) {
+      if (rule.re.test(codeStr)) throw new Error(`Security Guard: ${rule.msg}`);
+    }
+  }
+
+  async function v11ExecuteWorkshopCommand(cmd, { chatCtx, srv, rawArgs = "", dryRun = false, onLog = null, onPreviewEmbed = null }) {
+    const startMs = performance.now();
+    const args = rawArgs ? rawArgs.split(/\s+/).filter(Boolean) : [];
+    const targetUser = v11ResolveTargetUser(rawArgs, srv);
+
+    const ctx = {
+      user: state.user,
+      profile: state.profile || {},
+      server: srv || null,
+      channel: chatCtx?.channel || null,
+      chatCtx: chatCtx || null,
+      command: cmd,
+      args,
+      rawArgs,
+      targetUser,
+      isOwner: v11IsServerOwner(srv),
+      isMod: v11CanManageServer(srv),
+      isAdmin: Boolean(state.isAdmin),
+      isVip: isUserVip()
+    };
+
+    // Permission check (skipped in dryRun sandbox)
+    if (!dryRun) {
+      if (cmd.permission === "owner" && !ctx.isOwner) {
+        showToast(`⛔ Only the server owner can run ${cmd.prefix || "/"}${cmd.trigger}`, "error");
+        return;
+      }
+      if (cmd.permission === "mod" && !ctx.isMod) {
+        showToast(`⛔ Moderator permission required for ${cmd.prefix || "/"}${cmd.trigger}`, "error");
+        return;
+      }
+      if (cmd.permission === "vip" && !ctx.isVip) {
+        showToast(`👑 VIP membership required for ${cmd.prefix || "/"}${cmd.trigger}`, "error");
+        return;
+      }
+      // Cooldown check
+      const cdSec = Number(cmd.cooldown) || 0;
+      const cdKey = `${srv?.id || "dm"}_${cmd.id || cmd.trigger}`;
+      if (cdSec > 0 && !ctx.isMod) {
+        const elapsed = (Date.now() - (v11.cooldowns[cdKey] || 0)) / 1000;
+        if (elapsed < cdSec) {
+          showToast(`⏳ Cooldown: wait ${Math.ceil(cdSec - elapsed)}s`, "info");
+          return;
+        }
+      }
+      v11.cooldowns[cdKey] = Date.now();
+    }
+
+    const api = v11BuildRuntimeApi({ ctx, chatCtx, srv, dryRun, onLog, onPreviewEmbed });
+    const scriptBody = cmd.mode === "code" ? String(cmd.code || "") : v11CompileBlocksToJs(cmd.blocks || []);
+    v11ValidateUserCode(scriptBody);
+
+    // Execute inside isolated async function with shadowed globals
+    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+    const runner = new AsyncFunction(
+      "ctx", "api", "window", "document", "localStorage", "sessionStorage", "fetch", "db", "auth",
+      `"use strict";\n${scriptBody}`
+    );
+
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Execution timed out (15s limit)")), 15000)
+    );
+
+    await Promise.race([
+      runner(ctx, api, undefined, undefined, undefined, undefined, undefined, undefined, undefined),
+      timeoutPromise
+    ]);
+
+    const elapsedMs = Math.round(performance.now() - startMs);
+    if (typeof onLog === "function") onLog(`✅ Completed in ${elapsedMs}ms`);
+
+    // Increment live usage count on installed server command
+    if (!dryRun && srv && Array.isArray(srv.workshopCommands)) {
+      const nextList = srv.workshopCommands.map((c) =>
+        c.id === cmd.id ? { ...c, uses: (Number(c.uses) || 0) + 1 } : c
+      );
+      updateDoc(doc(db, "servers", srv.id), { workshopCommands: nextList }).catch(() => {});
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     6. MARKETPLACE ECONOMY: BUY / SELL / PUBLISH / INSTALL / REVIEWS
+  -------------------------------------------------------------------------- */
+  async function v11BuyMarketplaceCommand(item) {
+    if (!state.user || !state.profile || !item) return;
+    const owned = v11GetOwnedIds();
+    if (owned.has(item.id)) {
+      showToast("You already own this command!", "info");
+      return;
+    }
+
+    const price = Math.max(0, Math.floor(Number(item.price) || 0));
+    const myCoins = Number(state.profile.coins) || 0;
+    if (price > 0 && myCoins < price) {
+      showToast(`Not enough OmniCoins! Need ${price.toLocaleString()} 🪙 (you have ${myCoins.toLocaleString()} 🪙).`, "error");
+      return;
+    }
+
+    // Seller receives 95% (or 100% if seller is VIP)
+    const sellerDoc = state.usersMap[item.authorId];
+    const sellerIsVip = Boolean(sellerDoc?.isVip || sellerDoc?.isAdmin);
+    const sellerPayout = price > 0 ? Math.max(1, Math.floor(price * (sellerIsVip ? 1.0 : 0.95))) : 0;
+
+    try {
+      // 1. Deduct from buyer & record ownership + receipt on buyer's own user doc
+      const buyerPatch = {
+        ownedWorkshopCommands: arrayUnion(item.id),
+        workshopPurchases: arrayUnion({
+          cmdId: item.id,
+          name: item.name,
+          trigger: (item.prefix || "/") + item.trigger,
+          price,
+          sellerId: item.authorId,
+          sellerName: item.authorName || "Creator",
+          boughtAt: Date.now()
+        })
+      };
+      if (price > 0) buyerPatch.coins = increment(-price);
+      await updateDoc(doc(db, "users", state.user.uid), buyerPatch);
+
+      // 2. Pay the seller (ONLY touches `coins` with a positive increment -> 100% Firestore-rules compliant!)
+      if (price > 0 && item.authorId && item.authorId !== state.user.uid) {
+        await updateDoc(doc(db, "users", item.authorId), {
+          coins: increment(sellerPayout)
+        }).catch((e) => console.warn("[V11] Seller payout note:", e?.code || e?.message));
+
+        // 3. Notify seller of their real-time sale!
+        await addDoc(collection(db, "users", item.authorId, "notifications"), {
+          type: "workshop_sale",
+          title: `💰 Command Sold: ${(item.prefix || "/") + item.trigger}`,
+          body: `${state.profile.displayName || state.profile.username || "A user"} bought "${item.name}" for ${price.toLocaleString()} 🪙 — you earned +${sellerPayout.toLocaleString()} 🪙!`,
+          fromUid: state.user.uid,
+          cmdId: item.id,
+          read: false,
+          createdAt: serverTimestamp()
+        }).catch(() => {});
+      }
+
+      // 4. Update marketplace listing counters
+      await updateDoc(v11MarketDocRef(item.id), {
+        salesCount: increment(1),
+        totalRevenue: increment(price),
+        buyers: arrayUnion(state.user.uid)
+      }).catch(() => {});
+
+      if (typeof playNotificationChime === "function") playNotificationChime();
+      showToast(
+        price > 0
+          ? `🎉 Purchased "${item.name}" for ${price.toLocaleString()} 🪙! Ready to install on your servers.`
+          : `🎉 Claimed "${item.name}" for FREE! Ready to install.`,
+        "success"
+      );
+      closeModal();
+      v11OpenInstallPickerModal(item);
+    } catch (err) {
+      showToast("Purchase failed: " + (err?.message || err), "error");
+    }
+  }
+
+  async function v11PublishDraftToMarketplace(draft) {
+    if (!state.user || !state.profile) return;
+    const cleanTrigger = String(draft.trigger || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!cleanTrigger) return showToast("Command trigger is required (letters, numbers, - or _).", "error");
+    if (!draft.name || !draft.name.trim()) return showToast("Give your command a catchy name first.", "error");
+    if (draft.mode === "code") {
+      try { v11ValidateUserCode(draft.code || ""); }
+      catch (err) { return showToast(err.message, "error"); }
+    } else if (!Array.isArray(draft.blocks) || draft.blocks.length === 0) {
+      return showToast("Add at least 1 block before publishing.", "error");
+    }
+
+    const price = Math.max(0, Math.min(500000, Math.floor(Number(draft.price) || 0)));
+    const payload = {
+      name: draft.name.trim().slice(0, 60),
+      icon: (draft.icon || "⚡").slice(0, 4),
+      prefix: draft.prefix || "/",
+      trigger: cleanTrigger,
+      aliases: Array.isArray(draft.aliases) ? draft.aliases : [],
+      category: draft.category || "Utility",
+      tier: draft.tier || "basic",
+      mode: draft.mode || "blocks",
+      permission: draft.permission || "everyone",
+      cooldown: Math.max(0, Math.min(300, Number(draft.cooldown) || 0)),
+      deleteTrigger: Boolean(draft.deleteTrigger),
+      allowInDm: Boolean(draft.allowInDm),
+      color: draft.color || "#5865f2",
+      usage: (draft.usage || `${draft.prefix || "/"}${cleanTrigger}`).trim(),
+      description: (draft.description || "").trim().slice(0, 420),
+      price,
+      openSource: Boolean(draft.openSource),
+      blocks: draft.mode === "blocks" ? (draft.blocks || []) : [],
+      code: draft.mode === "code" ? (draft.code || "") : "",
+      authorId: state.user.uid,
+      authorName: state.profile.displayName || state.profile.username || "Creator",
+      authorUsername: state.profile.username || "creator",
+      authorVip: Boolean(state.profile.isVip),
+      updatedAt: serverTimestamp()
+    };
+
+    try {
+      if (draft.publishedId) {
+        await updateDoc(v11MarketDocRef(draft.publishedId), payload);
+        showToast(`🚀 Updated "${payload.name}" on the Marketplace!`, "success");
+      } else {
+        const ref = await addDoc(v11MarketColRef(), {
+          ...payload,
+          salesCount: 0,
+          totalRevenue: 0,
+          buyers: [],
+          createdAt: serverTimestamp()
+        });
+        v11.studio.publishedId = ref.id;
+        await updateDoc(doc(db, "users", state.user.uid), {
+          ownedWorkshopCommands: arrayUnion(ref.id)
+        }).catch(() => {});
+        showToast(
+          price > 0
+            ? `🚀 Listed "${payload.name}" for ${price.toLocaleString()} 🪙 on the Marketplace!`
+            : `🚀 Published "${payload.name}" (FREE) to the Marketplace!`,
+          "success"
+        );
+      }
+      v11.tab = "marketplace";
+      renderMainView();
+    } catch (err) {
+      showToast("Publish failed: " + (err?.message || err), "error");
+    }
+  }
+
+  async function v11InstallCommandToServer(item, serverId) {
+    const srv = state.servers.find((s) => s.id === serverId);
+    if (!srv) return showToast("Server not found", "error");
+    if (!v11CanManageServer(srv)) return showToast("You need Owner or Mod permissions on that server.", "error");
+
+    const cur = Array.isArray(srv.workshopCommands) ? srv.workshopCommands : [];
+    const cmdRecord = {
+      id: item.id || ("wcmd_" + Date.now().toString(36)),
+      marketId: item.id || null,
+      name: item.name,
+      icon: item.icon || "⚡",
+      prefix: item.prefix || "/",
+      trigger: item.trigger,
+      aliases: item.aliases || [],
+      category: item.category || "Utility",
+      tier: item.tier || "basic",
+      mode: item.mode || "blocks",
+      permission: item.permission || "everyone",
+      cooldown: Number(item.cooldown) || 0,
+      deleteTrigger: Boolean(item.deleteTrigger),
+      color: item.color || "#5865f2",
+      usage: item.usage || `${item.prefix || "/"}${item.trigger}`,
+      description: item.description || "",
+      blocks: item.blocks || [],
+      code: item.code || "",
+      authorName: item.authorName || state.profile?.displayName || "Creator",
+      enabled: true,
+      uses: 0,
+      installedAt: Date.now()
+    };
+
+    const filtered = cur.filter((c) => c.id !== cmdRecord.id && !(c.trigger === cmdRecord.trigger && (c.prefix || "/") === cmdRecord.prefix));
+    await updateDoc(doc(db, "servers", srv.id), { workshopCommands: [...filtered, cmdRecord] });
+    showToast(`✅ Installed ${cmdRecord.prefix}${cmdRecord.trigger} into "${srv.name}"!`, "success");
+  }
+
+  function v11OpenInstallPickerModal(item) {
+    const managed = v11GetManagedServers();
+    openModal(`Install "${item.name}" to Server`, `
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-2 border b-hair rad-md flex items-center gap-2.5">
+          <span class="text-2xl">${escapeHtml(item.icon || "⚡")}</span>
+          <div class="min-w-0">
+            <div class="font-bold t-1">${escapeHtml(item.name)} <span class="v10-cmd-chip">${escapeHtml((item.prefix || "/") + item.trigger)}</span></div>
+            <div class="t-3 mt-0.5">${escapeHtml(item.description || "")}</div>
+          </div>
+        </div>
+        ${managed.length === 0
+          ? `<div class="p-4 bg-2 border b-hair rad-sm text-center t-3">You don't manage any servers yet. Create a server from the left rail (+), then install from your Library!</div>`
+          : `<div class="space-y-1.5">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider t-3">Choose a Server to Install Into</div>
+              ${managed.map((s) => {
+                const installed = (s.workshopCommands || []).some((c) => c.id === item.id || c.marketId === item.id);
+                return `
+                  <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                    <div class="font-semibold t-1 truncate">🏰 ${escapeHtml(s.name)}</div>
+                    <button data-v11-inst-srv="${s.id}" class="${installed ? "btn-ghost border b-strong" : "btn-accent"} px-3 py-1.5 text-xs font-semibold">
+                      ${installed ? "Reinstall / Update" : "Install ✓"}
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>`}
+      </div>
+    `);
+    document.querySelectorAll("[data-v11-inst-srv]").forEach((btn) => {
+      btn.onclick = async () => {
+        await v11InstallCommandToServer(item, btn.dataset.v11InstSrv);
+        closeModal();
+      };
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     7. MARKETPLACE ITEM INSPECT + CHECKOUT + LIVE DEMO + REVIEWS MODAL
+  -------------------------------------------------------------------------- */
+  function v11OpenItemDetailModal(item) {
+    const owned = v11GetOwnedIds().has(item.id);
+    const isAuthor = item.authorId === state.user?.uid;
+    const canViewSource = owned || isAuthor || state.isAdmin || item.openSource;
+    const rating = v11GetItemRating(item.id);
+    const reviews = v11GetItemReviews(item.id);
+    const price = Number(item.price) || 0;
+    const myCoins = Number(state.profile?.coins) || 0;
+    const sellerDoc = state.usersMap[item.authorId];
+    const sellerIsVip = Boolean(sellerDoc?.isVip || sellerDoc?.isAdmin);
+    const sellerPayout = price > 0 ? Math.max(1, Math.floor(price * (sellerIsVip ? 1.0 : 0.95))) : 0;
+
+    const capabilities = [];
+    const srcText = item.mode === "code" ? String(item.code || "") : JSON.stringify(item.blocks || []);
+    if (/ai_api|api\.ai\(/i.test(srcText)) capabilities.push("🤖 AI API");
+    if (/http_fetch|fetchJson|fetchField/i.test(srcText)) capabilities.push("🌐 Live HTTP");
+    if (/kv_storage|api\.storage/i.test(srcText)) capabilities.push("💾 Persistent DB");
+    if (/"ban"|api\.ban\(/i.test(srcText)) capabilities.push("🔨 Ban");
+    if (/"kick"|api\.kick\(/i.test(srcText)) capabilities.push("🥾 Kick");
+    if (/"warn"|api\.warn\(/i.test(srcText)) capabilities.push("⚠️ Warn");
+    if (/"timeout"|api\.timeout\(/i.test(srcText)) capabilities.push("🔇 Timeout");
+    if (/"purge"|api\.purge\(/i.test(srcText)) capabilities.push("🧹 Purge");
+    if (/"role"|addRole|removeRole/i.test(srcText)) capabilities.push("🏷️ Roles");
+
+    openModal(`${item.icon || "⚡"} ${item.name}`, `
+      <div class="space-y-4 text-xs">
+        <div class="p-3.5 bg-2 border b-hair rad-md space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="v10-cmd-chip">${escapeHtml((item.prefix || "/") + item.trigger)}</span>
+                <span class="v11-pill v11-tier-${item.tier || "basic"}">${escapeHtml((item.tier || "basic").toUpperCase())}</span>
+                <span class="v11-pill v11-mode-${item.mode || "blocks"}">${item.mode === "code" ? "💻 CODE" : "🧱 BLOCKS"}</span>
+                <span class="v11-pill ${price > 0 ? "v11-price-paid" : "v11-price-free"}">${price > 0 ? `🪙 ${price.toLocaleString()}` : "FREE"}</span>
+              </div>
+              <div class="text-[11px] t-3">
+                By <strong class="t-1">${escapeHtml(item.authorName || "Creator")}</strong> ${item.authorVip ? "👑" : ""} • ${escapeHtml(item.category || "Utility")} • Perm: <strong>${escapeHtml(item.permission || "everyone")}</strong> • Cooldown: ${Number(item.cooldown) || 0}s
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="v11-star text-sm">${v11StarsHtml(rating.avg)} <span class="t-2 text-xs">(${rating.count})</span></div>
+              <div class="text-[10.5px] t-3">🛒 ${(Number(item.salesCount) || 0).toLocaleString()} sold</div>
+            </div>
+          </div>
+          <p class="t-2 leading-relaxed">${escapeHtml(item.description || "No description provided.")}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 rad-sm bg-0 border b-hair text-[10.5px] t-2">Usage: <code>${escapeHtml(item.usage || (item.prefix || "/") + item.trigger)}</code></span>
+            ${capabilities.map((c) => `<span class="px-2 py-0.5 rad-sm bg-0 border b-hair text-[10.5px] t-1">${c}</span>`).join("")}
+          </div>
+        </div>
+
+        <!-- Checkout / Action Bar -->
+        <div class="p-3 bg-2 border b-strong rad-md flex flex-wrap items-center justify-between gap-2">
+          <div>
+            ${owned
+              ? `<div class="font-bold" style="color:var(--success);">✅ Owned — Unlimited Installs on Your Servers</div><div class="text-[10.5px] t-3">Install into any server you own or moderate.</div>`
+              : price > 0
+                ? `<div class="font-bold t-1">Price: <span style="color:#fbbf24;">🪙 ${price.toLocaleString()}</span> <span class="font-normal t-3">(Your balance: 🪙 ${myCoins.toLocaleString()})</span></div><div class="text-[10.5px] t-3">Creator receives +${sellerPayout.toLocaleString()} 🪙 instantly upon purchase.</div>`
+                : `<div class="font-bold" style="color:#4ade80;">Free Community Command</div><div class="text-[10.5px] t-3">Claim to add to your Library and install anywhere.</div>`}
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${owned
+              ? `<button id="v11-det-install" class="btn-accent px-3.5 py-2 font-semibold">Install to Server</button>`
+              : `<button id="v11-det-buy" class="btn-accent px-4 py-2 font-semibold">${price > 0 ? `Buy Now • 🪙 ${price.toLocaleString()}` : "Claim Free"}</button>`}
+            ${(owned && item.openSource) || isAuthor
+              ? `<button id="v11-det-fork" class="btn-ghost border b-hair px-3 py-2 font-semibold">Edit / Fork in Studio</button>`
+              : ""}
+            ${isAuthor || state.isAdmin
+              ? `<button id="v11-det-delete" class="btn-danger px-3 py-2 font-semibold">Unlist</button>`
+              : ""}
+          </div>
+        </div>
+
+        <!-- Live Safe Sandbox Demo -->
+        <div class="p-3 bg-2 border b-hair rad-md space-y-2">
+          <div class="font-bold t-1">🧪 Try Live Sandbox Demo (Safe Dry-Run)</div>
+          <div class="flex gap-1.5">
+            <input id="v11-det-demo-args" type="text" placeholder="Enter test args (e.g. @${escapeHtml(state.profile?.username || "user")} hello)" class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+            <button id="v11-det-demo-run" class="btn-accent px-3 py-1.5 font-semibold shrink-0">▶ Test Run</button>
+          </div>
+          <div id="v11-det-demo-out" class="hidden space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Source Code / Blocks Preview (Protected for Paid Commands!) -->
+        <div class="space-y-1.5">
+          <div class="font-bold t-1 flex items-center justify-between">
+            <span>${item.mode === "code" ? "💻 Source Code" : `🧱 Visual Block Flow (${(item.blocks || []).length} blocks)`}</span>
+            <span class="text-[10.5px] t-3">${canViewSource ? "Unlocked" : "🔒 Protected until purchased"}</span>
+          </div>
+          ${canViewSource
+            ? `<pre class="v11-console">${escapeHtml(item.mode === "code" ? (item.code || "") : v11CompileBlocksToJs(item.blocks || []))}</pre>`
+            : `<div class="v11-locked-code">
+                <div class="v11-locked-blur">async function run(ctx, api) {\n  // Protected premium creator logic\n  const data = await api.ai(ctx.rawArgs);\n  await api.embed({ title: "Premium Output", description: data });\n}</div>
+                <div class="mt-2 font-semibold t-1">🔒 Premium Source Protected</div>
+                <div class="text-[11px] t-3">Purchase this command to unlock it for your servers (or try the Live Sandbox Demo above!).</div>
+              </div>`}
+        </div>
+
+        <!-- Ratings & Reviews -->
+        <div class="space-y-2 pt-2 border-t b-hair">
+          <div class="font-bold t-1">⭐ Reviews (${reviews.length})</div>
+          ${owned && !isAuthor ? `
+            <div class="p-2.5 bg-2 border b-hair rad-sm space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="t-2">Your Rating:</span>
+                <select id="v11-rev-stars" class="input-field px-2 py-1 text-xs">
+                  <option value="5">★★★★★ (5)</option>
+                  <option value="4">★★★★☆ (4)</option>
+                  <option value="3">★★★☆☆ (3)</option>
+                  <option value="2">★★☆☆☆ (2)</option>
+                  <option value="1">★☆☆☆☆ (1)</option>
+                </select>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="v11-rev-text" type="text" placeholder="Share how this command performed on your server..." class="flex-1 input-field px-2.5 py-1.5 text-xs" />
+                <button id="v11-rev-submit" class="btn-accent px-3 py-1.5 font-semibold">Post</button>
+              </div>
+            </div>
+          ` : ""}
+          <div class="space-y-1.5 max-h-44 overflow-y-auto">
+            ${reviews.length === 0
+              ? `<div class="t-3 text-[11px]">No reviews yet.</div>`
+              : reviews.map((r) => `
+                <div class="p-2.5 bg-2 border b-hair rad-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold t-1">${escapeHtml(r.authorName || "Buyer")}</span>
+                    <span class="v11-star text-[11px]">${v11StarsHtml(r.rating)}</span>
+                  </div>
+                  <div class="t-2 mt-0.5">${escapeHtml(r.text || "")}</div>
+                </div>
+              `).join("")}
+          </div>
+        </div>
+      </div>
+    `, "max-w-2xl");
+
+    const buyBtn = document.getElementById("v11-det-buy");
+    if (buyBtn) buyBtn.onclick = () => v11BuyMarketplaceCommand(item);
+
+    const instBtn = document.getElementById("v11-det-install");
+    if (instBtn) instBtn.onclick = () => { closeModal(); v11OpenInstallPickerModal(item); };
+
+    const forkBtn = document.getElementById("v11-det-fork");
+    if (forkBtn) forkBtn.onclick = () => {
+      v11.studio = {
+        ...createBlankDraft(),
+        ...JSON.parse(JSON.stringify(item)),
+        publishedId: isAuthor ? item.id : null
+      };
+      v11.tab = "studio";
+      closeModal();
+      renderMainView();
+      showToast(isAuthor ? "Loaded listing into Studio for editing" : "Forked command into Studio!", "success");
+    };
+
+    const delBtn = document.getElementById("v11-det-delete");
+    if (delBtn) delBtn.onclick = () => openConfirmModal({
+      title: "Unlist Marketplace Command",
+      message: `Remove "${item.name}" from the Marketplace? Buyers who already installed it keep their copy.`,
+      confirmLabel: "Unlist",
+      onConfirm: async () => {
+        await deleteDoc(v11MarketDocRef(item.id));
+        closeModal();
+        showToast("Listing removed from Marketplace");
+      }
+    });
+
+    const revBtn = document.getElementById("v11-rev-submit");
+    if (revBtn) revBtn.onclick = async () => {
+      const txt = document.getElementById("v11-rev-text").value.trim();
+      const stars = Math.min(5, Math.max(1, Number(document.getElementById("v11-rev-stars").value) || 5));
+      if (!txt) return showToast("Write a short review first", "error");
+      await addDoc(v11ReviewColRef(), {
+        cmdId: item.id,
+        authorId: state.user.uid,
+        authorName: state.profile?.displayName || state.profile?.username || "Buyer",
+        rating: stars,
+        text: txt.slice(0, 300),
+        createdAt: serverTimestamp()
+      });
+      showToast("Review posted! Thanks for rating.", "success");
+      setTimeout(() => v11OpenItemDetailModal(item), 300);
+    };
+
+    document.getElementById("v11-det-demo-run").onclick = async () => {
+      const out = document.getElementById("v11-det-demo-out");
+      const rawArgs = document.getElementById("v11-det-demo-args").value.trim();
+      out.classList.remove("hidden");
+      out.innerHTML = `<div class="t-3">Running sandbox...</div>`;
+      const logs = [];
+      const embeds = [];
+      try {
+        await v11ExecuteWorkshopCommand(item, {
+          chatCtx: null,
+          srv: state.servers[0] || null,
+          rawArgs,
+          dryRun: true,
+          onLog: (m) => logs.push(m),
+          onPreviewEmbed: (em) => embeds.push(em)
+        });
+      } catch (err) {
+        logs.push("❌ Error: " + (err?.message || err));
+      }
+      out.innerHTML = `
+        ${embeds.map((em) => v11RenderPreviewEmbedHtml(em)).join("")}
+        <pre class="v11-console">${escapeHtml(logs.join("\n") || "Executed cleanly.")}</pre>
+      `;
+    };
+  }
+
+  function v11RenderPreviewEmbedHtml(em) {
+    return `
+      <div class="v10-embed" style="border-left-color:${escapeHtml(em.color || "#5865f2")};">
+        <div class="flex items-center gap-1.5">
+          <span class="v10-embed-bot-tag">${escapeHtml(em.botName || "Bot")}</span>
+          ${em.command ? `<span class="text-[10px] t-3">${escapeHtml(em.command)}</span>` : ""}
+        </div>
+        ${em.title ? `<div class="v10-embed-title">${escapeHtml(em.title)}</div>` : ""}
+        ${em.description ? `<div class="v10-embed-desc">${renderMarkdown(em.description)}</div>` : ""}
+        ${Array.isArray(em.fields) && em.fields.length ? `
+          <div class="v10-embed-fields">
+            ${em.fields.map((f) => `<div><div class="text-[10px] font-bold uppercase t-3">${escapeHtml(f.name)}</div><div class="text-xs t-1">${escapeHtml(f.value)}</div></div>`).join("")}
+          </div>
+        ` : ""}
+        ${em.footer ? `<div class="v10-embed-footer"><span>${escapeHtml(em.footer)}</span></div>` : ""}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+     8. MAIN WORKSHOP VIEW RENDERER (5 TABS)
+  -------------------------------------------------------------------------- */
+  function renderWorkshopView() {
+    v11StartListeners();
+    const myCoins = Number(state.profile?.coins) || 0;
+    const myListings = v11.marketItems.filter((i) => i.authorId === state.user?.uid);
+    const myRevenue = myListings.reduce((s, i) => s + (Number(i.totalRevenue) || 0), 0);
+
+    document.getElementById("main-header-icon").innerHTML = `<span>🧩</span>`;
+    document.getElementById("main-header-title").textContent = "Command Workshop & Marketplace";
+    document.getElementById("main-header-subtitle").textContent = "Build with Blocks or Code • Buy & Sell Commands for OmniCoins";
+    document.getElementById("main-header-actions").innerHTML = `
+      <div class="px-2.5 py-1 bg-1 border b-hair rad-sm text-xs font-bold" style="color:#fbbf24;">🪙 ${myCoins.toLocaleString()}</div>
+      <button id="v11-hdr-new-cmd" class="btn-accent px-3 py-1.5 text-xs font-semibold">+ Create Command</button>
+    `;
+    document.getElementById("v11-hdr-new-cmd").onclick = () => {
+      v11.studio = createBlankDraft();
+      v11.tab = "studio";
+      renderMainView();
+    };
+
+    const view = document.getElementById("main-view");
+    const ownedCount = v11GetOwnedIds().size;
+
+    view.innerHTML = `
+      <div class="v11-shell">
+        <div class="v11-hero">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🧩</span>
+                <h2 class="text-base font-bold t-1">OmniHub Command Creation Workshop</h2>
+                <span class="v11-pill v11-price-paid">CREATOR ECONOMY LIVE</span>
+              </div>
+              <p class="text-xs t-2 mt-1 max-w-2xl">
+                Build custom server commands with <strong>Visual Blocks</strong> or <strong>Sandboxed JS Code</strong> — from basic replies to <strong>Moderation (Warn/Ban/Kick/Timeout/Purge)</strong>, <strong>AI APIs</strong>, <strong>HTTP Fetch</strong> & <strong>Server KV Storage</strong>. Publish &amp; earn OmniCoins every time someone buys your command!
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="px-3 py-2 bg-0/70 border b-hair rad-md text-center">
+                <div class="text-sm font-bold" style="color:#fbbf24;">🪙 ${myRevenue.toLocaleString()}</div>
+                <div class="text-[10px] t-3">Your Sales Rev</div>
+              </div>
+              <div class="px-3 py-2 bg-0/70 border b-hair rad-md text-center">
+                <div class="text-sm font-bold t-1">${v11.marketItems.length}</div>
+                <div class="text-[10px] t-3">Store Commands</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v11-tab-bar">
+          ${[
+            ["marketplace", `🏪 Marketplace (${v11.marketItems.length})`],
+            ["studio", "🛠️ Command Studio (Blocks & Code)"],
+            ["library", `📦 My Library & Servers (${ownedCount})`],
+            ["creator", `💰 Creator Earnings (${myListings.length})`],
+            ["templates", `📘 Blueprints (${V11_BLUEPRINTS.length})`]
+          ].map(([id, lbl]) => `
+            <button data-v11-tab="${id}" class="v11-tab-btn ${v11.tab === id ? "active" : ""}">${lbl}</button>
+          `).join("")}
+        </div>
+
+        <div id="v11-tab-body" class="space-y-4 pb-8"></div>
+      </div>
+    `;
+
+    view.querySelectorAll("[data-v11-tab]").forEach((b) => {
+      b.onclick = () => {
+        v11.tab = b.dataset.v11Tab;
+        renderMainView();
+      };
+    });
+
+    const body = document.getElementById("v11-tab-body");
+    if (v11.tab === "marketplace") v11RenderMarketplaceTab(body);
+    else if (v11.tab === "studio") v11RenderStudioTab(body);
+    else if (v11.tab === "library") v11RenderLibraryTab(body);
+    else if (v11.tab === "creator") v11RenderCreatorTab(body);
+    else if (v11.tab === "templates") v11RenderTemplatesTab(body);
+  }
+
+  /* ---------------- TAB 1: COMMAND MARKETPLACE ---------------- */
+  function v11RenderMarketplaceTab(body) {
+    const owned = v11GetOwnedIds();
+
+    let items = [...v11.marketItems];
+    if (v11.marketCat !== "All") items = items.filter((i) => i.category === v11.marketCat);
+    if (v11.marketTier !== "all") items = items.filter((i) => (i.tier || "basic") === v11.marketTier);
+    if (v11.marketPrice === "free") items = items.filter((i) => (Number(i.price) || 0) === 0);
+    else if (v11.marketPrice === "paid") items = items.filter((i) => (Number(i.price) || 0) > 0);
+    else if (v11.marketPrice === "owned") items = items.filter((i) => owned.has(i.id));
+
+    if (v11.marketSearch) {
+      const q = v11.marketSearch.toLowerCase();
+      items = items.filter((i) =>
+        (i.name || "").toLowerCase().includes(q) ||
+        (i.trigger || "").toLowerCase().includes(q) ||
+        (i.description || "").toLowerCase().includes(q) ||
+        (i.authorName || "").toLowerCase().includes(q)
+      );
+    }
+
+    if (v11.marketSort === "trending") items.sort((a, b) => (Number(b.salesCount) || 0) - (Number(a.salesCount) || 0));
+    else if (v11.marketSort === "rated") items.sort((a, b) => v11GetItemRating(b.id).avg - v11GetItemRating(a.id).avg);
+    else if (v11.marketSort === "price_asc") items.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    else if (v11.marketSort === "price_desc") items.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    else items.sort((a, b) => getTsMillis(b.createdAt) - getTsMillis(a.createdAt));
+
+    const totalSales = v11.marketItems.reduce((s, i) => s + (Number(i.salesCount) || 0), 0);
+    const totalVolume = v11.marketItems.reduce((s, i) => s + (Number(i.totalRevenue) || 0), 0);
+
+    body.innerHTML = `
+      <!-- Filter Bar -->
+      <div class="v11-panel space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="v11-mk-search" type="search" value="${escapeHtml(v11.marketSearch)}" placeholder="Search commands, /triggers, or creators..." class="flex-1 min-w-[200px] input-field px-3 py-1.5 text-xs" />
+          <select id="v11-mk-tier" class="input-field px-2.5 py-1.5 text-xs">
+            <option value="all" ${v11.marketTier === "all" ? "selected" : ""}>All Tiers</option>
+            <option value="basic" ${v11.marketTier === "basic" ? "selected" : ""}>🟢 Basic</option>
+            <option value="essential" ${v11.marketTier === "essential" ? "selected" : ""}>🟡 Essential</option>
+            <option value="hard" ${v11.marketTier === "hard" ? "selected" : ""}>🔴 Hard / Pro</option>
+          </select>
+          <select id="v11-mk-price" class="input-field px-2.5 py-1.5 text-xs">
+            <option value="all" ${v11.marketPrice === "all" ? "selected" : ""}>All Prices</option>
+            <option value="paid" ${v11.marketPrice === "paid" ? "selected" : ""}>🪙 Paid Only</option>
+            <option value="free" ${v11.marketPrice === "free" ? "selected" : ""}>🆓 Free Only</option>
+            <option value="owned" ${v11.marketPrice === "owned" ? "selected" : ""}>✅ Owned</option>
+          </select>
+          <select id="v11-mk-sort" class="input-field px-2.5 py-1.5 text-xs">
+            <option value="trending" ${v11.marketSort === "trending" ? "selected" : ""}>🔥 Most Sales</option>
+            <option value="rated" ${v11.marketSort === "rated" ? "selected" : ""}>⭐ Top Rated</option>
+            <option value="newest" ${v11.marketSort === "newest" ? "selected" : ""}>🆕 Newest</option>
+            <option value="price_asc" ${v11.marketSort === "price_asc" ? "selected" : ""}>🪙 Price: Low → High</option>
+            <option value="price_desc" ${v11.marketSort === "price_desc" ? "selected" : ""}>🪙 Price: High → Low</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            ${V11_CATEGORIES.map((c) => `
+              <button data-v11-cat="${c}" class="px-2.5 py-1 text-[11px] font-semibold rad-sm ${v11.marketCat === c ? "btn-accent" : "btn-ghost border b-hair"}">${c}</button>
+            `).join("")}
+          </div>
+          <div class="text-[11px] t-3">🛒 ${totalSales.toLocaleString()} total sales • 🪙 ${totalVolume.toLocaleString()} volume</div>
+        </div>
+      </div>
+
+      ${v11.marketItems.length === 0 ? `
+        <div class="v11-panel text-center py-10 space-y-3">
+          <div class="text-3xl">🏪</div>
+          <div class="text-sm font-bold t-1">The Command Marketplace is Ready for Its First Listings!</div>
+          <p class="text-xs t-3 max-w-md mx-auto">Be the first creator to publish a command and start earning OmniCoins, or publish starter commands from our Blueprints tab!</p>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button id="v11-mk-empty-studio" class="btn-accent px-4 py-2 text-xs font-semibold">🛠️ Build &amp; Sell a Command</button>
+            <button id="v11-mk-empty-seed" class="btn-ghost border b-strong px-4 py-2 text-xs font-semibold">📘 Browse 14 Ready Blueprints</button>
+          </div>
+        </div>
+      ` : items.length === 0 ? `
+        <div class="v11-panel text-center py-8 text-xs t-3">No commands match your current filters.</div>
+      ` : `
+        <div class="v11-market-grid">
+          ${items.map((it) => {
+            const isOwned = owned.has(it.id);
+            const price = Number(it.price) || 0;
+            const rt = v11GetItemRating(it.id);
+            const isHot = (Number(it.salesCount) || 0) >= 3 || rt.avg >= 4.5;
+            return `
+              <div class="v11-market-card ${isHot ? "v11-featured" : ""}">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-9 h-9 rad-sm flex items-center justify-center text-lg shrink-0" style="background:${hexAlpha(it.color || "#5865f2", 0.18)};border:1px solid ${hexAlpha(it.color || "#5865f2", 0.45)};">${escapeHtml(it.icon || "⚡")}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold t-1 truncate">${escapeHtml(it.name)}</div>
+                        <div class="text-[10.5px] t-3 truncate">by ${escapeHtml(it.authorName || "Creator")} ${it.authorVip ? "👑" : ""}</div>
+                      </div>
+                    </div>
+                    <span class="v11-pill ${price > 0 ? "v11-price-paid" : "v11-price-free"}">${price > 0 ? `🪙 ${price.toLocaleString()}` : "FREE"}</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="v10-cmd-chip">${escapeHtml((it.prefix || "/") + it.trigger)}</span>
+                    <span class="v11-pill v11-tier-${it.tier || "basic"}">${escapeHtml((it.tier || "basic").toUpperCase())}</span>
+                    <span class="v11-pill v11-mode-${it.mode || "blocks"}">${it.mode === "code" ? "💻 CODE" : "🧱 BLOCKS"}</span>
+                  </div>
+
+                  <p class="text-[11.5px] t-2 line-clamp-2 leading-relaxed">${escapeHtml(it.description || "Custom server command.")}</p>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t b-hair">
+                  <div class="flex items-center justify-between text-[10.5px] t-3">
+                    <span class="v11-star">${rt.count ? `${v11StarsHtml(rt.avg)} <span class="t-3">(${rt.count})</span>` : `<span class="t-3">New listing</span>`}</span>
+                    <span>🛒 ${(Number(it.salesCount) || 0).toLocaleString()} sold</span>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button data-v11-inspect="${it.id}" class="flex-1 btn-ghost border b-hair py-1.5 text-xs font-semibold">Inspect &amp; Demo</button>
+                    ${isOwned
+                      ? `<button data-v11-quick-inst="${it.id}" class="flex-1 btn-accent py-1.5 text-xs font-semibold">Install ✓</button>`
+                      : `<button data-v11-quick-buy="${it.id}" class="flex-1 btn-accent py-1.5 text-xs font-semibold">${price > 0 ? `Buy 🪙 ${price.toLocaleString()}` : "Get Free"}</button>`}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `}
+    `;
+
+    const sInp = document.getElementById("v11-mk-search");
+    if (sInp) sInp.oninput = (e) => { v11.marketSearch = e.target.value; v11RenderMarketplaceTab(body); };
+    document.getElementById("v11-mk-tier").onchange = (e) => { v11.marketTier = e.target.value; v11RenderMarketplaceTab(body); };
+    document.getElementById("v11-mk-price").onchange = (e) => { v11.marketPrice = e.target.value; v11RenderMarketplaceTab(body); };
+    document.getElementById("v11-mk-sort").onchange = (e) => { v11.marketSort = e.target.value; v11RenderMarketplaceTab(body); };
+    body.querySelectorAll("[data-v11-cat]").forEach((b) => {
+      b.onclick = () => { v11.marketCat = b.dataset.v11Cat; v11RenderMarketplaceTab(body); };
+    });
+
+    const empStudio = document.getElementById("v11-mk-empty-studio");
+    if (empStudio) empStudio.onclick = () => { v11.tab = "studio"; renderMainView(); };
+    const empSeed = document.getElementById("v11-mk-empty-seed");
+    if (empSeed) empSeed.onclick = () => { v11.tab = "templates"; renderMainView(); };
+
+    body.querySelectorAll("[data-v11-inspect]").forEach((b) => {
+      b.onclick = () => {
+        const it = v11.marketItems.find((x) => x.id === b.dataset.v11Inspect);
+        if (it) v11OpenItemDetailModal(it);
+      };
+    });
+    body.querySelectorAll("[data-v11-quick-buy]").forEach((b) => {
+      b.onclick = () => {
+        const it = v11.marketItems.find((x) => x.id === b.dataset.v11QuickBuy);
+        if (it) v11OpenItemDetailModal(it);
+      };
+    });
+    body.querySelectorAll("[data-v11-quick-inst]").forEach((b) => {
+      b.onclick = () => {
+        const it = v11.marketItems.find((x) => x.id === b.dataset.v11QuickInst);
+        if (it) v11OpenInstallPickerModal(it);
+      };
+    });
+  }
+
+  /* ---------------- TAB 2: COMMAND STUDIO (VISUAL BLOCKS + CODE EDITOR) ---------------- */
+  function v11RenderStudioTab(body) {
+    const d = v11.studio;
+    const managed = v11GetManagedServers();
+
+    const renderBlockFields = (b, idx) => {
+      const inp = (field, label, val, placeholder = "", type = "text") => `
+        <div>
+          <label class="block text-[10px] font-semibold t-3 mb-0.5">${label}</label>
+          <input data-bk-idx="${idx}" data-bk-f="${field}" type="${type}" value="${escapeHtml(val ?? "")}" placeholder="${escapeHtml(placeholder)}" class="w-full input-field px-2 py-1 text-xs" />
+        </div>
+      `;
+      const ta = (field, label, val, placeholder = "") => `
+        <div>
+          <label class="block text-[10px] font-semibold t-3 mb-0.5">${label}</label>
+          <textarea data-bk-idx="${idx}" data-bk-f="${field}" rows="2" placeholder="${escapeHtml(placeholder)}" class="w-full input-field px-2 py-1 text-xs resize-y">${escapeHtml(val ?? "")}</textarea>
+        </div>
+      `;
+      const sel = (field, label, val, opts) => `
+        <div>
+          <label class="block text-[10px] font-semibold t-3 mb-0.5">${label}</label>
+          <select data-bk-idx="${idx}" data-bk-f="${field}" class="w-full input-field px-2 py-1 text-xs">
+            ${opts.map(([ov, ol]) => `<option value="${ov}" ${String(val) === String(ov) ? "selected" : ""}>${ol}</option>`).join("")}
+          </select>
+        </div>
+      `;
+
+      switch (b.type) {
+        case "reply": return ta("text", "Message Text", b.text, "Hello {user}! {args}");
+        case "embed": return `
+          <div class="grid grid-cols-2 gap-2">${inp("botName", "Bot Name", b.botName)}${inp("color", "Accent Hex", b.color, "#5865f2")}</div>
+          ${inp("title", "Title", b.title)}
+          ${ta("description", "Description (supports {vars}, {ai_reply}, markdown)", b.description)}
+          ${inp("footer", "Footer", b.footer)}
+        `;
+        case "set_var": return `<div class="grid grid-cols-2 gap-2">${inp("varName", "Variable Name", b.varName, "result")}${inp("value", "Value / Expression", b.value, "{random:1-100}")}</div>`;
+        case "toast": return `<div class="grid grid-cols-3 gap-2"><div class="col-span-2">${inp("message", "Toast Message", b.message)}</div>${sel("tone", "Tone", b.tone, [["info", "Info"], ["success", "Success"], ["error", "Error"]])}</div>`;
+        case "delay": return inp("ms", "Milliseconds (50–5000)", b.ms, "800", "number");
+        case "require_arg": return inp("errorMsg", "Error if Missing Args", b.errorMsg);
+        case "condition": return `
+          <div class="grid grid-cols-2 gap-2">
+            ${sel("check", "Require Condition", b.check, [["isMod", "Runner is Mod/Owner"], ["isOwner", "Runner is Owner"], ["isVip", "Runner is VIP"], ["hasTarget", "Has @target mention"], ["minCoins", "Min OmniCoins"], ["contains", "Args contains text"]])}
+            ${inp("compareValue", "Compare Value (if needed)", b.compareValue)}
+          </div>
+          ${inp("failMsg", "Stop Message on Failure", b.failMsg)}
+        `;
+        case "poll": return `${inp("question", "Question", b.question)}${inp("options", "Options (pipe | separated)", b.options, "Yes|No|Maybe")}`;
+        case "warn": return inp("reason", "Warning Reason", b.reason, "{args_no_target}");
+        case "check_warns": return sel("action", "Action", b.action, [["view", "View Target Warnings"], ["clear", "Clear Target Warnings (Mod Only)"]]);
+        case "timeout": return `<div class="grid grid-cols-3 gap-2">${inp("minutes", "Minutes", b.minutes, "10", "number")}<div class="col-span-2">${inp("reason", "Reason", b.reason)}</div></div>`;
+        case "kick": case "ban": case "unban": return inp("reason", "Audit Reason", b.reason);
+        case "role": return `<div class="grid grid-cols-2 gap-2">${sel("mode", "Action", b.mode, [["add", "Add Role"], ["remove", "Remove Role"]])}${inp("roleName", "Role Name", b.roleName, "VIP / Verified")}</div>`;
+        case "purge": return inp("count", "Messages to Delete (1–25)", b.count, "5", "number");
+        case "slowmode": return inp("seconds", "Slowmode Seconds (0–300)", b.seconds, "5", "number");
+        case "coins": return inp("amount", "Bonus OmniCoins (1–250)", b.amount, "25", "number");
+        case "notify": return `${inp("title", "Notification Title", b.title)}${inp("body", "Notification Body", b.body)}`;
+        case "ai_api": return `
+          <div class="grid grid-cols-2 gap-2">
+            ${sel("provider", "AI Provider", b.provider, [["pollinations", "Pollinations (Zero-Key Free)"], ["auto", "Auto (Vault Key → Free)"], ["gemini", "Google Gemini API (Vault Key)"], ["openai", "OpenAI / Compatible (Vault Key)"]])}
+            ${inp("model", "Model Name", b.model, "gemini-2.0-flash")}
+          </div>
+          ${inp("systemPrompt", "System Prompt", b.systemPrompt)}
+          <div class="grid grid-cols-3 gap-2"><div class="col-span-2">${inp("prompt", "User Prompt", b.prompt, "{args}")}</div>${inp("saveAs", "Save Variable", b.saveAs, "ai_reply")}</div>
+        `;
+        case "http_fetch": return `
+          ${inp("url", "HTTPS JSON API URL", b.url, "https://...")}
+          <div class="grid grid-cols-2 gap-2">${inp("jsonPath", "JSON Field Path (e.g. data.price)", b.jsonPath)}${inp("saveAs", "Save Variable", b.saveAs, "api_result")}</div>
+        `;
+        case "kv_storage": return `
+          <div class="grid grid-cols-2 gap-2">
+            ${sel("op", "Operation", b.op, [["inc", "Increment Counter"], ["set", "Set Key Value"], ["get", "Get Key Value"]])}
+            ${inp("key", "Storage Key", b.key, "counter_{target_id}")}
+          </div>
+          <div class="grid grid-cols-2 gap-2">${inp("value", "Value / Delta", b.value, "1")}${inp("saveAs", "Save Variable", b.saveAs, "kv_val")}</div>
+        `;
+        case "auto_escalate": return `
+          <div class="grid grid-cols-3 gap-2">
+            ${inp("warnThreshold", "At N Warns", b.warnThreshold, "3", "number")}
+            ${sel("punishment", "Punishment", b.punishment, [["timeout", "Timeout"], ["kick", "Kick"], ["ban", "Ban"]])}
+            ${inp("timeoutMinutes", "Timeout Mins", b.timeoutMinutes, "15", "number")}
+          </div>
+          ${inp("reason", "Escalation Reason", b.reason)}
+        `;
+        default: return "";
+      }
+    };
+
+    const groupedPalette = {
+      basic: V11_BLOCK_CATALOG.filter((b) => b.tier === "basic"),
+      essential: V11_BLOCK_CATALOG.filter((b) => b.tier === "essential"),
+      hard: V11_BLOCK_CATALOG.filter((b) => b.tier === "hard")
+    };
+
+    body.innerHTML = `
+      <!-- Top Metadata Config Bar -->
+      <div class="v11-panel space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b b-hair">
+          <div class="flex items-center gap-2">
+            <span class="font-bold t-1 text-sm">🛠️ Command Studio</span>
+            <div class="inline-flex bg-0 border b-hair rad-sm p-0.5">
+              <button id="v11-mode-blocks" class="px-3 py-1 rad-sm text-xs font-semibold ${d.mode === "blocks" ? "btn-accent" : "btn-ghost"}">🧱 Visual Blocks</button>
+              <button id="v11-mode-code" class="px-3 py-1 rad-sm text-xs font-semibold ${d.mode === "code" ? "btn-accent" : "btn-ghost"}">💻 JS Code</button>
+            </div>
+            ${d.mode === "blocks" ? `<button id="v11-compile-to-code" class="btn-ghost border b-hair px-2.5 py-1 text-[11px] font-semibold">Convert Blocks → Code</button>` : ""}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="v11-st-reset" class="btn-ghost border b-hair px-2.5 py-1 text-xs">New Blank</button>
+            <button id="v11-st-vault" class="btn-ghost border b-hair px-2.5 py-1 text-xs">🔑 API Keys</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Icon</label>
+            <input id="v11-st-icon" type="text" value="${escapeHtml(d.icon)}" class="w-full input-field px-2.5 py-1.5 text-center" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Command Name</label>
+            <input id="v11-st-name" type="text" value="${escapeHtml(d.name)}" class="w-full input-field px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Prefix</label>
+            <select id="v11-st-prefix" class="w-full input-field px-2 py-1.5">
+              ${["/", "!", "?", "."].map((p) => `<option value="${p}" ${d.prefix === p ? "selected" : ""}>${p}</option>`).join("")}
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Trigger Word</label>
+            <input id="v11-st-trigger" type="text" value="${escapeHtml(d.trigger)}" placeholder="e.g. warn, ai, ban" class="w-full input-field px-2.5 py-1.5 font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Category</label>
+            <select id="v11-st-cat" class="w-full input-field px-2 py-1.5">
+              ${V11_CATEGORIES.filter((c) => c !== "All").map((c) => `<option value="${c}" ${d.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Complexity Tier</label>
+            <select id="v11-st-tier" class="w-full input-field px-2 py-1.5">
+              <option value="basic" ${d.tier === "basic" ? "selected" : ""}>🟢 Basic</option>
+              <option value="essential" ${d.tier === "essential" ? "selected" : ""}>🟡 Essential</option>
+              <option value="hard" ${d.tier === "hard" ? "selected" : ""}>🔴 Hard / Pro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Who Can Run</label>
+            <select id="v11-st-perm" class="w-full input-field px-2 py-1.5">
+              <option value="everyone" ${d.permission === "everyone" ? "selected" : ""}>Everyone</option>
+              <option value="mod" ${d.permission === "mod" ? "selected" : ""}>Mods &amp; Owner</option>
+              <option value="owner" ${d.permission === "owner" ? "selected" : ""}>Server Owner Only</option>
+              <option value="vip" ${d.permission === "vip" ? "selected" : ""}>👑 VIP Members</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Cooldown (sec)</label>
+            <input id="v11-st-cd" type="number" min="0" max="300" value="${Number(d.cooldown) || 0}" class="w-full input-field px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold t-3 mb-0.5">Usage Example</label>
+            <input id="v11-st-usage" type="text" value="${escapeHtml(d.usage || "")}" class="w-full input-field px-2.5 py-1.5" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold t-3 mb-0.5">Marketplace Description</label>
+          <input id="v11-st-desc" type="text" value="${escapeHtml(d.description || "")}" placeholder="Explain what your command does so buyers love it..." class="w-full input-field px-2.5 py-1.5" />
+        </div>
+      </div>
+
+      <!-- 3-Column Studio Workspace -->
+      <div class="v11-studio-grid">
+        <!-- LEFT: Palette / SDK Reference -->
+        <div class="v11-panel space-y-3 max-h-[680px] overflow-y-auto">
+          ${d.mode === "blocks" ? `
+            <div class="text-xs font-bold t-1">🧱 Add Action Blocks</div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider" style="color:#4ade80;">🟢 Basic</div>
+              ${groupedPalette.basic.map((b) => `<button data-add-blk="${b.type}" class="v11-block-palette-btn" title="${escapeHtml(b.desc)}"><span>${b.icon} ${escapeHtml(b.label)}</span><span class="t-3">+</span></button>`).join("")}
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider" style="color:#fbbf24;">🟡 Essential &amp; Moderation</div>
+              ${groupedPalette.essential.map((b) => `<button data-add-blk="${b.type}" class="v11-block-palette-btn" title="${escapeHtml(b.desc)}"><span>${b.icon} ${escapeHtml(b.label)}</span><span class="t-3">+</span></button>`).join("")}
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider" style="color:#f87171;">🔴 Hard / AI &amp; Pro</div>
+              ${groupedPalette.hard.map((b) => `<button data-add-blk="${b.type}" class="v11-block-palette-btn" title="${escapeHtml(b.desc)}"><span>${b.icon} ${escapeHtml(b.label)}</span><span class="t-3">+</span></button>`).join("")}
+            </div>
+          ` : `
+            <div class="text-xs font-bold t-1">💻 Quick Code Snippets</div>
+            <p class="text-[11px] t-3">Click any snippet to insert into your script:</p>
+            ${[
+              ["🤖 Call AI API", `\nconst reply = await api.ai(ctx.rawArgs || "Tell a joke", { provider: "auto" });\nawait api.embed({ title: "🤖 AI", description: reply, color: "#6366f1" });\n`],
+              ["⚠️ Warn + Auto-Ban", `\nif (!ctx.isMod) return api.toast("Mod only!", "error");\nconst count = await api.warn(ctx.targetUser, ctx.rawArgs);\nif (count >= 3) await api.ban(ctx.targetUser, "3 warnings reached");\n`],
+              ["🔇 Timeout 10m", `\nif (!ctx.isMod) return api.toast("Mod only!", "error");\nawait api.timeout(ctx.targetUser, 10, ctx.rawArgs);\n`],
+              ["🧹 Purge 10 Msgs", `\nif (!ctx.isMod) return api.toast("Mod only!", "error");\nawait api.purge(10);\n`],
+              ["🌐 HTTP JSON API", `\nconst data = await api.fetchJson("https://official-joke-api.appspot.com/random_joke");\nawait api.reply(data.setup + " — " + data.punchline);\n`],
+              ["💾 KV Counter", `\nconst n = await api.storage.inc("uses_" + ctx.user.uid, 1);\nawait api.reply(\`Count is now **\${n}**!\`);\n`]
+            ].map(([lbl, sn], idx) => `
+              <button data-v11-snip="${idx}" class="v11-block-palette-btn"><span>${lbl}</span><span class="t-3">+</span></button>
+            `).join("")}
+            <div class="pt-2 border-t b-hair text-[10.5px] t-3 space-y-1">
+              <div class="font-bold t-2">SDK Reference</div>
+              <div><code>ctx</code>: user, profile, server, args, rawArgs, targetUser, isMod, isOwner, isVip</div>
+              <div><code>api</code>: reply, embed, toast, poll, warn, getWarnings, clearWarnings, timeout, kick, ban, unban, addRole, removeRole, purge, slowmode, ai, fetchJson, storage.{get,set,inc,all}, giveCoins, notify</div>
+            </div>
+          `}
+        </div>
+
+        <!-- CENTER: Visual Flow Canvas OR Code Editor -->
+        <div class="v11-panel space-y-3">
+          ${d.mode === "blocks" ? `
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold t-1">⚡ Execution Flow (${(d.blocks || []).length} Steps)</div>
+              <div class="text-[10.5px] t-3">Vars: <code>{user}</code> <code>{target}</code> <code>{args}</code> <code>{ai_reply}</code> <code>{random:1-100}</code></div>
+            </div>
+            ${(d.blocks || []).length === 0
+              ? `<div class="p-8 bg-2 border b-hair rad-md text-center text-xs t-3">Click blocks on the left to build your command workflow!</div>`
+              : (d.blocks || []).map((b, idx) => {
+                  const meta = V11_BLOCK_CATALOG.find((x) => x.type === b.type) || { icon: "⚡", label: b.type, tier: "basic" };
+                  return `
+                    ${idx > 0 ? `<div class="v11-block-connector"></div>` : ""}
+                    <div class="v11-block-node tier-${meta.tier}">
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-1.5 text-xs font-bold t-1">
+                          <span class="px-1.5 py-0.2 rounded bg-0 text-[10px] t-3">#${idx + 1}</span>
+                          <span>${meta.icon} ${escapeHtml(meta.label)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                          ${idx > 0 ? `<button data-bk-up="${idx}" class="btn-ghost px-1.5 py-0.5 text-[11px]" title="Move Up">↑</button>` : ""}
+                          ${idx < d.blocks.length - 1 ? `<button data-bk-dn="${idx}" class="btn-ghost px-1.5 py-0.5 text-[11px]" title="Move Down">↓</button>` : ""}
+                          <button data-bk-del="${idx}" class="btn-ghost px-1.5 py-0.5 text-[11px]" style="color:var(--danger);" title="Remove">×</button>
+                        </div>
+                      </div>
+                      <div class="space-y-2">${renderBlockFields(b, idx)}</div>
+                    </div>
+                  `;
+                }).join("")}
+          ` : `
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold t-1">💻 Async JavaScript Editor</div>
+              <span class="text-[10.5px] t-3">Sandboxed • 15s timeout • Async/Await enabled</span>
+            </div>
+            <textarea id="v11-code-ta" spellcheck="false" class="v11-code-editor">${escapeHtml(d.code || "")}</textarea>
+          `}
+        </div>
+
+        <!-- RIGHT: Live Sandbox Tester + Publish & Sell Panel -->
+        <div class="space-y-3">
+          <!-- Sandbox Runner -->
+          <div class="v11-panel space-y-2.5 text-xs">
+            <div class="font-bold t-1">🧪 Live Test Console (Dry-Run)</div>
+            <input id="v11-test-args" type="text" placeholder="Test args: @${escapeHtml(state.profile?.username || "user")} hello" class="w-full input-field px-2.5 py-1.5 text-xs" />
+            <button id="v11-run-test" class="w-full btn-accent py-2 font-semibold">▶ Test Command Now</button>
+            <div id="v11-sandbox-embeds" class="space-y-2">
+              ${v11.sandboxEmbeds.map((em) => v11RenderPreviewEmbedHtml(em)).join("")}
+            </div>
+            <pre id="v11-sandbox-log" class="v11-console">${escapeHtml(v11.sandboxLogs.join("\n") || "Ready to test. Click ▶ Test Command Now.")}</pre>
+          </div>
+
+          <!-- Monetize & Publish -->
+          <div class="v11-panel space-y-2.5 text-xs" style="border-color:rgba(245,158,11,0.45);">
+            <div class="font-bold t-1 flex items-center justify-between">
+              <span>💰 Sell on Marketplace</span>
+              <span class="text-[10px] font-semibold" style="color:#fbbf24;">${isUserVip() ? "100% VIP Payout" : "95% Creator Payout"}</span>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold t-3 mb-0.5">Sale Price in OmniCoins (0 = Free)</label>
+              <input id="v11-st-price" type="number" min="0" max="500000" step="50" value="${Number(d.price) || 0}" class="w-full input-field px-2.5 py-1.5 font-bold" style="color:#fbbf24;" />
+              <div class="text-[10px] t-3 mt-1">
+                ${(Number(d.price) || 0) > 0
+                  ? `You earn <strong>+${Math.floor((Number(d.price) || 0) * (isUserVip() ? 1 : 0.95)).toLocaleString()} 🪙</strong> per buyer!`
+                  : "Set a price (e.g. 500–5000 🪙) to earn OmniCoins on every sale."}
+              </div>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer text-[11px] t-2">
+              <input id="v11-st-open" type="checkbox" ${d.openSource ? "checked" : ""} />
+              <span>Allow buyers to inspect &amp; fork source code</span>
+            </label>
+            <button id="v11-publish-btn" class="w-full btn-accent py-2 font-semibold">
+              ${d.publishedId ? "🚀 Update Marketplace Listing" : ((Number(d.price) || 0) > 0 ? `🚀 List for Sale (🪙 ${(Number(d.price) || 0).toLocaleString()})` : "🚀 Publish Free to Marketplace")}
+            </button>
+            ${managed.length > 0 ? `
+              <div class="pt-2 border-t b-hair space-y-1.5">
+                <label class="block text-[10px] font-bold t-3">Direct Install to Your Server</label>
+                <div class="flex gap-1.5">
+                  <select id="v11-direct-srv" class="flex-1 input-field px-2 py-1.5 text-xs">
+                    ${managed.map((s) => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("")}
+                  </select>
+                  <button id="v11-direct-inst" class="btn-ghost border b-strong px-2.5 py-1.5 font-semibold shrink-0">Install</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Bind metadata inputs
+    const bindMeta = (id, key, parse = (v) => v) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.oninput = el.onchange = () => {
+        d[key] = parse(el.type === "checkbox" ? el.checked : el.value);
+        if (id === "v11-st-price") {
+          const pubBtn = document.getElementById("v11-publish-btn");
+          if (pubBtn && !d.publishedId) {
+            pubBtn.textContent = d.price > 0 ? `🚀 List for Sale (🪙 ${d.price.toLocaleString()})` : "🚀 Publish Free to Marketplace";
+          }
+        }
+      };
+    };
+    bindMeta("v11-st-icon", "icon");
+    bindMeta("v11-st-name", "name");
+    bindMeta("v11-st-prefix", "prefix");
+    bindMeta("v11-st-trigger", "trigger", (v) => v.toLowerCase().replace(/[^a-z0-9_-]/g, ""));
+    bindMeta("v11-st-cat", "category");
+    bindMeta("v11-st-tier", "tier");
+    bindMeta("v11-st-perm", "permission");
+    bindMeta("v11-st-cd", "cooldown", (v) => Math.max(0, Number(v) || 0));
+    bindMeta("v11-st-usage", "usage");
+    bindMeta("v11-st-desc", "description");
+    bindMeta("v11-st-price", "price", (v) => Math.max(0, Math.floor(Number(v) || 0)));
+    bindMeta("v11-st-open", "openSource");
+
+    const codeTa = document.getElementById("v11-code-ta");
+    if (codeTa) codeTa.oninput = () => { d.code = codeTa.value; };
+
+    document.getElementById("v11-mode-blocks").onclick = () => { d.mode = "blocks"; v11RenderStudioTab(body); };
+    document.getElementById("v11-mode-code").onclick = () => { d.mode = "code"; v11RenderStudioTab(body); };
+    const compBtn = document.getElementById("v11-compile-to-code");
+    if (compBtn) compBtn.onclick = () => {
+      d.code = v11CompileBlocksToJs(d.blocks || []);
+      d.mode = "code";
+      v11RenderStudioTab(body);
+      showToast("Compiled visual blocks into JS Code!", "success");
+    };
+    document.getElementById("v11-st-reset").onclick = () => {
+      v11.studio = createBlankDraft();
+      v11.sandboxLogs = [];
+      v11.sandboxEmbeds = [];
+      v11RenderStudioTab(body);
+    };
+    document.getElementById("v11-st-vault").onclick = v11OpenApiVaultModal;
+
+    // Palette add block
+    body.querySelectorAll("[data-add-blk]").forEach((b) => {
+      b.onclick = () => {
+        const def = V11_BLOCK_CATALOG.find((x) => x.type === b.dataset.addBlk);
+        if (!def) return;
+        d.blocks = d.blocks || [];
+        d.blocks.push({ type: def.type, ...JSON.parse(JSON.stringify(def.defaults || {})) });
+        if (def.tier === "hard") d.tier = "hard";
+        else if (def.tier === "essential" && d.tier === "basic") d.tier = "essential";
+        v11RenderStudioTab(body);
+      };
+    });
+
+    // Block field editing & ordering
+    body.querySelectorAll("[data-bk-idx]").forEach((el) => {
+      const sync = () => {
+        const idx = Number(el.dataset.bkIdx);
+        const f = el.dataset.bkF;
+        if (d.blocks[idx]) d.blocks[idx][f] = el.type === "number" ? Number(el.value) : el.value;
+      };
+      el.oninput = sync;
+      el.onchange = sync;
+    });
+    body.querySelectorAll("[data-bk-up]").forEach((b) => {
+      b.onclick = () => {
+        const i = Number(b.dataset.bkUp);
+        if (i > 0) { [d.blocks[i - 1], d.blocks[i]] = [d.blocks[i], d.blocks[i - 1]]; v11RenderStudioTab(body); }
+      };
+    });
+    body.querySelectorAll("[data-bk-dn]").forEach((b) => {
+      b.onclick = () => {
+        const i = Number(b.dataset.bkDn);
+        if (i < d.blocks.length - 1) { [d.blocks[i + 1], d.blocks[i]] = [d.blocks[i], d.blocks[i + 1]]; v11RenderStudioTab(body); }
+      };
+    });
+    body.querySelectorAll("[data-bk-del]").forEach((b) => {
+      b.onclick = () => {
+        d.blocks.splice(Number(b.dataset.bkDel), 1);
+        v11RenderStudioTab(body);
+      };
+    });
+
+    // Code snippet buttons
+    const snippets = [
+      `\nconst reply = await api.ai(ctx.rawArgs || "Tell a joke", { provider: "auto" });\nawait api.embed({ title: "🤖 AI", description: reply, color: "#6366f1" });\n`,
+      `\nif (!ctx.isMod) return api.toast("Mod only!", "error");\nconst count = await api.warn(ctx.targetUser, ctx.rawArgs);\nif (count >= 3) await api.ban(ctx.targetUser, "3 warnings reached");\n`,
+      `\nif (!ctx.isMod) return api.toast("Mod only!", "error");\nawait api.timeout(ctx.targetUser, 10, ctx.rawArgs);\n`,
+      `\nif (!ctx.isMod) return api.toast("Mod only!", "error");\nawait api.purge(10);\n`,
+      `\nconst data = await api.fetchJson("https://official-joke-api.appspot.com/random_joke");\nawait api.reply(data.setup + " — " + data.punchline);\n`,
+      `\nconst n = await api.storage.inc("uses_" + ctx.user.uid, 1);\nawait api.reply(\`Count is now **\${n}**!\`);\n`
+    ];
+    body.querySelectorAll("[data-v11-snip]").forEach((b) => {
+      b.onclick = () => {
+        d.code = (d.code || "") + (snippets[Number(b.dataset.v11Snip)] || "");
+        v11RenderStudioTab(body);
+      };
+    });
+
+    // Live Test Runner
+    document.getElementById("v11-run-test").onclick = async () => {
+      const rawArgs = document.getElementById("v11-test-args").value.trim();
+      v11.sandboxLogs = [`▶ Running ${d.prefix || "/"}${d.trigger || "cmd"} ${rawArgs}`];
+      v11.sandboxEmbeds = [];
+      document.getElementById("v11-sandbox-log").textContent = v11.sandboxLogs.join("\n");
+      document.getElementById("v11-sandbox-embeds").innerHTML = "";
+      try {
+        await v11ExecuteWorkshopCommand(d, {
+          chatCtx: null,
+          srv: state.servers[0] || null,
+          rawArgs,
+          dryRun: true,
+          onLog: (m) => {
+            v11.sandboxLogs.push(m);
+            const el = document.getElementById("v11-sandbox-log");
+            if (el) el.textContent = v11.sandboxLogs.join("\n");
+          },
+          onPreviewEmbed: (em) => {
+            v11.sandboxEmbeds.push(em);
+            const el = document.getElementById("v11-sandbox-embeds");
+            if (el) el.innerHTML = v11.sandboxEmbeds.map((x) => v11RenderPreviewEmbedHtml(x)).join("");
+          }
+        });
+      } catch (err) {
+        v11.sandboxLogs.push("❌ " + (err?.message || err));
+        const el = document.getElementById("v11-sandbox-log");
+        if (el) el.textContent = v11.sandboxLogs.join("\n");
+      }
+    };
+
+    // Publish & Direct Install
+    document.getElementById("v11-publish-btn").onclick = () => v11PublishDraftToMarketplace(d);
+    const dirBtn = document.getElementById("v11-direct-inst");
+    if (dirBtn) dirBtn.onclick = async () => {
+      const srvId = document.getElementById("v11-direct-srv").value;
+      await v11InstallCommandToServer({ ...d, id: d.publishedId || ("local_" + d.trigger + "_" + Date.now().toString(36)) }, srvId);
+    };
+  }
+
+  /* ---------------- TAB 3: MY LIBRARY & SERVER INSTALLATIONS ---------------- */
+  function v11RenderLibraryTab(body) {
+    const ownedIds = v11GetOwnedIds();
+    const ownedItems = v11.marketItems.filter((i) => ownedIds.has(i.id));
+    const managed = v11GetManagedServers();
+    if (!v11.libServerId || !managed.some((s) => s.id === v11.libServerId)) {
+      v11.libServerId = (state.activeServerId && managed.some((s) => s.id === state.activeServerId))
+        ? state.activeServerId
+        : (managed[0]?.id || null);
+    }
+    const activeSrv = managed.find((s) => s.id === v11.libServerId) || null;
+    const srvCmds = Array.isArray(activeSrv?.workshopCommands) ? activeSrv.workshopCommands : [];
+    const warnLog = Array.isArray(activeSrv?.workshopWarnLog) ? activeSrv.workshopWarnLog : [];
+
+    body.innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <!-- Owned Marketplace Commands -->
+        <div class="v11-panel space-y-3">
+          <div class="font-bold t-1 text-sm">📦 Owned &amp; Created Commands (${ownedItems.length})</div>
+          ${ownedItems.length === 0
+            ? `<div class="p-6 text-center t-3 bg-2 border b-hair rad-sm">You haven't bought or published any commands yet. Explore the Marketplace or build one in the Studio!</div>`
+            : `<div class="space-y-2">${ownedItems.map((it) => `
+                <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold t-1 truncate">${escapeHtml(it.icon || "⚡")} ${escapeHtml(it.name)} <span class="v10-cmd-chip">${escapeHtml((it.prefix || "/") + it.trigger)}</span></div>
+                    <div class="text-[10.5px] t-3">by ${escapeHtml(it.authorName || "Creator")} • ${it.mode === "code" ? "💻 Code" : "🧱 Blocks"}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-v11-lib-inst="${it.id}" class="btn-accent px-2.5 py-1 font-semibold">Install</button>
+                    <button data-v11-lib-det="${it.id}" class="btn-ghost border b-hair px-2 py-1">Info</button>
+                  </div>
+                </div>
+              `).join("")}</div>`}
+        </div>
+
+        <!-- Server Installed Commands & Moderation Log -->
+        <div class="v11-panel space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold t-1 text-sm">🏰 Installed on Server</div>
+            ${managed.length > 0 ? `
+              <select id="v11-lib-srv-sel" class="input-field px-2.5 py-1 text-xs">
+                ${managed.map((s) => `<option value="${s.id}" ${s.id === activeSrv?.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
+              </select>
+            ` : ""}
+          </div>
+          ${!activeSrv
+            ? `<div class="p-6 text-center t-3 bg-2 border b-hair rad-sm">Create or moderate a server to install Workshop commands.</div>`
+            : `
+              ${srvCmds.length === 0
+                ? `<div class="p-6 text-center t-3 bg-2 border b-hair rad-sm">No Workshop commands installed on <strong>${escapeHtml(activeSrv.name)}</strong> yet.</div>`
+                : `<div class="space-y-2">${srvCmds.map((c) => `
+                    <div class="p-2.5 bg-2 border b-hair rad-sm flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold t-1 truncate">${escapeHtml(c.icon || "⚡")} ${escapeHtml(c.name)} <span class="v10-cmd-chip">${escapeHtml((c.prefix || "/") + c.trigger)}</span></div>
+                        <div class="text-[10.5px] t-3">Used ${Number(c.uses) || 0}x • Perm: ${escapeHtml(c.permission || "everyone")} • ${c.enabled === false ? "Paused" : "Active"}</div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button data-v11-srv-tog="${c.id}" class="btn-ghost border b-hair px-2 py-1">${c.enabled === false ? "Enable" : "Pause"}</button>
+                        <button data-v11-srv-rm="${c.id}" class="btn-danger px-2 py-1">Remove</button>
+                      </div>
+                    </div>
+                  `).join("")}</div>`}
+
+              <div class="pt-3 border-t b-hair space-y-2">
+                <div class="font-bold t-1">⚠️ Server Warning Log (${warnLog.length})</div>
+                ${warnLog.length === 0
+                  ? `<div class="text-[11px] t-3">No warnings recorded on this server.</div>`
+                  : `<div class="space-y-1 max-h-40 overflow-y-auto">${warnLog.slice(-10).reverse().map((w) => `
+                      <div class="p-2 bg-0 border b-hair rad-sm text-[11px]">
+                        <strong class="t-1">@${escapeHtml(w.username)}</strong> — ${escapeHtml(w.reason)} <span class="t-3">(by ${escapeHtml(w.modName)})</span>
+                      </div>
+                    `).join("")}</div>`}
+              </div>
+            `}
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-v11-lib-inst]").forEach((b) => {
+      b.onclick = () => {
+        const it = v11.marketItems.find((x) => x.id === b.dataset.v11LibInst);
+        if (it) v11OpenInstallPickerModal(it);
+      };
+    });
+    body.querySelectorAll("[data-v11-lib-det]").forEach((b) => {
+      b.onclick = () => {
+        const it = v11.marketItems.find((x) => x.id === b.dataset.v11LibDet);
+        if (it) v11OpenItemDetailModal(it);
+      };
+    });
+
+    const srvSel = document.getElementById("v11-lib-srv-sel");
+    if (srvSel) srvSel.onchange = () => { v11.libServerId = srvSel.value; v11RenderLibraryTab(body); };
+
+    if (activeSrv) {
+      body.querySelectorAll("[data-v11-srv-tog]").forEach((b) => {
+        b.onclick = async () => {
+          const next = srvCmds.map((c) => c.id === b.dataset.v11SrvTog ? { ...c, enabled: c.enabled === false } : c);
+          await updateDoc(doc(db, "servers", activeSrv.id), { workshopCommands: next });
+          showToast("Command status updated");
+          setTimeout(() => v11RenderLibraryTab(body), 200);
+        };
+      });
+      body.querySelectorAll("[data-v11-srv-rm]").forEach((b) => {
+        b.onclick = async () => {
+          const next = srvCmds.filter((c) => c.id !== b.dataset.v11SrvRm);
+          await updateDoc(doc(db, "servers", activeSrv.id), { workshopCommands: next });
+          showToast("Uninstalled command from server");
+          setTimeout(() => v11RenderLibraryTab(body), 200);
+        };
+      });
+    }
+  }
+
+  /* ---------------- TAB 4: CREATOR STUDIO & EARNINGS DASHBOARD ---------------- */
+  function v11RenderCreatorTab(body) {
+    const myItems = v11.marketItems.filter((i) => i.authorId === state.user?.uid);
+    const totalSales = myItems.reduce((s, i) => s + (Number(i.salesCount) || 0), 0);
+    const grossRev = myItems.reduce((s, i) => s + (Number(i.totalRevenue) || 0), 0);
+    const netEst = Math.floor(grossRev * (isUserVip() ? 1 : 0.95));
+
+    // Top Creators Leaderboard
+    const creatorMap = {};
+    v11.marketItems.forEach((it) => {
+      const k = it.authorId || "unknown";
+      if (!creatorMap[k]) creatorMap[k] = { name: it.authorName || "Creator", sales: 0, rev: 0, listings: 0 };
+      creatorMap[k].sales += Number(it.salesCount) || 0;
+      creatorMap[k].rev += Number(it.totalRevenue) || 0;
+      creatorMap[k].listings += 1;
+    });
+    const topCreators = Object.values(creatorMap).sort((a, b) => b.rev - a.rev || b.sales - a.sales).slice(0, 8);
+    const vault = v11GetVault();
+
+    body.innerHTML = `
+      <div class="v11-kpi-grid">
+        <div class="v11-kpi"><div class="text-lg font-bold" style="color:#fbbf24;">🪙 ${netEst.toLocaleString()}</div><div class="text-[11px] t-3">Est. Net Earnings</div></div>
+        <div class="v11-kpi"><div class="text-lg font-bold t-1">${totalSales.toLocaleString()}</div><div class="text-[11px] t-3">Total Units Sold</div></div>
+        <div class="v11-kpi"><div class="text-lg font-bold t-1">${myItems.length}</div><div class="text-[11px] t-3">Published Commands</div></div>
+        <div class="v11-kpi"><div class="text-lg font-bold" style="color:#4ade80;">${isUserVip() ? "100%" : "95%"}</div><div class="text-[11px] t-3">Creator Payout Rate</div></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+        <div class="lg:col-span-2 v11-panel space-y-3 overflow-x-auto">
+          <div class="flex items-center justify-between">
+            <div class="font-bold t-1 text-sm">💰 Your Published Listings</div>
+            <button id="v11-cr-new" class="btn-accent px-3 py-1 font-semibold">+ Create &amp; Sell</button>
+          </div>
+          ${myItems.length === 0
+            ? `<div class="p-6 text-center t-3 bg-2 border b-hair rad-sm">You haven't published any commands yet. Build one in Studio and set a price to start earning!</div>`
+            : `<table class="v11-table">
+                <thead><tr><th>Command</th><th>Price</th><th>Sales</th><th>Revenue</th><th>Rating</th><th>Actions</th></tr></thead>
+                <tbody>
+                  ${myItems.map((it) => {
+                    const rt = v11GetItemRating(it.id);
+                    return `
+                      <tr>
+                        <td><strong>${escapeHtml(it.icon || "⚡")} ${escapeHtml(it.name)}</strong> <span class="t-3">${escapeHtml((it.prefix || "/") + it.trigger)}</span></td>
+                        <td style="color:#fbbf24;">${Number(it.price) ? `🪙 ${Number(it.price).toLocaleString()}` : "FREE"}</td>
+                        <td>${Number(it.salesCount) || 0}</td>
+                        <td style="color:#4ade80;">🪙 ${(Number(it.totalRevenue) || 0).toLocaleString()}</td>
+                        <td class="v11-star">${rt.count ? rt.avg.toFixed(1) + "★" : "—"}</td>
+                        <td>
+                          <button data-v11-cr-edit="${it.id}" class="btn-ghost border b-hair px-2 py-0.5 text-[11px]">Edit</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>`}
+        </div>
+
+        <div class="space-y-3">
+          <div class="v11-panel space-y-2.5">
+            <div class="font-bold t-1 text-sm">🏆 Top Earning Creators</div>
+            ${topCreators.length === 0
+              ? `<div class="t-3">No sales recorded yet.</div>`
+              : topCreators.map((c, idx) => `
+                <div class="flex items-center justify-between p-2 bg-2 border b-hair rad-sm">
+                  <div class="truncate"><strong>#${idx + 1}</strong> ${escapeHtml(c.name)} <span class="t-3">(${c.listings})</span></div>
+                  <div class="font-bold shrink-0" style="color:#fbbf24;">🪙 ${c.rev.toLocaleString()}</div>
+                </div>
+              `).join("")}
+          </div>
+
+          <div class="v11-panel space-y-2">
+            <div class="font-bold t-1 text-sm">🔑 Local AI API Key Vault</div>
+            <p class="text-[11px] t-3">Keys are stored strictly on your browser (<code>localStorage</code>) and NEVER published to the Marketplace.</p>
+            <div class="text-[11px] t-2">
+              Gemini Key: <strong>${vault.geminiKey ? "✅ Configured" : "Not set"}</strong><br>
+              OpenAI / Custom Key: <strong>${vault.openaiKey ? "✅ Configured" : "Not set"}</strong>
+            </div>
+            <button id="v11-cr-vault-btn" class="w-full btn-accent py-1.5 font-semibold">Manage API Keys</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("v11-cr-new").onclick = () => { v11.studio = createBlankDraft(); v11.tab = "studio"; renderMainView(); };
+    document.getElementById("v11-cr-vault-btn").onclick = v11OpenApiVaultModal;
+    body.querySelectorAll("[data-v11-cr-edit]").forEach((b) => {
+      b.onclick = () => {
+        const it = myItems.find((x) => x.id === b.dataset.v11CrEdit);
+        if (!it) return;
+        v11.studio = { ...createBlankDraft(), ...JSON.parse(JSON.stringify(it)), publishedId: it.id };
+        v11.tab = "studio";
+        renderMainView();
+      };
+    });
+  }
+
+  function v11OpenApiVaultModal() {
+    const v = v11GetVault();
+    openModal("🔑 Local AI API Key Vault", `
+      <div class="space-y-3 text-xs">
+        <p class="t-2">Stored locally on this device only. Used when running AI Workshop commands with Gemini or OpenAI providers. (Pollinations AI works free without any key.)</p>
+        <div>
+          <label class="block font-semibold t-2 mb-1">Google Gemini API Key</label>
+          <input id="v11-vk-gem" type="password" value="${escapeHtml(v.geminiKey || "")}" placeholder="AIza..." class="w-full input-field px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold t-2 mb-1">OpenAI / Compatible API Key</label>
+          <input id="v11-vk-oai" type="password" value="${escapeHtml(v.openaiKey || "")}" placeholder="sk-..." class="w-full input-field px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold t-2 mb-1">Custom OpenAI-Compatible Base URL (optional)</label>
+          <input id="v11-vk-base" type="url" value="${escapeHtml(v.customBaseUrl || "")}" placeholder="https://api.openai.com/v1" class="w-full input-field px-3 py-2" />
+        </div>
+        <button id="v11-vk-save" class="w-full btn-accent py-2 font-semibold">Save Keys Locally</button>
+      </div>
+    `);
+    document.getElementById("v11-vk-save").onclick = () => {
+      v11SaveVault({
+        geminiKey: document.getElementById("v11-vk-gem").value.trim(),
+        openaiKey: document.getElementById("v11-vk-oai").value.trim(),
+        customBaseUrl: document.getElementById("v11-vk-base").value.trim()
+      });
+      closeModal();
+      showToast("🔑 API Key Vault saved locally!", "success");
+      if (state.scope === "workshop") renderMainView();
+    };
+  }
+
+  /* ---------------- TAB 5: BLUEPRINTS & TEMPLATES ---------------- */
+  function v11RenderTemplatesTab(body) {
+    body.innerHTML = `
+      <div class="v11-panel flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <div class="font-bold t-1 text-sm">📘 14 Ready-to-Use Command Blueprints</div>
+          <div class="t-3">Load any blueprint into Command Studio to customize, install immediately, or enhance &amp; sell on the Marketplace.</div>
+        </div>
+      </div>
+
+      <div class="v11-market-grid">
+        ${V11_BLUEPRINTS.map((bp) => `
+          <div class="v11-market-card">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-9 h-9 rad-sm flex items-center justify-center text-lg shrink-0" style="background:${hexAlpha(bp.color, 0.18)};border:1px solid ${hexAlpha(bp.color, 0.4)};">${bp.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold t-1 truncate">${escapeHtml(bp.name)}</div>
+                    <div class="text-[10.5px] t-3">${escapeHtml(bp.category)}</div>
+                  </div>
+                </div>
+                <span class="v11-pill v11-tier-${bp.tier}">${bp.tier.toUpperCase()}</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="v10-cmd-chip">${escapeHtml(bp.prefix + bp.trigger)}</span>
+                <span class="v11-pill v11-mode-${bp.mode}">${bp.mode === "code" ? "💻 CODE" : "🧱 BLOCKS"}</span>
+                <span class="text-[10px] t-3">Suggested: ${bp.suggestedPrice ? `🪙 ${bp.suggestedPrice}` : "Free"}</span>
+              </div>
+              <p class="text-[11.5px] t-2 leading-relaxed">${escapeHtml(bp.description)}</p>
+            </div>
+            <div class="flex gap-1.5 pt-2 border-t b-hair">
+              <button data-v11-bp-load="${bp.id}" class="flex-1 btn-accent py-1.5 text-xs font-semibold">Load in Studio</button>
+              <button data-v11-bp-inst="${bp.id}" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold">Install</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    body.querySelectorAll("[data-v11-bp-load]").forEach((b) => {
+      b.onclick = () => {
+        const bp = V11_BLUEPRINTS.find((x) => x.id === b.dataset.v11BpLoad);
+        if (!bp) return;
+        v11.studio = {
+          ...createBlankDraft(),
+          ...JSON.parse(JSON.stringify(bp)),
+          id: null,
+          publishedId: null,
+          price: bp.suggestedPrice || 0
+        };
+        v11.tab = "studio";
+        renderMainView();
+        showToast(`Loaded "${bp.name}" into Command Studio!`, "success");
+      };
+    });
+
+    body.querySelectorAll("[data-v11-bp-inst]").forEach((b) => {
+      b.onclick = () => {
+        const bp = V11_BLUEPRINTS.find((x) => x.id === b.dataset.v11BpInst);
+        if (bp) v11OpenInstallPickerModal({ ...bp, authorName: state.profile?.displayName || "Workshop" });
+      };
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     9. RUNTIME CHAT INTERCEPTION (TIMEOUT ENFORCEMENT + WORKSHOP COMMANDS)
+  -------------------------------------------------------------------------- */
+  // Window capture phase fires BEFORE V10 document capture & BEFORE default chat submit!
+  window.addEventListener("submit", async (e) => {
+    const form = e.target;
+    if (!form || form.id !== "chat-compose-form") return;
+    const inp = document.getElementById("chat-input");
+    if (!inp) return;
+    const rawText = inp.value.trim();
+    if (!rawText) return;
+
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!ctx) return;
+    const srv = ctx.type === "channel" ? (ctx.server || state.servers.find((s) => s.id === state.activeServerId)) : null;
+
+    // 1. Enforce active server timeout (from /timeout or auto-escalation)
+    if (srv && !v11IsServerOwner(srv)) {
+      const to = srv.workshopTimeouts?.[state.user?.uid];
+      if (to && Number(to.until) > Date.now()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const remSec = Math.ceil((to.until - Date.now()) / 1000);
+        const mins = Math.floor(remSec / 60);
+        const secs = remSec % 60;
+        showToast(`🔇 You are timed out in ${srv.name} (${mins}m ${secs}s left) — ${to.reason || "Muted"}`, "error");
+        return;
+      }
+    }
+
+    // 2. Built-in shortcut: /workshop opens the Workshop immediately
+    if (rawText.toLowerCase() === "/workshop") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      inp.value = "";
+      navigate("workshop");
+      return;
+    }
+
+    // 3. Match installed server Workshop commands
+    const installed = Array.isArray(srv?.workshopCommands)
+      ? srv.workshopCommands.filter((c) => c.enabled !== false)
+      : [];
+    if (!installed.length) return;
+
+    const spIdx = rawText.indexOf(" ");
+    const head = (spIdx === -1 ? rawText : rawText.slice(0, spIdx)).toLowerCase();
+    const rawArgs = spIdx === -1 ? "" : rawText.slice(spIdx + 1).trim();
+
+    const matched = installed.find((c) => {
+      const pfx = String(c.prefix || "/").toLowerCase();
+      const trigs = [c.trigger, ...(Array.isArray(c.aliases) ? c.aliases : [])]
+        .filter(Boolean)
+        .map((t) => pfx + String(t).toLowerCase());
+      return trigs.includes(head);
+    });
+
+    if (!matched) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    inp.value = "";
+    inp.style.height = "auto";
+    const ac = document.getElementById("v10-ac-popover");
+    if (ac) ac.remove();
+
+    try {
+      await v11ExecuteWorkshopCommand(matched, { chatCtx: ctx, srv, rawArgs, dryRun: false });
+    } catch (err) {
+      showToast(`🧩 Command Error (${head}): ${err?.message || err}`, "error");
+    }
+  }, true);
+
+  // Inject installed Workshop commands into "/" autocomplete popover alongside V10 commands
+  function v11AugmentAutocomplete() {
+    const inp = document.getElementById("chat-input");
+    const form = document.getElementById("chat-compose-form");
+    if (!inp || !form) return;
+    const srv = state.scope === "server" ? state.servers.find((s) => s.id === state.activeServerId) : null;
+    const installed = Array.isArray(srv?.workshopCommands) ? srv.workshopCommands.filter((c) => c.enabled !== false) : [];
+    if (!installed.length) return;
+
+    const val = inp.value;
+    const m = val.match(/^([/!?.])([a-zA-Z0-9_-]*)$/);
+    if (!m) return;
+    const pfx = m[1];
+    const q = m[2].toLowerCase();
+    const matches = installed.filter((c) =>
+      (c.prefix || "/") === pfx && (!q || String(c.trigger || "").toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q))
+    );
+    if (!matches.length) return;
+
+    setTimeout(() => {
+      let pop = document.getElementById("v10-ac-popover");
+      if (!pop) {
+        pop = document.createElement("div");
+        pop.id = "v10-ac-popover";
+        pop.className = "v10-ac-popover";
+        pop.innerHTML = `<div class="v10-ac-hdr"><span>🧩 Installed Workshop Commands</span><span>Click to insert</span></div>`;
+        form.parentElement.appendChild(pop);
+      }
+      pop.querySelectorAll(".v11-ac-extra").forEach((n) => n.remove());
+      matches.slice(0, 6).forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "v10-ac-item v11-ac-extra";
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span>${escapeHtml(c.icon || "🧩")}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${escapeHtml((c.prefix || "/") + c.trigger)}</div>
+              <div class="text-[10.5px] t-3 truncate">${escapeHtml(c.description || c.name)}</div>
+            </div>
+          </div>
+          <span class="v11-pill v11-tier-${c.tier || "basic"}">WORKSHOP</span>
+        `;
+        btn.onmousedown = (ev) => {
+          ev.preventDefault();
+          inp.value = `${c.prefix || "/"}${c.trigger} `;
+          inp.focus();
+          pop.remove();
+        };
+        pop.appendChild(btn);
+      });
+    }, 10);
+  }
+
+  /* --------------------------------------------------------------------------
+     10. HOOK INTO NAVIGATION, RAIL, SIDEBAR, MAIN VIEW & CHAT COMPOSER
+  -------------------------------------------------------------------------- */
+  function v11EnsureRailButton() {
+    const vipBtn = document.getElementById("rail-vip-btn");
+    if (!vipBtn) return;
+    let btn = document.getElementById("rail-workshop-btn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "rail-workshop-btn";
+      btn.className = "rail-btn";
+      btn.title = "Command Creation Workshop & Marketplace (Ctrl+Shift+W)";
+      btn.style.color = "#a78bfa";
+      btn.innerHTML = `
+        <span class="rail-pill"></span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+      `;
+      btn.onclick = () => navigate("workshop");
+      vipBtn.insertAdjacentElement("afterend", btn);
+    }
+    btn.classList.toggle("active", state.scope === "workshop");
+  }
+
+  if (typeof renderServerRail === "function") {
+    const __v11OrigRail = renderServerRail;
+    renderServerRail = function () {
+      __v11OrigRail();
+      v11EnsureRailButton();
+    };
+  }
+
+  if (typeof renderSidebar === "function") {
+    const __v11OrigSidebar = renderSidebar;
+    renderSidebar = function () {
+      __v11OrigSidebar();
+      if (state.scope === "server") return;
+
+      const contentEl = document.getElementById("sidebar-content");
+      const titleEl = document.getElementById("sidebar-title");
+      if (state.scope === "workshop" && titleEl) titleEl.textContent = "Command Workshop";
+      if (!contentEl || document.getElementById("v11-sidebar-ws-btn")) return;
+
+      const vipNav = contentEl.querySelector('[data-nav-scope="vip"]');
+      const wsBtn = document.createElement("button");
+      wsBtn.id = "v11-sidebar-ws-btn";
+      wsBtn.className = `w-full nav-item px-2.5 py-2 text-xs flex items-center justify-between ${state.scope === "workshop" ? "active" : ""}`;
+      wsBtn.innerHTML = `
+        <span class="flex items-center gap-2"><span>🧩</span><span>Command Workshop</span></span>
+        <span class="text-[10px] font-bold" style="color:#a78bfa;">${v11.marketItems.length || "NEW"}</span>
+      `;
+      wsBtn.onclick = () => navigate("workshop");
+      if (vipNav) vipNav.insertAdjacentElement("afterend", wsBtn);
+      else contentEl.prepend(wsBtn);
+    };
+  }
+
+  if (typeof renderServerSidebar === "function") {
+    const __v11OrigSrvSidebar = renderServerSidebar;
+    renderServerSidebar = function (titleEl, actEl, contentEl) {
+      __v11OrigSrvSidebar(titleEl, actEl, contentEl);
+      if (!actEl || document.getElementById("v11-srv-ws-btn")) return;
+      const btn = document.createElement("button");
+      btn.id = "v11-srv-ws-btn";
+      btn.type = "button";
+      btn.className = "btn-ghost p-1 text-xs font-bold";
+      btn.title = "Command Workshop & Marketplace";
+      btn.textContent = "🧩";
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        v11.libServerId = state.activeServerId;
+        v11.tab = "marketplace";
+        navigate("workshop");
+      };
+      actEl.insertBefore(btn, actEl.firstChild);
+    };
+  }
+
+  if (typeof renderMainView === "function") {
+    const __v11OrigMain = renderMainView;
+    renderMainView = function () {
+      if (state.scope === "workshop") {
+        renderWorkshopView();
+        return;
+      }
+      __v11OrigMain();
+    };
+  }
+
+  if (typeof renderChatShell === "function") {
+    const __v11OrigChatShell = renderChatShell;
+    renderChatShell = function () {
+      __v11OrigChatShell();
+      const inp = document.getElementById("chat-input");
+      if (inp && !inp.dataset.v11AcBound) {
+        inp.dataset.v11AcBound = "1";
+        inp.addEventListener("input", v11AugmentAutocomplete);
+      }
+    };
+  }
+
+  if (typeof renderUserBar === "function") {
+    const __v11OrigUserBar = renderUserBar;
+    renderUserBar = function () {
+      __v11OrigUserBar();
+      v11EnsureRailButton();
+      if (state.user) v11StartListeners();
+    };
+  }
+
+  // Global shortcut: Ctrl+Shift+W opens Workshop
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "w") {
+      e.preventDefault();
+      navigate("workshop");
+    }
+  });
+
+  // Expose public helper
+  window.OmniHubV11 = {
+    openWorkshop: (tab = "marketplace") => { v11.tab = tab; navigate("workshop"); },
+    openApiVault: v11OpenApiVaultModal,
+    state: v11
+  };
+
+  // Boot immediately if already signed in
+  v11EnsureRailButton();
+  if (state?.user) {
+    v11StartListeners();
+    if (typeof renderSidebar === "function") renderSidebar();
+  }
+
+  console.log("[OmniHub V11 Command Creation Workshop & Marketplace] Loaded cleanly (add-only).");
 })();
 
 </script>
