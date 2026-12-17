@@ -6167,6 +6167,448 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
 }
   </style>
   <!-- OMNIHUB_V22_CSS_END -->
+
+  <!-- OMNIHUB_V23_CSS_START -->
+  <script id="omnihub-v23-flags">window.__OMNIHUB_V23_FLAGS__ = {"giftcards":true,"picker":true,"bots":true,"games":true};if (window.__OMNIHUB_V22_FLAGS__) window.__OMNIHUB_V22_FLAGS__.giftcards = false;</script>
+  <style id="omnihub-v23-suite-css">
+/* =========================================================================
+   OMNIHUB V23 — 38+ GIFT CARDS, PLATFORM PICKER & ENHANCED BOT SUITE
+   100% Additive Layer • Theme-Safe • Zero Z-Index Collisions
+========================================================================= */
+
+/* 1. COMMAND-STYLE AMBIGUOUS GIFT CARD PLATFORM PICKER & BOT CMD POPUP */
+#v23-gc-picker,
+#v23-cmd-picker {
+  position: fixed;
+  z-index: 9940;
+  width: min(440px, calc(100vw - 20px));
+  max-height: min(340px, 52dvh);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--bg-1, #1e1f22);
+  border: 1px solid rgba(88, 101, 242, 0.55);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: v23PopUp 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#v23-gc-picker.open,
+#v23-cmd-picker.open { display: flex; }
+@keyframes v23PopUp {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.v23-pop-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  background: linear-gradient(90deg, rgba(88, 101, 242, 0.18), rgba(245, 158, 11, 0.12));
+  border-bottom: 1px solid var(--border, #2e3340);
+  flex-shrink: 0;
+}
+.v23-pop-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-1, #f2f3f5);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.v23-pop-code {
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  background: var(--bg-0, #111214);
+  color: #fde047;
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v23-pop-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg-0, #111214);
+  border-bottom: 1px solid var(--border, #2b2d31);
+  font-size: 11px;
+  color: var(--text-3, #949ba4);
+  flex-shrink: 0;
+}
+.v23-pop-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border, #2e3340);
+  background: var(--bg-1, #1e1f22);
+  color: var(--text-1, #f2f3f5);
+  font-size: 11.5px;
+  outline: none;
+}
+.v23-pop-search:focus { border-color: #5865f2; }
+.v23-pop-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  -webkit-overflow-scrolling: touch;
+}
+.v23-pop-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-1, #f2f3f5);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 110ms ease, border-color 110ms ease;
+}
+.v23-pop-row:hover,
+.v23-pop-row.active {
+  background: rgba(88, 101, 242, 0.18);
+  border-color: rgba(88, 101, 242, 0.45);
+}
+.v23-pop-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5px;
+  color: #fff;
+}
+.v23-pop-ico img,
+.v23-pop-ico svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+.v23-pop-hint {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-0, #111214);
+  color: var(--text-2, #b5bac1);
+  border: 1px solid var(--border, #2e3340);
+  white-space: nowrap;
+}
+.v23-mini-btn {
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong, #3e4149);
+  background: var(--bg-2, #2b2d31);
+  color: var(--text-1, #f2f3f5);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v23-mini-btn:hover { border-color: #5865f2; background: var(--bg-hover, #353840); }
+
+/* 2. COMPOSER QUICK TOOLS (GIFT CARD, BOT HUB, SNIPPETS) */
+.v23-comp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong, #383a40);
+  background: var(--bg-2, #2b2d31);
+  color: var(--text-2, #b5bac1);
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 130ms ease;
+}
+.v23-comp-btn:hover {
+  background: rgba(88, 101, 242, 0.22);
+  border-color: #5865f2;
+  color: #fff;
+  transform: translateY(-1px);
+}
+.v23-srv-bot-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.18), rgba(88, 101, 242, 0.16));
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: var(--text-1, #f2f3f5);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 130ms ease, transform 110ms ease;
+}
+.v23-srv-bot-btn:hover { filter: brightness(1.14); }
+.v23-srv-bot-btn:active { transform: scale(0.98); }
+
+/* 3. ENHANCED GIFT CARD EMBED + AMBIGUOUS PLATFORM SWITCHER BAR */
+.v23-mount {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  max-width: min(490px, 100%);
+  min-width: 0;
+}
+.v23-gc-ambig-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  background: rgba(240, 178, 50, 0.09);
+  border-bottom: 1px solid rgba(240, 178, 50, 0.24);
+  font-size: 10.5px;
+  color: #fde68a;
+}
+.v23-gc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--bg-0, #111214);
+  color: var(--text-1, #f2f3f5);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.v23-gc-chip:hover { border-color: #5865f2; background: rgba(88, 101, 242, 0.22); }
+.v23-gc-chip.active { background: #5865f2; border-color: #5865f2; color: #fff; }
+.v23-gc-switch-sel {
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong, #4e5058);
+  background: var(--bg-0, #111214);
+  color: var(--text-1, #f2f3f5);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 145px;
+}
+
+/* 4. ENHANCED BOT EMBED CARDS & INTERACTIVE MINI-GAMES */
+.v23-bot-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-1, #1e1f22);
+  border: 1px solid var(--border-strong, #383a40);
+  border-left: 4px solid var(--bot-color, #5865f2);
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.v23-bot-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.v23-bot-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-1, #f2f3f5);
+}
+.v23-bot-av {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--bot-color, #5865f2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.v23-bot-tag {
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  background: #5865f2;
+  color: #fff;
+  text-transform: uppercase;
+}
+.v23-bot-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-1, #fff);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.v23-bot-desc {
+  font-size: 12.5px;
+  color: var(--text-2, #dbdee1);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.v23-bot-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.v23-bot-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.v23-gbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong, #4e5058);
+  background: var(--bg-2, #2b2d31);
+  color: var(--text-1, #f2f3f5);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+.v23-gbtn:hover:not(:disabled) { border-color: #5865f2; background: rgba(88, 101, 242, 0.2); }
+.v23-gbtn:disabled { opacity: 0.6; cursor: not-allowed; }
+.v23-gbtn.primary { background: #5865f2; border-color: #5865f2; color: #fff; }
+.v23-gbtn.success { background: #248046; border-color: #248046; color: #fff; }
+.v23-gbtn.danger  { background: #da373c; border-color: #da373c; color: #fff; }
+.v23-gbtn.gold    { background: linear-gradient(135deg, #f59e0b, #eab308); border-color: transparent; color: #111317; }
+
+/* Tic-Tac-Toe 3x3 Grid */
+.v23-ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  gap: 6px;
+  margin-top: 10px;
+}
+.v23-ttt-cell {
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong, #4e5058);
+  background: var(--bg-0, #111214);
+  color: var(--text-1, #fff);
+  font-size: 22px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 120ms ease;
+}
+.v23-ttt-cell:hover:not(:disabled) { border-color: #5865f2; background: rgba(88, 101, 242, 0.18); }
+.v23-ttt-cell.x { color: #60a5fa; }
+.v23-ttt-cell.o { color: #f87171; }
+
+/* Poll Progress Bars & XP Bar */
+.v23-poll-row {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong, #3e4149);
+  background: var(--bg-0, #111214);
+  padding: 7px 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-1, #f2f3f5);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v23-poll-row:hover { border-color: #5865f2; }
+.v23-poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(88, 101, 242, 0.25);
+  pointer-events: none;
+  transition: width 220ms ease;
+}
+.v23-xp-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bg-0, #111214);
+  border: 1px solid var(--border, #2e3340);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.v23-xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5865f2, #a855f7, #23a55a);
+}
+
+/* Bot Control Center Modal Tabs */
+.v23-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border, #2e3340);
+}
+.v23-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #2e3340);
+  background: var(--bg-2, #2b2d31);
+  color: var(--text-2, #b5bac1);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v23-tab.active { background: #5865f2; border-color: #5865f2; color: #fff; }
+.v23-box {
+  background: var(--bg-0, #111214);
+  border: 1px solid var(--border, #2e3340);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+  </style>
+  <!-- OMNIHUB_V23_CSS_END -->
 </head>
 <body class="select-none">
 
@@ -37830,6 +38272,2081 @@ const allSrv = await api.serverVars.all();`
   console.log("[OmniHub V22 Closable Members, Discord Invite UI & Gift Card Embeds] Ready.");
 })();
 /* OMNIHUB_V22_SOCIAL_CARDS_END */
+
+/* OMNIHUB_V23_BOTS_GIFTCARDS_START */
+(function __omniHubV23Suite() {
+  if (window.__OMNIHUB_V23_LOADED__) return;
+  window.__OMNIHUB_V23_LOADED__ = true;
+
+  const FLAGS = window.__OMNIHUB_V23_FLAGS__ || { giftcards:true, picker:true, bots:true, games:true };
+  const LS = {
+    CLAIMED: "omnihub_v22_gc_claimed_v1",
+    OVERRIDES: "omnihub_v23_gc_overrides_v1",
+    VAULT: "omnihub_v23_gc_vault_v1",
+    BOT_CFG: "omnihub_v23_bot_cfg_v1",
+    XP: "omnihub_v23_xp_v1",
+    WIDGETS: "omnihub_v23_widgets_v1",
+    SNIPPETS: "omnihub_v23_snippets_v1",
+    SAVED: "omnihub_v23_saved_v1",
+    REMINDERS: "omnihub_v23_reminders_v1"
+  };
+
+  const safeParse = (r, fb) => { try { return JSON.parse(r); } catch { return fb; } };
+  const saveLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const esc = (s) => typeof escapeHtml === "function" ? escapeHtml(String(s ?? "")) : String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V23]", t, m);
+  const uid = () => state?.user?.uid || auth?.currentUser?.uid || "";
+  const myName = () => state?.profile?.displayName || state?.profile?.username || state?.user?.email?.split("@")[0] || "User";
+  const getActiveServer = () => (state?.servers || []).find((s) => s.id === state.activeServerId) || null;
+  const getActiveChannel = () => (state?.channels || []).find((c) => c.id === state.activeChannelId) || null;
+  const randId = (n = 6) => Math.random().toString(36).slice(2, 2 + n).toUpperCase();
+
+  function copyStr(text, msg = "📋 Copied!") {
+    const val = String(text || "");
+    if (!val) return;
+    if (typeof copyText === "function") { try { copyText(val); } catch {} }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(val).catch(() => {});
+    else {
+      const ta = document.createElement("textarea"); ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove();
+    }
+    if (msg) toast(msg, "success");
+  }
+
+  function getActiveMsgCol() {
+    if (state?.scope === "server" && state.activeServerId && state.activeChannelId) {
+      return collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages");
+    }
+    if (state?.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+      return collection(db, "dms", state.activeDmId, "messages");
+    }
+    return null;
+  }
+
+  async function postChannelMessage(text, extra = {}) {
+    const col = getActiveMsgCol();
+    if (!col) { toast("Open a server channel or DM first.", "warning"); return false; }
+    const base = {
+      authorId: uid(), senderId: uid(), senderName: extra.senderName || myName(),
+      text: String(text || ""), mediaUrl: "", mediaType: "",
+      replyTo: null, reactions: {}, pinned: false, edited: false,
+      createdAt: serverTimestamp()
+    };
+    try {
+      await addDoc(col, base);
+      return true;
+    } catch (err) {
+      toast("Message send failed: " + (err?.message || err), "error");
+      return false;
+    }
+  }
+
+  /* =========================================================================
+     STATE & PERSISTENT STORES
+  ========================================================================= */
+  const DEFAULT_BOT_CFG = {
+    activePersona: "omnibot",
+    personas: [
+      { id: "omnibot", name: "OmniBot", icon: "🤖", color: "#5865f2", status: "Playing OmniHub V23" },
+      { id: "modguard", name: "ModGuard", icon: "🛡️", color: "#da373c", status: "Watching over chat" },
+      { id: "gamemaster", name: "GameMaster", icon: "🎮", color: "#8b5cf6", status: "Playing Trivia & 21" },
+      { id: "gifthelper", name: "GiftHelper", icon: "🎁", color: "#f59e0b", status: "Checking 38+ Gift Cards" },
+      { id: "hypebot", name: "HypeBot", icon: "🔥", color: "#23a55a", status: "Listening to community" }
+    ],
+    autoReplyEnabled: true,
+    rules: [
+      { id: "r1", matchType: "exact", trigger: "!ping", response: "🏓 Pong! OmniBot latency is crisp and ready.", botId: "omnibot", enabled: true, cooldownSec: 5 },
+      { id: "r2", matchType: "contains", trigger: "good game", response: "🔥 GG everyone! Great match!", botId: "hypebot", enabled: false, cooldownSec: 15 }
+    ],
+    automod: {
+      enabled: false,
+      antiSpam: true,
+      antiCaps: false,
+      antiLinks: false,
+      blockedWords: "scamlink,phish",
+      strikes: {},
+      logs: []
+    },
+    welcome: {
+      enabled: false,
+      message: "👋 Welcome **{user}** to **{server}**! Check out `/bothelp` for games & tools."
+    },
+    leveling: {
+      enabled: true,
+      xpPerMsg: 18,
+      announceLevelUp: true
+    },
+    schedules: []
+  };
+
+  const STORE = {
+    claimed: new Set(safeParse(localStorage.getItem(LS.CLAIMED) || "[]", [])),
+    overrides: safeParse(localStorage.getItem(LS.OVERRIDES) || "{}", {}),
+    vault: safeParse(localStorage.getItem(LS.VAULT) || "[]", []),
+    botCfg: Object.assign({}, DEFAULT_BOT_CFG, safeParse(localStorage.getItem(LS.BOT_CFG) || "{}", {})),
+    xp: safeParse(localStorage.getItem(LS.XP) || "{}", {}),
+    widgets: safeParse(localStorage.getItem(LS.WIDGETS) || "{}", {}),
+    snippets: safeParse(localStorage.getItem(LS.SNIPPETS) || "null", null) || [
+      { name: "welcome", text: "👋 Welcome to the server! Feel free to introduce yourself." },
+      { name: "rules", text: "📜 Be respectful, keep spam out of main channels, and have fun!" },
+      { name: "trade", text: "🤝 Safe trade check: verify codes before confirming." }
+    ],
+    saved: safeParse(localStorage.getItem(LS.SAVED) || "[]", []),
+    reminders: safeParse(localStorage.getItem(LS.REMINDERS) || "[]", [])
+  };
+  if (!STORE.botCfg.automod) STORE.botCfg.automod = DEFAULT_BOT_CFG.automod;
+  if (!STORE.botCfg.leveling) STORE.botCfg.leveling = DEFAULT_BOT_CFG.leveling;
+  if (!STORE.botCfg.welcome) STORE.botCfg.welcome = DEFAULT_BOT_CFG.welcome;
+  if (!Array.isArray(STORE.botCfg.personas) || !STORE.botCfg.personas.length) STORE.botCfg.personas = DEFAULT_BOT_CFG.personas;
+  if (!Array.isArray(STORE.botCfg.rules)) STORE.botCfg.rules = DEFAULT_BOT_CFG.rules;
+  if (!Array.isArray(STORE.botCfg.schedules)) STORE.botCfg.schedules = [];
+
+  const V23 = {
+    isSyncing: false,
+    bootAt: Date.now(),
+    seenMsgIds: new Set(),
+    seededInitial: false,
+    dismissedPickerCodes: new Set(),
+    pickerMatches: [],
+    pickerCode: "",
+    pickerSelectedIdx: -1,
+    pickerShowAll: false,
+    pickerFilter: "",
+    cmdSelectedIdx: -1,
+    cmdMatches: [],
+    lastAutoReplyAt: 0,
+    ruleLastFired: {},
+    spamTracker: {},
+    activeTimers: new Map()
+  };
+
+  /* =========================================================================
+     MODULE 1: 38+ GIFT CARD PLATFORMS DATABASE
+  ========================================================================= */
+  const mkSvg = (txt) => `<svg viewBox="0 0 24 24" fill="#fff"><text x="12" y="16.5" text-anchor="middle" font-size="11" font-family="Inter,sans-serif" font-weight="900">${txt}</text></svg>`;
+
+  const GIFT_PLATFORMS = [
+    { id:"steam", name:"Steam Wallet", subtitle:"Steam Digital Wallet Code", color:"#1B75BC", bg:"rgba(27,117,188,0.24)", priority:100,
+      iconUrl:"https://cdn.simpleicons.org/steam/ffffff", fallbackSvg:mkSvg("ST"),
+      redeemUrl:()=>"https://store.steampowered.com/account/redeemwalletcode", redeemLabel:"Redeem on Steam",
+      keywords:/\b(steam|valve)\b/i, formats:["5-5-5","15-alnum","5-5-5-5-5"] },
+    { id:"googleplay", name:"Google Play", subtitle:"Google Play Store Gift Card", color:"#34A853", bg:"rgba(52,168,83,0.22)", priority:99,
+      iconUrl:"https://cdn.simpleicons.org/googleplay/ffffff", fallbackSvg:mkSvg("GP"),
+      redeemUrl:(c)=>`https://play.google.com/redeem?code=${encodeURIComponent(c.replace(/-/g,""))}`, redeemLabel:"Redeem on Google Play",
+      keywords:/\b(google\s*play|play\s*store|gplay)\b/i, formats:["5-5-5","4-4-4-4","4-4-4-4-4","16-alnum","20-alnum","15-alnum"] },
+    { id:"roblox", name:"Roblox", subtitle:"Roblox Digital Gift Card", color:"#00A2FF", bg:"rgba(0,162,255,0.22)", priority:98,
+      iconUrl:"https://cdn.simpleicons.org/roblox/ffffff", fallbackSvg:mkSvg("RBX"),
+      redeemUrl:()=>"https://www.roblox.com/redeem", redeemLabel:"Redeem on Roblox",
+      keywords:/\b(roblox|robux|rbx)\b/i, formats:["prefix-ri","4-4-4-4","4-4-4","16-alnum","12-alnum"],
+      strictRegex:/\b((?:RI|RBX)-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|RI[A-Z0-9]{10,14})\b/g },
+    { id:"apple", name:"Apple App Store", subtitle:"Apple Gift Card & iTunes", color:"#0D96F6", bg:"rgba(13,150,246,0.22)", priority:97,
+      iconUrl:"https://cdn.simpleicons.org/appstore/ffffff", fallbackSvg:mkSvg("APP"),
+      redeemUrl:(c)=>`https://apps.apple.com/redeem?code=${encodeURIComponent(c.replace(/-/g,""))}`, redeemLabel:"Redeem on App Store",
+      keywords:/\b(apple|app\s*store|itunes|icloud)\b/i, formats:["prefix-x16","4-4-4-4","16-alnum"],
+      strictRegex:/\b(X[A-Z0-9]{15}|X[A-Z0-9]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g },
+    { id:"xbox", name:"Xbox / Microsoft", subtitle:"25-Character Digital Code", color:"#107C10", bg:"rgba(16,124,16,0.24)", priority:96,
+      iconUrl:"https://cdn.simpleicons.org/xbox/ffffff", fallbackSvg:mkSvg("XB"),
+      redeemUrl:()=>"https://redeem.microsoft.com/", redeemLabel:"Redeem on Microsoft / Xbox",
+      keywords:/\b(xbox|microsoft|game\s*pass)\b/i, formats:["5-5-5-5-5","25-alnum"] },
+    { id:"playstation", name:"PlayStation Store", subtitle:"PSN 12-Digit Voucher", color:"#0070D1", bg:"rgba(0,112,209,0.24)", priority:95,
+      iconUrl:"https://cdn.simpleicons.org/playstation/ffffff", fallbackSvg:mkSvg("PSN"),
+      redeemUrl:()=>"https://store.playstation.com/redeem", redeemLabel:"Redeem on PlayStation",
+      keywords:/\b(playstation|psn|ps5|ps4)\b/i, formats:["4-4-4","12-alnum"] },
+    { id:"nintendo", name:"Nintendo eShop", subtitle:"Nintendo Switch Download Code", color:"#E60012", bg:"rgba(230,0,18,0.22)", priority:94,
+      iconUrl:"https://cdn.simpleicons.org/nintendo/ffffff", fallbackSvg:mkSvg("NIN"),
+      redeemUrl:()=>"https://ec.nintendo.com/redeem#/", redeemLabel:"Redeem on Nintendo eShop",
+      keywords:/\b(nintendo|eshop|switch)\b/i, formats:["4-4-4-4","16-alnum"],
+      strictRegex:/\b((?:B0|E0|C0)[A-Z0-9]{2}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g },
+    { id:"amazon", name:"Amazon", subtitle:"Amazon Gift Card Claim Code", color:"#FF9900", bg:"rgba(255,153,0,0.22)", priority:93,
+      iconUrl:"https://cdn.simpleicons.org/amazon/ffffff", fallbackSvg:mkSvg("AMZ"),
+      redeemUrl:()=>"https://www.amazon.com/gc/redeem", redeemLabel:"Redeem on Amazon",
+      keywords:/\b(amazon|amzn)\b/i, formats:["4-6-4","14-alnum"],
+      strictRegex:/\b([A-Z0-9]{4}-[A-Z0-9]{6}-[A-Z0-9]{4})\b/g },
+    { id:"discord", name:"Discord Nitro", subtitle:"Discord Nitro Gift Link", color:"#5865F2", bg:"rgba(88,101,242,0.24)", priority:92,
+      iconUrl:"https://cdn.simpleicons.org/discord/ffffff", fallbackSvg:mkSvg("DC"),
+      redeemUrl:(c)=>/^https?:\/\//i.test(c)?c:`https://discord.com/gifts/${encodeURIComponent(c.replace(/^NITRO-/i,""))}`, redeemLabel:"Claim Discord Gift",
+      keywords:/\b(discord|nitro)\b/i, formats:["discord-link"],
+      strictRegex:/(?:https?:\/\/)?(?:discord\.gift|discord\.com\/gifts)\/([A-Za-z0-9]{12,24})|\b(NITRO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g },
+    { id:"fortnite", name:"Fortnite V-Bucks", subtitle:"Epic Games / V-Bucks Card", color:"#7C3AED", bg:"rgba(124,58,237,0.24)", priority:90,
+      iconUrl:"https://cdn.simpleicons.org/epicgames/ffffff", fallbackSvg:mkSvg("VB"),
+      redeemUrl:()=>"https://www.fortnite.com/vbuckscard", redeemLabel:"Redeem V-Bucks Card",
+      keywords:/\b(v-?bucks|fortnite|epic\s*games)\b/i, formats:["4-4-4-4","16-alnum"] },
+    { id:"riot", name:"Riot Games / Valorant", subtitle:"Riot Prepaid PIN", color:"#FA4454", bg:"rgba(250,68,84,0.22)", priority:89,
+      iconUrl:"https://cdn.simpleicons.org/riotgames/ffffff", fallbackSvg:mkSvg("RIOT"),
+      redeemUrl:()=>"https://shop.riotgames.com/", redeemLabel:"Redeem Riot PIN",
+      keywords:/\b(riot|valorant|league\s*of\s*legends|lol\s*rp)\b/i, formats:["prefix-ra","4-4-4-4","16-alnum"],
+      strictRegex:/\b(RA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g },
+    { id:"minecraft", name:"Minecraft / Minecoins", subtitle:"Minecraft Digital Token", color:"#52A535", bg:"rgba(82,165,53,0.22)", priority:88,
+      iconUrl:"https://cdn.simpleicons.org/minecraft/ffffff", fallbackSvg:mkSvg("MC"),
+      redeemUrl:()=>"https://www.minecraft.net/en-us/redeem", redeemLabel:"Redeem on Minecraft.net",
+      keywords:/\b(minecraft|minecoins)\b/i, formats:["5-5-5-5-5","4-4-4-4","25-alnum"] },
+    { id:"razer", name:"Razer Gold", subtitle:"Razer Gold Reload PIN", color:"#44D62C", bg:"rgba(68,214,44,0.20)", priority:87,
+      iconUrl:"https://cdn.simpleicons.org/razer/ffffff", fallbackSvg:mkSvg("RZ"),
+      redeemUrl:()=>"https://gold.razer.com/reload", redeemLabel:"Reload Razer Gold",
+      keywords:/\b(razer\s*gold|razer)\b/i, formats:["5-5-5","14-digit","4-4-4-4"] },
+    { id:"netflix", name:"Netflix", subtitle:"Netflix Prepaid Gift Card", color:"#E50914", bg:"rgba(229,9,20,0.22)", priority:86,
+      iconUrl:"https://cdn.simpleicons.org/netflix/ffffff", fallbackSvg:mkSvg("NF"),
+      redeemUrl:()=>"https://www.netflix.com/redeem", redeemLabel:"Redeem on Netflix",
+      keywords:/\b(netflix)\b/i, formats:["4-4-3","4-4-4","11-alnum"] },
+    { id:"spotify", name:"Spotify", subtitle:"Spotify Premium Gift Card", color:"#1DB954", bg:"rgba(29,185,84,0.22)", priority:85,
+      iconUrl:"https://cdn.simpleicons.org/spotify/ffffff", fallbackSvg:mkSvg("SP"),
+      redeemUrl:()=>"https://www.spotify.com/redeem/", redeemLabel:"Redeem on Spotify",
+      keywords:/\b(spotify)\b/i, formats:["5-5-5","4-4-4","4-4-2","10-alnum"] },
+    { id:"youtube", name:"YouTube / Google", subtitle:"YouTube Premium & TV Gift", color:"#FF0000", bg:"rgba(255,0,0,0.20)", priority:84,
+      iconUrl:"https://cdn.simpleicons.org/youtube/ffffff", fallbackSvg:mkSvg("YT"),
+      redeemUrl:()=>"https://www.youtube.com/redeem", redeemLabel:"Redeem on YouTube",
+      keywords:/\b(youtube|yt\s*premium)\b/i, formats:["5-5-5","4-4-4-4","16-alnum"] },
+    { id:"twitch", name:"Twitch", subtitle:"Twitch Digital Gift Card", color:"#9146FF", bg:"rgba(145,70,255,0.22)", priority:83,
+      iconUrl:"https://cdn.simpleicons.org/twitch/ffffff", fallbackSvg:mkSvg("TW"),
+      redeemUrl:()=>"https://www.twitch.tv/redeem", redeemLabel:"Redeem on Twitch",
+      keywords:/\b(twitch|bits)\b/i, formats:["4-4-4-4","16-alnum","prefix-tw"],
+      strictRegex:/\b(TWITCH-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g },
+    { id:"battlenet", name:"Battle.net / Blizzard", subtitle:"Blizzard Balance Card", color:"#00AEFF", bg:"rgba(0,174,255,0.22)", priority:82,
+      iconUrl:"https://cdn.simpleicons.org/battledotnet/ffffff", fallbackSvg:mkSvg("BN"),
+      redeemUrl:()=>"https://account.battle.net/overview", redeemLabel:"Redeem on Battle.net",
+      keywords:/\b(battle\.?net|blizzard|overwatch|wow)\b/i, formats:["4-4-4-4","4-4-4-4-4","16-alnum","20-alnum"] },
+    { id:"ea", name:"EA / Origin", subtitle:"EA App Gift Card", color:"#FF4747", bg:"rgba(255,71,71,0.22)", priority:81,
+      iconUrl:"https://cdn.simpleicons.org/ea/ffffff", fallbackSvg:mkSvg("EA"),
+      redeemUrl:()=>"https://www.ea.com/redeem", redeemLabel:"Redeem on EA",
+      keywords:/\b(ea\s*app|ea\s*play|origin|electronic\s*arts)\b/i, formats:["4-4-4-4","4-4-4-4-4","16-alnum"] },
+    { id:"meta", name:"Meta Quest", subtitle:"Meta Horizon Store Gift Card", color:"#0081FB", bg:"rgba(0,129,251,0.22)", priority:80,
+      iconUrl:"https://cdn.simpleicons.org/meta/ffffff", fallbackSvg:mkSvg("MQ"),
+      redeemUrl:()=>"https://www.meta.com/redeem/", redeemLabel:"Redeem on Meta Quest",
+      keywords:/\b(meta\s*quest|oculus|quest\s*store)\b/i, formats:["5-5-5-5-5","25-alnum"] },
+    { id:"uber", name:"Uber / Uber Eats", subtitle:"Uber Cash Gift Card", color:"#18181B", bg:"rgba(255,255,255,0.14)", priority:79,
+      iconUrl:"https://cdn.simpleicons.org/uber/ffffff", fallbackSvg:mkSvg("UB"),
+      redeemUrl:()=>"https://wallet.uber.com/", redeemLabel:"Redeem on Uber",
+      keywords:/\b(uber|uber\s*eats)\b/i, formats:["4-4-4-4","16-alnum"] },
+    { id:"doordash", name:"DoorDash", subtitle:"DoorDash Food Delivery Card", color:"#FF3008", bg:"rgba(255,48,8,0.22)", priority:78,
+      iconUrl:"https://cdn.simpleicons.org/doordash/ffffff", fallbackSvg:mkSvg("DD"),
+      redeemUrl:()=>"https://www.doordash.com/gift-cards/redeem/", redeemLabel:"Redeem on DoorDash",
+      keywords:/\b(doordash)\b/i, formats:["4-4-4-4","16-alnum","16-digit"] },
+    { id:"starbucks", name:"Starbucks", subtitle:"Starbucks eGift Card", color:"#00704A", bg:"rgba(0,112,74,0.24)", priority:77,
+      iconUrl:"https://cdn.simpleicons.org/starbucks/ffffff", fallbackSvg:mkSvg("SB"),
+      redeemUrl:()=>"https://www.starbucks.com/card", redeemLabel:"Redeem on Starbucks",
+      keywords:/\b(starbucks)\b/i, formats:["4-4-4-4","16-digit"] },
+    { id:"disneyplus", name:"Disney+", subtitle:"Disney+ Subscription Card", color:"#113CCF", bg:"rgba(17,60,207,0.24)", priority:76,
+      iconUrl:"https://cdn.simpleicons.org/disneyplus/ffffff", fallbackSvg:mkSvg("D+"),
+      redeemUrl:()=>"https://www.disneyplus.com/redeem", redeemLabel:"Redeem on Disney+",
+      keywords:/\b(disney\+?|disney\s*plus)\b/i, formats:["4-4-4-4","16-alnum"] },
+    { id:"hulu", name:"Hulu", subtitle:"Hulu Prepaid Gift Card", color:"#1CE783", bg:"rgba(28,231,131,0.20)", priority:75,
+      iconUrl:"https://cdn.simpleicons.org/hulu/ffffff", fallbackSvg:mkSvg("HU"),
+      redeemUrl:()=>"https://secure.hulu.com/start/gifting", redeemLabel:"Redeem on Hulu",
+      keywords:/\b(hulu)\b/i, formats:["4-4-4","12-alnum"] },
+    { id:"crunchyroll", name:"Crunchyroll", subtitle:"Crunchyroll Fan Pack Card", color:"#F47521", bg:"rgba(244,117,33,0.22)", priority:74,
+      iconUrl:"https://cdn.simpleicons.org/crunchyroll/ffffff", fallbackSvg:mkSvg("CR"),
+      redeemUrl:()=>"https://www.crunchyroll.com/redeem", redeemLabel:"Redeem on Crunchyroll",
+      keywords:/\b(crunchyroll|anime\s*pass)\b/i, formats:["4-4-4","4-4-4-4","12-alnum"] },
+    { id:"walmart", name:"Walmart", subtitle:"Walmart eGift Card", color:"#0071DC", bg:"rgba(0,113,220,0.22)", priority:73,
+      iconUrl:"https://cdn.simpleicons.org/walmart/ffffff", fallbackSvg:mkSvg("WM"),
+      redeemUrl:()=>"https://www.walmart.com/account/giftcards", redeemLabel:"Check / Redeem Walmart",
+      keywords:/\b(walmart)\b/i, formats:["4-4-4-4","16-digit"] },
+    { id:"target", name:"Target", subtitle:"Target Digital GiftCard", color:"#CC0000", bg:"rgba(204,0,0,0.22)", priority:72,
+      iconUrl:"https://cdn.simpleicons.org/target/ffffff", fallbackSvg:mkSvg("TG"),
+      redeemUrl:()=>"https://www.target.com/account/giftcards", redeemLabel:"Redeem at Target",
+      keywords:/\b(target)\b/i, formats:["5-5-5","15-digit","4-4-4-3"] },
+    { id:"bestbuy", name:"Best Buy", subtitle:"Best Buy Digital Gift Card", color:"#0046BE", bg:"rgba(0,70,190,0.24)", priority:71,
+      iconUrl:"https://cdn.simpleicons.org/bestbuy/ffffff", fallbackSvg:mkSvg("BB"),
+      redeemUrl:()=>"https://www.bestbuy.com/site/electronics/gift-cards/cat09000.c", redeemLabel:"Redeem at Best Buy",
+      keywords:/\b(best\s*buy|bestbuy)\b/i, formats:["4-4-4-4","16-digit"] },
+    { id:"sephora", name:"Sephora", subtitle:"Sephora Digital Gift Card", color:"#27272A", bg:"rgba(244,114,182,0.20)", priority:70,
+      iconUrl:"https://cdn.simpleicons.org/sephora/ffffff", fallbackSvg:mkSvg("SE"),
+      redeemUrl:()=>"https://www.sephora.com/beauty/giftcards", redeemLabel:"Redeem at Sephora",
+      keywords:/\b(sephora)\b/i, formats:["4-4-4-4","16-digit"] },
+    { id:"nike", name:"Nike", subtitle:"Nike Digital Gift Card", color:"#111111", bg:"rgba(255,255,255,0.14)", priority:69,
+      iconUrl:"https://cdn.simpleicons.org/nike/ffffff", fallbackSvg:mkSvg("NK"),
+      redeemUrl:()=>"https://www.nike.com/gift-cards", redeemLabel:"Redeem on Nike",
+      keywords:/\b(nike)\b/i, formats:["4-4-4-4","16-digit","19-digit"] },
+    { id:"airbnb", name:"Airbnb", subtitle:"Airbnb Travel Gift Card", color:"#FF5A5F", bg:"rgba(255,90,95,0.22)", priority:68,
+      iconUrl:"https://cdn.simpleicons.org/airbnb/ffffff", fallbackSvg:mkSvg("AB"),
+      redeemUrl:()=>"https://www.airbnb.com/gift/redeem", redeemLabel:"Redeem on Airbnb",
+      keywords:/\b(airbnb)\b/i, formats:["4-4-4-4","16-alnum"] },
+    { id:"garena", name:"Garena Shells", subtitle:"Garena Prepaid Card", color:"#EE4D2D", bg:"rgba(238,77,45,0.22)", priority:67,
+      iconUrl:"https://cdn.simpleicons.org/garena/ffffff", fallbackSvg:mkSvg("GA"),
+      redeemUrl:()=>"https://shop.garena.sg/", redeemLabel:"Top-Up Garena Shells",
+      keywords:/\b(garena|shells|free\s*fire)\b/i, formats:["4-4-4-4","16-alnum"] },
+    { id:"hoyoverse", name:"HoYoverse", subtitle:"Genshin / Honkai / ZZZ Code", color:"#3B82F6", bg:"rgba(59,130,246,0.22)", priority:66,
+      iconUrl:"", fallbackSvg:mkSvg("HYV"),
+      redeemUrl:()=>"https://genshin.hoyoverse.com/en/gift", redeemLabel:"Redeem HoYoverse Code",
+      keywords:/\b(hoyoverse|genshin|honkai|star\s*rail|zenless|zzz|primogems)\b/i, formats:["4-4-4","12-alnum","16-alnum"] },
+    { id:"grab", name:"GrabGifts", subtitle:"Grab Ride & Food Voucher", color:"#00B14F", bg:"rgba(0,177,79,0.22)", priority:65,
+      iconUrl:"https://cdn.simpleicons.org/grab/ffffff", fallbackSvg:mkSvg("GR"),
+      redeemUrl:()=>"https://gifts.grab.com/", redeemLabel:"Redeem GrabGifts",
+      keywords:/\b(grab|grabgifts|grabfood)\b/i, formats:["prefix-grab","4-4-4","12-alnum"],
+      strictRegex:/\b(GRAB-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?)\b/g },
+    { id:"prepaid", name:"Visa / Mastercard Prepaid", subtitle:"Virtual Prepaid Gift Card", color:"#1A1F71", bg:"rgba(59,130,246,0.22)", priority:64,
+      iconUrl:"https://cdn.simpleicons.org/visa/ffffff", fallbackSvg:mkSvg("VISA"),
+      redeemUrl:()=>"https://www.myprepaidcenter.com/", redeemLabel:"Activate / Check Balance",
+      keywords:/\b(visa|mastercard|prepaid\s*card)\b/i, formats:["4-4-4-4","16-digit"] },
+    { id:"paypal", name:"PayPal Digital Gift", subtitle:"PayPal Voucher Code", color:"#00457C", bg:"rgba(0,69,124,0.24)", priority:63,
+      iconUrl:"https://cdn.simpleicons.org/paypal/ffffff", fallbackSvg:mkSvg("PP"),
+      redeemUrl:()=>"https://www.paypal.com/gifts/", redeemLabel:"Open PayPal Gifts",
+      keywords:/\b(paypal)\b/i, formats:["prefix-pp","4-4-4-4","16-alnum"],
+      strictRegex:/\b(PP-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g },
+    { id:"omnihub", name:"OmniHub Gift", subtitle:"OmniHub Digital Voucher", color:"#F59E0B", bg:"rgba(245,158,11,0.22)", priority:101,
+      iconUrl:"", fallbackSvg:mkSvg("OH"),
+      redeemUrl:null, redeemLabel:"Copy OmniHub Code",
+      keywords:/\b(omnihub|omnicoin)\b/i, formats:["prefix-omni"],
+      strictRegex:/\b(OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?)\b/g }
+  ];
+
+  const PLAT_BY_ID = new Map(GIFT_PLATFORMS.map((p) => [p.id, p]));
+
+  function extractGiftValue(text) {
+    const m = String(text || "").match(/((?:US|HK|CA|AU|SG|NT)?\$\s?\d+(?:,\d{3})*(?:\.\d{2})?|[£€¥]\s?\d+(?:,\d{3})*|\d+(?:,\d{3})*\s?(?:Robux|V-?Bucks|Coins|Minecoins|RP|Shells|Primogems|Months?))/i);
+    return m ? m[1].trim() : "";
+  }
+
+  function classifyCodeShape(code) {
+    const c = String(code || "").trim();
+    const up = c.toUpperCase();
+    if (/^(?:https?:\/\/)?(?:discord\.gift|discord\.com\/gifts)\//i.test(c) || /^NITRO-/i.test(up)) return "discord-link";
+    if (/^OMNI-/.test(up)) return "prefix-omni";
+    if (/^(?:RI|RBX)-/.test(up) || /^RI[A-Z0-9]{10,14}$/.test(up)) return "prefix-ri";
+    if (/^RA-/.test(up)) return "prefix-ra";
+    if (/^TWITCH-/.test(up)) return "prefix-tw";
+    if (/^GRAB-/.test(up)) return "prefix-grab";
+    if (/^PP-/.test(up)) return "prefix-pp";
+    if (/^X[A-Z0-9]{15}$/.test(up) || /^X[A-Z0-9]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(up)) return "prefix-x16";
+    if (/^[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(up)) return "5-5-5-5-5";
+    if (/^[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(up)) return "5-5-5";
+    if (/^[A-Z0-9]{4}-[A-Z0-9]{6}-[A-Z0-9]{4}$/.test(up)) return "4-6-4";
+    if (/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(up)) return "4-4-4-4-4";
+    if (/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(up)) return "4-4-4-4";
+    if (/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(up)) return "4-4-4";
+    if (/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{3}$/.test(up)) return "4-4-3";
+    if (/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{2}$/.test(up)) return "4-4-2";
+    if (/^[0-9]{19}$/.test(up)) return "19-digit";
+    if (/^[0-9]{16}$/.test(up)) return "16-digit";
+    if (/^[0-9]{15}$/.test(up)) return "15-digit";
+    if (/^[0-9]{14}$/.test(up)) return "14-digit";
+    if (/^[A-Z0-9]{25}$/.test(up)) return "25-alnum";
+    if (/^[A-Z0-9]{20}$/.test(up)) return "20-alnum";
+    if (/^[A-Z0-9]{16}$/.test(up)) return "16-alnum";
+    if (/^[A-Z0-9]{15}$/.test(up)) return "15-alnum";
+    if (/^[A-Z0-9]{14}$/.test(up)) return "14-alnum";
+    if (/^[A-Z0-9]{12}$/.test(up)) return "12-alnum";
+    if (/^[A-Z0-9]{11}$/.test(up)) return "11-alnum";
+    if (/^[A-Z0-9]{10}$/.test(up)) return "10-alnum";
+    return null;
+  }
+
+  function looksLikeCodeToken(code, shape) {
+    if (!code || !shape) return false;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)) return false;
+    if (shape === "discord-link" || shape.startsWith("prefix-")) return true;
+    // Must contain at least one digit so normal hyphenated English phrases aren't misread
+    if (!/\d/.test(code)) return false;
+    // Continuous alphanumeric (no dashes) needs uppercase + digits (or pure 14-19 digits with keyword)
+    if (shape.endsWith("-alnum")) {
+      if (!/[A-Z]/.test(code) || !/\d/.test(code)) return false;
+    }
+    return true;
+  }
+
+  function extractExplicitTagPlatform(text) {
+    const bracketMatches = String(text || "").matchAll(/\[([^\]]{2,32})\]/g);
+    for (const bm of bracketMatches) {
+      const inner = bm[1].trim().toLowerCase();
+      for (const p of GIFT_PLATFORMS) {
+        if (p.id === inner || p.name.toLowerCase() === inner || (p.keywords && p.keywords.test(inner))) {
+          return p;
+        }
+      }
+    }
+    return null;
+  }
+
+  function analyzeGiftCandidates(rawText) {
+    const text = String(rawText || "");
+    if (text.length < 10) return [];
+    const safeText = text
+      .replace(/\[V23:[^\]]+\]/g, " ")
+      .replace(/https?:\/\/(?!discord\.gift|discord\.com\/gifts)[^\s]+/gi, " ");
+    const val = extractGiftValue(text);
+    const explicitTagPlat = extractExplicitTagPlatform(text);
+    const kwMatches = GIFT_PLATFORMS.filter((p) => p.keywords && p.keywords.test(text));
+
+    const tokenRx = /(?:https?:\/\/)?(?:discord\.gift|discord\.com\/gifts)\/[A-Za-z0-9]{12,24}|\b(?:OMNI|RI|RBX|RA|NITRO|TWITCH|GRAB|PP)-[A-Z0-9]{3,5}(?:-[A-Z0-9]{3,6}){1,4}\b|\b[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\b|\b[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\b|\b[A-Z0-9]{4}-[A-Z0-9]{6}-[A-Z0-9]{4}\b|\b[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?\b|\b[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{2,4}\b|\b[A-Z0-9]{12,25}\b/g;
+
+    const results = [];
+    const seen = new Set();
+    let m;
+    while ((m = tokenRx.exec(safeText)) !== null) {
+      const code = (m[0] || "").trim();
+      const norm = code.toUpperCase();
+      if (!code || seen.has(norm)) continue;
+
+      const shape = classifyCodeShape(code);
+      if (!looksLikeCodeToken(code, shape)) continue;
+
+      // Pure digit strings (14-19 digits) without dashes require a keyword or explicit tag to avoid order/phone numbers
+      if (shape.endsWith("-digit") && !explicitTagPlat && kwMatches.length === 0) continue;
+      // Plain 12-char continuous alnum without dashes requires a keyword unless prefixed
+      if ((shape === "12-alnum" || shape === "11-alnum" || shape === "10-alnum" || shape === "14-alnum") && !explicitTagPlat && kwMatches.length === 0) continue;
+
+      seen.add(norm);
+
+      // Determine matching platforms for this code
+      let candidates = GIFT_PLATFORMS.filter((p) => p.formats.includes(shape));
+      // Also allow 4-4-4-4 all-digit codes to match 16-digit retail cards
+      if (shape === "4-4-4-4" && /^[0-9-]+$/.test(code)) {
+        const extraDigit = GIFT_PLATFORMS.filter((p) => p.formats.includes("16-digit") && !candidates.includes(p));
+        candidates = candidates.concat(extraDigit);
+      }
+      if (shape === "5-5-5" && /^[0-9-]+$/.test(code)) {
+        const extra15 = GIFT_PLATFORMS.filter((p) => p.formats.includes("15-digit") && !candidates.includes(p));
+        candidates = candidates.concat(extra15);
+      }
+
+      candidates.sort((a, b) => (b.priority || 0) - (a.priority || 0));
+
+      // Check for unambiguous identification
+      if (explicitTagPlat) {
+        results.push({ code, shape, value: val, platform: explicitTagPlat, candidates: [explicitTagPlat, ...candidates.filter((x) => x.id !== explicitTagPlat.id)], ambiguous: false });
+        continue;
+      }
+
+      // Check strict unique regex match (Amazon 4-6-4, Discord link, OMNI-, RA-, RI-, X16 Apple, Nintendo B0/E0/C0)
+      const strictPlat = GIFT_PLATFORMS.find((p) => p.strictRegex && new RegExp(p.strictRegex.source, "i").test(code));
+      if (strictPlat && (kwMatches.length === 0 || kwMatches.some((k) => k.id === strictPlat.id))) {
+        results.push({ code, shape, value: val, platform: strictPlat, candidates: [strictPlat, ...candidates.filter((x) => x.id !== strictPlat.id)], ambiguous: false });
+        continue;
+      }
+
+      // Keyword match narrows down candidates
+      if (kwMatches.length > 0) {
+        const kwMatch = kwMatches.find((p) => candidates.some((c) => c.id === p.id)) || kwMatches[0];
+        results.push({ code, shape, value: val, platform: kwMatch, candidates: [kwMatch, ...candidates.filter((x) => x.id !== kwMatch.id)], ambiguous: false });
+        continue;
+      }
+
+      if (candidates.length > 0) {
+        results.push({
+          code, shape, value: val,
+          platform: candidates[0],
+          candidates,
+          ambiguous: candidates.length > 1
+        });
+      }
+    }
+
+    return results.slice(0, 4);
+  }
+
+  function renderPlatIcon(p) {
+    const fbUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(p.fallbackSvg);
+    return p.iconUrl
+      ? `<img src="${esc(p.iconUrl)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fbUri}';" />`
+      : p.fallbackSvg;
+  }
+
+  /* =========================================================================
+     MODULE 2: COMMAND-STYLE AMBIGUOUS PLATFORM PICKER POPUP (NON-BLOCKING!)
+  ========================================================================= */
+  function ensurePickerEl() {
+    let el = document.getElementById("v23-gc-picker");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "v23-gc-picker";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function positionAboveInput(el, inputEl) {
+    const anchor = inputEl?.closest?.("#chat-compose-form") || inputEl;
+    if (!anchor) return;
+    const r = anchor.getBoundingClientRect();
+    const left = Math.max(10, Math.min(r.left, window.innerWidth - Math.min(440, window.innerWidth - 20) - 10));
+    const bottom = Math.max(12, window.innerHeight - r.top + 8);
+    el.style.left = left + "px";
+    el.style.bottom = bottom + "px";
+    el.style.top = "auto";
+  }
+
+  function closeGiftPicker(dismissCode = false) {
+    if (dismissCode && V23.pickerCode) V23.dismissedPickerCodes.add(V23.pickerCode.toUpperCase());
+    const el = document.getElementById("v23-gc-picker");
+    if (el) el.classList.remove("open");
+    V23.pickerSelectedIdx = -1;
+    V23.pickerMatches = [];
+    V23.pickerCode = "";
+  }
+
+  function applyPlatformToInput(platId) {
+    const p = PLAT_BY_ID.get(platId);
+    const input = document.getElementById("chat-input");
+    if (!p || !input) { closeGiftPicker(); return; }
+    const val = input.value;
+    const code = V23.pickerCode;
+    // Cleanly tag the platform right before the code (or start of message)
+    if (code && val.includes(code)) {
+      input.value = val.replace(code, `[${p.name}] ${code}`);
+    } else {
+      input.value = `[${p.name}] ${val}`;
+    }
+    closeGiftPicker(true);
+    input.focus();
+    toast(`🎁 Platform set to ${p.name}! Press Enter to send.`, "success");
+  }
+
+  function renderGiftPickerContent() {
+    const el = ensurePickerEl();
+    const q = V23.pickerFilter.trim().toLowerCase();
+    const sourceList = V23.pickerShowAll ? GIFT_PLATFORMS : V23.pickerMatches;
+    const list = q
+      ? GIFT_PLATFORMS.filter((p) => p.name.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q) || p.id.includes(q))
+      : sourceList;
+
+    el.innerHTML =
+      `<div class="v23-pop-hdr">` +
+        `<div class="v23-pop-title"><span>🎁 Which Platform?</span><span class="v23-pop-code" title="${esc(V23.pickerCode)}">${esc(V23.pickerCode)}</span></div>` +
+        `<div style="display:flex;gap:5px;align-items:center;">` +
+          `<button type="button" class="v23-mini-btn" id="v23-pk-all">${V23.pickerShowAll ? "Matching Only" : `All ${GIFT_PLATFORMS.length}`}</button>` +
+          `<button type="button" class="v23-mini-btn" id="v23-pk-close" title="Ignore & Send Normally (Esc)">✕</button>` +
+        `</div>` +
+      `</div>` +
+      `<div class="v23-pop-subbar">` +
+        `<input id="v23-pk-filter" class="v23-pop-search" type="search" value="${esc(V23.pickerFilter)}" placeholder="Filter platform (Steam, Google Play, Roblox...)" autocomplete="off" />` +
+        `<span style="white-space:nowrap;">Optional • Enter sends</span>` +
+      `</div>` +
+      `<div class="v23-pop-list">` +
+        (list.length ? list.map((p, idx) =>
+          `<button type="button" class="v23-pop-row ${idx === V23.pickerSelectedIdx ? "active" : ""}" data-v23-pick-plat="${esc(p.id)}">` +
+            `<div style="display:flex;align-items:center;gap:9px;min-width:0;">` +
+              `<div class="v23-pop-ico" style="background:${esc(p.color)};">${renderPlatIcon(p)}</div>` +
+              `<div style="min-width:0;">` +
+                `<div style="font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>` +
+                `<div style="font-size:10.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.subtitle)}</div>` +
+              `</div>` +
+            `</div>` +
+            `<span class="v23-pop-hint">Select</span>` +
+          `</button>`
+        ).join("") : `<div style="padding:14px;text-align:center;font-size:12px;color:var(--text-3);">No matching platform found.</div>`) +
+      `</div>`;
+
+    el.querySelector("#v23-pk-close").onclick = () => closeGiftPicker(true);
+    el.querySelector("#v23-pk-all").onclick = () => { V23.pickerShowAll = !V23.pickerShowAll; renderGiftPickerContent(); };
+    const filterInp = el.querySelector("#v23-pk-filter");
+    if (filterInp) {
+      filterInp.oninput = () => {
+        V23.pickerFilter = filterInp.value;
+        const pos = filterInp.selectionStart;
+        renderGiftPickerContent();
+        const nf = document.getElementById("v23-pk-filter");
+        if (nf) { nf.focus(); try { nf.setSelectionRange(pos, pos); } catch {} }
+      };
+    }
+    el.querySelectorAll("[data-v23-pick-plat]").forEach((btn) => {
+      btn.onmousedown = (e) => { e.preventDefault(); applyPlatformToInput(btn.dataset.v23PickPlat); };
+    });
+  }
+
+  function inspectInputForAmbiguousGiftCard(inputEl) {
+    if (!FLAGS.picker || !FLAGS.giftcards || !inputEl) return;
+    const text = String(inputEl.value || "");
+    if (text.trim().startsWith("/")) { closeGiftPicker(); return; }
+    const hits = analyzeGiftCandidates(text);
+    const ambig = hits.find((h) => h.ambiguous && !V23.dismissedPickerCodes.has(h.code.toUpperCase()));
+    if (!ambig) {
+      if (document.getElementById("v23-gc-picker")?.classList.contains("open")) closeGiftPicker();
+      return;
+    }
+    const isNewCode = V23.pickerCode !== ambig.code;
+    V23.pickerCode = ambig.code;
+    V23.pickerMatches = ambig.candidates;
+    if (isNewCode) {
+      V23.pickerSelectedIdx = -1;
+      V23.pickerShowAll = false;
+      V23.pickerFilter = "";
+    }
+    const el = ensurePickerEl();
+    positionAboveInput(el, inputEl);
+    renderGiftPickerContent();
+    el.classList.add("open");
+  }
+
+  /* =========================================================================
+     MODULE 3: V23 GIFT CARD EMBED RENDERER, COMPOSER & PRIVATE VAULT
+  ========================================================================= */
+  function buildGiftCardEmbedHtml(hit, msgId = "") {
+    const overrideKey = `${msgId}:${hit.code.toUpperCase()}`;
+    const chosenId = STORE.overrides[overrideKey];
+    const p = (chosenId && PLAT_BY_ID.get(chosenId)) || hit.platform;
+    const code = hit.code;
+    const norm = code.toUpperCase();
+    const claimed = STORE.claimed.has(norm);
+    const inVault = STORE.vault.some((v) => v.code.toUpperCase() === norm);
+    const redeemHref = p.redeemUrl ? p.redeemUrl(code) : "";
+
+    const showAmbigBar = hit.ambiguous && !chosenId && hit.candidates.length > 1;
+    const altChips = showAmbigBar
+      ? hit.candidates.slice(0, 4).map((cand) =>
+          `<button type="button" class="v23-gc-chip ${cand.id === p.id ? "active" : ""}" data-v23-switch-key="${esc(overrideKey)}" data-v23-switch-plat="${esc(cand.id)}">${esc(cand.name)}</button>`
+        ).join("")
+      : "";
+
+    return `<div class="v22-gc-card ${claimed ? "v22-gc-claimed" : ""}" style="--gc-color:${esc(p.color)};--gc-bg:${esc(p.bg)};" data-v23-gccode="${esc(code)}" data-v23-gckey="${esc(overrideKey)}">` +
+      (showAmbigBar
+        ? `<div class="v23-gc-ambig-bar">` +
+            `<span style="font-weight:800;">⚡ Same format — choose platform:</span>` +
+            altChips +
+            `<select class="v23-gc-switch-sel" data-v23-switch-sel="${esc(overrideKey)}" title="Switch Gift Card Platform">` +
+              `<option value="">All ${GIFT_PLATFORMS.length}…</option>` +
+              GIFT_PLATFORMS.map((x) => `<option value="${esc(x.id)}" ${x.id === p.id ? "selected" : ""}>${esc(x.name)}</option>`).join("") +
+            `</select>` +
+          `</div>`
+        : "") +
+      `<div class="v22-gc-top">` +
+        `<div class="v22-gc-brand">` +
+          `<div class="v22-gc-icon">${renderPlatIcon(p)}</div>` +
+          `<div style="min-width:0;">` +
+            `<div class="v22-gc-title">${esc(p.name)} Gift Card</div>` +
+            `<div class="v22-gc-sub">${esc(p.subtitle)}</div>` +
+          `</div>` +
+        `</div>` +
+        `<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">` +
+          (hit.value ? `<span class="v22-gc-val-pill">${esc(hit.value)}</span>` : "") +
+          (claimed ? `<span class="v22-gc-claimed-tag">✓ Redeemed</span>` : "") +
+          `<select class="v23-gc-switch-sel" data-v23-switch-sel="${esc(overrideKey)}" title="Change Platform" style="max-width:94px;">` +
+            GIFT_PLATFORMS.map((x) => `<option value="${esc(x.id)}" ${x.id === p.id ? "selected" : ""}>⇄ ${esc(x.name)}</option>`).join("") +
+          `</select>` +
+        `</div>` +
+      `</div>` +
+      `<div class="v22-gc-body">` +
+        `<div class="v22-gc-code-box">` +
+          `<span class="v22-gc-code" data-v23-code-txt>${esc(code)}</span>` +
+          `<div style="display:flex;gap:4px;flex-shrink:0;">` +
+            `<button type="button" class="v22-rp-icon-btn" data-v23-gc-mask title="Hide / Reveal Code">👁️</button>` +
+            `<button type="button" class="v22-rp-icon-btn" data-v23-gc-copy="${esc(code)}" title="Copy Gift Code">📋</button>` +
+            `<button type="button" class="v22-rp-icon-btn" data-v23-gc-vault="${esc(code)}" data-v23-gc-platid="${esc(p.id)}" data-v23-gc-val="${esc(hit.value || "")}" title="${inVault ? "Saved in Vault" : "Save to Gift Vault"}">${inVault ? "🔐" : "💾"}</button>` +
+          `</div>` +
+        `</div>` +
+        `<div class="v22-gc-actions">` +
+          (redeemHref
+            ? `<a href="${esc(redeemHref)}" target="_blank" rel="noopener noreferrer" class="v22-btn v22-gc-redeem" data-v23-gc-redeem="${esc(code)}" data-v23-gc-plat="${esc(p.name)}">🎁 ${esc(p.redeemLabel)} ↗</a>`
+            : `<button type="button" class="v22-btn v22-gc-redeem" data-v23-gc-copy="${esc(code)}">📋 ${esc(p.redeemLabel)}</button>`) +
+          `<button type="button" class="v22-btn v22-btn-sec" data-v23-gc-claim="${esc(norm)}">${claimed ? "Undo" : "Mark Used"}</button>` +
+        `</div>` +
+      `</div>` +
+    `</div>`;
+  }
+
+  function openGiftCardComposerModal(defaultTab = "send") {
+    openModal(`🎁 Gift Cards Pro (${GIFT_PLATFORMS.length} Platforms) & Vault`, `
+      <div class="space-y-3 text-xs">
+        <div class="v23-tabs">
+          <button type="button" class="v23-tab ${defaultTab === "send" ? "active" : ""}" data-v23-gctab="send">🎁 Send Gift Card</button>
+          <button type="button" class="v23-tab ${defaultTab === "vault" ? "active" : ""}" data-v23-gctab="vault">🔐 My Gift Vault (${STORE.vault.length})</button>
+        </div>
+        <div id="v23-gc-modal-body"></div>
+      </div>`, "max-w-lg");
+
+    function renderTab(tab) {
+      document.querySelectorAll("[data-v23-gctab]").forEach((b) => b.classList.toggle("active", b.dataset.v23Gctab === tab));
+      const body = document.getElementById("v23-gc-modal-body");
+      if (!body) return;
+      if (tab === "vault") {
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <div style="display:flex;gap:6px;">
+              <input id="v23-v-search" type="search" placeholder="Search saved gift cards..." class="input-field flex-1 px-3 py-1.5 text-xs" />
+              <button type="button" id="v23-v-export" class="v23-mini-btn">📤 Export JSON</button>
+            </div>
+            <div id="v23-v-list" class="space-y-2" style="max-height:330px;overflow-y:auto;"></div>
+          </div>`;
+        const renderList = (q = "") => {
+          const listEl = document.getElementById("v23-v-list");
+          if (!listEl) return;
+          const items = STORE.vault.filter((it) => !q || (it.platName + " " + it.code + " " + (it.value || "")).toLowerCase().includes(q.toLowerCase()));
+          if (!items.length) {
+            listEl.innerHTML = `<div class="v23-box" style="text-align:center;color:var(--text-3);padding:20px;">No saved gift cards yet. Click 💾 on any gift card in chat to save it here!</div>`;
+            return;
+          }
+          listEl.innerHTML = items.map((it, i) => {
+            const p = PLAT_BY_ID.get(it.platId) || GIFT_PLATFORMS[0];
+            return `<div class="v23-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-left:3px solid ${esc(p.color)};">` +
+              `<div style="min-width:0;flex:1;">` +
+                `<div style="font-weight:800;">${esc(p.name)} ${it.value ? `<span style="color:#fde047;">(${esc(it.value)})</span>` : ""}</div>` +
+                `<div class="v22-gc-code masked" data-v23-vcode style="font-size:11.5px;margin-top:2px;">${esc(it.code)}</div>` +
+              `</div>` +
+              `<div style="display:flex;gap:4px;flex-shrink:0;">` +
+                `<button type="button" class="v23-mini-btn" data-v23-vrev>👁️</button>` +
+                `<button type="button" class="v23-mini-btn" data-v23-vcopy="${esc(it.code)}">📋</button>` +
+                `<button type="button" class="v23-mini-btn" data-v23-vdel="${i}" style="color:#f87171;">✕</button>` +
+              `</div>` +
+            `</div>`;
+          }).join("");
+          listEl.querySelectorAll("[data-v23-vrev]").forEach((b) => { b.onclick = () => b.closest(".v23-box").querySelector("[data-v23-vcode]").classList.toggle("masked"); });
+          listEl.querySelectorAll("[data-v23-vcopy]").forEach((b) => { b.onclick = () => copyStr(b.dataset.v23Vcopy, "📋 Code copied from Vault!"); });
+          listEl.querySelectorAll("[data-v23-vdel]").forEach((b) => { b.onclick = () => { STORE.vault.splice(Number(b.dataset.v23Vdel), 1); saveLS(LS.VAULT, STORE.vault); renderList(document.getElementById("v23-v-search")?.value || ""); }; });
+        };
+        document.getElementById("v23-v-search").oninput = (e) => renderList(e.target.value);
+        document.getElementById("v23-v-export").onclick = () => copyStr(JSON.stringify(STORE.vault, null, 2), "📤 Vault JSON copied!");
+        renderList();
+        return;
+      }
+
+      body.innerHTML = `
+        <form id="v23-gc-form" class="space-y-3">
+          <div>
+            <label class="block font-bold t-2 mb-1">Search &amp; Pick Platform (${GIFT_PLATFORMS.length} Supported)</label>
+            <input id="v23-gc-filter" type="search" placeholder="Filter: Steam, Google Play, Uber, HoYoverse, Battle.net..." class="input-field w-full px-3 py-1.5 text-xs mb-1.5" />
+            <select id="v23-gc-plat" class="input-field w-full px-3 py-2 text-xs">
+              ${GIFT_PLATFORMS.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.subtitle)}</option>`).join("")}
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 115px;gap:8px;">
+            <div>
+              <label class="block font-bold t-2 mb-1">Gift Card Code</label>
+              <input id="v23-gc-code" type="text" required placeholder="e.g. AB12C-DE34F-GH56J" class="input-field w-full px-3 py-2 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block font-bold t-2 mb-1">Value</label>
+              <input id="v23-gc-val" type="text" placeholder="$25" class="input-field w-full px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold t-2 mb-1">Personal Note (Optional)</label>
+            <input id="v23-gc-note" type="text" placeholder="Enjoy this gift!" class="input-field w-full px-3 py-2 text-xs" />
+          </div>
+          <div id="v23-gc-live-prev"></div>
+          <div class="flex justify-end gap-2 pt-2 border-t b-hair">
+            <button type="button" id="v23-gc-cancel" class="btn-ghost px-3 py-1.5">Cancel</button>
+            <button type="submit" class="v22-btn v22-btn-green">🎁 Send Gift Card</button>
+          </div>
+        </form>`;
+
+      const fil = document.getElementById("v23-gc-filter");
+      const sel = document.getElementById("v23-gc-plat");
+      const codeInp = document.getElementById("v23-gc-code");
+      const valInp = document.getElementById("v23-gc-val");
+      const prev = document.getElementById("v23-gc-live-prev");
+      const updatePrev = () => {
+        const p = PLAT_BY_ID.get(sel.value) || GIFT_PLATFORMS[0];
+        prev.innerHTML = buildGiftCardEmbedHtml({ platform: p, code: (codeInp.value || "AB12C-DE34F-GH56J").trim(), value: valInp.value.trim(), ambiguous: false, candidates: [p] }, "preview");
+      };
+      fil.oninput = () => {
+        const q = fil.value.trim().toLowerCase();
+        const filtered = GIFT_PLATFORMS.filter((p) => !q || p.name.toLowerCase().includes(q) || p.subtitle.toLowerCase().includes(q));
+        sel.innerHTML = filtered.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.subtitle)}</option>`).join("");
+        updatePrev();
+      };
+      sel.onchange = updatePrev; codeInp.oninput = updatePrev; valInp.oninput = updatePrev; updatePrev();
+      document.getElementById("v23-gc-cancel").onclick = () => closeModal();
+      document.getElementById("v23-gc-form").onsubmit = async (ev) => {
+        ev.preventDefault();
+        const p = PLAT_BY_ID.get(sel.value) || GIFT_PLATFORMS[0];
+        const code = codeInp.value.trim(); if (!code) return;
+        const val = valInp.value.trim();
+        const note = document.getElementById("v23-gc-note").value.trim();
+        const msgText = `${note ? note + "\n" : ""}🎁 [${p.name}]${val ? ` (${val})` : ""} \`${code}\``;
+        closeModal();
+        if (await postChannelMessage(msgText)) toast(`🎁 Sent ${p.name} gift card!`, "success");
+      };
+    }
+
+    document.querySelectorAll("[data-v23-gctab]").forEach((b) => { b.onclick = () => renderTab(b.dataset.v23Gctab); });
+    renderTab(defaultTab);
+  }
+
+  /* =========================================================================
+     MODULE 4: ENHANCED BOT ENGINE — INTERACTIVE GAMES, WIDGETS & XP
+  ========================================================================= */
+  const TRIVIA_BANK = [
+    { q:"Which game studio created Steam?", opts:["Valve","Epic Games","Blizzard","Nintendo"], a:0 },
+    { q:"What does HTTP stand for?", opts:["HyperText Transfer Protocol","High Tech Transfer Path","Hyper Tool Text Process","Host Transfer Terminal Protocol"], a:0 },
+    { q:"Which planet has the most moons in our solar system?", opts:["Jupiter","Saturn","Uranus","Neptune"], a:1 },
+    { q:"In Minecraft, what material is required to mine Obsidian?", opts:["Iron Pickaxe","Gold Pickaxe","Diamond or Netherite Pickaxe","Stone Pickaxe"], a:2 },
+    { q:"Which programming language runs natively in every web browser?", opts:["Python","JavaScript","Rust","C++"], a:1 },
+    { q:"What year was Discord officially launched?", opts:["2013","2015","2017","2019"], a:1 },
+    { q:"What is the chemical symbol for Gold?", opts:["Gd","Go","Au","Ag"], a:2 },
+    { q:"Which console introduced the Joy-Con controllers?", opts:["Wii U","Nintendo Switch","PlayStation 5","Steam Deck"], a:1 },
+    { q:"How many bits are in a single byte?", opts:["4","8","16","32"], a:1 },
+    { q:"Which anime features the character Monkey D. Luffy?", opts:["Naruto","Bleach","One Piece","Dragon Ball"], a:2 },
+    { q:"What is the hardest naturally occurring mineral?", opts:["Quartz","Titanium","Diamond","Obsidian"], a:2 },
+    { q:"In Valorant, how many rounds must a team win in a standard match?", opts:["10","13","15","16"], a:1 },
+    { q:"Which company developed the Android OS originally before Google acquired it?", opts:["Android Inc.","Nokia","Samsung","Oracle"], a:0 },
+    { q:"What is the capital city of Japan?", opts:["Kyoto","Osaka","Tokyo","Yokohama"], a:2 },
+    { q:"In chess, which piece can only move diagonally?", opts:["Rook","Knight","Bishop","Queen"], a:2 },
+    { q:"What does CSS stand for?", opts:["Computer Style System","Cascading Style Sheets","Creative Styling Syntax","Core Sheet Script"], a:1 },
+    { q:"Which element makes up about 78% of Earth's atmosphere?", opts:["Oxygen","Carbon Dioxide","Nitrogen","Argon"], a:2 },
+    { q:"What is the maximum score in a single frame of bowling (with strike + 2 strikes)?", opts:["10","20","30","40"], a:2 }
+  ];
+
+  const QUOTES = [
+    ["Simplicity is the soul of efficiency.", "Austin Freeman"],
+    ["First, solve the problem. Then, write the code.", "John Johnson"],
+    ["Stay hungry, stay foolish.", "Steve Jobs"],
+    ["Make it work, make it right, make it fast.", "Kent Beck"],
+    ["Every expert was once a beginner.", "Helen Hayes"],
+    ["Great things are done by a series of small things brought together.", "Vincent van Gogh"],
+    ["Do something today that your future self will thank you for.", "Sean Patrick Flanery"]
+  ];
+
+  const EIGHT_BALL = [
+    "🟢 It is decidedly so.", "🟢 Without a doubt!", "🟢 Signs point to yes.", "🟢 Outlook looks awesome.",
+    "🟡 Reply hazy, try again.", "🟡 Ask again later.", "🟡 Better not tell you now.",
+    "🔴 Don't count on it.", "🔴 My sources say no.", "🔴 Very doubtful."
+  ];
+
+  function getPersona(id) {
+    return STORE.botCfg.personas.find((p) => p.id === id) || STORE.botCfg.personas[0];
+  }
+
+  function addXp(userId, userName, delta) {
+    if (!STORE.botCfg.leveling?.enabled || !userId) return null;
+    if (!STORE.xp[userId]) STORE.xp[userId] = { name: userName, xp: 0, msgs: 0, wins: 0 };
+    const rec = STORE.xp[userId];
+    rec.name = userName || rec.name;
+    const oldLvl = Math.floor(Math.sqrt(rec.xp / 50)) + 1;
+    rec.xp += delta;
+    rec.msgs += 1;
+    const newLvl = Math.floor(Math.sqrt(rec.xp / 50)) + 1;
+    saveLS(LS.XP, STORE.xp);
+    return newLvl > oldLvl ? { oldLvl, newLvl, xp: rec.xp } : null;
+  }
+
+  function recordGameWin(userId, userName, xpBonus = 35) {
+    if (!userId) return;
+    if (!STORE.xp[userId]) STORE.xp[userId] = { name: userName, xp: 0, msgs: 0, wins: 0 };
+    STORE.xp[userId].wins = (STORE.xp[userId].wins || 0) + 1;
+    STORE.xp[userId].xp = (STORE.xp[userId].xp || 0) + xpBonus;
+    saveLS(LS.XP, STORE.xp);
+  }
+
+  // Deterministic lightweight deck/game helpers for interactive chat widgets
+  function bjCard() {
+    const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+    const suits = ["♠","♥","♦","♣"];
+    return ranks[Math.floor(Math.random() * ranks.length)] + suits[Math.floor(Math.random() * suits.length)];
+  }
+  function bjScore(hand) {
+    let total = 0, aces = 0;
+    for (const c of hand) {
+      const r = c.slice(0, -1);
+      if (r === "A") { total += 11; aces++; }
+      else if (["K","Q","J"].includes(r)) total += 10;
+      else total += Number(r) || 0;
+    }
+    while (total > 21 && aces > 0) { total -= 10; aces--; }
+    return total;
+  }
+
+  function tttWinner(b) {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (const [a, c, d] of lines) { if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; }
+    return b.every(Boolean) ? "DRAW" : null;
+  }
+  function tttBotMove(b) {
+    const empty = b.map((v, i) => v ? -1 : i).filter((i) => i >= 0);
+    if (!empty.length) return -1;
+    // Try winning move, then block X, then center, then corner
+    for (const sym of ["O", "X"]) {
+      for (const i of empty) {
+        const copy = b.slice(); copy[i] = sym;
+        if (tttWinner(copy) === sym) return i;
+      }
+    }
+    if (!b[4]) return 4;
+    const corners = [0,2,6,8].filter((i) => !b[i]);
+    if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
+  function parseV23Tag(text) {
+    const m = String(text || "").match(/\[V23:([a-z0-9_]+):([^\]]*)\]/i);
+    if (!m) return null;
+    return { raw: m[0], type: m[1].toLowerCase(), payload: m[2] };
+  }
+
+  function getOrInitWidget(wid, type, payload) {
+    if (!STORE.widgets[wid]) {
+      if (type === "trivia") {
+        const qIdx = Number(payload) % TRIVIA_BANK.length;
+        STORE.widgets[wid] = { type, qIdx: isNaN(qIdx) ? 0 : qIdx, picked: null };
+      } else if (type === "rps") {
+        STORE.widgets[wid] = { type, userMove: null, botMove: null, result: "", score: { w:0, l:0, t:0 } };
+      } else if (type === "bj") {
+        const player = [bjCard(), bjCard()];
+        const dealer = [bjCard(), bjCard()];
+        STORE.widgets[wid] = { type, player, dealer, done: bjScore(player) === 21, outcome: bjScore(player) === 21 ? "🎉 BLACKJACK! You win!" : "" };
+      } else if (type === "ttt") {
+        STORE.widgets[wid] = { type, board: Array(9).fill(""), winner: null };
+      } else if (type === "giveaway") {
+        STORE.widgets[wid] = { type, prize: decodeURIComponent(payload || "Mystery Prize"), entrants: [], winner: "" };
+      } else if (type === "poll2") {
+        const parts = decodeURIComponent(payload || "Quick Poll|Yes|No").split("|").map((s) => s.trim()).filter(Boolean);
+        const q = parts[0] || "Quick Poll";
+        const opts = parts.slice(1);
+        STORE.widgets[wid] = { type, q, opts: opts.length ? opts : ["Yes", "No"], votes: {} };
+      } else if (type === "embed") {
+        const parts = decodeURIComponent(payload || "omnibot|Announcement|Hello!").split("|");
+        STORE.widgets[wid] = { type, botId: parts[0] || "omnibot", title: parts[1] || "Bot Notice", desc: parts.slice(2).join("|") || "" };
+      }
+      saveLS(LS.WIDGETS, STORE.widgets);
+    }
+    return STORE.widgets[wid];
+  }
+
+  function buildBotWidgetHtml(wid, tag) {
+    const w = getOrInitWidget(wid, tag.type, tag.payload);
+    if (!w) return "";
+
+    if (w.type === "embed") {
+      const bot = getPersona(w.botId);
+      return `<div class="v23-bot-card" style="--bot-color:${esc(bot.color)};" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr">` +
+          `<div class="v23-bot-id"><span class="v23-bot-av">${esc(bot.icon)}</span><span>${esc(bot.name)}</span><span class="v23-bot-tag">BOT</span></div>` +
+          `<span style="font-size:10px;color:var(--text-3);">${esc(bot.status || "Online")}</span>` +
+        `</div>` +
+        `<div class="v23-bot-title">${esc(w.title)}</div>` +
+        `<div class="v23-bot-desc">${esc(w.desc)}</div>` +
+      `</div>`;
+    }
+
+    if (w.type === "trivia") {
+      const item = TRIVIA_BANK[w.qIdx] || TRIVIA_BANK[0];
+      const letters = ["A", "B", "C", "D"];
+      const answered = w.picked !== null;
+      const correct = w.picked === item.a;
+      return `<div class="v23-bot-card" style="--bot-color:#8b5cf6;" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr"><div class="v23-bot-id"><span class="v23-bot-av">🎮</span><span>GameMaster</span><span class="v23-bot-tag">BOT</span></div><span style="font-size:10.5px;color:#c4b5fd;">🧠 Trivia Challenge</span></div>` +
+        `<div class="v23-bot-title">${esc(item.q)}</div>` +
+        `<div class="v23-bot-btns">` +
+          item.opts.map((opt, idx) => {
+            let cls = "";
+            if (answered) {
+              if (idx === item.a) cls = "success";
+              else if (idx === w.picked) cls = "danger";
+            }
+            return `<button type="button" class="v23-gbtn ${cls}" data-v23-act="trivia" data-v23-wid="${esc(wid)}" data-v23-val="${idx}" ${answered ? "disabled" : ""}><strong>${letters[idx]}.</strong> ${esc(opt)}</button>`;
+          }).join("") +
+        `</div>` +
+        (answered ? `<div style="margin-top:8px;font-size:12px;font-weight:700;color:${correct ? "#4ade80" : "#f87171"};">${correct ? "🎉 Correct! +35 XP earned!" : `❌ Not quite — the answer was ${letters[item.a]}. ${esc(item.opts[item.a])}`}</div>` : "") +
+      `</div>`;
+    }
+
+    if (w.type === "rps") {
+      const iconMap = { rock:"🪨 Rock", paper:"📄 Paper", scissors:"✂️ Scissors" };
+      return `<div class="v23-bot-card" style="--bot-color:#8b5cf6;" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr"><div class="v23-bot-id"><span class="v23-bot-av">🎮</span><span>GameMaster</span><span class="v23-bot-tag">BOT</span></div><span style="font-size:11px;color:var(--text-3);">W:${w.score.w} L:${w.score.l} T:${w.score.t}</span></div>` +
+        `<div class="v23-bot-title">Rock • Paper • Scissors</div>` +
+        `<div class="v23-bot-desc">${w.userMove ? `You picked <strong>${iconMap[w.userMove]}</strong> vs Bot's <strong>${iconMap[w.botMove]}</strong> — <strong>${esc(w.result)}</strong>` : "Pick your move below to challenge GameMaster!"}</div>` +
+        `<div class="v23-bot-btns">` +
+          `<button type="button" class="v23-gbtn primary" data-v23-act="rps" data-v23-wid="${esc(wid)}" data-v23-val="rock">🪨 Rock</button>` +
+          `<button type="button" class="v23-gbtn primary" data-v23-act="rps" data-v23-wid="${esc(wid)}" data-v23-val="paper">📄 Paper</button>` +
+          `<button type="button" class="v23-gbtn primary" data-v23-act="rps" data-v23-wid="${esc(wid)}" data-v23-val="scissors">✂️ Scissors</button>` +
+        `</div>` +
+      `</div>`;
+    }
+
+    if (w.type === "bj") {
+      const pScore = bjScore(w.player);
+      const dScore = w.done ? bjScore(w.dealer) : "?";
+      const dCards = w.done ? w.dealer.join("  ") : `${w.dealer[0]}  🂠`;
+      return `<div class="v23-bot-card" style="--bot-color:#23a55a;" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr"><div class="v23-bot-id"><span class="v23-bot-av">🃏</span><span>GameMaster</span><span class="v23-bot-tag">BOT</span></div><span style="font-size:11px;color:#4ade80;">Blackjack 21</span></div>` +
+        `<div class="v23-bot-fields">` +
+          `<div><div style="font-size:10.5px;color:var(--text-3);font-weight:700;">YOUR HAND (${pScore})</div><div style="font-size:15px;font-weight:800;margin-top:2px;">${esc(w.player.join("  "))}</div></div>` +
+          `<div><div style="font-size:10.5px;color:var(--text-3);font-weight:700;">DEALER (${dScore})</div><div style="font-size:15px;font-weight:800;margin-top:2px;">${esc(dCards)}</div></div>` +
+        `</div>` +
+        (w.outcome ? `<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:#fde047;">${esc(w.outcome)}</div>` : "") +
+        `<div class="v23-bot-btns">` +
+          (!w.done ? `<button type="button" class="v23-gbtn primary" data-v23-act="bj-hit" data-v23-wid="${esc(wid)}">🃏 Hit</button>` : "") +
+          (!w.done ? `<button type="button" class="v23-gbtn success" data-v23-act="bj-stand" data-v23-wid="${esc(wid)}">✋ Stand</button>` : "") +
+          `<button type="button" class="v23-gbtn" data-v23-act="bj-new" data-v23-wid="${esc(wid)}">🔄 New Hand</button>` +
+        `</div>` +
+      `</div>`;
+    }
+
+    if (w.type === "ttt") {
+      const status = w.winner === "X" ? "🎉 You Win! (+40 XP)" : w.winner === "O" ? "🤖 Bot Wins!" : w.winner === "DRAW" ? "🤝 It's a Draw!" : "Your turn (X) — tap any square";
+      return `<div class="v23-bot-card" style="--bot-color:#38bdf8;" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr"><div class="v23-bot-id"><span class="v23-bot-av">🎮</span><span>GameMaster</span><span class="v23-bot-tag">BOT</span></div><span style="font-size:11px;color:#7dd3fc;">Tic-Tac-Toe AI</span></div>` +
+        `<div class="v23-bot-title">${esc(status)}</div>` +
+        `<div class="v23-ttt-grid">` +
+          w.board.map((cell, i) =>
+            `<button type="button" class="v23-ttt-cell ${cell === "X" ? "x" : cell === "O" ? "o" : ""}" data-v23-act="ttt" data-v23-wid="${esc(wid)}" data-v23-val="${i}" ${cell || w.winner ? "disabled" : ""}>${esc(cell)}</button>`
+          ).join("") +
+        `</div>` +
+        `<div class="v23-bot-btns"><button type="button" class="v23-gbtn" data-v23-act="ttt-reset" data-v23-wid="${esc(wid)}">🔄 Restart Board</button></div>` +
+      `</div>`;
+    }
+
+    if (w.type === "giveaway") {
+      const me = myName();
+      const joined = w.entrants.includes(me);
+      return `<div class="v23-bot-card" style="--bot-color:#f59e0b;" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr"><div class="v23-bot-id"><span class="v23-bot-av">🎁</span><span>GiftHelper</span><span class="v23-bot-tag">BOT</span></div><span style="font-size:11px;color:#fde047;">🎉 GIVEAWAY</span></div>` +
+        `<div class="v23-bot-title">🏆 Prize: ${esc(w.prize)}</div>` +
+        `<div class="v23-bot-desc">Entrants (${w.entrants.length}): ${w.entrants.length ? esc(w.entrants.join(", ")) : "Be the first to enter!"}${w.winner ? `\n\n🎊 WINNER: **${esc(w.winner)}**!` : ""}</div>` +
+        `<div class="v23-bot-btns">` +
+          `<button type="button" class="v23-gbtn ${joined ? "success" : "gold"}" data-v23-act="gw-enter" data-v23-wid="${esc(wid)}">${joined ? "✓ Entered (Leave)" : "🎉 Enter Giveaway"}</button>` +
+          `<button type="button" class="v23-gbtn primary" data-v23-act="gw-draw" data-v23-wid="${esc(wid)}">🏆 Draw Winner</button>` +
+        `</div>` +
+      `</div>`;
+    }
+
+    if (w.type === "poll2") {
+      const total = Object.keys(w.votes).length;
+      const me = uid() || myName();
+      const myVote = w.votes[me];
+      return `<div class="v23-bot-card" style="--bot-color:#5865f2;" data-v23-wid="${esc(wid)}">` +
+        `<div class="v23-bot-hdr"><div class="v23-bot-id"><span class="v23-bot-av">📊</span><span>OmniBot</span><span class="v23-bot-tag">BOT</span></div><span style="font-size:11px;color:var(--text-3);">${total} ${total === 1 ? "vote" : "votes"}</span></div>` +
+        `<div class="v23-bot-title">${esc(w.q)}</div>` +
+        w.opts.map((opt, idx) => {
+          const cnt = Object.values(w.votes).filter((v) => v === idx).length;
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          const active = myVote === idx;
+          return `<button type="button" class="v23-poll-row" style="${active ? "border-color:#5865f2;" : ""}" data-v23-act="poll2" data-v23-wid="${esc(wid)}" data-v23-val="${idx}">` +
+            `<span class="v23-poll-fill" style="width:${pct}%;"></span>` +
+            `<span style="position:relative;z-index:1;">${active ? "✓ " : ""}${esc(opt)}</span>` +
+            `<span style="position:relative;z-index:1;font-size:11px;color:var(--text-2);">${pct}% (${cnt})</span>` +
+          `</button>`;
+        }).join("") +
+      `</div>`;
+    }
+
+    return "";
+  }
+
+  /* =========================================================================
+     MODULE 5: ENHANCED BOT CONTROL CENTER MODAL (/bot)
+  ========================================================================= */
+  function openBotControlCenter(initialTab = "broadcaster") {
+    openModal("🤖 Enhanced Bot Control Center (V23)", `
+      <div class="space-y-3 text-xs">
+        <div class="v23-tabs" id="v23-bot-tabs">
+          <button type="button" class="v23-tab" data-btab="broadcaster">📢 Personas &amp; Embed</button>
+          <button type="button" class="v23-tab" data-btab="rules">⚡ Auto-Responder (${STORE.botCfg.rules.length})</button>
+          <button type="button" class="v23-tab" data-btab="automod">🛡️ Auto-Mod</button>
+          <button type="button" class="v23-tab" data-btab="games">🎮 Games &amp; XP</button>
+          <button type="button" class="v23-tab" data-btab="timers">⏰ Timers (${STORE.botCfg.schedules.length})</button>
+          <button type="button" class="v23-tab" data-btab="extras">🔖 Snippets &amp; Saved</button>
+        </div>
+        <div id="v23-bot-body"></div>
+      </div>`, "max-w-2xl");
+
+    function renderBotTab(tab) {
+      document.querySelectorAll("#v23-bot-tabs .v23-tab").forEach((b) => b.classList.toggle("active", b.dataset.btab === tab));
+      const body = document.getElementById("v23-bot-body");
+      if (!body) return;
+
+      if (tab === "broadcaster") {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="v23-box space-y-2.5">
+              <div style="font-weight:800;font-size:12.5px;">📢 Send Rich Bot Embed to Current Chat</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label class="block t-3 mb-1">Bot Persona</label>
+                  <select id="v23-bc-bot" class="input-field w-full px-2.5 py-1.5 text-xs">
+                    ${STORE.botCfg.personas.map((p) => `<option value="${esc(p.id)}">${esc(p.icon)} ${esc(p.name)} — ${esc(p.status)}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block t-3 mb-1">Embed Title</label>
+                  <input id="v23-bc-title" type="text" placeholder="Server Announcement" class="input-field w-full px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block t-3 mb-1">Message Body</label>
+                <textarea id="v23-bc-desc" rows="3" placeholder="Write what the bot should announce..." class="input-field w-full px-2.5 py-1.5 text-xs"></textarea>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" id="v23-bc-send" class="v23-gbtn primary">🚀 Send as Bot</button>
+              </div>
+            </div>
+
+            <div class="v23-box space-y-2">
+              <div style="font-weight:800;font-size:12.5px;">➕ Create Custom Bot Persona</div>
+              <div style="display:grid;grid-template-columns:64px 1fr 1fr 70px;gap:6px;">
+                <input id="v23-np-ico" type="text" value="⚡" class="input-field px-2 py-1.5 text-center" />
+                <input id="v23-np-name" type="text" placeholder="Bot Name" class="input-field px-2.5 py-1.5 text-xs" />
+                <input id="v23-np-status" type="text" placeholder="Playing..." class="input-field px-2.5 py-1.5 text-xs" />
+                <input id="v23-np-color" type="color" value="#22c55e" class="input-field p-1 h-8" />
+              </div>
+              <button type="button" id="v23-np-add" class="v23-gbtn success">+ Add Bot Persona</button>
+            </div>
+          </div>`;
+
+        document.getElementById("v23-bc-send").onclick = async () => {
+          const botId = document.getElementById("v23-bc-bot").value;
+          const title = document.getElementById("v23-bc-title").value.trim() || "Bot Notice";
+          const desc = document.getElementById("v23-bc-desc").value.trim();
+          if (!desc) { toast("Enter a message body first.", "warning"); return; }
+          const payload = encodeURIComponent(`${botId}|${title}|${desc}`);
+          const bot = getPersona(botId);
+          closeModal();
+          if (await postChannelMessage(`${bot.icon} **${bot.name}**: ${title} [V23:embed:${payload}]`, { senderName: bot.name })) {
+            toast(`🤖 Sent embed as ${bot.name}!`, "success");
+          }
+        };
+        document.getElementById("v23-np-add").onclick = () => {
+          const name = document.getElementById("v23-np-name").value.trim();
+          if (!name) { toast("Enter a bot name.", "warning"); return; }
+          STORE.botCfg.personas.push({
+            id: "bot_" + randId(5).toLowerCase(),
+            name,
+            icon: document.getElementById("v23-np-ico").value.trim() || "🤖",
+            color: document.getElementById("v23-np-color").value || "#5865f2",
+            status: document.getElementById("v23-np-status").value.trim() || "Online"
+          });
+          saveLS(LS.BOT_CFG, STORE.botCfg);
+          toast(`🤖 Added persona ${name}!`, "success");
+          renderBotTab("broadcaster");
+        };
+        return;
+      }
+
+      if (tab === "rules") {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <label style="display:flex;align-items:center;justify-content:space-between;" class="v23-box">
+              <span><strong>⚡ Enable Live Auto-Responder Engine</strong><br><span class="t-3">Automatically replies when matching keywords appear in chat (loop-safe).</span></span>
+              <input id="v23-ar-toggle" type="checkbox" ${STORE.botCfg.autoReplyEnabled ? "checked" : ""} />
+            </label>
+            <div class="v23-box space-y-2">
+              <div style="font-weight:800;">Add Auto-Responder Rule</div>
+              <div style="display:grid;grid-template-columns:105px 1fr 110px;gap:6px;">
+                <select id="v23-r-type" class="input-field px-2 py-1.5 text-xs"><option value="contains">Contains</option><option value="exact">Exact Match</option><option value="starts">Starts With</option></select>
+                <input id="v23-r-trig" type="text" placeholder="Trigger phrase (e.g. !rules, hello)" class="input-field px-2.5 py-1.5 text-xs" />
+                <select id="v23-r-bot" class="input-field px-2 py-1.5 text-xs">${STORE.botCfg.personas.map((p) => `<option value="${esc(p.id)}">${esc(p.icon)} ${esc(p.name)}</option>`).join("")}</select>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="v23-r-resp" type="text" placeholder="Bot reply (supports {user}, {server})" class="input-field flex-1 px-2.5 py-1.5 text-xs" />
+                <button type="button" id="v23-r-add" class="v23-gbtn primary">+ Add</button>
+              </div>
+            </div>
+            <div class="space-y-1.5" style="max-height:210px;overflow-y:auto;">
+              ${STORE.botCfg.rules.map((r, i) => `
+                <div class="v23-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div style="min-width:0;flex:1;">
+                    <span class="v23-pop-hint">${esc(r.matchType)}</span> <strong>${esc(r.trigger)}</strong> → <span class="t-2">${esc(r.response)}</span>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-shrink:0;">
+                    <button type="button" class="v23-mini-btn" data-v23-rtog="${i}">${r.enabled ? "✅ On" : "⏸ Off"}</button>
+                    <button type="button" class="v23-mini-btn" data-v23-rdel="${i}" style="color:#f87171;">✕</button>
+                  </div>
+                </div>`).join("") || `<div class="t-3 text-center py-4">No rules yet.</div>`}
+            </div>
+          </div>`;
+
+        document.getElementById("v23-ar-toggle").onchange = (e) => { STORE.botCfg.autoReplyEnabled = e.target.checked; saveLS(LS.BOT_CFG, STORE.botCfg); };
+        document.getElementById("v23-r-add").onclick = () => {
+          const trigger = document.getElementById("v23-r-trig").value.trim();
+          const response = document.getElementById("v23-r-resp").value.trim();
+          if (!trigger || !response) { toast("Fill both trigger and response.", "warning"); return; }
+          STORE.botCfg.rules.push({ id: "r_" + randId(5), matchType: document.getElementById("v23-r-type").value, trigger, response, botId: document.getElementById("v23-r-bot").value, enabled: true, cooldownSec: 6 });
+          saveLS(LS.BOT_CFG, STORE.botCfg);
+          renderBotTab("rules");
+        };
+        body.querySelectorAll("[data-v23-rtog]").forEach((b) => { b.onclick = () => { const r = STORE.botCfg.rules[Number(b.dataset.v23Rtog)]; if (r) r.enabled = !r.enabled; saveLS(LS.BOT_CFG, STORE.botCfg); renderBotTab("rules"); }; });
+        body.querySelectorAll("[data-v23-rdel]").forEach((b) => { b.onclick = () => { STORE.botCfg.rules.splice(Number(b.dataset.v23Rdel), 1); saveLS(LS.BOT_CFG, STORE.botCfg); renderBotTab("rules"); }; });
+        return;
+      }
+
+      if (tab === "automod") {
+        const am = STORE.botCfg.automod;
+        body.innerHTML = `
+          <div class="space-y-3">
+            <label style="display:flex;align-items:center;justify-content:space-between;" class="v23-box">
+              <span><strong>🛡️ Enable ModGuard Auto-Moderation</strong><br><span class="t-3">Monitors incoming messages and warns on rule violations.</span></span>
+              <input id="v23-am-en" type="checkbox" ${am.enabled ? "checked" : ""} />
+            </label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+              <label class="v23-box" style="display:flex;align-items:center;gap:8px;"><input id="v23-am-spam" type="checkbox" ${am.antiSpam ? "checked" : ""} /><span>⚡ Anti-Spam Burst</span></label>
+              <label class="v23-box" style="display:flex;align-items:center;gap:8px;"><input id="v23-am-caps" type="checkbox" ${am.antiCaps ? "checked" : ""} /><span>🔠 Anti-ALL-CAPS</span></label>
+              <label class="v23-box" style="display:flex;align-items:center;gap:8px;"><input id="v23-am-links" type="checkbox" ${am.antiLinks ? "checked" : ""} /><span>🔗 Anti-External Links</span></label>
+            </div>
+            <div class="v23-box space-y-1.5">
+              <label class="block font-bold">Blocked Words (comma-separated)</label>
+              <input id="v23-am-words" type="text" value="${esc(am.blockedWords || "")}" class="input-field w-full px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="v23-box space-y-1.5">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>📋 Recent ModGuard Logs (${(am.logs || []).length})</strong>
+                <button type="button" id="v23-am-clr" class="v23-mini-btn">Clear Logs</button>
+              </div>
+              <div style="max-height:140px;overflow-y:auto;font-family:monospace;font-size:11px;color:var(--text-2);">
+                ${(am.logs || []).slice(-12).reverse().map((l) => `<div>• ${esc(l)}</div>`).join("") || `<div class="t-3">All clear — no violations logged.</div>`}
+              </div>
+            </div>
+          </div>`;
+
+        const syncAm = () => {
+          am.enabled = document.getElementById("v23-am-en").checked;
+          am.antiSpam = document.getElementById("v23-am-spam").checked;
+          am.antiCaps = document.getElementById("v23-am-caps").checked;
+          am.antiLinks = document.getElementById("v23-am-links").checked;
+          am.blockedWords = document.getElementById("v23-am-words").value;
+          saveLS(LS.BOT_CFG, STORE.botCfg);
+        };
+        ["v23-am-en","v23-am-spam","v23-am-caps","v23-am-links","v23-am-words"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.onchange = syncAm;
+        });
+        document.getElementById("v23-am-clr").onclick = () => { am.logs = []; am.strikes = {}; saveLS(LS.BOT_CFG, STORE.botCfg); renderBotTab("automod"); };
+        return;
+      }
+
+      if (tab === "games") {
+        const top = Object.values(STORE.xp).sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 8);
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="v23-box space-y-2">
+              <div style="font-weight:800;">🎮 Launch Interactive Bot Games in Chat</div>
+              <div class="v23-bot-btns" style="margin-top:4px;">
+                <button type="button" class="v23-gbtn primary" data-v23-launch="trivia">🧠 Trivia</button>
+                <button type="button" class="v23-gbtn primary" data-v23-launch="rps">🪨 Rock Paper Scissors</button>
+                <button type="button" class="v23-gbtn success" data-v23-launch="blackjack">🃏 Blackjack 21</button>
+                <button type="button" class="v23-gbtn primary" data-v23-launch="ttt">❌ Tic-Tac-Toe AI</button>
+                <button type="button" class="v23-gbtn gold" data-v23-launch="giveaway">🎉 Start Giveaway</button>
+                <button type="button" class="v23-gbtn" data-v23-launch="poll2">📊 Quick Poll</button>
+                <button type="button" class="v23-gbtn" data-v23-launch="quote">💬 Quote</button>
+              </div>
+            </div>
+            <label class="v23-box" style="display:flex;align-items:center;justify-content:space-between;">
+              <span><strong>⭐ Chat XP &amp; Leveling System</strong><br><span class="t-3">Earn XP for chatting &amp; winning bot games.</span></span>
+              <input id="v23-xp-en" type="checkbox" ${STORE.botCfg.leveling.enabled ? "checked" : ""} />
+            </label>
+            <div class="v23-box space-y-1.5">
+              <div style="font-weight:800;">🏆 Top XP Leaderboard</div>
+              ${top.length ? top.map((u, idx) => {
+                const lvl = Math.floor(Math.sqrt((u.xp || 0) / 50)) + 1;
+                return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);"><span>#${idx + 1} <strong>${esc(u.name || "Member")}</strong></span><span style="color:#fde047;">Lvl ${lvl} • ${u.xp || 0} XP • ${u.wins || 0} Wins</span></div>`;
+              }).join("") : `<div class="t-3">Chat or play mini-games to earn XP!</div>`}
+            </div>
+          </div>`;
+
+        document.getElementById("v23-xp-en").onchange = (e) => { STORE.botCfg.leveling.enabled = e.target.checked; saveLS(LS.BOT_CFG, STORE.botCfg); };
+        body.querySelectorAll("[data-v23-launch]").forEach((b) => {
+          b.onclick = () => { closeModal(); runBotSlashCommand(b.dataset.v23Launch, b.dataset.v23Launch === "giveaway" ? "1,000 OmniCoins" : b.dataset.v23Launch === "poll2" ? "Best gaming platform? | Steam | PlayStation | Xbox | Nintendo" : ""); };
+        });
+        return;
+      }
+
+      if (tab === "timers") {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="v23-box space-y-2">
+              <div style="font-weight:800;">⏰ Add Recurring Bot Timer</div>
+              <div style="display:grid;grid-template-columns:95px 1fr auto;gap:6px;">
+                <input id="v23-tm-min" type="number" min="1" max="1440" value="15" class="input-field px-2.5 py-1.5 text-xs" placeholder="Mins" />
+                <input id="v23-tm-msg" type="text" placeholder="Recurring reminder message..." class="input-field px-2.5 py-1.5 text-xs" />
+                <button type="button" id="v23-tm-add" class="v23-gbtn primary">+ Start</button>
+              </div>
+              <div class="t-3">Posts into your currently open channel every N minutes while this tab is open.</div>
+            </div>
+            <div class="space-y-1.5">
+              ${STORE.botCfg.schedules.map((s, i) => `
+                <div class="v23-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span>⏰ Every <strong>${s.mins}m</strong>: ${esc(s.msg)}</span>
+                  <button type="button" class="v23-mini-btn" data-v23-tdel="${i}" style="color:#f87171;">Stop &amp; Remove</button>
+                </div>`).join("") || `<div class="v23-box t-3 text-center">No active recurring timers. Try <code>/remind 30s Stretch!</code> for a one-off timer!</div>`}
+            </div>
+          </div>`;
+
+        document.getElementById("v23-tm-add").onclick = () => {
+          const mins = Math.max(1, Number(document.getElementById("v23-tm-min").value) || 15);
+          const msg = document.getElementById("v23-tm-msg").value.trim();
+          if (!msg) { toast("Enter a message.", "warning"); return; }
+          const item = { id: "tm_" + randId(5), mins, msg };
+          STORE.botCfg.schedules.push(item);
+          saveLS(LS.BOT_CFG, STORE.botCfg);
+          startScheduleTimer(item);
+          toast(`⏰ Timer started (every ${mins}m)!`, "success");
+          renderBotTab("timers");
+        };
+        body.querySelectorAll("[data-v23-tdel]").forEach((b) => {
+          b.onclick = () => {
+            const idx = Number(b.dataset.v23Tdel);
+            const item = STORE.botCfg.schedules[idx];
+            if (item && V23.activeTimers.has(item.id)) { clearInterval(V23.activeTimers.get(item.id)); V23.activeTimers.delete(item.id); }
+            STORE.botCfg.schedules.splice(idx, 1);
+            saveLS(LS.BOT_CFG, STORE.botCfg);
+            renderBotTab("timers");
+          };
+        });
+        return;
+      }
+
+      if (tab === "extras") {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="v23-box space-y-2">
+              <div style="font-weight:800;">⚡ Quick Chat Snippets (Insert via /s name)</div>
+              <div style="display:grid;grid-template-columns:110px 1fr auto;gap:6px;">
+                <input id="v23-sn-name" type="text" placeholder="name" class="input-field px-2.5 py-1.5 text-xs" />
+                <input id="v23-sn-txt" type="text" placeholder="Snippet text..." class="input-field px-2.5 py-1.5 text-xs" />
+                <button type="button" id="v23-sn-add" class="v23-gbtn primary">+ Save</button>
+              </div>
+              <div class="space-y-1">
+                ${STORE.snippets.map((s, i) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;background:var(--bg-1);border-radius:7px;">
+                    <span class="truncate"><code>/s ${esc(s.name)}</code> — ${esc(s.text)}</span>
+                    <div style="display:flex;gap:4px;flex-shrink:0;">
+                      <button type="button" class="v23-mini-btn" data-v23-snuse="${i}">Insert</button>
+                      <button type="button" class="v23-mini-btn" data-v23-sndel="${i}" style="color:#f87171;">✕</button>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>
+            <div class="v23-box space-y-1.5">
+              <div style="font-weight:800;">🔖 Saved Bookmarks (${STORE.saved.length})</div>
+              <div style="max-height:150px;overflow-y:auto;" class="space-y-1">
+                ${STORE.saved.map((b, i) => `
+                  <div style="display:flex;justify-content:space-between;gap:6px;padding:5px 7px;background:var(--bg-1);border-radius:7px;">
+                    <span class="truncate"><strong>${esc(b.author || "Chat")}:</strong> ${esc(b.text)}</span>
+                    <button type="button" class="v23-mini-btn" data-v23-bdel="${i}" style="color:#f87171;">✕</button>
+                  </div>`).join("") || `<div class="t-3">Bookmark messages anytime with <code>/saved</code> or the Vault!</div>`}
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById("v23-sn-add").onclick = () => {
+          const name = document.getElementById("v23-sn-name").value.trim().toLowerCase().replace(/\s+/g, "");
+          const text = document.getElementById("v23-sn-txt").value.trim();
+          if (!name || !text) return;
+          STORE.snippets.push({ name, text });
+          saveLS(LS.SNIPPETS, STORE.snippets);
+          renderBotTab("extras");
+        };
+        body.querySelectorAll("[data-v23-snuse]").forEach((b) => {
+          b.onclick = () => {
+            const sn = STORE.snippets[Number(b.dataset.v23Snuse)];
+            closeModal();
+            const inp = document.getElementById("chat-input");
+            if (inp && sn) { inp.value = (inp.value ? inp.value + " " : "") + sn.text; inp.focus(); }
+          };
+        });
+        body.querySelectorAll("[data-v23-sndel]").forEach((b) => { b.onclick = () => { STORE.snippets.splice(Number(b.dataset.v23Sndel), 1); saveLS(LS.SNIPPETS, STORE.snippets); renderBotTab("extras"); }; });
+        body.querySelectorAll("[data-v23-bdel]").forEach((b) => { b.onclick = () => { STORE.saved.splice(Number(b.dataset.v23Bdel), 1); saveLS(LS.SAVED, STORE.saved); renderBotTab("extras"); }; });
+      }
+    }
+
+    document.querySelectorAll("#v23-bot-tabs .v23-tab").forEach((b) => { b.onclick = () => renderBotTab(b.dataset.btab); });
+    renderBotTab(initialTab);
+  }
+
+  function startScheduleTimer(item) {
+    if (V23.activeTimers.has(item.id)) clearInterval(V23.activeTimers.get(item.id));
+    const ms = Math.max(60000, (Number(item.mins) || 15) * 60000);
+    const id = setInterval(() => {
+      if (!getActiveMsgCol()) return;
+      const payload = encodeURIComponent(`omnibot|⏰ Scheduled Reminder|${item.msg}`);
+      postChannelMessage(`⏰ **Scheduled Bot**: ${item.msg} [V23:embed:${payload}]`, { senderName: "OmniBot" });
+    }, ms);
+    V23.activeTimers.set(item.id, id);
+  }
+  STORE.botCfg.schedules.forEach(startScheduleTimer);
+
+  /* =========================================================================
+     MODULE 6: SLASH COMMAND SUITE & COMMAND PICKER POPUP
+  ========================================================================= */
+  const V23_COMMANDS = [
+    { cmd:"bot", args:"", desc:"Open Enhanced Bot Control Center (Auto-Mod, Rules, Personas, Timers)", icon:"🤖" },
+    { cmd:"bothelp", args:"", desc:"Post full V23 Bot Command Directory card in chat", icon:"📖" },
+    { cmd:"giftcard", args:"", desc:`Open ${GIFT_PLATFORMS.length}-platform Gift Card Composer & Vault`, icon:"🎁" },
+    { cmd:"vault", args:"", desc:"Open your saved Gift Card Vault", icon:"🔐" },
+    { cmd:"sayas", args:"<Bot> | <Title> | <Text>", desc:"Send a styled Bot Embed as any persona", icon:"📢" },
+    { cmd:"trivia", args:"", desc:"Start an interactive Trivia challenge with A/B/C/D buttons", icon:"🧠" },
+    { cmd:"rps", args:"", desc:"Play Rock Paper Scissors against GameMaster Bot", icon:"🪨" },
+    { cmd:"blackjack", args:"", desc:"Play interactive Blackjack (21) with Hit & Stand buttons", icon:"🃏" },
+    { cmd:"ttt", args:"", desc:"Play interactive 3x3 Tic-Tac-Toe against AI Bot", icon:"❌" },
+    { cmd:"giveaway", args:"<prize>", desc:"Host a clickable Giveaway with auto winner draw", icon:"🎉" },
+    { cmd:"poll2", args:"<Q> | <A> | <B>", desc:"Create an interactive live Poll with percentage bars", icon:"📊" },
+    { cmd:"remind", args:"<30s|5m|1h> <text>", desc:"Set a live Bot reminder countdown", icon:"⏰" },
+    { cmd:"8ball", args:"<question>", desc:"Ask the Magic 8-Ball Bot", icon:"🎱" },
+    { cmd:"roll", args:"[2d6+3]", desc:"Roll RPG dice (default d20)", icon:"🎲" },
+    { cmd:"coinflip", args:"", desc:"Flip a coin with Bot embed", icon:"🪙" },
+    { cmd:"calc", args:"<math>", desc:"Safe instant calculator (e.g. (25*4)+18)", icon:"🧮" },
+    { cmd:"rank", args:"", desc:"Show your Chat XP, Level & Game Wins card", icon:"⭐" },
+    { cmd:"leaderboard", args:"", desc:"Show server XP & Mini-Game Champions", icon:"🏆" },
+    { cmd:"ship", args:"<name1> <name2>", desc:"Fun compatibility meter", icon:"💘" },
+    { cmd:"quote", args:"", desc:"Post an inspiring developer/community quote", icon:"💬" },
+    { cmd:"s", args:"<snippet>", desc:"Insert a saved Quick Snippet", icon:"⚡" },
+    { cmd:"snippet", args:"", desc:"Manage Quick Snippets & Bookmarks", icon:"📌" }
+  ];
+
+  function safeCalc(expr) {
+    const clean = String(expr || "").replace(/[^0-9+\-*/().%\s^]/g, "").replace(/\^/g, "**");
+    if (!clean.trim()) return null;
+    try {
+      const val = Function(`"use strict"; return (${clean});`)();
+      return typeof val === "number" && Number.isFinite(val) ? val : null;
+    } catch { return null; }
+  }
+
+  function parseDurationMs(tok) {
+    const m = String(tok || "").match(/^(\d+)(s|m|h)$/i);
+    if (!m) return 0;
+    const n = Number(m[1]);
+    const u = m[2].toLowerCase();
+    return u === "s" ? n * 1000 : u === "m" ? n * 60000 : n * 3600000;
+  }
+
+  async function runBotSlashCommand(cmd, args) {
+    const c = String(cmd || "").toLowerCase();
+    const a = String(args || "").trim();
+
+    if (c === "giftcard" && FLAGS.giftcards) { openGiftCardComposerModal("send"); return true; }
+    if (c === "vault" && FLAGS.giftcards) { openGiftCardComposerModal("vault"); return true; }
+    if (c === "bot" && FLAGS.bots) { openBotControlCenter("broadcaster"); return true; }
+    if ((c === "snippet" || c === "saved") && FLAGS.bots) { openBotControlCenter("extras"); return true; }
+
+    if (c === "s" && FLAGS.bots) {
+      const sn = STORE.snippets.find((x) => x.name.toLowerCase() === a.toLowerCase());
+      if (!sn) { toast(`Snippet "${a}" not found. Use /snippet to view all.`, "warning"); return true; }
+      await postChannelMessage(sn.text);
+      return true;
+    }
+
+    if (c === "bothelp" && FLAGS.bots) {
+      const list = V23_COMMANDS.map((x) => `/${x.cmd}${x.args ? " " + x.args : ""} — ${x.desc}`).join("\n");
+      const p = encodeURIComponent(`omnibot|🤖 OmniHub V23 Bot Commands|${list}`);
+      await postChannelMessage(`🤖 **OmniBot Help** [V23:embed:${p}]`, { senderName: "OmniBot" });
+      return true;
+    }
+
+    if (c === "sayas" && FLAGS.bots) {
+      const parts = a.split("|").map((x) => x.trim());
+      if (parts.length < 2) { toast("Usage: /sayas OmniBot | Title | Message", "info"); return true; }
+      const bot = STORE.botCfg.personas.find((p) => p.name.toLowerCase() === parts[0].toLowerCase() || p.id === parts[0].toLowerCase()) || getPersona("omnibot");
+      const title = parts.length >= 3 ? parts[1] : `${bot.name} says`;
+      const desc = parts.length >= 3 ? parts.slice(2).join(" | ") : parts[1];
+      const p = encodeURIComponent(`${bot.id}|${title}|${desc}`);
+      await postChannelMessage(`${bot.icon} **${bot.name}**: ${title} [V23:embed:${p}]`, { senderName: bot.name });
+      return true;
+    }
+
+    if (!FLAGS.games) return false;
+
+    if (c === "trivia") {
+      const idx = Math.floor(Math.random() * TRIVIA_BANK.length);
+      await postChannelMessage(`🧠 **GameMaster Trivia** [V23:trivia:${idx}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "rps") {
+      await postChannelMessage(`🪨 **GameMaster Rock Paper Scissors** [V23:rps:${randId(4)}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "blackjack" || c === "bj" || c === "21") {
+      await postChannelMessage(`🃏 **GameMaster Blackjack 21** [V23:bj:${randId(4)}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "ttt" || c === "tictactoe") {
+      await postChannelMessage(`❌ **GameMaster Tic-Tac-Toe** [V23:ttt:${randId(4)}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "giveaway") {
+      const prize = a || "Mystery Gift Card";
+      await postChannelMessage(`🎉 **Giveaway: ${prize}** [V23:giveaway:${encodeURIComponent(prize)}]`, { senderName: "GiftHelper" });
+      return true;
+    }
+    if (c === "poll2") {
+      const spec = a || "Quick Vote | Option A | Option B";
+      await postChannelMessage(`📊 **Poll** [V23:poll2:${encodeURIComponent(spec)}]`, { senderName: "OmniBot" });
+      return true;
+    }
+    if (c === "remind") {
+      const sp = a.indexOf(" ");
+      const durTok = sp === -1 ? a : a.slice(0, sp);
+      const body = sp === -1 ? "Time's up!" : a.slice(sp + 1).trim();
+      const ms = parseDurationMs(durTok);
+      if (!ms) { toast("Usage: /remind 30s Check oven  (supports s, m, h)", "info"); return true; }
+      toast(`⏰ Reminder set for ${durTok}: "${body}"`, "success");
+      setTimeout(() => {
+        const p = encodeURIComponent(`omnibot|⏰ Reminder for ${myName()}|${body}`);
+        postChannelMessage(`⏰ **Reminder** [V23:embed:${p}]`, { senderName: "OmniBot" });
+        toast(`⏰ Reminder: ${body}`, "warning");
+      }, Math.min(ms, 2147483647));
+      return true;
+    }
+    if (c === "8ball") {
+      const ans = EIGHT_BALL[Math.floor(Math.random() * EIGHT_BALL.length)];
+      const p = encodeURIComponent(`gamemaster|🎱 Magic 8-Ball|Question: ${a || "Will today be great?"}\nAnswer: ${ans}`);
+      await postChannelMessage(`🎱 **Magic 8-Ball** [V23:embed:${p}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "roll") {
+      const m = (a || "1d20").match(/^(\d*)d(\d+)([+-]\d+)?$/i);
+      const count = Math.min(20, Math.max(1, Number(m?.[1] || 1)));
+      const sides = Math.min(1000, Math.max(2, Number(m?.[2] || (Number(a) || 20))));
+      const mod = Number(m?.[3] || 0);
+      const rolls = Array.from({ length: count }, () => 1 + Math.floor(Math.random() * sides));
+      const sum = rolls.reduce((x, y) => x + y, 0) + mod;
+      const p = encodeURIComponent(`gamemaster|🎲 Dice Roll (${count}d${sides}${mod ? (mod > 0 ? "+" + mod : mod) : ""})|Rolls: [${rolls.join(", ")}]${mod ? ` ${mod > 0 ? "+" : ""}${mod}` : ""}\nTotal: ${sum}`);
+      await postChannelMessage(`🎲 **Dice Roll**: ${sum} [V23:embed:${p}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "coinflip") {
+      const res = Math.random() < 0.5 ? "🪙 HEADS!" : "🪙 TAILS!";
+      const p = encodeURIComponent(`gamemaster|Coin Flip|${myName()} flipped a coin and landed on: ${res}`);
+      await postChannelMessage(`🪙 **Coin Flip**: ${res} [V23:embed:${p}]`, { senderName: "GameMaster" });
+      return true;
+    }
+    if (c === "calc") {
+      const res = safeCalc(a);
+      if (res === null) { toast("Invalid math expression. Example: /calc (25*4)+18", "warning"); return true; }
+      const p = encodeURIComponent(`omnibot|🧮 Calculator|Expression: ${a}\nResult: ${res}`);
+      await postChannelMessage(`🧮 **Calc**: ${a} = ${res} [V23:embed:${p}]`, { senderName: "OmniBot" });
+      return true;
+    }
+    if (c === "rank") {
+      const me = uid() || myName();
+      const rec = STORE.xp[me] || { name: myName(), xp: 0, msgs: 0, wins: 0 };
+      const lvl = Math.floor(Math.sqrt(rec.xp / 50)) + 1;
+      const nextXp = lvl * lvl * 50;
+      const p = encodeURIComponent(`hypebot|⭐ ${rec.name}'s Rank Card|Level: ${lvl}\nXP: ${rec.xp} / ${nextXp}\nMessages: ${rec.msgs} • Game Wins: ${rec.wins}`);
+      await postChannelMessage(`⭐ **Rank Card** [V23:embed:${p}]`, { senderName: "HypeBot" });
+      return true;
+    }
+    if (c === "leaderboard") {
+      const top = Object.values(STORE.xp).sort((x, y) => (y.xp || 0) - (x.xp || 0)).slice(0, 6);
+      const lines = top.length
+        ? top.map((u, i) => `#${i + 1} ${u.name} — Lvl ${Math.floor(Math.sqrt((u.xp || 0) / 50)) + 1} (${u.xp || 0} XP, ${u.wins || 0} wins)`).join("\n")
+        : "No XP recorded yet — start chatting or play /trivia!";
+      const p = encodeURIComponent(`hypebot|🏆 Community Leaderboard|${lines}`);
+      await postChannelMessage(`🏆 **Leaderboard** [V23:embed:${p}]`, { senderName: "HypeBot" });
+      return true;
+    }
+    if (c === "ship") {
+      const parts = a.split(/\s+/).filter(Boolean);
+      const n1 = parts[0] || myName(), n2 = parts[1] || "OmniBot";
+      let hash = 0;
+      for (const ch of (n1 + n2).toLowerCase()) hash = (hash * 31 + ch.charCodeAt(0)) % 101;
+      const hearts = "❤️".repeat(Math.max(1, Math.round(hash / 20))) + "🖤".repeat(Math.max(0, 5 - Math.max(1, Math.round(hash / 20))));
+      const p = encodeURIComponent(`hypebot|💘 Compatibility Meter|${n1} × ${n2} = ${hash}%\n${hearts}`);
+      await postChannelMessage(`💘 **Ship**: ${n1} × ${n2} (${hash}%) [V23:embed:${p}]`, { senderName: "HypeBot" });
+      return true;
+    }
+    if (c === "quote") {
+      const [qt, au] = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      const p = encodeURIComponent(`hypebot|💬 Daily Quote|"${qt}"\n— ${au}`);
+      await postChannelMessage(`💬 **Quote** [V23:embed:${p}]`, { senderName: "HypeBot" });
+      return true;
+    }
+    return false;
+  }
+
+  /* =========================================================================
+     V23 SLASH COMMAND QUICK PICKER (WHEN TYPING V23 COMMANDS)
+  ========================================================================= */
+  function ensureCmdPickerEl() {
+    let el = document.getElementById("v23-cmd-picker");
+    if (!el) { el = document.createElement("div"); el.id = "v23-cmd-picker"; document.body.appendChild(el); }
+    return el;
+  }
+  function closeCmdPicker() {
+    document.getElementById("v23-cmd-picker")?.classList.remove("open");
+    V23.cmdSelectedIdx = -1;
+    V23.cmdMatches = [];
+  }
+  function inspectInputForV23Commands(inputEl) {
+    if (!FLAGS.bots && !FLAGS.games) return;
+    const raw = String(inputEl?.value || "");
+    // Only show if user typed /... without space yet and V21's drawer isn't open
+    if (!raw.startsWith("/") || raw.includes(" ") || document.body.classList.contains("v21-slash-open")) {
+      closeCmdPicker();
+      return;
+    }
+    const q = raw.slice(1).toLowerCase();
+    if (!q) { closeCmdPicker(); return; }
+    const hits = V23_COMMANDS.filter((c) => c.cmd.startsWith(q) || c.desc.toLowerCase().includes(q));
+    if (!hits.length) { closeCmdPicker(); return; }
+    V23.cmdMatches = hits.slice(0, 8);
+    V23.cmdSelectedIdx = -1;
+    const el = ensureCmdPickerEl();
+    positionAboveInput(el, inputEl);
+    el.innerHTML =
+      `<div class="v23-pop-hdr"><div class="v23-pop-title"><span>🤖 V23 Bot &amp; Gift Commands</span></div><button type="button" class="v23-mini-btn" id="v23-cp-x">✕</button></div>` +
+      `<div class="v23-pop-list">` +
+        V23.cmdMatches.map((c) =>
+          `<button type="button" class="v23-pop-row" data-v23-pick-cmd="${esc(c.cmd)}" data-v23-has-args="${c.args ? "1" : "0"}">` +
+            `<div style="min-width:0;">` +
+              `<div style="font-size:12.5px;font-weight:800;font-family:monospace;">${c.icon} /${esc(c.cmd)} <span style="color:var(--text-3);font-weight:600;">${esc(c.args)}</span></div>` +
+              `<div style="font-size:11px;color:var(--text-3);">${esc(c.desc)}</div>` +
+            `</div>` +
+            `<span class="v23-pop-hint">Use</span>` +
+          `</button>`
+        ).join("") +
+      `</div>`;
+    el.querySelector("#v23-cp-x").onclick = closeCmdPicker;
+    el.querySelectorAll("[data-v23-pick-cmd]").forEach((btn) => {
+      btn.onmousedown = (e) => {
+        e.preventDefault();
+        const cmd = btn.dataset.v23PickCmd;
+        const hasArgs = btn.dataset.v23HasArgs === "1";
+        inputEl.value = `/${cmd}${hasArgs ? " " : ""}`;
+        closeCmdPicker();
+        inputEl.focus();
+      };
+    });
+    el.classList.add("open");
+  }
+
+  /* =========================================================================
+     AUTOMATION MONITOR: AUTO-RESPONDER, AUTO-MOD, @OMNIBOT & XP
+  ========================================================================= */
+  function processIncomingMessagesForBots() {
+    if (!FLAGS.bots || !Array.isArray(state?.messages)) return;
+    if (!V23.seededInitial) {
+      state.messages.forEach((m) => { if (m?.id) V23.seenMsgIds.add(m.id); });
+      V23.seededInitial = true;
+      return;
+    }
+
+    const me = uid();
+    const srvName = getActiveServer()?.name || "OmniHub";
+    const now = Date.now();
+
+    for (const m of state.messages) {
+      if (!m?.id || V23.seenMsgIds.has(m.id)) continue;
+      V23.seenMsgIds.add(m.id);
+
+      const text = String(m.text || "");
+      // Loop protection: skip bot messages & V23 tagged cards
+      if (!text || text.includes("[V23:")) continue;
+
+      const authorId = m.authorId || m.senderId || "";
+      const authorName = m.senderName || state?.usersMap?.[authorId]?.displayName || "Member";
+
+      // 1. Award Chat XP
+      if (authorId && STORE.botCfg.leveling?.enabled) {
+        const lvlUp = addXp(authorId, authorName, Number(STORE.botCfg.leveling.xpPerMsg) || 18);
+        if (lvlUp && authorId === me && STORE.botCfg.leveling.announceLevelUp) {
+          toast(`⭐ Level Up! You reached Level ${lvlUp.newLvl}!`, "success");
+        }
+      }
+
+      // Only trigger auto-mod / auto-reply from my client if I'm the sender or room monitor (rate-limited)
+      if (now - V23.lastAutoReplyAt < 2500) continue;
+
+      // 2. Auto-Mod Shield
+      const am = STORE.botCfg.automod;
+      if (am?.enabled && authorId === me) {
+        let violation = "";
+        const words = String(am.blockedWords || "").split(",").map((w) => w.trim().toLowerCase()).filter(Boolean);
+        const low = text.toLowerCase();
+        if (words.some((w) => w && low.includes(w))) violation = "Blocked word detected";
+        else if (am.antiCaps && text.length >= 12 && text === text.toUpperCase() && /[A-Z]{8,}/.test(text)) violation = "Excessive ALL CAPS";
+        else if (am.antiLinks && /https?:\/\//i.test(text)) violation = "External link blocked by Auto-Mod";
+        else if (am.antiSpam) {
+          const hist = (V23.spamTracker[authorId] || []).filter((t) => now - t < 6000);
+          hist.push(now);
+          V23.spamTracker[authorId] = hist;
+          if (hist.length >= 5) violation = "Rapid spam burst detected";
+        }
+        if (violation) {
+          V23.lastAutoReplyAt = now;
+          am.strikes[authorId] = (am.strikes[authorId] || 0) + 1;
+          am.logs.push(`[${new Date().toLocaleTimeString()}] ${authorName}: ${violation} (Strike #${am.strikes[authorId]})`);
+          saveLS(LS.BOT_CFG, STORE.botCfg);
+          const payload = encodeURIComponent(`modguard|🛡️ Auto-Mod Warning|@${authorName}: ${violation} (Strike #${am.strikes[authorId]})`);
+          postChannelMessage(`🛡️ **ModGuard Warning** [V23:embed:${payload}]`, { senderName: "ModGuard" });
+          continue;
+        }
+      }
+
+      // 3. @OmniBot Smart Mention Replies
+      if (/@omnibot\b/i.test(text) && authorId === me) {
+        V23.lastAutoReplyAt = now;
+        const q = text.replace(/@omnibot/ig, "").trim().toLowerCase();
+        let reply = `Hey ${authorName}! 👋 Type \`/bot\` for my Control Center, \`/trivia\` to play, or paste any gift card code!`;
+        if (/time|clock|date/.test(q)) reply = `🕒 Local time is **${new Date().toLocaleString()}**.`;
+        else if (/joke|funny/.test(q)) reply = "😄 Why do programmers prefer dark mode? Because light attracts bugs!";
+        else if (/help|cmd|command/.test(q)) reply = "📖 Try `/bothelp`, `/trivia`, `/blackjack`, `/ttt`, `/giveaway`, `/giftcard`, or `/vault`!";
+        else if (/gift|card|steam|play/.test(q)) reply = `🎁 I support **${GIFT_PLATFORMS.length} gift card platforms**! Paste any code and pick the platform if it matches more than one.`;
+        const payload = encodeURIComponent(`omnibot|🤖 OmniBot Reply|${reply}`);
+        postChannelMessage(`🤖 **OmniBot** [V23:embed:${payload}]`, { senderName: "OmniBot" });
+        continue;
+      }
+
+      // 4. Custom Auto-Responder Rules
+      if (STORE.botCfg.autoReplyEnabled && authorId === me) {
+        const low = text.trim().toLowerCase();
+        for (const r of STORE.botCfg.rules) {
+          if (!r.enabled || !r.trigger) continue;
+          const t = r.trigger.trim().toLowerCase();
+          const hit = r.matchType === "exact" ? low === t : r.matchType === "starts" ? low.startsWith(t) : low.includes(t);
+          if (!hit) continue;
+          const cd = Math.max(3, Number(r.cooldownSec) || 5) * 1000;
+          if (now - (V23.ruleLastFired[r.id] || 0) < cd) continue;
+          V23.ruleLastFired[r.id] = now;
+          V23.lastAutoReplyAt = now;
+          const bot = getPersona(r.botId);
+          const out = r.response.replace(/\{user\}/gi, authorName).replace(/\{server\}/gi, srvName);
+          const payload = encodeURIComponent(`${bot.id}|${bot.name}|${out}`);
+          postChannelMessage(`${bot.icon} **${bot.name}** [V23:embed:${payload}]`, { senderName: bot.name });
+          break;
+        }
+      }
+    }
+  }
+
+  /* =========================================================================
+     CHAT HYDRATOR + COMPOSER & SIDEBAR ENHANCERS
+  ========================================================================= */
+  function hydrateV23ChatCards() {
+    const scroll = document.getElementById("chat-scroll-area");
+    if (!scroll || !Array.isArray(state?.messages)) return;
+    const msgMap = new Map();
+    state.messages.forEach((m) => { if (m?.id) msgMap.set(m.id, m); });
+
+    scroll.querySelectorAll(".msg-row[data-msg-id], .msg-row[id]").forEach((row) => {
+      const mid = row.dataset.msgId || (row.id || "").replace(/^msg-/, "");
+      const m = msgMap.get(mid);
+      if (!m) return;
+      const text = String(m.text || "");
+      const giftHits = FLAGS.giftcards ? analyzeGiftCandidates(text) : [];
+      const botTag = (FLAGS.bots || FLAGS.games) ? parseV23Tag(text) : null;
+      if (!giftHits.length && !botTag) return;
+
+      const overrideSig = giftHits.map((h) => STORE.overrides[`${mid}:${h.code.toUpperCase()}`] || "").join(",");
+      const wid = botTag ? `w_${mid}` : "";
+      const wSig = wid && STORE.widgets[wid] ? JSON.stringify(STORE.widgets[wid]).length : 0;
+      const sig = `${mid}:${text.length}:${overrideSig}:${wSig}`;
+      if (row.dataset.v23Sig === sig && row.querySelector(".v23-mount")) return;
+
+      row.dataset.v23Sig = sig;
+      row.querySelectorAll(".v23-mount").forEach((old) => old.remove());
+
+      // Cleanly hide raw [V23:...] tag inside message text node if visible
+      if (botTag) {
+        row.querySelectorAll("div, p, span").forEach((node) => {
+          if (node.childNodes.length === 1 && node.firstChild.nodeType === 3 && node.firstChild.nodeValue.includes("[V23:")) {
+            node.firstChild.nodeValue = node.firstChild.nodeValue.replace(/\s*\[V23:[^\]]+\]/g, "").trim();
+          }
+        });
+      }
+
+      const host = row.querySelector(".min-w-0.flex-1") || row;
+      const mount = document.createElement("div");
+      mount.className = "v23-mount";
+      const chunks = [];
+      if (botTag) chunks.push(buildBotWidgetHtml(wid, botTag));
+      giftHits.forEach((h) => chunks.push(buildGiftCardEmbedHtml(h, mid)));
+      mount.innerHTML = chunks.join("");
+      host.appendChild(mount);
+    });
+  }
+
+  function enhanceComposerAndSidebar() {
+    // 1. Composer quick buttons (🎁 Gift Cards, 🤖 Bot Hub)
+    const form = document.getElementById("chat-compose-form");
+    const inp = document.getElementById("chat-input");
+    if (form && inp && !form.querySelector(".v23-comp-btn")) {
+      const parent = inp.parentElement;
+      if (parent) {
+        if (FLAGS.giftcards) {
+          const gcBtn = document.createElement("button");
+          gcBtn.type = "button";
+          gcBtn.className = "v23-comp-btn";
+          gcBtn.title = `Send Gift Card (${GIFT_PLATFORMS.length} Platforms) or Open Vault`;
+          gcBtn.textContent = "🎁";
+          gcBtn.onclick = () => openGiftCardComposerModal("send");
+          parent.insertBefore(gcBtn, inp);
+        }
+        if (FLAGS.bots) {
+          const botBtn = document.createElement("button");
+          botBtn.type = "button";
+          botBtn.className = "v23-comp-btn";
+          botBtn.title = "Enhanced Bot Control Center & Mini-Games (/bot)";
+          botBtn.textContent = "🤖";
+          botBtn.onclick = () => openBotControlCenter("broadcaster");
+          parent.insertBefore(botBtn, inp);
+        }
+      }
+    }
+
+    // 2. Server sidebar Bot Control Center button
+    const sb = document.getElementById("sidebar-content");
+    if (FLAGS.bots && state?.scope === "server" && sb && !sb.querySelector(".v23-srv-bot-btn")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "v23-srv-bot-btn";
+      btn.innerHTML = `<span>🤖 Enhanced Bots</span><span style="font-size:10px;opacity:.88;">Control Center</span>`;
+      btn.onclick = () => openBotControlCenter("broadcaster");
+      const afterInv = sb.querySelector(".v22-srv-invite-btn") || sb.querySelector(".v21-srv-cmd-btn");
+      if (afterInv) afterInv.insertAdjacentElement("afterend", btn);
+      else sb.insertBefore(btn, sb.firstChild);
+    }
+  }
+
+  /* =========================================================================
+     GLOBAL EVENT LISTENERS (INPUT PICKER, INTERACTIVE WIDGETS, SLASH CMDS)
+  ========================================================================= */
+  document.addEventListener("input", (ev) => {
+    if (ev.target?.id !== "chat-input") return;
+    inspectInputForAmbiguousGiftCard(ev.target);
+    inspectInputForV23Commands(ev.target);
+  }, true);
+
+  document.addEventListener("paste", (ev) => {
+    if (ev.target?.id !== "chat-input") return;
+    setTimeout(() => inspectInputForAmbiguousGiftCard(ev.target), 30);
+  }, true);
+
+  document.addEventListener("keydown", (ev) => {
+    const gcEl = document.getElementById("v23-gc-picker");
+    const gcOpen = gcEl?.classList.contains("open");
+    if (gcOpen && ev.target?.id === "chat-input") {
+      const list = V23.pickerShowAll ? GIFT_PLATFORMS : V23.pickerMatches;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeGiftPicker(true);
+      } else if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        V23.pickerSelectedIdx = Math.min(list.length - 1, V23.pickerSelectedIdx + 1);
+        renderGiftPickerContent();
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        V23.pickerSelectedIdx = Math.max(-1, V23.pickerSelectedIdx - 1);
+        renderGiftPickerContent();
+      } else if (ev.key === "Tab" && list.length) {
+        ev.preventDefault();
+        const pick = list[Math.max(0, V23.pickerSelectedIdx)];
+        if (pick) applyPlatformToInput(pick.id);
+      } else if (ev.key === "Enter" && V23.pickerSelectedIdx >= 0 && list[V23.pickerSelectedIdx]) {
+        // ONLY intercept Enter if user explicitly arrow-highlighted a platform!
+        // If user did NOT select anything (selectedIdx === -1), Enter sends normally!
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        applyPlatformToInput(list[V23.pickerSelectedIdx].id);
+      }
+    }
+    if (ev.key === "Escape") closeCmdPicker();
+  }, true);
+
+  // Close popups when clicking outside
+  document.addEventListener("click", (ev) => {
+    if (!ev.target?.closest?.("#v23-gc-picker,#chat-input")) {
+      if (document.getElementById("v23-gc-picker")?.classList.contains("open")) closeGiftPicker(false);
+    }
+    if (!ev.target?.closest?.("#v23-cmd-picker,#chat-input")) closeCmdPicker();
+  });
+
+  // Delegated click & change handlers for Gift Cards & Interactive Bot Widgets
+  document.addEventListener("change", (ev) => {
+    const sel = ev.target?.closest?.("[data-v23-switch-sel]");
+    if (sel && sel.value) {
+      const key = sel.dataset.v23SwitchSel;
+      STORE.overrides[key] = sel.value;
+      saveLS(LS.OVERRIDES, STORE.overrides);
+      const row = sel.closest(".msg-row");
+      if (row) delete row.dataset.v23Sig;
+      hydrateV23ChatCards();
+      toast(`🎁 Switched platform to ${PLAT_BY_ID.get(sel.value)?.name || sel.value}`, "info");
+    }
+  });
+
+  document.addEventListener("click", (ev) => {
+    // Quick ambiguous platform chip switch on gift card embed
+    const chip = ev.target?.closest?.("[data-v23-switch-key]");
+    if (chip) {
+      ev.preventDefault();
+      STORE.overrides[chip.dataset.v23SwitchKey] = chip.dataset.v23SwitchPlat;
+      saveLS(LS.OVERRIDES, STORE.overrides);
+      const row = chip.closest(".msg-row");
+      if (row) delete row.dataset.v23Sig;
+      hydrateV23ChatCards();
+      toast(`🎁 Platform set to ${PLAT_BY_ID.get(chip.dataset.v23SwitchPlat)?.name}!`, "success");
+      return;
+    }
+
+    const maskBtn = ev.target?.closest?.("[data-v23-gc-mask]");
+    if (maskBtn) {
+      ev.preventDefault();
+      const txt = maskBtn.closest(".v22-gc-card")?.querySelector("[data-v23-code-txt]");
+      if (txt) maskBtn.textContent = txt.classList.toggle("masked") ? "🙈" : "👁️";
+      return;
+    }
+
+    const copyBtn = ev.target?.closest?.("[data-v23-gc-copy]");
+    if (copyBtn) {
+      ev.preventDefault();
+      copyStr(copyBtn.dataset.v23GcCopy, "📋 Gift card code copied!");
+      return;
+    }
+
+    const redeem = ev.target?.closest?.("[data-v23-gc-redeem]");
+    if (redeem) {
+      copyStr(redeem.dataset.v23GcRedeem, `📋 Code copied! Paste it on ${redeem.dataset.v23GcPlat}.`);
+      return;
+    }
+
+    const vaultBtn = ev.target?.closest?.("[data-v23-gc-vault]");
+    if (vaultBtn) {
+      ev.preventDefault();
+      const code = vaultBtn.dataset.v23GcVault;
+      const platId = vaultBtn.dataset.v23GcPlatid;
+      const val = vaultBtn.dataset.v23GcVal;
+      const p = PLAT_BY_ID.get(platId) || GIFT_PLATFORMS[0];
+      if (!STORE.vault.some((v) => v.code.toUpperCase() === code.toUpperCase())) {
+        STORE.vault.unshift({ code, platId: p.id, platName: p.name, value: val, savedAt: Date.now() });
+        saveLS(LS.VAULT, STORE.vault);
+        vaultBtn.textContent = "🔐";
+        toast(`🔐 Saved ${p.name} code to Gift Vault!`, "success");
+      } else {
+        openGiftCardComposerModal("vault");
+      }
+      return;
+    }
+
+    const claimBtn = ev.target?.closest?.("[data-v23-gc-claim]");
+    if (claimBtn) {
+      ev.preventDefault();
+      const norm = claimBtn.dataset.v23GcClaim;
+      if (STORE.claimed.has(norm)) STORE.claimed.delete(norm);
+      else STORE.claimed.add(norm);
+      saveLS(LS.CLAIMED, Array.from(STORE.claimed).slice(-250));
+      const row = claimBtn.closest(".msg-row");
+      if (row) delete row.dataset.v23Sig;
+      hydrateV23ChatCards();
+      return;
+    }
+
+    // Interactive Bot Game & Widget Actions
+    const actBtn = ev.target?.closest?.("[data-v23-act]");
+    if (actBtn) {
+      ev.preventDefault();
+      const act = actBtn.dataset.v23Act;
+      const wid = actBtn.dataset.v23Wid;
+      const val = actBtn.dataset.v23Val;
+      const w = STORE.widgets[wid];
+      if (!w) return;
+      const me = uid() || myName();
+
+      if (act === "trivia" && w.picked === null) {
+        w.picked = Number(val);
+        if (w.picked === (TRIVIA_BANK[w.qIdx]?.a ?? -1)) recordGameWin(me, myName(), 35);
+      } else if (act === "rps") {
+        const moves = ["rock", "paper", "scissors"];
+        const bot = moves[Math.floor(Math.random() * 3)];
+        w.userMove = val; w.botMove = bot;
+        if (val === bot) { w.result = "Tie! 🤝"; w.score.t++; }
+        else if ((val === "rock" && bot === "scissors") || (val === "paper" && bot === "rock") || (val === "scissors" && bot === "paper")) {
+          w.result = "You Win! 🎉"; w.score.w++; recordGameWin(me, myName(), 25);
+        } else { w.result = "Bot Wins! 🤖"; w.score.l++; }
+      } else if (act === "bj-hit" && !w.done) {
+        w.player.push(bjCard());
+        const ps = bjScore(w.player);
+        if (ps > 21) { w.done = true; w.outcome = `💥 BUST (${ps})! Dealer wins.`; }
+        else if (ps === 21) { w.done = true; w.outcome = "🎉 21! You win! (+40 XP)"; recordGameWin(me, myName(), 40); }
+      } else if (act === "bj-stand" && !w.done) {
+        while (bjScore(w.dealer) < 17) w.dealer.push(bjCard());
+        const ps = bjScore(w.player), ds = bjScore(w.dealer);
+        w.done = true;
+        if (ds > 21 || ps > ds) { w.outcome = `🎉 You win (${ps} vs ${ds})! (+40 XP)`; recordGameWin(me, myName(), 40); }
+        else if (ps === ds) w.outcome = `🤝 Push (${ps} vs ${ds})!`;
+        else w.outcome = `🤖 Dealer wins (${ds} vs ${ps}).`;
+      } else if (act === "bj-new") {
+        w.player = [bjCard(), bjCard()]; w.dealer = [bjCard(), bjCard()];
+        w.done = bjScore(w.player) === 21;
+        w.outcome = w.done ? "🎉 BLACKJACK! You win!" : "";
+      } else if (act === "ttt" && !w.winner) {
+        const idx = Number(val);
+        if (!w.board[idx]) {
+          w.board[idx] = "X";
+          w.winner = tttWinner(w.board);
+          if (w.winner === "X") recordGameWin(me, myName(), 40);
+          else if (!w.winner) {
+            const bm = tttBotMove(w.board);
+            if (bm >= 0) w.board[bm] = "O";
+            w.winner = tttWinner(w.board);
+          }
+        }
+      } else if (act === "ttt-reset") {
+        w.board = Array(9).fill(""); w.winner = null;
+      } else if (act === "gw-enter") {
+        const nm = myName();
+        const i = w.entrants.indexOf(nm);
+        if (i >= 0) w.entrants.splice(i, 1);
+        else w.entrants.push(nm);
+      } else if (act === "gw-draw") {
+        if (!w.entrants.length) { toast("No entrants yet!", "warning"); return; }
+        w.winner = w.entrants[Math.floor(Math.random() * w.entrants.length)];
+        toast(`🎊 Giveaway winner: ${w.winner}!`, "success");
+      } else if (act === "poll2") {
+        w.votes[me] = Number(val);
+      }
+
+      saveLS(LS.WIDGETS, STORE.widgets);
+      const card = actBtn.closest(".v23-bot-card");
+      const row = actBtn.closest(".msg-row");
+      if (card) {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = buildBotWidgetHtml(wid, { type: w.type, payload: "" });
+        if (wrap.firstElementChild) card.replaceWith(wrap.firstElementChild);
+      }
+      if (row) delete row.dataset.v23Sig;
+    }
+  });
+
+  // Intercept V23 Slash Commands on chat submit (and close popups on any send)
+  window.addEventListener("submit", async (ev) => {
+    if (!ev.target || ev.target.id !== "chat-compose-form") return;
+    closeGiftPicker(false);
+    closeCmdPicker();
+    const input = document.getElementById("chat-input");
+    const raw = (input?.value || "").trim();
+    if (!raw.startsWith("/")) return;
+    const sp = raw.indexOf(" ");
+    const cmd = (sp === -1 ? raw.slice(1) : raw.slice(1, sp)).toLowerCase();
+    const args = sp === -1 ? "" : raw.slice(sp + 1).trim();
+
+    const handledCmds = new Set(["bot","bothelp","giftcard","vault","sayas","trivia","rps","blackjack","bj","21","ttt","tictactoe","giveaway","poll2","remind","8ball","roll","coinflip","calc","rank","leaderboard","ship","quote","s","snippet","saved"]);
+    if (handledCmds.has(cmd)) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      input.value = "";
+      await runBotSlashCommand(cmd, args);
+    }
+  }, true);
+
+  // Sync Observer
+  let v23Raf = false;
+  function scheduleV23Sync() {
+    if (V23.isSyncing || v23Raf) return;
+    v23Raf = true;
+    requestAnimationFrame(() => {
+      v23Raf = false;
+      V23.isSyncing = true;
+      try {
+        enhanceComposerAndSidebar();
+        hydrateV23ChatCards();
+        processIncomingMessagesForBots();
+      } finally {
+        V23.isSyncing = false;
+      }
+    });
+  }
+
+  const v23Mo = new MutationObserver((muts) => {
+    if (V23.isSyncing) return;
+    if (muts.every((m) => m.target?.closest?.(".v23-mount,#v23-gc-picker,#v23-cmd-picker"))) return;
+    scheduleV23Sync();
+  });
+  ["main-view", "sidebar-content"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) v23Mo.observe(el, { childList: true, subtree: id === "main-view" });
+  });
+
+  setTimeout(scheduleV23Sync, 520);
+  window.OmniHubV23 = {
+    giftPlatforms: GIFT_PLATFORMS,
+    analyzeGiftCandidates,
+    openGiftCardComposer: openGiftCardComposerModal,
+    openBotControlCenter,
+    runBotSlashCommand
+  };
+  console.log(`[OmniHub V23] Ready — ${GIFT_PLATFORMS.length} Gift Card Platforms, Smart Platform Picker & Enhanced Bots loaded.`);
+})();
+/* OMNIHUB_V23_BOTS_GIFTCARDS_END */
+
 
 
 </script>
