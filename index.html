@@ -5413,97 +5413,259 @@ html[data-v19-uifix="1"] .v10-ac-popover {
   </style>
   <!-- OMNIHUB_V19_CMD_PRO_CSS_END -->
 
-  <!-- OMNIHUB_V20_CSS_START -->
-  <script id="omnihub-v20-flags">window.__OMNIHUB_V20_FLAGS__ = {"engine":true,"studio":true,"templates":true,"discord":true,"freeTemplates":true};</script>
-  <style id="omnihub-v20-discord-cmd-css">
-/* OMNIHUB V20 — DISCORD UI, SLASH DRAWER & STUDIO LAYER */
-#chat-compose-form { position:relative; }
+  <!-- OMNIHUB_V21_CSS_START -->
+  <script id="omnihub-v21-flags">window.__OMNIHUB_V21_FLAGS__ = {"engine":true,"restore":true,"studio":true,"uifix":true,"discord":true,"freeTemplates":true};</script>
+  <style id="omnihub-v21-unified-css">
+/* =========================================================================
+   OMNIHUB V21 — ZERO-CORRUPTION UI STACK, ESSENTIAL RESTORATION & DISCORD
+   Unified Z-Index Ladder • Single Scroll Containment • Zero Overlap
+========================================================================= */
+:root {
+  --z-v21-header: 30;
+  --z-v21-nav: 40;
+  --z-v21-backdrop: 55;
+  --z-v21-drawer: 62;
+  --z-v21-thread: 70;
+  --z-v21-composer-pop: 86;
+  --z-v21-popover: 95;
+  --z-v21-hud: 110;
+  --z-v21-toast: 120;
+  --z-v21-modal: 9950;
+  --z-v21-confirm: 9970;
+  --z-v21-lightbox: 9985;
+  --z-v21-banner: 9995;
+}
 
-/* V19 badge fallbacks when patching base index.html without V19 */
+/* 1. SCROLL & FLEX CONTAINMENT REPAIR (Fixes V18 vs V19 scroll freeze & double-scroll) */
+html[data-v21-uifix="1"] #main-view {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain;
+}
+html[data-v21-uifix="1"] #main-view:has(#chat-scroll-area) {
+  overflow-y: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html[data-v21-uifix="1"] #main-view > .v11-shell {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: visible !important;
+  overflow-x: hidden !important;
+  padding-bottom: 32px !important;
+}
+
+/* 2. DETERMINISTIC Z-INDEX LADDER (Zero UI Stack Collisions) */
+html[data-v21-uifix="1"] #app-shell main > header { z-index: var(--z-v21-header) !important; }
+html[data-v21-uifix="1"] #v18-mobile-nav { z-index: var(--z-v21-nav) !important; }
+html[data-v21-uifix="1"] #v18-backdrop { z-index: var(--z-v21-backdrop) !important; }
+html[data-v21-uifix="1"] #left-drawer.v18-open,
+html[data-v21-uifix="1"] #right-panel.v18-rp-open { z-index: var(--z-v21-drawer) !important; }
+html[data-v21-uifix="1"] #v16-thread-drawer { z-index: var(--z-v21-thread) !important; }
+html[data-v21-uifix="1"] #v21-slash-drawer,
+html[data-v21-uifix="1"] .v10-ac-popover,
+html[data-v21-uifix="1"] .v9-emoji-popover { z-index: var(--z-v21-composer-pop) !important; }
+html[data-v21-uifix="1"] .v18-popover,
+html[data-v21-uifix="1"] #v16-tools-popover,
+html[data-v21-uifix="1"] #v16-react-picker,
+html[data-v21-uifix="1"] #v14-rail-ctx-menu,
+html[data-v21-uifix="1"] .v8-srv-menu { z-index: var(--z-v21-popover) !important; max-width: calc(100vw - 20px) !important; }
+html[data-v21-uifix="1"] #v12-turbo-hud { z-index: var(--z-v21-hud) !important; bottom: calc(var(--v18-hud-bottom, 16px) + 56px) !important; }
+html[data-v21-uifix="1"] #v16-upload-hud { z-index: calc(var(--z-v21-hud) + 1) !important; bottom: calc(var(--v18-hud-bottom, 16px) + 128px) !important; }
+html[data-v21-uifix="1"] #toast-root { z-index: var(--z-v21-toast) !important; bottom: var(--v18-hud-bottom, 16px) !important; }
+html[data-v21-uifix="1"] #modal-root { z-index: var(--z-v21-modal) !important; }
+html[data-v21-uifix="1"] #confirm-modal-root { z-index: var(--z-v21-confirm) !important; }
+html[data-v21-uifix="1"] #lightbox-root { z-index: var(--z-v21-lightbox) !important; }
+html[data-v21-uifix="1"] #oh-fb-recovery-banner { z-index: var(--z-v21-banner) !important; }
+
+/* Hide V10 slash popover ONLY while V21 Unified Slash Drawer is open (keeps @mention & #channel working!) */
+body.v21-slash-open .v10-ac-popover { display: none !important; }
+
+/* 3. COMPOSER, MODAL & RESPONSIVE ANTI-CORRUPTION GUARDS */
+#chat-compose-form { position: relative !important; z-index: 22 !important; flex-shrink: 0 !important; min-width: 0 !important; }
+#chat-compose-form > div { min-width: 0 !important; }
+#chat-input { min-width: 0 !important; }
+html[data-v21-uifix="1"] #modal-root > div,
+html[data-v21-uifix="1"] #confirm-modal-root > div {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+html[data-v21-uifix="1"] #modal-root > div > div:last-child,
+html[data-v21-uifix="1"] #confirm-modal-root > div > div:last-child {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+html[data-v21-uifix="1"] .msg-row .v10-embed,
+html[data-v21-uifix="1"] .msg-row .v21-discord-embed,
+html[data-v21-uifix="1"] .msg-row .v21-comp-rows {
+  max-width: min(540px, 100%) !important;
+  min-width: 0 !important;
+}
+html[data-v21-uifix="1"] .av-deco-wrap,
+html[data-v21-uifix="1"] .av-deco-wrap > img {
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  flex-shrink: 0 !important;
+}
+
+/* Prevent stacked duplicate badges on bot rows */
+.v21-app-badge + .v21-app-badge,
+.v20-app-badge + .v20-app-badge { display: none !important; }
+
+/* Keep legacy V11/V13/V19 workshop tab bar clean & compact when shown inside Classic Essential views */
+#main-view .v11-shell.v21-classic-active > .v11-hero {
+  display: none !important;
+}
+#main-view .v11-shell.v21-classic-active > .v11-tab-bar {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px !important;
+  margin-bottom: 10px;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+@media (max-width: 768px) {
+  #main-view .v11-shell.v21-classic-active > .v11-tab-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+  }
+  #main-view .v11-shell.v21-classic-active > .v11-tab-bar::-webkit-scrollbar { display: none; }
+}
+
+/* Fallback badge classes */
 .v19-price-tag { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:rgba(251,191,36,.16); color:#fde047; border:1px solid rgba(251,191,36,.45); white-space:nowrap; }
 .v19-owned-tag { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:rgba(35,165,90,.18); color:#4ade80; border:1px solid rgba(35,165,90,.45); white-space:nowrap; }
 .v19-var-chip { padding:2px 8px; border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10.5px; font-weight:700; background:rgba(88,101,242,.14); color:#a5b4fc; border:1px solid rgba(88,101,242,.35); cursor:pointer; }
+.v19-var-chip:hover { background:#5865f2; color:#fff; }
 .v19-mini-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; background:rgba(88,101,242,.16); color:#a5b4fc; border:1px solid rgba(88,101,242,.38); }
 
-.v20-slash-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; border:1px solid rgba(88,101,242,.45); background:rgba(88,101,242,.16); color:#a5b4fc; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; font-weight:800; cursor:pointer; flex-shrink:0; transition:all 130ms ease; }
-.v20-slash-btn:hover { background:#5865f2; color:#fff; border-color:#5865f2; transform:translateY(-1px); }
+/* 4. DISCORD COMPOSER '/' BUTTON & UNIFIED SPLIT-PANE SLASH DRAWER */
+.v21-slash-btn {
+  display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px;
+  border:1px solid rgba(88,101,242,.45); background:rgba(88,101,242,.16); color:#a5b4fc;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; font-weight:800;
+  cursor:pointer; flex-shrink:0; transition:all 130ms ease;
+}
+.v21-slash-btn:hover { background:#5865f2; color:#fff; border-color:#5865f2; transform:translateY(-1px); }
 
-#v20-slash-drawer { position:absolute; bottom:calc(100% + 8px); left:0; right:0; max-width:560px; height:320px; max-height:55vh; z-index:86; background:var(--bg-1,#1e1f22); border:1px solid var(--border-strong,#383a40); border-radius:12px; box-shadow:0 20px 54px rgba(0,0,0,.68); display:none; overflow:hidden; }
-#v20-slash-drawer.open { display:grid; grid-template-columns:54px minmax(0,1fr); }
-.v20-sd-rail { background:var(--bg-0,#111214); border-right:1px solid var(--border,#2b2d31); display:flex; flex-direction:column; align-items:center; padding:8px 4px; gap:6px; overflow-y:auto; }
-.v20-sd-cat { width:38px; height:38px; border-radius:12px; border:1px solid transparent; background:var(--bg-2,#2b2d31); color:var(--text-2,#b5bac1); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 130ms ease; }
-.v20-sd-cat:hover, .v20-sd-cat.active { background:#5865f2; color:#fff; border-radius:10px; }
-.v20-sd-main { display:flex; flex-direction:column; min-width:0; min-height:0; }
-.v20-sd-hdr { padding:8px 12px; border-bottom:1px solid var(--border,#2b2d31); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-3,#80848e); }
-.v20-sd-list { flex:1 1 0%; overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:3px; }
-.v20-sd-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:8px; background:transparent; border:1px solid transparent; text-align:left; cursor:pointer; color:var(--text-1,#f2f3f5); transition:background-color 110ms ease; }
-.v20-sd-item:hover, .v20-sd-item.active { background:rgba(88,101,242,.18); border-color:rgba(88,101,242,.4); }
-.v20-sd-cmd { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; font-weight:700; color:#f2f3f5; }
-.v20-sd-arg { display:inline-block; margin-left:4px; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:600; background:var(--bg-0,#111214); color:var(--text-2,#b5bac1); border:1px solid var(--border,#383a40); }
+#v21-slash-drawer {
+  position:absolute; bottom:calc(100% + 8px); left:0; right:0; max-width:min(580px, calc(100vw - 20px));
+  height:330px; max-height:54dvh; z-index:var(--z-v21-composer-pop);
+  background:var(--bg-1,#1e1f22); border:1px solid var(--border-strong,#383a40);
+  border-radius:12px; box-shadow:0 20px 54px rgba(0,0,0,.72); display:none; overflow:hidden;
+}
+#v21-slash-drawer.open { display:grid; grid-template-columns:54px minmax(0,1fr); }
+.v21-sd-rail { background:var(--bg-0,#111214); border-right:1px solid var(--border,#2b2d31); display:flex; flex-direction:column; align-items:center; padding:8px 4px; gap:6px; overflow-y:auto; }
+.v21-sd-cat { width:38px; height:38px; border-radius:12px; border:1px solid transparent; background:var(--bg-2,#2b2d31); color:var(--text-2,#b5bac1); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 130ms ease; }
+.v21-sd-cat:hover, .v21-sd-cat.active { background:#5865f2; color:#fff; border-radius:10px; }
+.v21-sd-main { display:flex; flex-direction:column; min-width:0; min-height:0; }
+.v21-sd-hdr { padding:8px 12px; border-bottom:1px solid var(--border,#2b2d31); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-3,#80848e); }
+.v21-sd-list { flex:1 1 0%; overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:3px; -webkit-overflow-scrolling:touch; }
+.v21-sd-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:8px; background:transparent; border:1px solid transparent; text-align:left; cursor:pointer; color:var(--text-1,#f2f3f5); transition:background-color 110ms ease; }
+.v21-sd-item:hover, .v21-sd-item.active { background:rgba(88,101,242,.18); border-color:rgba(88,101,242,.42); }
+.v21-sd-cmd { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; font-weight:700; color:var(--text-1,#f2f3f5); }
+.v21-sd-arg { display:inline-block; margin-left:4px; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:600; background:var(--bg-0,#111214); color:var(--text-2,#b5bac1); border:1px solid var(--border,#383a40); }
 
-.v20-app-badge { display:inline-flex!important; align-items:center!important; gap:2.5px!important; padding:1.5px 5.5px!important; border-radius:4px!important; font-size:9px!important; line-height:1.15!important; font-weight:800!important; letter-spacing:.04em!important; background:#5865f2!important; color:#fff!important; vertical-align:middle!important; white-space:nowrap!important; }
-.v20-interaction-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; padding-left:14px; font-size:11.5px; color:var(--text-3,#949ba4); }
-.v20-interaction-spine { width:24px; height:11px; border-left:2px solid var(--border-strong,#4e5058); border-top:2px solid var(--border-strong,#4e5058); border-top-left-radius:6px; margin-top:5px; flex-shrink:0; }
-.v20-interaction-cmd { color:#93c5fd; background:rgba(88,101,242,.16); padding:0 5px; border-radius:4px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; font-weight:700; }
+/* 5. DISCORD EMBEDS, INTERACTION SPINE, BUTTONS & EPHEMERAL NOTICES */
+.v21-app-badge { display:inline-flex!important; align-items:center!important; gap:2.5px!important; padding:1.5px 5.5px!important; border-radius:4px!important; font-size:9px!important; line-height:1.15!important; font-weight:800!important; letter-spacing:.04em!important; background:#5865f2!important; color:#fff!important; vertical-align:middle!important; white-space:nowrap!important; }
+.v21-interaction-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; padding-left:14px; font-size:11.5px; color:var(--text-3,#949ba4); }
+.v21-interaction-spine { width:24px; height:11px; border-left:2px solid var(--border-strong,#4e5058); border-top:2px solid var(--border-strong,#4e5058); border-top-left-radius:6px; margin-top:5px; flex-shrink:0; }
+.v21-interaction-cmd { color:#93c5fd; background:rgba(88,101,242,.16); padding:0 5px; border-radius:4px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; font-weight:700; }
 
-.v20-discord-embed { margin-top:6px; max-width:min(520px,100%); background:var(--bg-1,#2b2d31); border:1px solid rgba(255,255,255,.06); border-left:4px solid #5865f2; border-radius:6px; padding:12px 14px; box-shadow:0 4px 14px rgba(0,0,0,.22); }
-.v20-emb-author { display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700; color:var(--text-1,#f2f3f5); margin-bottom:5px; }
-.v20-emb-title { font-size:14px; font-weight:700; color:var(--text-1,#fff); line-height:1.35; }
-.v20-emb-desc { margin-top:5px; font-size:13px; color:var(--text-2,#dbdee1); line-height:1.48; white-space:pre-wrap; word-break:break-word; }
-.v20-emb-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px 12px; margin-top:9px; }
-.v20-emb-field-name { font-size:11.5px; font-weight:700; color:var(--text-1,#f2f3f5); margin-bottom:2px; }
-.v20-emb-field-val { font-size:12px; color:var(--text-2,#dbdee1); line-height:1.4; }
-.v20-emb-footer { margin-top:10px; font-size:10.5px; color:var(--text-3,#949ba4); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.v21-discord-embed { margin-top:6px; max-width:min(520px,100%); background:var(--bg-1,#2b2d31); border:1px solid rgba(255,255,255,.07); border-left:4px solid #5865f2; border-radius:6px; padding:12px 14px; box-shadow:0 4px 14px rgba(0,0,0,.22); }
+.v21-emb-author { display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700; color:var(--text-1,#f2f3f5); margin-bottom:5px; }
+.v21-emb-title { font-size:14px; font-weight:700; color:var(--text-1,#fff); line-height:1.35; }
+.v21-emb-desc { margin-top:5px; font-size:13px; color:var(--text-2,#dbdee1); line-height:1.48; white-space:pre-wrap; word-break:break-word; }
+.v21-emb-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px 12px; margin-top:9px; }
+.v21-emb-field-name { font-size:11.5px; font-weight:700; color:var(--text-1,#f2f3f5); margin-bottom:2px; }
+.v21-emb-field-val { font-size:12px; color:var(--text-2,#dbdee1); line-height:1.4; }
+.v21-emb-footer { margin-top:10px; font-size:10.5px; color:var(--text-3,#949ba4); display:flex; align-items:center; justify-content:space-between; gap:8px; }
 
-.v20-comp-rows { margin-top:8px; display:flex; flex-direction:column; gap:7px; max-width:min(520px,100%); }
-.v20-btn-bar { display:flex; flex-wrap:wrap; gap:7px; }
-.v20-dc-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:6px 14px; border-radius:4px; font-size:12.5px; font-weight:600; border:none; cursor:pointer; color:#fff; transition:filter 120ms ease,transform 90ms ease,opacity 120ms ease; }
-.v20-dc-btn:hover:not(:disabled) { filter:brightness(1.1); }
-.v20-dc-btn:active:not(:disabled) { transform:scale(.97); }
-.v20-dc-btn:disabled { opacity:.5; cursor:not-allowed; }
-.v20-dc-primary { background:#5865f2; }
-.v20-dc-success { background:#248046; }
-.v20-dc-danger { background:#da373c; }
-.v20-dc-secondary { background:#4e5058; }
-.v20-dc-gold { background:linear-gradient(135deg,#f59e0b,#eab308); color:#111317; }
-.v20-dc-pill { padding:1px 6px; border-radius:999px; background:rgba(0,0,0,.3); font-size:11px; font-weight:800; }
-.v20-dc-select { width:100%; max-width:400px; padding:8px 11px; border-radius:4px; background:var(--bg-0,#1e1f22); color:var(--text-1,#f2f3f5); border:1px solid var(--border-strong,#383a40); font-size:12.5px; font-weight:500; cursor:pointer; }
+.v21-comp-rows { margin-top:8px; display:flex; flex-direction:column; gap:7px; max-width:min(520px,100%); }
+.v21-btn-bar { display:flex; flex-wrap:wrap; gap:7px; }
+.v21-dc-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:6px 14px; border-radius:6px; font-size:12.5px; font-weight:600; border:none; cursor:pointer; color:#fff; transition:filter 120ms ease,transform 90ms ease,opacity 120ms ease; }
+.v21-dc-btn:hover:not(:disabled) { filter:brightness(1.1); }
+.v21-dc-btn:active:not(:disabled) { transform:scale(.97); }
+.v21-dc-btn:disabled { opacity:.5; cursor:not-allowed; }
+.v21-dc-primary { background:#5865f2; }
+.v21-dc-success { background:#248046; }
+.v21-dc-danger { background:#da373c; }
+.v21-dc-secondary { background:#4e5058; }
+.v21-dc-gold { background:linear-gradient(135deg,#f59e0b,#eab308); color:#111317; }
+.v21-dc-pill { padding:1px 6px; border-radius:999px; background:rgba(0,0,0,.3); font-size:11px; font-weight:800; }
+.v21-dc-select { width:100%; max-width:400px; padding:8px 11px; border-radius:6px; background:var(--bg-0,#1e1f22); color:var(--text-1,#f2f3f5); border:1px solid var(--border-strong,#383a40); font-size:12.5px; font-weight:500; cursor:pointer; }
 
-.v20-ephemeral-box { margin:8px 16px; padding:10px 14px; border-radius:8px; background:rgba(88,101,242,.11); border-left:3px solid #5865f2; font-size:12.5px; color:var(--text-1,#f2f3f5); animation:v20FadeIn 160ms ease-out; }
-@keyframes v20FadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
-.v20-ephemeral-meta { margin-top:6px; font-size:11px; color:var(--text-3,#949ba4); display:flex; align-items:center; gap:8px; }
-.v20-ephemeral-dismiss { color:#60a5fa; background:none; border:none; padding:0; font-size:11px; font-weight:600; cursor:pointer; }
-.v20-ephemeral-dismiss:hover { text-decoration:underline; }
+.v21-ephemeral-box { margin:8px 16px; padding:10px 14px; border-radius:8px; background:rgba(88,101,242,.11); border-left:3px solid #5865f2; font-size:12.5px; color:var(--text-1,#f2f3f5); animation:v21FadeIn 160ms ease-out; }
+@keyframes v21FadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.v21-ephemeral-meta { margin-top:6px; font-size:11px; color:var(--text-3,#949ba4); display:flex; align-items:center; gap:8px; }
+.v21-ephemeral-dismiss { color:#60a5fa; background:none; border:none; padding:0; font-size:11px; font-weight:600; cursor:pointer; }
+.v21-ephemeral-dismiss:hover { text-decoration:underline; }
 
-.v20-portal-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:var(--bg-1,#1e1f22); border:1px solid var(--border-strong,#353b48); margin-bottom:12px; }
-.v20-portal-tabs { display:flex; flex-wrap:wrap; gap:6px; }
-.v20-ptab { display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; border:1px solid var(--border,#2e3340); background:var(--bg-2,#2b2d31); color:var(--text-2,#b5bac1); cursor:pointer; transition:all 130ms ease; }
-.v20-ptab:hover { color:var(--text-1); border-color:#5865f2; }
-.v20-ptab.active { background:#5865f2; border-color:#5865f2; color:#fff; }
-.v20-studio-layout { display:grid; grid-template-columns:230px minmax(0,1fr) 330px; gap:12px; align-items:start; }
-@media (max-width:1320px) { .v20-studio-layout { grid-template-columns:220px minmax(0,1fr); } .v20-studio-layout > :nth-child(3) { grid-column:1 / -1; } }
-@media (max-width:880px) { .v20-studio-layout { grid-template-columns:minmax(0,1fr); } }
-.v20-panel { background:var(--bg-1,#1e1f22); border:1px solid var(--border,#2e3340); border-radius:12px; padding:13px; }
-.v20-blk-card { background:var(--bg-2,#2b2d31); border:1px solid var(--border-strong,#3e4149); border-left:4px solid #5865f2; border-radius:10px; padding:10px 11px; margin-bottom:8px; }
-.v20-blk-card.cat-logic { border-left-color:#f0b232; }
-.v20-blk-card.cat-ui { border-left-color:#5865f2; }
-.v20-blk-card.cat-server { border-left-color:#23a55a; }
-.v20-blk-card.cat-util { border-left-color:#38bdf8; }
-.v20-pal-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 9px; border-radius:8px; font-size:11.5px; font-weight:600; background:var(--bg-2,#2b2d31); border:1px solid var(--border,#343844); color:var(--text-1); cursor:pointer; text-align:left; margin-bottom:5px; }
-.v20-pal-btn:hover { border-color:#5865f2; background:var(--bg-hover); }
-.v20-mode-seg { display:inline-flex; background:var(--bg-0,#111214); border:1px solid var(--border-strong,#383a40); border-radius:9px; padding:3px; gap:3px; }
-.v20-mode-seg button { padding:5px 11px; border-radius:7px; border:none; background:transparent; color:var(--text-2); font-size:11.5px; font-weight:700; cursor:pointer; }
-.v20-mode-seg button.active { background:#5865f2; color:#fff; }
-.v20-tpl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
-.v20-tpl-card { background:var(--bg-1,#1e1f22); border:1px solid var(--border,#2f3442); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; transition:border-color 140ms ease,transform 140ms ease; }
-.v20-tpl-card:hover { border-color:#5865f2; transform:translateY(-2px); }
-.v20-code-box { width:100%; min-height:340px; background:var(--v13-code-bg,#050f0a); color:var(--v13-code-fg,#86efac); border:1.5px solid var(--v13-code-border,#14532d); border-radius:10px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.58; tab-size:2; resize:vertical; outline:none; }
-.v20-code-box:focus { border-color:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.22); }
+/* 6. UNIFIED V21 PORTAL HUB (ESSENTIALS + NEW STUDIO SIDE-BY-SIDE) */
+.v21-portal-bar {
+  display:flex; flex-direction:column; gap:8px; padding:11px 13px; border-radius:14px;
+  background:linear-gradient(135deg,rgba(88,101,242,.14),var(--bg-1,#1e1f22) 55%,rgba(35,165,90,.10));
+  border:1px solid var(--border-strong,#353b48); margin-bottom:12px;
+}
+.v21-portal-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.v21-portal-tabs { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+@media (max-width: 768px) {
+  .v21-portal-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+  .v21-portal-tabs::-webkit-scrollbar { display:none; }
+  .v21-ptab { flex:0 0 auto; white-space:nowrap; }
+}
+.v21-ptab {
+  display:inline-flex; align-items:center; gap:5px; padding:7px 11px; border-radius:9px;
+  font-size:12px; font-weight:700; border:1px solid var(--border,#2e3340);
+  background:var(--bg-2,#2b2d31); color:var(--text-2,#b5bac1); cursor:pointer; transition:all 130ms ease;
+}
+.v21-ptab:hover { color:var(--text-1); border-color:#5865f2; }
+.v21-ptab.active { background:#5865f2; border-color:#5865f2; color:#fff; box-shadow:0 4px 12px rgba(88,101,242,.32); }
+.v21-ptab.essential-pill { border-color:rgba(35,165,90,.42); }
+.v21-ptab.essential-pill.active { background:#23a55a; border-color:#23a55a; box-shadow:0 4px 12px rgba(35,165,90,.3); }
+
+.v21-quick-strip { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,.06); font-size:11px; }
+.v21-qbtn {
+  display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px;
+  border:1px solid var(--border); background:var(--bg-0); color:var(--text-2);
+  font-size:11px; font-weight:600; cursor:pointer; transition:all 120ms ease;
+}
+.v21-qbtn:hover { border-color:#5865f2; color:var(--text-1); background:var(--bg-hover); }
+
+.v21-studio-layout { display:grid; grid-template-columns:230px minmax(0,1fr) 330px; gap:12px; align-items:start; }
+@media (max-width:1340px) { .v21-studio-layout { grid-template-columns:220px minmax(0,1fr); } .v21-studio-layout > :nth-child(3) { grid-column:1 / -1; } }
+@media (max-width:880px) { .v21-studio-layout { grid-template-columns:minmax(0,1fr); } }
+.v21-panel { background:var(--bg-1,#1e1f22); border:1px solid var(--border,#2e3340); border-radius:12px; padding:13px; min-width:0; }
+.v21-blk-card { background:var(--bg-2,#2b2d31); border:1px solid var(--border-strong,#3e4149); border-left:4px solid #5865f2; border-radius:10px; padding:10px 11px; margin-bottom:8px; }
+.v21-blk-card.cat-logic { border-left-color:#f0b232; }
+.v21-blk-card.cat-ui { border-left-color:#5865f2; }
+.v21-blk-card.cat-server { border-left-color:#23a55a; }
+.v21-blk-card.cat-util { border-left-color:#38bdf8; }
+.v21-pal-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 9px; border-radius:8px; font-size:11.5px; font-weight:600; background:var(--bg-2,#2b2d31); border:1px solid var(--border,#343844); color:var(--text-1); cursor:pointer; text-align:left; margin-bottom:5px; }
+.v21-pal-btn:hover { border-color:#5865f2; background:var(--bg-hover); }
+.v21-mode-seg { display:inline-flex; background:var(--bg-0,#111214); border:1px solid var(--border-strong,#383a40); border-radius:9px; padding:3px; gap:3px; flex-wrap:wrap; }
+.v21-mode-seg button { padding:5px 11px; border-radius:7px; border:none; background:transparent; color:var(--text-2); font-size:11.5px; font-weight:700; cursor:pointer; }
+.v21-mode-seg button.active { background:#5865f2; color:#fff; }
+.v21-tpl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:12px; }
+.v21-tpl-card { background:var(--bg-1,#1e1f22); border:1px solid var(--border,#2f3442); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; transition:border-color 140ms ease,transform 140ms ease; }
+.v21-tpl-card:hover { border-color:#5865f2; transform:translateY(-2px); }
+.v21-code-box { width:100%; min-height:340px; background:var(--v13-code-bg,#050f0a); color:var(--v13-code-fg,#86efac); border:1.5px solid var(--v13-code-border,#14532d); border-radius:10px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.58; tab-size:2; resize:vertical; outline:none; }
+.v21-code-box:focus { border-color:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.22); }
 #sidebar-content .nav-item { border-radius:6px!important; padding-top:6px; padding-bottom:6px; }
-.v20-srv-cmd-btn { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; padding:7px 10px; margin-bottom:6px; border-radius:8px; background:linear-gradient(90deg,rgba(88,101,242,.18),rgba(35,165,90,.12)); border:1px solid rgba(88,101,242,.42); color:var(--text-1); font-size:11.5px; font-weight:700; cursor:pointer; transition:filter 130ms ease; }
-.v20-srv-cmd-btn:hover { filter:brightness(1.14); }
+.v21-srv-cmd-btn { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; padding:7px 10px; margin-bottom:6px; border-radius:8px; background:linear-gradient(90deg,rgba(88,101,242,.18),rgba(35,165,90,.12)); border:1px solid rgba(88,101,242,.42); color:var(--text-1); font-size:11.5px; font-weight:700; cursor:pointer; transition:filter 130ms ease; }
+.v21-srv-cmd-btn:hover { filter:brightness(1.14); }
   </style>
-  <!-- OMNIHUB_V20_CSS_END -->
+  <!-- OMNIHUB_V21_CSS_END -->
 </head>
 <body class="select-none">
 
@@ -34875,23 +35037,26 @@ const allSrv = await api.serverVars.all();`
 })();
 /* OMNIHUB_V19_CMD_PRO_MODULE_END */
 
-/* OMNIHUB_V20_DISCORD_CMD_ENGINE_START */
-(function __omniHubV20Engine() {
-  if (window.__OMNIHUB_V20_LOADED__) return;
+/* OMNIHUB_V21_UNIFIED_ESSENTIAL_ENGINE_START */
+(function __omniHubV21Engine() {
+  if (window.__OMNIHUB_V21_LOADED__) return;
+  window.__OMNIHUB_V21_LOADED__ = true;
   window.__OMNIHUB_V20_LOADED__ = true;
 
-  const V20_FLAGS = window.__OMNIHUB_V20_FLAGS__ || { engine:true, studio:true, templates:true, discord:true, freeTemplates:true };
-  const V20_LS_CMDS = "omnihub_v20_commands_v1";
-  const V20_LS_PANELS = "omnihub_v20_panels_v1";
-  const V20_LS_PSTATES = "omnihub_v20_pstates_v1";
-  const V20_LS_OWNED = "omnihub_v20_owned_tpl_v1";
-  const V20_LS_LOGS = "omnihub_v20_run_logs_v1";
-  const V20_PANELS_COL = ["artifacts", "omnihub", "public", "data", "v19_interactive_panels"];
+  const FLAGS = window.__OMNIHUB_V21_FLAGS__ || { engine:true, restore:true, studio:true, uifix:true, discord:true, freeTemplates:true };
+  if (FLAGS.uifix) document.documentElement.setAttribute("data-v21-uifix", "1");
+
+  const LS_CMDS = "omnihub_v20_commands_v1";
+  const LS_PANELS = "omnihub_v20_panels_v1";
+  const LS_PSTATES = "omnihub_v20_pstates_v1";
+  const LS_OWNED = "omnihub_v20_owned_tpl_v1";
+  const LS_LOGS = "omnihub_v20_run_logs_v1";
+  const PANELS_COL = ["artifacts", "omnihub", "public", "data", "v19_interactive_panels"];
 
   const safeParse = (r, fb) => { try { return JSON.parse(r); } catch { return fb; } };
-  const makeId = (p = "v20") => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const makeId = (p = "v21") => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   const esc = (s) => typeof escapeHtml === "function" ? escapeHtml(String(s ?? "")) : String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V20]", t, m);
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V21]", t, m);
   const uid = () => state?.user?.uid || auth?.currentUser?.uid || "";
   const myName = () => state?.profile?.displayName || state?.profile?.username || state?.user?.email?.split("@")[0] || "User";
   const myUsername = () => state?.profile?.username || myName().toLowerCase().replace(/\s+/g, "");
@@ -34909,50 +35074,72 @@ const allSrv = await api.serverVars.all();`
   };
   const getManagedServers = () => (state?.servers || []).filter((s) => isServerStaff(s));
 
-  const V20 = {
-    portalTab: "templates", tplCat: "All", tplSearch: "", studioMode: "blocks",
+  /* =========================================================================
+     CENTRALIZED UI POPOVER STACK COORDINATOR (Zero Overlapping Menus)
+  ========================================================================= */
+  function closeCompetingPopovers(exceptId = "") {
+    if (exceptId !== "v21-slash-drawer") closeSlashDrawer();
+    if (exceptId !== "v18-mode-popover") document.getElementById("v18-mode-popover")?.classList.remove("open");
+    if (exceptId !== "v18-more-popover") document.getElementById("v18-more-popover")?.classList.remove("open");
+    if (exceptId !== "v16-tools-popover") document.getElementById("v16-tools-popover")?.classList.remove("open");
+    if (exceptId !== "v16-react-picker") document.getElementById("v16-react-picker")?.classList.remove("open");
+    document.querySelectorAll(".v9-emoji-popover").forEach((el) => el.remove());
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    if (V21.slashOpen) { closeSlashDrawer(); return; }
+    closeCompetingPopovers();
+  });
+
+  const V21 = {
+    portalTab: "studio",       // "studio" | "classic_studio" | "templates" | "classic_market" | "bots_pro" | "installed" | "docs"
+    tplCat: "All", tplSearch: "", studioMode: "blocks",
     draft: null, simOutputs: [],
-    commands: safeParse(localStorage.getItem(V20_LS_CMDS) || "[]", []),
-    panels: safeParse(localStorage.getItem(V20_LS_PANELS) || "{}", {}),
-    panelStates: safeParse(localStorage.getItem(V20_LS_PSTATES) || "{}", {}),
-    logs: safeParse(localStorage.getItem(V20_LS_LOGS) || "[]", []),
+    commands: safeParse(localStorage.getItem(LS_CMDS) || "[]", []),
+    panels: safeParse(localStorage.getItem(LS_PANELS) || "{}", {}),
+    panelStates: safeParse(localStorage.getItem(LS_PSTATES) || "{}", {}),
+    logs: safeParse(localStorage.getItem(LS_LOGS) || "[]", []),
     slashOpen: false, slashCat: "all", slashIdx: 0, slashMatches: [],
     lastFocusedEl: null, isSyncing: false
   };
 
   function persistLocal() {
     try {
-      localStorage.setItem(V20_LS_CMDS, JSON.stringify(V20.commands.slice(0, 120)));
-      localStorage.setItem(V20_LS_PANELS, JSON.stringify(V20.panels));
-      localStorage.setItem(V20_LS_PSTATES, JSON.stringify(V20.panelStates));
-      localStorage.setItem(V20_LS_LOGS, JSON.stringify(V20.logs.slice(0, 80)));
+      localStorage.setItem(LS_CMDS, JSON.stringify(V21.commands.slice(0, 120)));
+      localStorage.setItem(LS_PANELS, JSON.stringify(V21.panels));
+      localStorage.setItem(LS_PSTATES, JSON.stringify(V21.panelStates));
+      localStorage.setItem(LS_LOGS, JSON.stringify(V21.logs.slice(0, 80)));
     } catch {}
   }
   function addRunLog(entry) {
-    V20.logs.unshift({ id: makeId("log"), at: Date.now(), ...entry });
-    if (V20.logs.length > 80) V20.logs.length = 80;
+    V21.logs.unshift({ id: makeId("log"), at: Date.now(), ...entry });
+    if (V21.logs.length > 80) V21.logs.length = 80;
     persistLocal();
   }
   function getOwnedTemplates() {
     const set = new Set();
     const pArr = state?.profile?.v19OwnedTemplates || state?.profile?.v20OwnedTemplates || [];
     if (Array.isArray(pArr)) pArr.forEach((x) => set.add(x));
-    const ls = safeParse(localStorage.getItem(V20_LS_OWNED) || "[]", []);
+    const ls = safeParse(localStorage.getItem(LS_OWNED) || "[]", []);
     if (Array.isArray(ls)) ls.forEach((x) => set.add(x));
     return set;
   }
   async function markTemplateOwned(tplId) {
     const set = getOwnedTemplates(); set.add(tplId);
-    try { localStorage.setItem(V20_LS_OWNED, JSON.stringify(Array.from(set))); } catch {}
+    try { localStorage.setItem(LS_OWNED, JSON.stringify(Array.from(set))); } catch {}
     if (uid()) { try { await updateDoc(doc(db, "users", uid()), { v20OwnedTemplates: arrayUnion(tplId) }); } catch {} }
   }
 
+  /* =========================================================================
+     BLOCK CATALOG, COMPILER & 12 INSTANT DISCORD TEMPLATES
+  ========================================================================= */
   const BLOCK_CATALOG = [
     { type:"check_staff", cat:"logic", icon:"🛡️", label:"Require Server Staff", defaults:{ failMsg:"⛔ Only server staff can use this command." } },
     { type:"check_args", cat:"logic", icon:"🔎", label:"Require Arguments", defaults:{ failMsg:"⚠️ Please provide input after the command (e.g. `/{cmd} hello`)." } },
     { type:"check_coins", cat:"logic", icon:"🪙", label:"Require Min Coins", defaults:{ minCoins:100, failMsg:"🪙 You need at least {min} OmniCoins!" } },
     { type:"random_pick", cat:"logic", icon:"🎲", label:"Random Choice → {pick}", defaults:{ options:"Yes!|No way!|Ask again later|100% Definitely" } },
-    { type:"send_embed", cat:"ui", icon:"🃏", label:"Send Discord Embed", defaults:{ botName:"OmniBot", title:"Hello {user}!", description:"Welcome to **{server}** in {channel}!", color:"#5865f2", footer:"Powered by OmniHub V20" } },
+    { type:"send_embed", cat:"ui", icon:"🃏", label:"Send Discord Embed", defaults:{ botName:"OmniBot", title:"Hello {user}!", description:"Welcome to **{server}** in {channel}!", color:"#5865f2", footer:"Powered by OmniHub V21" } },
     { type:"send_text", cat:"ui", icon:"💬", label:"Send Bot Message", defaults:{ botName:"OmniBot", text:"Hey {mention}! You said: {args}" } },
     { type:"add_button", cat:"ui", icon:"🔘", label:"Attach Action Button", defaults:{ label:"Click Me", emoji:"✨", style:"primary", action:"reply_ephemeral", value:"You clicked the button, {user}!", singleUse:false } },
     { type:"add_select", cat:"ui", icon:"📋", label:"Attach Select Dropdown", defaults:{ placeholder:"Pick an option...", items:"🎮 Gamer|toggle_role|Gamer\n🎨 Artist|toggle_role|Artist\n📢 Updates|toggle_role|Announcements" } },
@@ -34994,7 +35181,7 @@ const allSrv = await api.serverVars.all();`
       else if (b.type === "check_args") lines.push(`if (!ctx.args.trim()) { omni.ephemeral(${s(b.failMsg || "Arguments required.")}); return; }`);
       else if (b.type === "check_coins") { const min = Number(b.minCoins) || 0; lines.push(`if (ctx.user.coins < ${min}) { omni.ephemeral(${s((b.failMsg || "Need {min} coins").replace("{min}", String(min)))}); return; }`); }
       else if (b.type === "random_pick") { const opts = String(b.options || "Yes|No").split("|").map((x) => x.trim()).filter(Boolean); lines.push(`const _opts = ${JSON.stringify(opts)}; ctx.vars.pick = _opts[Math.floor(Math.random() * _opts.length)] || "";`); }
-      else if (b.type === "send_embed") lines.push(`_embed = { botName:${s(b.botName || draft?.botName || "OmniBot")}, title:omni.expand(${s(b.title)}), description:omni.expand(${s(b.description)}), color:${s(b.color || "#5865f2")}, footer:omni.expand(${s(b.footer || "OmniHub V20")}) };`);
+      else if (b.type === "send_embed") lines.push(`_embed = { botName:${s(b.botName || draft?.botName || "OmniBot")}, title:omni.expand(${s(b.title)}), description:omni.expand(${s(b.description)}), color:${s(b.color || "#5865f2")}, footer:omni.expand(${s(b.footer || "OmniHub V21")}) };`);
       else if (b.type === "add_button") lines.push(`_buttons.push({ id:"b_" + _buttons.length, label:omni.expand(${s(b.label || "Action")}), emoji:${s(b.emoji || "")}, style:${s(b.style || "primary")}, action:${s(b.action || "reply_ephemeral")}, value:omni.expand(${s(b.value || "")}), singleUse:${Boolean(b.singleUse)} });`);
       else if (b.type === "add_select") {
         const opts = String(b.items || "").split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => { const [label, action, value] = ln.split("|").map((p) => (p || "").trim()); return { label:label || "Option", action:action || "reply_ephemeral", value:value || label || "" }; });
@@ -35014,7 +35201,7 @@ const allSrv = await api.serverVars.all();`
     return lines.join("\n");
   }
 
-  const V20_TEMPLATES = [
+  const V21_TEMPLATES = [
     { id:"v20_tpl_tickets", name:"ticketpanel", title:"Support Ticket Hub", category:"Support", icon:"🎫", price:0, botName:"Ticket Master", description:"Posts a Discord Ticket Panel that opens real Firestore ticket channels with Claim, Transcript & Close buttons.", blocks:[
       { id:"b1", type:"send_embed", botName:"Ticket Master", title:"🎫 {server} Support Center", description:"Click a button below to open a **real private ticket channel** right now.", color:"#5865f2", footer:"Support Desk • Instant Channels" },
       { id:"b2", type:"add_button", label:"General Support", emoji:"🛟", style:"primary", action:"open_ticket", value:"support", singleUse:false },
@@ -35088,15 +35275,18 @@ const allSrv = await api.serverVars.all();`
       id:makeId("cmd"), name:"mycommand", title:"My Discord Command", category:"Community", icon:"⚡",
       botName:"OmniBot", description:"Custom interactive Discord command", mode:"blocks",
       blocks:[
-        { id:makeId("blk"), type:"send_embed", botName:"OmniBot", title:"⚡ Hello {user}!", description:"Running inside **{server}** ({channel}).\nArguments: `{args}`", color:"#5865f2", footer:"Built in OmniHub V20 Studio" },
+        { id:makeId("blk"), type:"send_embed", botName:"OmniBot", title:"⚡ Hello {user}!", description:"Running inside **{server}** ({channel}).\nArguments: `{args}`", color:"#5865f2", footer:"Built in OmniHub V21 Studio" },
         { id:makeId("blk"), type:"add_button", label:"Say Hi Back", emoji:"👋", style:"primary", action:"reply_ephemeral", value:"👋 Hey {user}! Everything works cleanly!", singleUse:false }
       ], code:""
     };
     d.code = compileBlocksToJs(d);
     return d;
   }
-  V20.draft = createBlankDraft();
+  V21.draft = createBlankDraft();
 
+  /* =========================================================================
+     VARIABLES, FIRESTORE CHAT CONTEXT, TICKETS & INTERACTIVE COMPONENTS
+  ========================================================================= */
   function readVarValue(scope, key) {
     const srv = getActiveServer(), ch = getActiveChannel();
     return scope === "channel" ? (ch?.botVars?.[key] ?? "") : (srv?.botVars?.[key] ?? "");
@@ -35160,41 +35350,41 @@ const allSrv = await api.serverVars.all();`
     const scroll = document.getElementById("chat-scroll-area");
     if (!scroll) { toast(String(htmlOrText).replace(/<[^>]+>/g, ""), "info"); return; }
     const box = document.createElement("div");
-    box.className = "v20-ephemeral-box";
-    box.innerHTML = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><strong style="font-size:12.5px;">${esc(botName)}</strong><span class="v20-app-badge">✓ APP</span></div>` +
+    box.className = "v21-ephemeral-box";
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><strong style="font-size:12.5px;">${esc(botName)}</strong><span class="v21-app-badge">✓ APP</span></div>` +
       `<div>${isHtml ? htmlOrText : (typeof renderMarkdown === "function" ? renderMarkdown(String(htmlOrText)) : esc(htmlOrText))}</div>` +
-      `<div class="v20-ephemeral-meta"><span>👁️ Only you can see this</span><span>•</span><button type="button" class="v20-ephemeral-dismiss">Dismiss message</button></div>`;
-    box.querySelector(".v20-ephemeral-dismiss").onclick = () => box.remove();
+      `<div class="v21-ephemeral-meta"><span>👁️ Only you can see this</span><span>•</span><button type="button" class="v21-ephemeral-dismiss">Dismiss message</button></div>`;
+    box.querySelector(".v21-ephemeral-dismiss").onclick = () => box.remove();
     scroll.appendChild(box); scroll.scrollTop = scroll.scrollHeight;
   }
   async function savePanelConfig(panel) {
-    V20.panels[panel.id] = panel; persistLocal();
-    try { await setDoc(doc(db, ...V20_PANELS_COL, panel.id), { ...panel, updatedAt: Date.now() }, { merge: true }); } catch {}
+    V21.panels[panel.id] = panel; persistLocal();
+    try { await setDoc(doc(db, ...PANELS_COL, panel.id), { ...panel, updatedAt: Date.now() }, { merge: true }); } catch {}
   }
   async function getPanelConfig(pid) {
     if (!pid) return null;
-    if (V20.panels[pid]) return V20.panels[pid];
+    if (V21.panels[pid]) return V21.panels[pid];
     const lm = (state?.messages || []).find((m) => m.v20PanelId === pid || m.v19PanelId === pid);
-    if (lm?.v20Panel) { V20.panels[pid] = lm.v20Panel; return lm.v20Panel; }
-    if (lm?.v19Panel) { V20.panels[pid] = lm.v19Panel; return lm.v19Panel; }
+    if (lm?.v20Panel) { V21.panels[pid] = lm.v20Panel; return lm.v20Panel; }
+    if (lm?.v19Panel) { V21.panels[pid] = lm.v19Panel; return lm.v19Panel; }
     try {
-      const snap = await getDoc(doc(db, ...V20_PANELS_COL, pid));
-      if (snap.exists()) { const d = snap.data(); V20.panels[pid] = d; if (d.runtimeState) V20.panelStates[pid] = d.runtimeState; persistLocal(); return d; }
+      const snap = await getDoc(doc(db, ...PANELS_COL, pid));
+      if (snap.exists()) { const d = snap.data(); V21.panels[pid] = d; if (d.runtimeState) V21.panelStates[pid] = d.runtimeState; persistLocal(); return d; }
     } catch {}
     return null;
   }
-  const getPanelState = (pid) => V20.panelStates[pid] || (V20.panelStates[pid] = { votes:{}, voters:{}, claimed:{}, ticketClaimedBy:null, winner:null });
+  const getPanelState = (pid) => V21.panelStates[pid] || (V21.panelStates[pid] = { votes:{}, voters:{}, claimed:{}, ticketClaimedBy:null, winner:null });
   async function savePanelState(pid, st) {
-    V20.panelStates[pid] = st; persistLocal();
-    try { await setDoc(doc(db, ...V20_PANELS_COL, pid), { runtimeState: st, updatedAt: Date.now() }, { merge: true }); } catch {}
+    V21.panelStates[pid] = st; persistLocal();
+    try { await setDoc(doc(db, ...PANELS_COL, pid), { runtimeState: st, updatedAt: Date.now() }, { merge: true }); } catch {}
   }
 
   async function postDiscordBotMessage(chatCtx, opts = {}) {
     if (!chatCtx?.colRef) { showEphemeralInChat("Open a server channel or DM to send bot messages.", opts.botName || "OmniBot"); return null; }
-    const panelId = (opts.buttons?.length || opts.selectMenu?.enabled) ? (opts.panelId || makeId("v20p")) : null;
+    const panelId = (opts.buttons?.length || opts.selectMenu?.enabled) ? (opts.panelId || makeId("v21p")) : null;
     const panelObj = panelId ? { id:panelId, serverId:chatCtx.server?.id || null, channelId:chatCtx.channel?.id || null, buttons:opts.buttons || [], selectMenu:opts.selectMenu || null, createdAt:Date.now() } : null;
     if (panelObj) await savePanelConfig(panelObj);
-    const fBase = opts.footer || "OmniHub V20";
+    const fBase = opts.footer || "OmniHub V21";
     const payload = {
       authorId:uid(), senderId:uid(), senderName:opts.botName || "OmniBot", text:opts.plainText || "",
       mediaUrl:"", mediaType:"", replyTo:null, reactions:{}, pinned:false, edited:false, isBot:true,
@@ -35265,7 +35455,7 @@ const allSrv = await api.serverVars.all();`
       else { state.activeChannelId = chRef.id; if (typeof renderSidebar === "function") renderSidebar(); if (typeof renderMainView === "function") renderMainView(); }
       toast(`🎫 Opened ticket #${chName}!`, "success");
       return chRef.id;
-    } catch (err) { toast("Could not open ticket: " + (err?.message || "Update Firestore rules to allow member tickets."), "error"); return null; }
+    } catch (err) { toast("Could not open ticket: " + (err?.message || "Check Firestore rules."), "error"); return null; }
   }
   async function closeRealTicketChannel(srv, channelId) {
     if (!srv) return;
@@ -35284,7 +35474,8 @@ const allSrv = await api.serverVars.all();`
     const rows = (state?.messages || []).map((m) => {
       const who = m.v20Bot?.name || m.senderName || state.usersMap?.[m.authorId]?.displayName || "User";
       const txt = m.text || m.v20Embed?.title || m.embed?.title || "[Attachment]";
-      return `[${new Date(getTsMillis(m.createdAt) || Date.now()).toLocaleString()}] ${who}: ${txt}`;
+      const ts = typeof getTsMillis === "function" ? getTsMillis(m.createdAt) : Date.now();
+      return `[${new Date(ts || Date.now()).toLocaleString()}] ${who}: ${txt}`;
     });
     const blob = new Blob([`OmniHub Transcript — ${label}\n====================================\n` + rows.join("\n")], { type:"text/plain;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${String(label).replace(/[^a-z0-9-_]/gi, "_")}_transcript.txt`; a.click();
@@ -35295,13 +35486,13 @@ const allSrv = await api.serverVars.all();`
     const parts = String(specStr || "Form|Your Answer").split("|").map((x) => x.trim()).filter(Boolean);
     const title = parts[0] || "Submission Form", qs = parts.slice(1);
     if (!qs.length) qs.push("Your Response");
-    openModal(`📝 ${title}`, `<form id="v20-modal-form" class="space-y-3 text-xs">` +
-      qs.map((q, i) => `<div><label class="block font-semibold t-2 mb-1">${esc(q)}</label><textarea data-v20-q="${i}" rows="2" required class="w-full input-field px-3 py-2 text-xs" placeholder="Type your response..."></textarea></div>`).join("") +
-      `<div class="flex justify-end gap-2 pt-2 border-t b-hair"><button type="button" id="v20-mf-cancel" class="btn-ghost px-3 py-1.5">Cancel</button><button type="submit" class="btn-accent px-4 py-1.5 font-semibold">Submit</button></div></form>`, "max-w-md");
-    document.getElementById("v20-mf-cancel").onclick = () => closeModal();
-    document.getElementById("v20-modal-form").onsubmit = async (ev) => {
+    openModal(`📝 ${title}`, `<form id="v21-modal-form" class="space-y-3 text-xs">` +
+      qs.map((q, i) => `<div><label class="block font-semibold t-2 mb-1">${esc(q)}</label><textarea data-v21-q="${i}" rows="2" required class="w-full input-field px-3 py-2 text-xs" placeholder="Type your response..."></textarea></div>`).join("") +
+      `<div class="flex justify-end gap-2 pt-2 border-t b-hair"><button type="button" id="v21-mf-cancel" class="btn-ghost px-3 py-1.5">Cancel</button><button type="submit" class="btn-accent px-4 py-1.5 font-semibold">Submit</button></div></form>`, "max-w-md");
+    document.getElementById("v21-mf-cancel").onclick = () => closeModal();
+    document.getElementById("v21-modal-form").onsubmit = async (ev) => {
       ev.preventDefault();
-      const fields = qs.map((q, i) => ({ name:q, value:(document.querySelector(`[data-v20-q="${i}"]`)?.value || "").trim() || "_Empty_" }));
+      const fields = qs.map((q, i) => ({ name:q, value:(document.querySelector(`[data-v21-q="${i}"]`)?.value || "").trim() || "_Empty_" }));
       closeModal();
       await postDiscordBotMessage(chatCtx || getActiveChatContext(), {
         botName:"Form Desk", title:`📝 ${title} — ${myName()}`, description:`Submitted by **${myName()}** in **${getActiveServer()?.name || "OmniHub"}**.`,
@@ -35357,13 +35548,14 @@ const allSrv = await api.serverVars.all();`
   function buildServerStatsEmbed(color = "#5865f2") {
     const srv = getActiveServer();
     if (!srv) return { botName:"Analytics Bot", title:"📊 OmniHub Overview", description:"Open a server to inspect stats.", color };
+    const totalCmds = getInstalledServerCommands(srv.id).length + (Array.isArray(srv.customCommands) ? srv.customCommands.length : 0);
     return {
       botName:"Analytics Bot", title:`📊 ${srv.name} — Server Stats`, description:srv.description || "Community server on OmniHub", color,
       fields:[
         { name:"👥 Members", value:String(srv.members?.length || 1) },
         { name:"💬 Channels", value:String((state?.channels || []).length) },
         { name:"🎭 Roles", value:String((srv.roles || []).length) },
-        { name:"⚡ Commands", value:String(getInstalledServerCommands(srv.id).length) },
+        { name:"⚡ Commands", value:String(totalCmds) },
         { name:"🔑 Invite", value:srv.inviteCode || "—" },
         { name:"🛡️ Status", value:"Active" }
       ], footer:`Server ID: ${srv.id.slice(0, 10)}`
@@ -35377,7 +35569,7 @@ const allSrv = await api.serverVars.all();`
       expand:(s) => expandVars(s, { args:rawArgs, cmd:cmdObj.name, vars }),
       buildServerStatsEmbed,
       embed:async (e) => {
-        const clean = { botName:e.botName || cmdObj.botName || "OmniBot", title:e.title || "", description:e.description || "", color:e.color || "#5865f2", fields:e.fields || [], footer:e.footer || "OmniHub V20", buttons:e.buttons || [], selectMenu:e.selectMenu || null, commandUsed:cmdLabel };
+        const clean = { botName:e.botName || cmdObj.botName || "OmniBot", title:e.title || "", description:e.description || "", color:e.color || "#5865f2", fields:e.fields || [], footer:e.footer || "OmniHub V21", buttons:e.buttons || [], selectMenu:e.selectMenu || null, commandUsed:cmdLabel };
         if (isSandbox) outputs.push({ kind:"embed", data:clean }); else await postDiscordBotMessage(chatCtx, clean);
       },
       reply:async (text, bn) => {
@@ -35413,19 +35605,44 @@ const allSrv = await api.serverVars.all();`
     }
   }
 
+  /* =========================================================================
+     UNIFIED COMMAND REGISTRY (V21 + V20 + V10/V11 + V13 FLOWS)
+  ========================================================================= */
   function getInstalledServerCommands(serverId = state.activeServerId) {
     const srv = (state?.servers || []).find((s) => s.id === serverId);
     const map = new Map();
-    [...V20.commands.filter((c) => !c.serverId || c.serverId === serverId), ...(Array.isArray(srv?.v20Commands) ? srv.v20Commands : [])].forEach((c) => {
+    [...V21.commands.filter((c) => !c.serverId || c.serverId === serverId), ...(Array.isArray(srv?.v20Commands) ? srv.v20Commands : [])].forEach((c) => {
       if (c?.name) map.set(c.name.toLowerCase(), c);
     });
     return Array.from(map.values());
   }
+  function getClassicServerCommands(serverId = state.activeServerId) {
+    const srv = (state?.servers || []).find((s) => s.id === serverId);
+    const out = [];
+    if (Array.isArray(srv?.customCommands)) {
+      srv.customCommands.forEach((c) => {
+        const name = String(c.trigger || c.name || "").replace(/^\/+/, "").toLowerCase();
+        if (name) out.push({ name, desc: c.description || c.title || "V10/V11 Custom Command", source: c.workshopId ? "V11 Workshop" : "V10 Custom", raw: c });
+      });
+    }
+    try {
+      const flows = window.OmniHubV13?.getFlows ? window.OmniHubV13.getFlows() : [];
+      flows.forEach((f) => {
+        if (f.enabled === false) return;
+        const trig = String(f.triggerValue || f.name || "").replace(/^\/+/, "").toLowerCase();
+        if (trig && (!f.serverId || f.serverId === serverId)) {
+          out.push({ name: trig, desc: f.description || f.name || "V13 Pro Flow", source: "V13 Pro Flow", raw: f });
+        }
+      });
+    } catch {}
+    return out;
+  }
+
   async function installCommandToServer(cmdObj, targetServerId = state.activeServerId) {
     const cleanName = String(cmdObj.name || "").toLowerCase().replace(/^\/+/, "").replace(/[^a-z0-9_-]/g, "");
     if (!cleanName) { toast("Enter a valid command name.", "error"); return false; }
     const toSave = { ...cmdObj, id:cmdObj.id || makeId("cmd"), name:cleanName, code:cmdObj.mode === "code" ? cmdObj.code : compileBlocksToJs(cmdObj), enabled:cmdObj.enabled !== false, updatedAt:Date.now() };
-    V20.commands = [toSave, ...V20.commands.filter((x) => x.name.toLowerCase() !== cleanName || x.serverId !== (targetServerId || null))];
+    V21.commands = [toSave, ...V21.commands.filter((x) => x.name.toLowerCase() !== cleanName || x.serverId !== (targetServerId || null))];
     persistLocal();
     const srv = targetServerId ? (state?.servers || []).find((s) => s.id === targetServerId) : null;
     if (srv) {
@@ -35437,7 +35654,7 @@ const allSrv = await api.serverVars.all();`
   }
   async function removeServerCommand(cmdName, serverId = state.activeServerId) {
     const low = String(cmdName || "").toLowerCase();
-    V20.commands = V20.commands.filter((c) => c.name.toLowerCase() !== low); persistLocal();
+    V21.commands = V21.commands.filter((c) => c.name.toLowerCase() !== low); persistLocal();
     const srv = (state?.servers || []).find((s) => s.id === serverId);
     if (srv && Array.isArray(srv.v20Commands)) {
       const next = srv.v20Commands.filter((c) => String(c.name || "").toLowerCase() !== low);
@@ -35446,6 +35663,9 @@ const allSrv = await api.serverVars.all();`
     toast(`🗑️ Removed /${low}`, "info");
   }
 
+  /* =========================================================================
+     BUILT-IN SLASH COMMANDS & COLLISION-FREE ROUTER
+  ========================================================================= */
   const BUILTIN_SLASH = [
     { name:"help", args:"", desc:"Show interactive Discord command directory", cat:"builtin", icon:"📖" },
     { name:"embed", args:"Title | Description", desc:"Post a sleek Discord embed message", cat:"builtin", icon:"🃏" },
@@ -35458,19 +35678,32 @@ const allSrv = await api.serverVars.all();`
     { name:"coinflip", args:"", desc:"Flip a coin (Heads or Tails)", cat:"builtin", icon:"🪙" },
     { name:"roll", args:"[max]", desc:"Roll a dice (default 1–100)", cat:"builtin", icon:"🎲" },
     { name:"8ball", args:"question", desc:"Ask the Magic 8-Ball", cat:"builtin", icon:"🎱" },
-    { name:"studio", args:"", desc:"Open the V20 Block & Code Studio", cat:"builtin", icon:"🧩" }
+    { name:"studio", args:"", desc:"Open the V21 Block & JS Code Builder", cat:"builtin", icon:"🧩" },
+    { name:"builder", args:"", desc:"Open the Classic V11 Workshop Command Builder", cat:"builtin", icon:"🛠️" },
+    { name:"bots", args:"", desc:"Open V13 Bot Accounts & Pro Functions", cat:"builtin", icon:"🤖" }
   ];
 
   async function runBuiltinSlash(name, rawArgs) {
     const chatCtx = getActiveChatContext(), srv = getActiveServer(), cmdLabel = `/${name}${rawArgs ? " " + rawArgs : ""}`;
-    if (name === "studio") { openV20Workshop("studio"); return true; }
+    if (name === "studio") { openV21Workshop("studio"); return true; }
+    if (name === "builder") { openV21Workshop("classic_studio"); return true; }
+    if (name === "bots") { openV21Workshop("bots_pro"); return true; }
     if (name === "help") {
       const inst = getInstalledServerCommands();
+      const classic = getClassicServerCommands();
+      const allSrvNames = Array.from(new Set([...inst.map((c) => `\`/${c.name}\``), ...classic.map((c) => `\`/${c.name}\``)]));
       await postDiscordBotMessage(chatCtx, {
-        botName:"OmniBot", title:"⚡ Discord Slash Commands Directory", description:"Type `/` in chat or click the `/` button to open the command drawer!", color:"#5865f2",
-        fields:[{ name:"Built-In Commands", value:BUILTIN_SLASH.map((c) => `\`/${c.name}\``).join(" • ") }, { name:"Server Commands", value:inst.length ? inst.map((c) => `\`/${c.name}\``).join(" • ") : "_None installed yet!_" }],
-        footer:"OmniHub V20 • Verified App", commandUsed:cmdLabel,
-        buttons:[{ id:"h_st", label:"Open Command Studio", emoji:"🧩", style:"primary", action:"run_cmd", value:"/studio" }, { id:"h_tk", label:"Open Ticket", emoji:"🎫", style:"success", action:"open_ticket", value:"support" }]
+        botName:"OmniBot", title:"⚡ Discord Slash Commands Directory", description:"Type `/` in chat or click the `/` button to open the unified command drawer!", color:"#5865f2",
+        fields:[
+          { name:"Built-In Commands", value:BUILTIN_SLASH.map((c) => `\`/${c.name}\``).join(" • ") },
+          { name:"Server & Bot Commands", value:allSrvNames.length ? allSrvNames.join(" • ") : "_None installed yet!_" }
+        ],
+        footer:"OmniHub V21 • Unified Essential & Discord Engine", commandUsed:cmdLabel,
+        buttons:[
+          { id:"h_st", label:"V21 Builder", emoji:"🧩", style:"primary", action:"run_cmd", value:"/studio" },
+          { id:"h_cl", label:"Classic V11 Builder", emoji:"🛠️", style:"secondary", action:"run_cmd", value:"/builder" },
+          { id:"h_tk", label:"Open Ticket", emoji:"🎫", style:"success", action:"open_ticket", value:"support" }
+        ]
       }); return true;
     }
     if (name === "embed") { const [t, d] = rawArgs.split("|").map((s) => s.trim()); if (!t) { showEphemeralInChat("Usage: `/embed Title | Description`", "OmniBot"); return true; } await postDiscordBotMessage(chatCtx, { botName:myName(), title:t, description:d || "", color:"#5865f2", footer:`Embed by ${myName()}`, commandUsed:cmdLabel }); return true; }
@@ -35478,7 +35711,7 @@ const allSrv = await api.serverVars.all();`
       const parts = rawArgs.split("|").map((s) => s.trim()).filter(Boolean), q = parts[0] || "Community Poll", opts = parts.length >= 3 ? parts.slice(1, 5) : ["Yes", "No"], st = ["primary", "success", "danger", "secondary"];
       await postDiscordBotMessage(chatCtx, { botName:"Poll Master", title:`📊 ${q}`, description:"Click a button below to vote live!", color:"#38bdf8", footer:`Poll by ${myName()}`, commandUsed:cmdLabel, buttons:opts.map((o, i) => ({ id:"po_" + i, label:o, emoji:["1️⃣","2️⃣","3️⃣","4️⃣"][i] || "•", style:st[i % st.length], action:"vote_tally", value:o })) }); return true;
     }
-    if (name === "giveaway") { await executeCommandObject(V20_TEMPLATES.find((t) => t.id === "v20_tpl_giveaway"), rawArgs || "Mystery Prize"); return true; }
+    if (name === "giveaway") { await executeCommandObject(V21_TEMPLATES.find((t) => t.id === "v20_tpl_giveaway"), rawArgs || "Mystery Prize"); return true; }
     if (name === "ticket") { await openRealTicketChannel(srv, rawArgs || "support"); return true; }
     if (name === "serverinfo") { await postDiscordBotMessage(chatCtx, { ...buildServerStatsEmbed("#5865f2"), commandUsed:cmdLabel }); return true; }
     if (name === "userinfo") {
@@ -35502,47 +35735,56 @@ const allSrv = await api.serverVars.all();`
     if (!trimmed.startsWith("/")) return false;
     const sp = trimmed.indexOf(" "), cmdName = (sp === -1 ? trimmed.slice(1) : trimmed.slice(1, sp)).toLowerCase().trim(), rawArgs = sp === -1 ? "" : trimmed.slice(sp + 1).trim();
     if (!cmdName) return false;
+    // Check V21/V20 installed commands first
     const matched = getInstalledServerCommands().find((c) => c.enabled !== false && String(c.name || "").toLowerCase() === cmdName);
     if (matched) { await executeCommandObject(matched, rawArgs); return true; }
+    // If a V10/V11/V13 custom command exists with this exact name, let V10/V11/V13 execute it!
+    if (getClassicServerCommands().some((c) => c.name === cmdName)) return false;
     if (BUILTIN_SLASH.some((b) => b.name === cmdName)) return runBuiltinSlash(cmdName, rawArgs);
-    const tpl = V20_TEMPLATES.find((t) => t.name === cmdName && (V20_FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id)));
+    const tpl = V21_TEMPLATES.find((t) => t.name === cmdName && (FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id)));
     if (tpl) { await executeCommandObject(tpl, rawArgs); return true; }
     return false;
   }
 
-  if (V20_FLAGS.engine) {
+  if (FLAGS.engine) {
     window.addEventListener("submit", async (ev) => {
       if (!ev.target || ev.target.id !== "chat-compose-form") return;
       const input = document.getElementById("chat-input"), text = (input?.value || "").trim();
       if (!text.startsWith("/")) return;
       const sp = text.indexOf(" "), cmdName = (sp === -1 ? text.slice(1) : text.slice(1, sp)).toLowerCase();
-      const willHandle = getInstalledServerCommands().some((c) => c.enabled !== false && String(c.name || "").toLowerCase() === cmdName) ||
+      const isV21Installed = getInstalledServerCommands().some((c) => c.enabled !== false && String(c.name || "").toLowerCase() === cmdName);
+      const isClassicCustom = !isV21Installed && getClassicServerCommands().some((c) => c.name === cmdName);
+      if (isClassicCustom) { closeSlashDrawer(); return; } // Hand off cleanly to V10/V11/V13!
+      const willHandle = isV21Installed ||
         BUILTIN_SLASH.some((b) => b.name === cmdName) ||
-        V20_TEMPLATES.some((t) => t.name === cmdName && (V20_FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id)));
+        V21_TEMPLATES.some((t) => t.name === cmdName && (FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id)));
       if (!willHandle) return;
       ev.preventDefault(); ev.stopImmediatePropagation(); input.value = ""; closeSlashDrawer();
       await runSlashCommandLine(text);
     }, true);
   }
 
+  /* =========================================================================
+     DISCORD EMBED RENDERING & IDEMPOTENT CHAT HYDRATION
+  ========================================================================= */
   function buildDiscordEmbedHtml(embedObj, panelObj, panelId, botMeta = null) {
     const st = panelId ? getPanelState(panelId) : {}, u = uid(), color = embedObj?.color || "#5865f2";
     const fields = Array.isArray(embedObj?.fields) ? embedObj.fields : [];
     const btns = Array.isArray(panelObj?.buttons) ? panelObj.buttons : [];
     const sel = panelObj?.selectMenu?.enabled ? panelObj.selectMenu : null;
-    const interHtml = botMeta?.commandUsed ? `<div class="v20-interaction-row"><span class="v20-interaction-spine"></span><span><strong>@${esc(botMeta.runnerName || "User")}</strong> used <span class="v20-interaction-cmd">${esc(botMeta.commandUsed)}</span></span></div>` : "";
-    const embHtml = embedObj ? `<div class="v20-discord-embed" style="border-left-color:${esc(color)};"><div class="v20-emb-author"><span>🤖 ${esc(embedObj.botName || botMeta?.name || "OmniBot")}</span><span class="v20-app-badge">✓ APP</span></div>` +
-      (embedObj.title ? `<div class="v20-emb-title">${esc(embedObj.title)}</div>` : "") +
-      (embedObj.description ? `<div class="v20-emb-desc">${typeof renderMarkdown === "function" ? renderMarkdown(embedObj.description) : esc(embedObj.description)}</div>` : "") +
-      (fields.length ? `<div class="v20-emb-fields">${fields.map((f) => `<div><div class="v20-emb-field-name">${esc(f.name)}</div><div class="v20-emb-field-val">${typeof renderMarkdown === "function" ? renderMarkdown(String(f.value ?? "")) : esc(f.value ?? "")}</div></div>`).join("")}</div>` : "") +
-      (embedObj.footer ? `<div class="v20-emb-footer"><span>${esc(String(embedObj.footer).replace(/\s*•\s*V(19|20):[^\s]+/g, ""))}</span></div>` : "") + `</div>` : "";
-    const compHtml = (btns.length || sel) ? `<div class="v20-comp-rows" data-v20-panel="${esc(panelId || "")}">` +
-      (btns.length ? `<div class="v20-btn-bar">${btns.map((b, idx) => {
-        const cls = ["primary","success","danger","secondary","gold"].includes(b.style) ? `v20-dc-${b.style}` : "v20-dc-primary";
+    const interHtml = botMeta?.commandUsed ? `<div class="v21-interaction-row"><span class="v21-interaction-spine"></span><span><strong>@${esc(botMeta.runnerName || "User")}</strong> used <span class="v21-interaction-cmd">${esc(botMeta.commandUsed)}</span></span></div>` : "";
+    const embHtml = embedObj ? `<div class="v21-discord-embed" style="border-left-color:${esc(color)};"><div class="v21-emb-author"><span>🤖 ${esc(embedObj.botName || botMeta?.name || "OmniBot")}</span><span class="v21-app-badge">✓ APP</span></div>` +
+      (embedObj.title ? `<div class="v21-emb-title">${esc(embedObj.title)}</div>` : "") +
+      (embedObj.description ? `<div class="v21-emb-desc">${typeof renderMarkdown === "function" ? renderMarkdown(embedObj.description) : esc(embedObj.description)}</div>` : "") +
+      (fields.length ? `<div class="v21-emb-fields">${fields.map((f) => `<div><div class="v21-emb-field-name">${esc(f.name)}</div><div class="v21-emb-field-val">${typeof renderMarkdown === "function" ? renderMarkdown(String(f.value ?? "")) : esc(f.value ?? "")}</div></div>`).join("")}</div>` : "") +
+      (embedObj.footer ? `<div class="v21-emb-footer"><span>${esc(String(embedObj.footer).replace(/\s*•\s*V(19|20|21):[^\s]+/g, ""))}</span></div>` : "") + `</div>` : "";
+    const compHtml = (btns.length || sel) ? `<div class="v21-comp-rows" data-v21-panel="${esc(panelId || "")}">` +
+      (btns.length ? `<div class="v21-btn-bar">${btns.map((b, idx) => {
+        const cls = ["primary","success","danger","secondary","gold"].includes(b.style) ? `v21-dc-${b.style}` : "v21-dc-primary";
         const isV = b.action === "vote_tally", cnt = isV ? (st.votes?.[b.value || b.label || "Votes"]?.length || 0) : 0, used = b.singleUse && st.claimed?.[b.id]?.includes(u);
-        return `<button type="button" class="v20-dc-btn ${cls}" data-v20-pbtn="${idx}" data-v20-pid="${esc(panelId || "")}" ${used ? "disabled" : ""}>${b.emoji ? `<span>${esc(b.emoji)}</span>` : ""}<span>${esc(used ? "Claimed ✓" : b.label)}</span>${isV ? `<span class="v20-dc-pill">${cnt}</span>` : ""}</button>`;
+        return `<button type="button" class="v21-dc-btn ${cls}" data-v21-pbtn="${idx}" data-v21-pid="${esc(panelId || "")}" ${used ? "disabled" : ""}>${b.emoji ? `<span>${esc(b.emoji)}</span>` : ""}<span>${esc(used ? "Claimed ✓" : b.label)}</span>${isV ? `<span class="v21-dc-pill">${cnt}</span>` : ""}</button>`;
       }).join("")}</div>` : "") +
-      (sel?.options?.length ? `<select class="v20-dc-select" data-v20-psel="${esc(panelId || "")}"><option value="">${esc(sel.placeholder || "Choose an option...")}</option>${sel.options.map((o, idx) => `<option value="${idx}">${o.emoji ? esc(o.emoji) + " " : ""}${esc(o.label)}</option>`).join("")}</select>` : "") + `</div>` : "";
+      (sel?.options?.length ? `<select class="v21-dc-select" data-v21-psel="${esc(panelId || "")}"><option value="">${esc(sel.placeholder || "Choose an option...")}</option>${sel.options.map((o, idx) => `<option value="${idx}">${o.emoji ? esc(o.emoji) + " " : ""}${esc(o.label)}</option>`).join("")}</select>` : "") + `</div>` : "";
     return `${interHtml}${embHtml}${compHtml}`;
   }
 
@@ -35552,132 +35794,197 @@ const allSrv = await api.serverVars.all();`
     const msgMap = new Map(); state.messages.forEach((m) => { if (m?.id) msgMap.set(m.id, m); });
     scroll.querySelectorAll(".msg-row[data-msg-id], .msg-row[id]").forEach((row) => {
       const mid = row.dataset.msgId || (row.id || "").replace(/^msg-/, ""), m = msgMap.get(mid);
-      if (!m || (!m.v20Embed && !m.v20Panel && !m.v20Bot) || row.dataset.v20Hydrated === mid) return;
-      row.dataset.v20Hydrated = mid;
+      if (!m || (!m.v20Embed && !m.v20Panel && !m.v20Bot)) return;
+      if (row.dataset.v21Hydrated === mid && row.querySelector(".v21-hydrated-mount")) return;
+      row.dataset.v21Hydrated = mid;
+      row.querySelectorAll(".v20-hydrated-mount, .v21-hydrated-mount").forEach((old) => old.remove());
       const host = row.querySelector(".min-w-0.flex-1") || row, nameRow = host.querySelector(".flex.items-center");
       if (nameRow) {
         const ab = nameRow.querySelector("[data-msg-prof]");
         if (ab && m.v20Bot?.name) ab.textContent = m.v20Bot.name;
-        if (!nameRow.querySelector(".v20-app-badge")) {
-          const badge = document.createElement("span"); badge.className = "v20-app-badge"; badge.textContent = "✓ APP";
+        if (!nameRow.querySelector(".v21-app-badge, .v20-app-badge, .v13-bot-badge")) {
+          const badge = document.createElement("span"); badge.className = "v21-app-badge"; badge.textContent = "✓ APP";
           nameRow.insertBefore(badge, nameRow.children[1] || null);
         }
       }
-      const mount = document.createElement("div"); mount.className = "v20-hydrated-mount";
+      const mount = document.createElement("div"); mount.className = "v21-hydrated-mount";
       mount.innerHTML = buildDiscordEmbedHtml(m.v20Embed, m.v20Panel, m.v20PanelId, m.v20Bot);
       host.appendChild(mount);
     });
   }
   function refreshAllPanelButtonsInDom() {
-    document.querySelectorAll(".v20-comp-rows[data-v20-panel]").forEach(async (wrap) => {
-      const pid = wrap.dataset.v20Panel; if (!pid) return;
+    document.querySelectorAll(".v21-comp-rows[data-v21-panel]").forEach(async (wrap) => {
+      const pid = wrap.dataset.v21Panel; if (!pid) return;
       const panel = await getPanelConfig(pid); if (!panel) return;
       const st = getPanelState(pid), u = uid();
-      wrap.querySelectorAll("[data-v20-pbtn]").forEach((btn) => {
-        const cfg = panel.buttons?.[Number(btn.dataset.v20Pbtn)]; if (!cfg) return;
-        const pill = btn.querySelector(".v20-dc-pill");
+      wrap.querySelectorAll("[data-v21-pbtn]").forEach((btn) => {
+        const cfg = panel.buttons?.[Number(btn.dataset.v21Pbtn)]; if (!cfg) return;
+        const pill = btn.querySelector(".v21-dc-pill");
         if (pill && cfg.action === "vote_tally") pill.textContent = String(st.votes?.[cfg.value || cfg.label || "Votes"]?.length || 0);
         if (cfg.singleUse && st.claimed?.[cfg.id]?.includes(u)) btn.disabled = true;
       });
     });
   }
   document.addEventListener("click", async (ev) => {
-    const btn = ev.target?.closest?.("[data-v20-pbtn]"); if (!btn) return;
+    const btn = ev.target?.closest?.("[data-v21-pbtn]"); if (!btn) return;
     ev.preventDefault();
-    const panel = await getPanelConfig(btn.dataset.v20Pid), item = panel?.buttons?.[Number(btn.dataset.v20Pbtn)];
-    if (item) await executeComponentAction(btn.dataset.v20Pid, item, getActiveChatContext());
+    const panel = await getPanelConfig(btn.dataset.v21Pid), item = panel?.buttons?.[Number(btn.dataset.v21Pbtn)];
+    if (item) await executeComponentAction(btn.dataset.v21Pid, item, getActiveChatContext());
   });
   document.addEventListener("change", async (ev) => {
-    const sel = ev.target?.closest?.("[data-v20-psel]"); if (!sel || sel.value === "") return;
-    const pid = sel.dataset.v20Psel, idx = Number(sel.value); sel.value = "";
+    const sel = ev.target?.closest?.("[data-v21-psel]"); if (!sel || sel.value === "") return;
+    const pid = sel.dataset.v21Psel, idx = Number(sel.value); sel.value = "";
     const opt = (await getPanelConfig(pid))?.selectMenu?.options?.[idx];
     if (opt) await executeComponentAction(pid, opt, getActiveChatContext());
   });
 
+  /* =========================================================================
+     UNIFIED SLASH DRAWER (MERGES V10 + V11 + V13 + V21 + TEMPLATES)
+  ========================================================================= */
   function getAllSlashEntries() {
     const out = [], seen = new Set();
-    getInstalledServerCommands().forEach((c) => { const k = String(c.name || "").toLowerCase(); if (c.enabled === false || !k || seen.has(k)) return; seen.add(k); out.push({ name:k, args:"", desc:c.description || c.title || "Server Command", cat:"server", icon:c.icon || "⚡", app:c.botName || "Server App" }); });
+    getInstalledServerCommands().forEach((c) => {
+      const k = String(c.name || "").toLowerCase();
+      if (c.enabled === false || !k || seen.has(k)) return;
+      seen.add(k);
+      out.push({ name:k, args:"", desc:c.description || c.title || "Server Command", cat:"server", icon:c.icon || "⚡", app:c.botName || "Server App" });
+    });
+    getClassicServerCommands().forEach((c) => {
+      if (!c.name || seen.has(c.name)) return;
+      seen.add(c.name);
+      out.push({ name:c.name, args:"", desc:c.desc, cat:"server", icon:"🛠️", app:c.source });
+    });
     BUILTIN_SLASH.forEach((b) => { if (!seen.has(b.name)) { seen.add(b.name); out.push({ ...b, app:"OmniBot" }); } });
-    V20_TEMPLATES.forEach((t) => { if (!seen.has(t.name) && (V20_FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id))) { seen.add(t.name); out.push({ name:t.name, args:t.name === "giveaway" ? "Prize" : "", desc:t.description, cat:"templates", icon:t.icon, app:t.botName }); } });
+    V21_TEMPLATES.forEach((t) => {
+      if (!seen.has(t.name) && (FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id))) {
+        seen.add(t.name);
+        out.push({ name:t.name, args:t.name === "giveaway" ? "Prize" : "", desc:t.description, cat:"templates", icon:t.icon, app:t.botName });
+      }
+    });
     return out;
   }
-  function closeSlashDrawer() { V20.slashOpen = false; document.getElementById("v20-slash-drawer")?.classList.remove("open"); }
-  function pickSlashEntry(entry) { const i = document.getElementById("chat-input"); if (!i || !entry) return; i.value = `/${entry.name}${entry.args ? " " : ""}`; i.focus(); closeSlashDrawer(); }
+  function closeSlashDrawer() {
+    V21.slashOpen = false;
+    document.body.classList.remove("v21-slash-open");
+    document.getElementById("v21-slash-drawer")?.classList.remove("open");
+  }
+  function pickSlashEntry(entry) {
+    const i = document.getElementById("chat-input");
+    if (!i || !entry) return;
+    i.value = `/${entry.name}${entry.args ? " " : ""}`;
+    i.focus();
+    closeSlashDrawer();
+  }
   function renderSlashDrawer(filterQuery = "") {
     const form = document.getElementById("chat-compose-form"); if (!form) return;
-    let drawer = document.getElementById("v20-slash-drawer");
-    if (!drawer) { drawer = document.createElement("div"); drawer.id = "v20-slash-drawer"; form.appendChild(drawer); }
+    closeCompetingPopovers("v21-slash-drawer");
+    let drawer = document.getElementById("v21-slash-drawer");
+    if (!drawer) { drawer = document.createElement("div"); drawer.id = "v21-slash-drawer"; form.appendChild(drawer); }
     const q = filterQuery.toLowerCase().trim();
-    const filtered = getAllSlashEntries().filter((it) => (V20.slashCat === "all" || it.cat === V20.slashCat) && (!q || it.name.includes(q) || it.desc.toLowerCase().includes(q) || it.app.toLowerCase().includes(q)));
-    V20.slashMatches = filtered; if (V20.slashIdx >= filtered.length) V20.slashIdx = 0;
-    const cats = [{ id:"all", icon:"⚡", title:"All" }, { id:"server", icon:"🖥️", title:"Server" }, { id:"templates", icon:"📦", title:"Templates" }, { id:"builtin", icon:"🤖", title:"Built-in" }];
-    drawer.innerHTML = `<div class="v20-sd-rail">${cats.map((c) => `<button type="button" class="v20-sd-cat ${V20.slashCat === c.id ? "active" : ""}" data-v20-sdcat="${c.id}" title="${c.title}">${c.icon}</button>`).join("")}</div>` +
-      `<div class="v20-sd-main"><div class="v20-sd-hdr"><span>Slash Commands (${filtered.length})</span><button type="button" id="v20-sd-open-studio" style="color:#a5b4fc;background:none;border:none;font-size:11px;font-weight:700;cursor:pointer;">🧩 Open Studio →</button></div>` +
-      `<div class="v20-sd-list">${filtered.length ? filtered.map((it, idx) => `<button type="button" class="v20-sd-item ${idx === V20.slashIdx ? "active" : ""}" data-v20-sdi="${idx}"><div style="min-width:0;flex:1;"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${esc(it.icon)}</span><span class="v20-sd-cmd">/${esc(it.name)}</span>${it.args ? `<span class="v20-sd-arg">${esc(it.args)}</span>` : ""}</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.desc)}</div></div><span class="v20-app-badge">${esc(it.app)}</span></button>`).join("") : `<div style="padding:28px 12px;text-align:center;color:var(--text-3);font-size:12px;">No matches.</div>`}</div></div>`;
-    drawer.classList.add("open"); V20.slashOpen = true;
-    drawer.querySelectorAll("[data-v20-sdcat]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); V20.slashCat = b.dataset.v20Sdcat; V20.slashIdx = 0; renderSlashDrawer(q); }; });
-    const sb = document.getElementById("v20-sd-open-studio"); if (sb) sb.onclick = () => { closeSlashDrawer(); openV20Workshop("studio"); };
-    drawer.querySelectorAll("[data-v20-sdi]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); pickSlashEntry(filtered[Number(b.dataset.v20Sdi)]); }; });
+    const filtered = getAllSlashEntries().filter((it) => (V21.slashCat === "all" || it.cat === V21.slashCat) && (!q || it.name.includes(q) || it.desc.toLowerCase().includes(q) || it.app.toLowerCase().includes(q)));
+    V21.slashMatches = filtered; if (V21.slashIdx >= filtered.length) V21.slashIdx = 0;
+    const cats = [{ id:"all", icon:"⚡", title:"All" }, { id:"server", icon:"🖥️", title:"Server & Classic" }, { id:"templates", icon:"📦", title:"Templates" }, { id:"builtin", icon:"🤖", title:"Built-in" }];
+    drawer.innerHTML = `<div class="v21-sd-rail">${cats.map((c) => `<button type="button" class="v21-sd-cat ${V21.slashCat === c.id ? "active" : ""}" data-v21-sdcat="${c.id}" title="${c.title}">${c.icon}</button>`).join("")}</div>` +
+      `<div class="v21-sd-main"><div class="v21-sd-hdr"><span>Slash Commands (${filtered.length})</span><div style="display:flex;gap:8px;"><button type="button" id="v21-sd-classic" style="color:#4ade80;background:none;border:none;font-size:11px;font-weight:700;cursor:pointer;">🛠️ Classic Builder</button><button type="button" id="v21-sd-studio" style="color:#a5b4fc;background:none;border:none;font-size:11px;font-weight:700;cursor:pointer;">🧩 V21 Studio →</button></div></div>` +
+      `<div class="v21-sd-list">${filtered.length ? filtered.map((it, idx) => `<button type="button" class="v21-sd-item ${idx === V21.slashIdx ? "active" : ""}" data-v21-sdi="${idx}"><div style="min-width:0;flex:1;"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${esc(it.icon)}</span><span class="v21-sd-cmd">/${esc(it.name)}</span>${it.args ? `<span class="v21-sd-arg">${esc(it.args)}</span>` : ""}</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.desc)}</div></div><span class="v21-app-badge">${esc(it.app)}</span></button>`).join("") : `<div style="padding:28px 12px;text-align:center;color:var(--text-3);font-size:12px;">No matches.</div>`}</div></div>`;
+    drawer.classList.add("open");
+    document.body.classList.add("v21-slash-open");
+    V21.slashOpen = true;
+    drawer.querySelectorAll("[data-v21-sdcat]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); V21.slashCat = b.dataset.v21Sdcat; V21.slashIdx = 0; renderSlashDrawer(q); }; });
+    const sb = document.getElementById("v21-sd-studio"); if (sb) sb.onclick = () => { closeSlashDrawer(); openV21Workshop("studio"); };
+    const cb = document.getElementById("v21-sd-classic"); if (cb) cb.onclick = () => { closeSlashDrawer(); openV21Workshop("classic_studio"); };
+    drawer.querySelectorAll("[data-v21-sdi]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); pickSlashEntry(filtered[Number(b.dataset.v21Sdi)]); }; });
   }
+
   function enhanceComposerAndSidebar() {
-    if (!V20_FLAGS.discord) return;
+    if (!FLAGS.discord) return;
     const form = document.getElementById("chat-compose-form"), input = document.getElementById("chat-input");
-    if (form && input && !form.querySelector(".v20-slash-btn")) {
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "v20-slash-btn"; btn.title = "Browse Slash Commands (/)"; btn.textContent = "/";
-      btn.onclick = (e) => { e.preventDefault(); if (V20.slashOpen) closeSlashDrawer(); else renderSlashDrawer(""); };
+    if (form && input && !form.querySelector(".v21-slash-btn")) {
+      form.querySelectorAll(".v20-slash-btn").forEach((old) => old.remove());
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "v21-slash-btn"; btn.title = "Browse All Slash Commands (/)"; btn.textContent = "/";
+      btn.onclick = (e) => { e.preventDefault(); if (V21.slashOpen) closeSlashDrawer(); else renderSlashDrawer(""); };
       input.parentElement?.insertBefore(btn, input);
-      input.addEventListener("input", () => { const v = input.value || ""; if (v.startsWith("/") && !v.includes(" ")) renderSlashDrawer(v.slice(1)); else if (V20.slashOpen) closeSlashDrawer(); });
-      input.addEventListener("keydown", (e) => {
-        if (!V20.slashOpen || !V20.slashMatches.length) return;
-        if (e.key === "ArrowDown") { e.preventDefault(); V20.slashIdx = (V20.slashIdx + 1) % V20.slashMatches.length; renderSlashDrawer((input.value || "").replace(/^\/+/, "")); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); V20.slashIdx = (V20.slashIdx - 1 + V20.slashMatches.length) % V20.slashMatches.length; renderSlashDrawer((input.value || "").replace(/^\/+/, "")); }
-        else if (e.key === "Tab") { e.preventDefault(); pickSlashEntry(V20.slashMatches[V20.slashIdx]); }
-        else if (e.key === "Escape") { e.preventDefault(); closeSlashDrawer(); }
-      });
+      if (!input.dataset.v21SlashWired) {
+        input.dataset.v21SlashWired = "1";
+        input.addEventListener("input", () => {
+          const v = input.value || "";
+          if (v.startsWith("/") && !v.includes(" ")) renderSlashDrawer(v.slice(1));
+          else if (V21.slashOpen) closeSlashDrawer();
+        });
+        input.addEventListener("keydown", (e) => {
+          if (!V21.slashOpen || !V21.slashMatches.length) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); V21.slashIdx = (V21.slashIdx + 1) % V21.slashMatches.length; renderSlashDrawer((input.value || "").replace(/^\/+/, "")); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); V21.slashIdx = (V21.slashIdx - 1 + V21.slashMatches.length) % V21.slashMatches.length; renderSlashDrawer((input.value || "").replace(/^\/+/, "")); }
+          else if (e.key === "Tab") { e.preventDefault(); pickSlashEntry(V21.slashMatches[V21.slashIdx]); }
+          else if (e.key === "Escape") { e.preventDefault(); closeSlashDrawer(); }
+        });
+      }
     }
     const sb = document.getElementById("sidebar-content");
-    if (state.scope === "server" && sb && !sb.querySelector(".v20-srv-cmd-btn")) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "v20-srv-cmd-btn";
-      b.innerHTML = `<span>⚡ Commands &amp; Templates</span><span class="v20-app-badge">${getInstalledServerCommands().length}</span>`;
-      b.onclick = () => openV20Workshop("templates");
+    if (state.scope === "server" && sb && !sb.querySelector(".v21-srv-cmd-btn")) {
+      sb.querySelectorAll(".v20-srv-cmd-btn").forEach((old) => old.remove());
+      const cnt = getInstalledServerCommands().length + getClassicServerCommands().length;
+      const b = document.createElement("button"); b.type = "button"; b.className = "v21-srv-cmd-btn";
+      b.innerHTML = `<span>⚡ Command Hub &amp; Builder</span><span class="v21-app-badge">${cnt}</span>`;
+      b.onclick = () => openV21Workshop("studio");
       sb.insertBefore(b, sb.firstChild);
     }
   }
 
-  function openV20Workshop(tab = "templates") {
-    V20.portalTab = tab;
+  /* =========================================================================
+     UNIFIED WORKSHOP PORTAL (RESTORES ALL CLASSIC ESSENTIALS + NEW STUDIO)
+  ========================================================================= */
+  function openV21Workshop(tab = "studio") {
+    V21.portalTab = tab;
     if (state.scope !== "workshop") {
-      if (window.OmniHubV11?.openWorkshop) window.OmniHubV11.openWorkshop();
+      if (window.OmniHubV11?.openWorkshop) window.OmniHubV11.openWorkshop(tab === "classic_studio" ? "studio" : "marketplace");
       else if (typeof navigate === "function") navigate("workshop");
     }
-    setTimeout(() => mountV20PortalInWorkshop(true), 80);
+    setTimeout(() => mountV21PortalInWorkshop(true), 90);
   }
+
+  function activateClassicSubTab(shell, tabId) {
+    setTimeout(() => {
+      if (!shell || !document.body.contains(shell)) return;
+      if (tabId === "classic_studio") {
+        shell.querySelector('[data-v11-tab="studio"]')?.click();
+      } else if (tabId === "classic_market") {
+        shell.querySelector('[data-v11-tab="marketplace"]')?.click();
+      } else if (tabId === "bots_pro") {
+        const b = shell.querySelector('[data-v13-tab="v13_bots"]') || shell.querySelector('[data-v13-tab="v13_pro"]');
+        if (b) b.click();
+      }
+    }, 35);
+  }
+
   function renderLivePreviewHtml(d) {
     const embBlk = (d.blocks || []).find((b) => b.type === "send_embed" || b.type === "server_stats");
     const btns = (d.blocks || []).filter((b) => b.type === "add_button");
     const selBlk = (d.blocks || []).find((b) => b.type === "add_select");
     const selMenu = selBlk ? { enabled:true, placeholder:selBlk.placeholder || "Choose...", options:String(selBlk.items || "").split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => { const [label, action, value] = ln.split("|").map((p) => (p || "").trim()); return { label:label || "Option", action:action || "reply_ephemeral", value:value || "" }; }) } : null;
     const emb = embBlk?.type === "server_stats" ? buildServerStatsEmbed(embBlk.color || "#5865f2")
-      : embBlk ? { botName:embBlk.botName || d.botName || "OmniBot", title:expandVars(embBlk.title || ""), description:expandVars(embBlk.description || ""), color:embBlk.color || "#5865f2", footer:expandVars(embBlk.footer || "OmniHub V20") }
+      : embBlk ? { botName:embBlk.botName || d.botName || "OmniBot", title:expandVars(embBlk.title || ""), description:expandVars(embBlk.description || ""), color:embBlk.color || "#5865f2", footer:expandVars(embBlk.footer || "OmniHub V21") }
       : { botName:d.botName || "OmniBot", title:`/${d.name || "command"}`, description:d.mode === "code" ? "Click **▶ Run** below to test JS output!" : "Add a **Send Discord Embed** block to preview.", color:"#5865f2", footer:"Live Discord Preview" };
     return buildDiscordEmbedHtml(emb, { buttons:btns, selectMenu:selMenu }, "", { name:d.botName || "OmniBot", commandUsed:`/${d.name || "command"}`, runnerName:myName() });
   }
+
   function renderTemplatesTabHtml() {
-    const owned = getOwnedTemplates(), cats = ["All","Support","Community","Moderation","Events","Economy","Utility"], q = V20.tplSearch.toLowerCase().trim();
-    const list = V20_TEMPLATES.filter((t) => (V20.tplCat === "All" || t.category === V20.tplCat) && (!q || t.title.toLowerCase().includes(q) || t.name.includes(q) || t.description.toLowerCase().includes(q)));
+    const owned = getOwnedTemplates(), cats = ["All","Support","Community","Moderation","Events","Economy","Utility"], q = V21.tplSearch.toLowerCase().trim();
+    const list = V21_TEMPLATES.filter((t) => (V21.tplCat === "All" || t.category === V21.tplCat) && (!q || t.title.toLowerCase().includes(q) || t.name.includes(q) || t.description.toLowerCase().includes(q)));
     const activeSrv = getActiveServer() || getManagedServers()[0] || null;
-    return `<div class="v20-panel" style="margin-bottom:12px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:14px;font-weight:800;">🚀 Ready-to-Use Discord Templates (${V20_TEMPLATES.length})</div><div style="font-size:11.5px;color:var(--text-3);margin-top:2px;">Works in live chat AND opens as <strong>Visual Blocks</strong> or <strong>JS Code</strong>.</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="v19-price-tag">🪙 ${myCoins().toLocaleString()}</span><input id="v20-tpl-search" type="text" value="${esc(V20.tplSearch)}" placeholder="Search templates..." class="input-field px-3 py-1.5 text-xs" style="width:190px;" /></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${cats.map((c) => `<button type="button" data-v20-tcat="${c}" class="v20-ptab ${V20.tplCat === c ? "active" : ""}" style="padding:4px 10px;font-size:11px;">${c}</button>`).join("")}</div></div>` +
-      `<div class="v20-tpl-grid">${list.map((t) => {
-        const isFree = V20_FLAGS.freeTemplates || t.price === 0, isOwned = isFree || owned.has(t.id);
-        return `<div class="v20-tpl-card"><div><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;">${t.icon}</span><div><div style="font-size:13px;font-weight:800;">${esc(t.title)}</div><div style="font-size:11px;color:#a5b4fc;font-family:monospace;">/${esc(t.name)} • ${esc(t.category)}</div></div></div>${isOwned ? `<span class="v19-owned-tag">${isFree ? "FREE" : "OWNED ✓"}</span>` : `<span class="v19-price-tag">🪙 ${t.price.toLocaleString()}</span>`}</div><p style="font-size:12px;color:var(--text-2);margin:8px 0 0;line-height:1.45;">${esc(t.description)}</p><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="v20-app-badge">🧩 ${t.blocks.length} Blocks</span><span class="v19-mini-pill">💻 JS Code Ready</span></div></div>` +
-          `<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--border);">${isOwned ? `<button type="button" data-v20-tpl-inst="${t.id}" class="btn-accent px-3 py-1.5 text-xs font-semibold" style="flex:1;">🚀 Install${activeSrv ? " to " + esc(activeSrv.name.slice(0, 12)) : ""}</button><button type="button" data-v20-tpl-blk="${t.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">🧩 Blocks</button><button type="button" data-v20-tpl-code="${t.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">💻 Code</button>` : `<button type="button" data-v20-tpl-buy="${t.id}" class="v20-dc-btn v20-dc-gold" style="width:100%;font-size:12px;">🔓 Unlock for ${t.price.toLocaleString()} 🪙</button>`}</div></div>`;
+    return `<div class="v21-panel" style="margin-bottom:12px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:14px;font-weight:800;">🚀 Instant Discord Templates (${V21_TEMPLATES.length})</div><div style="font-size:11.5px;color:var(--text-3);margin-top:2px;">1-click install to server, or customize in <strong>Visual Blocks</strong> or <strong>JS Code</strong>. Looking for community listings? Switch to <strong>🛒 Creator Marketplace</strong> above!</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="v19-price-tag">🪙 ${myCoins().toLocaleString()}</span><input id="v21-tpl-search" type="text" value="${esc(V21.tplSearch)}" placeholder="Search templates..." class="input-field px-3 py-1.5 text-xs" style="width:190px;" /></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${cats.map((c) => `<button type="button" data-v21-tcat="${c}" class="v21-ptab ${V21.tplCat === c ? "active" : ""}" style="padding:4px 10px;font-size:11px;">${c}</button>`).join("")}</div></div>` +
+      `<div class="v21-tpl-grid">${list.map((t) => {
+        const isFree = FLAGS.freeTemplates || t.price === 0, isOwned = isFree || owned.has(t.id);
+        return `<div class="v21-tpl-card"><div><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;">${t.icon}</span><div><div style="font-size:13px;font-weight:800;">${esc(t.title)}</div><div style="font-size:11px;color:#a5b4fc;font-family:monospace;">/${esc(t.name)} • ${esc(t.category)}</div></div></div>${isOwned ? `<span class="v19-owned-tag">${isFree ? "FREE" : "OWNED ✓"}</span>` : `<span class="v19-price-tag">🪙 ${t.price.toLocaleString()}</span>`}</div><p style="font-size:12px;color:var(--text-2);margin:8px 0 0;line-height:1.45;">${esc(t.description)}</p><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="v21-app-badge">🧩 ${t.blocks.length} Blocks</span><span class="v19-mini-pill">💻 JS Code Ready</span></div></div>` +
+          `<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--border);">${isOwned ? `<button type="button" data-v21-tpl-inst="${t.id}" class="btn-accent px-3 py-1.5 text-xs font-semibold" style="flex:1;">🚀 Install${activeSrv ? " to " + esc(activeSrv.name.slice(0, 12)) : ""}</button><button type="button" data-v21-tpl-blk="${t.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">🧩 Blocks</button><button type="button" data-v21-tpl-code="${t.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">💻 Code</button>` : `<button type="button" data-v21-tpl-buy="${t.id}" class="v21-dc-btn v21-dc-gold" style="width:100%;font-size:12px;">🔓 Unlock for ${t.price.toLocaleString()} 🪙</button>`}</div></div>`;
       }).join("")}</div>`;
   }
+
   function renderBlockFieldsHtml(b, idx) {
-    const inp = (k, l, v, ph = "") => `<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">${l}</label><input type="text" data-v20-bf="${idx}:${k}" value="${esc(v ?? "")}" placeholder="${esc(ph)}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div>`;
-    const ta = (k, l, v, r = 2) => `<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">${l}</label><textarea data-v20-bf="${idx}:${k}" rows="${r}" class="input-field w-full px-2.5 py-1.5 text-xs">${esc(v ?? "")}</textarea></div>`;
-    if (b.type === "send_embed") return `<div style="display:grid;grid-template-columns:1fr 90px;gap:6px;">${inp("title","Embed Title",b.title,"Hello {user}!")}<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Color</label><input type="color" data-v20-bf="${idx}:color" value="${esc(b.color || "#5865f2")}" style="width:100%;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg-0);" /></div></div>${ta("description","Description (Markdown + {vars})",b.description,3)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${inp("botName","Bot Name",b.botName)}${inp("footer","Footer Text",b.footer)}</div>`;
-    if (b.type === "add_button") return `<div style="display:grid;grid-template-columns:72px 1fr 110px;gap:6px;">${inp("emoji","Emoji",b.emoji)}${inp("label","Label",b.label)}<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Style</label><select data-v20-bf="${idx}:style" class="input-field w-full px-2 py-1.5 text-xs">${["primary","success","danger","secondary","gold"].map((st) => `<option value="${st}" ${b.style === st ? "selected" : ""}>${st}</option>`).join("")}</select></div></div><div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Click Action</label><select data-v20-bf="${idx}:action" class="input-field w-full px-2 py-1.5 text-xs">${BUTTON_ACTIONS.map((a) => `<option value="${a.id}" ${b.action === a.id ? "selected" : ""}>${esc(a.label)}</option>`).join("")}</select></div>${inp("value","Action Value",b.value)}<label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:var(--text-2);cursor:pointer;"><input type="checkbox" data-v20-bchk="${idx}:singleUse" ${b.singleUse ? "checked" : ""} /> Single-use per member</label>`;
+    const inp = (k, l, v, ph = "") => `<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">${l}</label><input type="text" data-v21-bf="${idx}:${k}" value="${esc(v ?? "")}" placeholder="${esc(ph)}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div>`;
+    const ta = (k, l, v, r = 2) => `<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">${l}</label><textarea data-v21-bf="${idx}:${k}" rows="${r}" class="input-field w-full px-2.5 py-1.5 text-xs">${esc(v ?? "")}</textarea></div>`;
+    if (b.type === "send_embed") return `<div style="display:grid;grid-template-columns:1fr 90px;gap:6px;">${inp("title","Embed Title",b.title,"Hello {user}!")}<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Color</label><input type="color" data-v21-bf="${idx}:color" value="${esc(b.color || "#5865f2")}" style="width:100%;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg-0);" /></div></div>${ta("description","Description (Markdown + {vars})",b.description,3)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${inp("botName","Bot Name",b.botName)}${inp("footer","Footer Text",b.footer)}</div>`;
+    if (b.type === "add_button") return `<div style="display:grid;grid-template-columns:72px 1fr 110px;gap:6px;">${inp("emoji","Emoji",b.emoji)}${inp("label","Label",b.label)}<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Style</label><select data-v21-bf="${idx}:style" class="input-field w-full px-2 py-1.5 text-xs">${["primary","success","danger","secondary","gold"].map((st) => `<option value="${st}" ${b.style === st ? "selected" : ""}>${st}</option>`).join("")}</select></div></div><div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Click Action</label><select data-v21-bf="${idx}:action" class="input-field w-full px-2 py-1.5 text-xs">${BUTTON_ACTIONS.map((a) => `<option value="${a.id}" ${b.action === a.id ? "selected" : ""}>${esc(a.label)}</option>`).join("")}</select></div>${inp("value","Action Value",b.value)}<label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:var(--text-2);cursor:pointer;"><input type="checkbox" data-v21-bchk="${idx}:singleUse" ${b.singleUse ? "checked" : ""} /> Single-use per member</label>`;
     if (b.type === "add_select") return inp("placeholder","Placeholder",b.placeholder) + ta("items","Options (Label|action|value)",b.items,3);
     if (b.type === "send_text") return inp("botName","Bot Name",b.botName) + ta("text","Message Text",b.text,2);
     if (b.type === "ephemeral") return ta("text","Private Message",b.text,2);
@@ -35688,94 +35995,99 @@ const allSrv = await api.serverVars.all();`
     if (b.type === "check_staff" || b.type === "check_args") return inp("failMsg","Failure Ephemeral",b.failMsg);
     if (b.type === "check_coins") return inp("minCoins","Min Coins",b.minCoins) + inp("failMsg","Failure Message",b.failMsg);
     if (b.type === "random_pick") return inp("options","Choices (| separated → {pick})",b.options);
-    if (b.type === "set_var") return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;"><div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Scope</label><select data-v20-bf="${idx}:scope" class="input-field w-full px-2 py-1.5 text-xs"><option value="server" ${b.scope !== "channel" ? "selected" : ""}>Server</option><option value="channel" ${b.scope === "channel" ? "selected" : ""}>Channel</option></select></div>${inp("key","Key",b.key)}${inp("value","Value/Delta",b.value)}</div>`;
+    if (b.type === "set_var") return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;"><div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Scope</label><select data-v21-bf="${idx}:scope" class="input-field w-full px-2 py-1.5 text-xs"><option value="server" ${b.scope !== "channel" ? "selected" : ""}>Server</option><option value="channel" ${b.scope === "channel" ? "selected" : ""}>Channel</option></select></div>${inp("key","Key",b.key)}${inp("value","Value/Delta",b.value)}</div>`;
     if (b.type === "server_stats") return inp("color","Accent Hex",b.color);
     if (b.type === "log_audit") return inp("note","Log Note",b.note);
     return "";
   }
+
   function renderStudioTabHtml() {
-    const d = V20.draft, servers = getManagedServers();
+    const d = V21.draft, servers = getManagedServers();
     const varsList = ["{user}","{mention}","{args}","{server}","{channel}","{members}","{coins}","{random:1-100}","{srv:counter}","{ch:counter}","{date}","{time}"];
-    const palHtml = V20.studioMode === "blocks"
-      ? `<div style="font-size:12px;font-weight:800;margin-bottom:8px;">🧩 Add Discord Blocks</div>` + ["ui","server","logic","util"].map((cat) => `<div style="font-size:10px;text-transform:uppercase;color:var(--text-3);font-weight:700;margin:8px 0 4px;">${{ui:"Discord UI",server:"Roles & Tickets",logic:"Checks",util:"Stats & Logs"}[cat]}</div>` + BLOCK_CATALOG.filter((x) => x.cat === cat).map((b) => `<button type="button" class="v20-pal-btn" data-v20-addblk="${b.type}"><span>${b.icon} ${esc(b.label)}</span><span style="color:#a5b4fc;">+</span></button>`).join("")).join("")
+    const palHtml = V21.studioMode === "blocks"
+      ? `<div style="font-size:12px;font-weight:800;margin-bottom:8px;">🧩 Add Discord Blocks</div>` + ["ui","server","logic","util"].map((cat) => `<div style="font-size:10px;text-transform:uppercase;color:var(--text-3);font-weight:700;margin:8px 0 4px;">${{ui:"Discord UI",server:"Roles & Tickets",logic:"Checks",util:"Stats & Logs"}[cat]}</div>` + BLOCK_CATALOG.filter((x) => x.cat === cat).map((b) => `<button type="button" class="v21-pal-btn" data-v21-addblk="${b.type}"><span>${b.icon} ${esc(b.label)}</span><span style="color:#a5b4fc;">+</span></button>`).join("")).join("")
       : `<div style="font-size:12px;font-weight:800;margin-bottom:8px;">💻 Quick JS SDK Snippets</div>` +
-        [["embed","🃏 Embed + Buttons"],["ticket","🎫 Open Ticket"],["role","🎭 Toggle Role"],["coins","🪙 Award Coins"],["modal","📝 Form Modal"],["vars","💾 Inc Server Var"],["ephemeral","👁️ Ephemeral"]].map(([k,l]) => `<button type="button" class="v20-pal-btn" data-v20-snip="${k}">${l}</button>`).join("") +
+        [["embed","🃏 Embed + Buttons"],["ticket","🎫 Open Ticket"],["role","🎭 Toggle Role"],["coins","🪙 Award Coins"],["modal","📝 Form Modal"],["vars","💾 Inc Server Var"],["ephemeral","👁️ Ephemeral"]].map(([k,l]) => `<button type="button" class="v21-pal-btn" data-v21-snip="${k}">${l}</button>`).join("") +
         `<div style="margin-top:10px;font-size:11px;color:var(--text-3);line-height:1.5;"><code>omni.embed / reply / ephemeral / role / coins / ticket / modal / vars</code></div>`;
-    const midHtml = V20.studioMode === "blocks"
+    const midHtml = V21.studioMode === "blocks"
       ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="font-size:12.5px;font-weight:800;">🧱 Block Stack (${d.blocks.length})</div><span style="font-size:11px;color:var(--text-3);">Top → bottom</span></div>` +
-        (d.blocks.length ? d.blocks.map((b, i) => { const m = BLOCK_CATALOG.find((x) => x.type === b.type) || { icon:"⚡", label:b.type, cat:"ui" }; return `<div class="v20-blk-card cat-${m.cat}"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><div style="font-size:12px;font-weight:800;">${i + 1}. ${m.icon} ${esc(m.label)}</div><div style="display:flex;gap:4px;"><button type="button" data-v20-bup="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">↑</button><button type="button" data-v20-bdn="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">↓</button><button type="button" data-v20-bdup="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">⧉</button><button type="button" data-v20-bdel="${i}" class="btn-ghost px-1.5 py-0.5 text-xs" style="color:#f87171;">✕</button></div></div>${renderBlockFieldsHtml(b, i)}</div>`; }).join("") : `<div style="padding:36px 14px;text-align:center;color:var(--text-3);font-size:12px;border:1px dashed var(--border-strong);border-radius:10px;">Pick a block from the left palette!</div>`)
-      : `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="font-size:12.5px;font-weight:800;">💻 JavaScript Command Code</div><span style="font-size:11px;color:#4ade80;">Async Sandbox</span></div><textarea id="v20-code-editor" class="v20-code-box" spellcheck="false">${esc(d.code || compileBlocksToJs(d))}</textarea>`;
-    const simHtml = V20.simOutputs.length ? V20.simOutputs.map((o) => o.kind === "embed" ? buildDiscordEmbedHtml(o.data, { buttons:o.data.buttons, selectMenu:o.data.selectMenu }, "", { name:o.data.botName, commandUsed:o.data.commandUsed, runnerName:myName() }) : o.kind === "error" ? `<div style="padding:8px;border-radius:8px;background:rgba(218,55,60,.18);color:#fca5a5;font-size:11.5px;margin-top:6px;">❌ ${esc(o.text)}</div>` : `<div class="v20-ephemeral-box" style="margin:6px 0;">${esc(o.text)}</div>`).join("") : `<div style="font-size:11px;color:var(--text-3);padding:8px 0;">Run here to verify before installing.</div>`;
-    return `<div class="v20-panel" style="margin-bottom:12px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="v20-mode-seg"><button type="button" data-v20-smode="blocks" class="${V20.studioMode === "blocks" ? "active" : ""}">🧩 Visual Blocks</button><button type="button" data-v20-smode="code" class="${V20.studioMode === "code" ? "active" : ""}">💻 JS Code</button></div><button type="button" id="v20-compile-btn" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">⚡ Blocks → JS Code</button><button type="button" id="v20-new-draft" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">+ New Blank</button></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><select id="v20-target-srv" class="input-field px-2.5 py-1.5 text-xs" style="max-width:170px;"><option value="">Personal / Global</option>${servers.map((s) => `<option value="${esc(s.id)}" ${s.id === state.activeServerId ? "selected" : ""}>🖥️ ${esc(s.name)}</option>`).join("")}</select><button type="button" id="v20-save-install" class="btn-accent px-3.5 py-1.5 text-xs font-bold">🚀 Save &amp; Install</button><button type="button" id="v20-export-json" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">📤 Export</button><button type="button" id="v20-import-json" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">📥 Import</button></div></div>` +
-      `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;"><div><label class="block text-[10.5px] t-3 mb-1">Command Name</label><input id="v20-d-name" type="text" value="${esc(d.name)}" class="input-field w-full px-2.5 py-1.5 text-xs font-mono" /></div><div><label class="block text-[10.5px] t-3 mb-1">Display Title</label><input id="v20-d-title" type="text" value="${esc(d.title)}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10.5px] t-3 mb-1">Bot Name</label><input id="v20-d-bot" type="text" value="${esc(d.botName || "OmniBot")}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10.5px] t-3 mb-1">Description</label><input id="v20-d-desc" type="text" value="${esc(d.description || "")}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div></div>` +
-      `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center;"><span style="font-size:10.5px;color:var(--text-3);font-weight:700;">Insert variable:</span>${varsList.map((v) => `<button type="button" data-v20-var="${v}" class="v19-var-chip">${v}</button>`).join("")}</div></div>` +
-      `<div class="v20-studio-layout"><div class="v20-panel">${palHtml}</div><div class="v20-panel">${midHtml}</div><div class="v20-panel"><div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">🎮 Live Discord Preview</div><div id="v20-live-preview" style="background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px;">${renderLivePreviewHtml(d)}</div><div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><div style="font-size:12px;font-weight:800;margin-bottom:6px;">🧪 Test in Sandbox</div><div style="display:flex;gap:6px;"><input id="v20-sim-args" type="text" placeholder="Test args..." class="input-field flex-1 px-2.5 py-1.5 text-xs" /><button type="button" id="v20-sim-run" class="btn-accent px-3 py-1.5 text-xs font-bold">▶ Run</button></div><div id="v20-sim-out" style="margin-top:8px;max-height:220px;overflow-y:auto;">${simHtml}</div></div></div></div>`;
+        (d.blocks.length ? d.blocks.map((b, i) => { const m = BLOCK_CATALOG.find((x) => x.type === b.type) || { icon:"⚡", label:b.type, cat:"ui" }; return `<div class="v21-blk-card cat-${m.cat}"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><div style="font-size:12px;font-weight:800;">${i + 1}. ${m.icon} ${esc(m.label)}</div><div style="display:flex;gap:4px;"><button type="button" data-v21-bup="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">↑</button><button type="button" data-v21-bdn="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">↓</button><button type="button" data-v21-bdup="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">⧉</button><button type="button" data-v21-bdel="${i}" class="btn-ghost px-1.5 py-0.5 text-xs" style="color:#f87171;">✕</button></div></div>${renderBlockFieldsHtml(b, i)}</div>`; }).join("") : `<div style="padding:36px 14px;text-align:center;color:var(--text-3);font-size:12px;border:1px dashed var(--border-strong);border-radius:10px;">Pick a block from the left palette!</div>`)
+      : `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="font-size:12.5px;font-weight:800;">💻 JavaScript Command Code</div><span style="font-size:11px;color:#4ade80;">Async Sandbox</span></div><textarea id="v21-code-editor" class="v21-code-box" spellcheck="false">${esc(d.code || compileBlocksToJs(d))}</textarea>`;
+    const simHtml = V21.simOutputs.length ? V21.simOutputs.map((o) => o.kind === "embed" ? buildDiscordEmbedHtml(o.data, { buttons:o.data.buttons, selectMenu:o.data.selectMenu }, "", { name:o.data.botName, commandUsed:o.data.commandUsed, runnerName:myName() }) : o.kind === "error" ? `<div style="padding:8px;border-radius:8px;background:rgba(218,55,60,.18);color:#fca5a5;font-size:11.5px;margin-top:6px;">❌ ${esc(o.text)}</div>` : `<div class="v21-ephemeral-box" style="margin:6px 0;">${esc(o.text)}</div>`).join("") : `<div style="font-size:11px;color:var(--text-3);padding:8px 0;">Run here to verify before installing.</div>`;
+    return `<div class="v21-panel" style="margin-bottom:12px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div class="v21-mode-seg"><button type="button" data-v21-smode="blocks" class="${V21.studioMode === "blocks" ? "active" : ""}">🧩 Visual Blocks</button><button type="button" data-v21-smode="code" class="${V21.studioMode === "code" ? "active" : ""}">💻 JS Code</button></div><button type="button" id="v21-compile-btn" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">⚡ Blocks → JS</button><button type="button" id="v21-new-draft" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">+ New Blank</button><button type="button" id="v21-jump-classic-bld" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold" style="color:#4ade80;">🛠️ Switch to Classic V11 Builder</button></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><select id="v21-target-srv" class="input-field px-2.5 py-1.5 text-xs" style="max-width:170px;"><option value="">Personal / Global</option>${servers.map((s) => `<option value="${esc(s.id)}" ${s.id === state.activeServerId ? "selected" : ""}>🖥️ ${esc(s.name)}</option>`).join("")}</select><button type="button" id="v21-save-install" class="btn-accent px-3.5 py-1.5 text-xs font-bold">🚀 Save &amp; Install</button><button type="button" id="v21-export-json" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">📤 Export</button><button type="button" id="v21-import-json" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">📥 Import</button></div></div>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;"><div><label class="block text-[10.5px] t-3 mb-1">Command Name</label><input id="v21-d-name" type="text" value="${esc(d.name)}" class="input-field w-full px-2.5 py-1.5 text-xs font-mono" /></div><div><label class="block text-[10.5px] t-3 mb-1">Display Title</label><input id="v21-d-title" type="text" value="${esc(d.title)}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10.5px] t-3 mb-1">Bot Name</label><input id="v21-d-bot" type="text" value="${esc(d.botName || "OmniBot")}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10.5px] t-3 mb-1">Description</label><input id="v21-d-desc" type="text" value="${esc(d.description || "")}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div></div>` +
+      `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center;"><span style="font-size:10.5px;color:var(--text-3);font-weight:700;">Insert variable:</span>${varsList.map((v) => `<button type="button" data-v21-var="${v}" class="v19-var-chip">${v}</button>`).join("")}</div></div>` +
+      `<div class="v21-studio-layout"><div class="v21-panel">${palHtml}</div><div class="v21-panel">${midHtml}</div><div class="v21-panel"><div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">🎮 Live Discord Preview</div><div id="v21-live-preview" style="background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px;">${renderLivePreviewHtml(d)}</div><div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><div style="font-size:12px;font-weight:800;margin-bottom:6px;">🧪 Test in Sandbox</div><div style="display:flex;gap:6px;"><input id="v21-sim-args" type="text" placeholder="Test args..." class="input-field flex-1 px-2.5 py-1.5 text-xs" /><button type="button" id="v21-sim-run" class="btn-accent px-3 py-1.5 text-xs font-bold">▶ Run</button></div><div id="v21-sim-out" style="margin-top:8px;max-height:220px;overflow-y:auto;">${simHtml}</div></div></div></div>`;
   }
+
   function renderInstalledTabHtml() {
-    const srv = getActiveServer(), list = getInstalledServerCommands();
-    return `<div class="v20-panel" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><div><div style="font-size:14px;font-weight:800;">⚡ Installed Commands (${list.length})${srv ? ` — ${esc(srv.name)}` : ""}</div><div style="font-size:11.5px;color:var(--text-3);">Edit as Visual Blocks or JS Code, or remove.</div></div><button type="button" id="v20-inst-new" class="btn-accent px-3 py-1.5 text-xs font-bold">+ Create Command</button></div>` +
-      (list.length ? `<div class="v20-tpl-grid">${list.map((c) => `<div class="v20-tpl-card"><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-weight:800;font-size:13px;">${esc(c.icon || "⚡")} /${esc(c.name)}</div><span class="v20-app-badge">${c.mode === "code" ? "💻 CODE" : "🧩 BLOCKS"}</span></div><div style="font-size:12px;color:var(--text-2);margin-top:4px;">${esc(c.description || c.title || "Custom command")}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);"><button type="button" data-v20-edblk="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">🧩 Blocks</button><button type="button" data-v20-edcode="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">💻 Code</button><button type="button" data-v20-delcmd="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs" style="color:#f87171;">🗑️ Remove</button></div></div>`).join("")}</div>` : `<div class="v20-panel" style="text-align:center;padding:32px;color:var(--text-3);font-size:12.5px;">No custom commands installed yet.</div>`) +
-      `<div class="v20-panel" style="margin-top:14px;"><div style="font-size:13px;font-weight:800;margin-bottom:8px;">🧾 Recent Logs (${V20.logs.length})</div><div style="max-height:210px;overflow-y:auto;font-family:monospace;font-size:11.5px;">${V20.logs.length ? V20.logs.slice(0, 25).map((l) => `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;"><span><strong style="color:${l.status === "error" ? "#f87171" : "#4ade80"};">[${esc(l.status)}]</strong> ${esc(l.command)} — ${esc(l.user)}</span><span style="color:var(--text-3);">${new Date(l.at).toLocaleTimeString()}</span></div>`).join("") : `<div style="color:var(--text-3);">No runs logged yet.</div>`}</div></div>`;
+    const srv = getActiveServer(), list = getInstalledServerCommands(), classic = getClassicServerCommands();
+    return `<div class="v21-panel" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><div><div style="font-size:14px;font-weight:800;">⚡ All Server Commands (${list.length + classic.length})${srv ? ` — ${esc(srv.name)}` : ""}</div><div style="font-size:11.5px;color:var(--text-3);">Manages V21/V20 interactive commands alongside V10, V11 &amp; V13 commands.</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="v21-open-v10-studio" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold">🛠️ V10 Server Studio &amp; Auto-Responders</button><button type="button" id="v21-inst-new" class="btn-accent px-3 py-1.5 text-xs font-bold">+ Create Command</button></div></div>` +
+      (list.length ? `<div class="v21-tpl-grid">${list.map((c) => `<div class="v21-tpl-card"><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-weight:800;font-size:13px;">${esc(c.icon || "⚡")} /${esc(c.name)}</div><span class="v21-app-badge">${c.mode === "code" ? "💻 CODE" : "🧩 BLOCKS"}</span></div><div style="font-size:12px;color:var(--text-2);margin-top:4px;">${esc(c.description || c.title || "Custom command")}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);"><button type="button" data-v21-edblk="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">🧩 Blocks</button><button type="button" data-v21-edcode="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">💻 Code</button><button type="button" data-v21-delcmd="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs" style="color:#f87171;">🗑️ Remove</button></div></div>`).join("")}</div>` : `<div class="v21-panel" style="text-align:center;padding:24px;color:var(--text-3);font-size:12.5px;">No V21 interactive commands installed yet.</div>`) +
+      (classic.length ? `<div class="v21-panel" style="margin-top:12px;"><div style="font-size:13px;font-weight:800;margin-bottom:8px;">🛠️ Classic Essential Commands &amp; Flows (${classic.length})</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${classic.map((c) => `<span class="v19-var-chip">/${esc(c.name)} <span style="opacity:.7;">(${esc(c.source)})</span></span>`).join("")}</div></div>` : "") +
+      `<div class="v21-panel" style="margin-top:14px;"><div style="font-size:13px;font-weight:800;margin-bottom:8px;">🧾 Recent Logs (${V21.logs.length})</div><div style="max-height:210px;overflow-y:auto;font-family:monospace;font-size:11.5px;">${V21.logs.length ? V21.logs.slice(0, 25).map((l) => `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;"><span><strong style="color:${l.status === "error" ? "#f87171" : "#4ade80"};">[${esc(l.status)}]</strong> ${esc(l.command)} — ${esc(l.user)}</span><span style="color:var(--text-3);">${new Date(l.at).toLocaleTimeString()}</span></div>`).join("") : `<div style="color:var(--text-3);">No runs logged yet.</div>`}</div></div>`;
   }
+
   function renderDocsTabHtml() {
     const sv = Object.entries(getActiveServer()?.botVars || {}), cv = Object.entries(getActiveChannel()?.botVars || {});
-    return `<div class="v20-tpl-grid"><div class="v20-panel"><div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">📖 Variables Cheatsheet</div><div style="font-size:12px;color:var(--text-2);line-height:1.7;"><code>{user}</code> • <code>{mention}</code> • <code>{args}</code> • <code>{arg1}</code> • <code>{server}</code> • <code>{channel}</code> • <code>{members}</code> • <code>{coins}</code> • <code>{random:1-100}</code> • <code>{srv:key}</code> • <code>{ch:key}</code></div></div><div class="v20-panel"><div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">💾 Live Variable Inspector</div><div style="font-size:11.5px;color:#4ade80;font-weight:700;">Server (${sv.length})</div><div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;">${sv.length ? sv.map(([k, v]) => `<code>{srv:${esc(k)}}</code> = <strong>${esc(v)}</strong>`).join("<br/>") : "None yet."}</div><div style="font-size:11.5px;color:#38bdf8;font-weight:700;">Channel (${cv.length})</div><div style="font-size:11.5px;color:var(--text-2);">${cv.length ? cv.map(([k, v]) => `<code>{ch:${esc(k)}}</code> = <strong>${esc(v)}</strong>`).join("<br/>") : "None yet."}</div></div></div>`;
+    return `<div class="v21-tpl-grid"><div class="v21-panel"><div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">📖 Variables &amp; Quick Tools</div><div style="font-size:12px;color:var(--text-2);line-height:1.75;margin-bottom:10px;"><code>{user}</code> • <code>{mention}</code> • <code>{args}</code> • <code>{arg1}</code> • <code>{server}</code> • <code>{channel}</code> • <code>{members}</code> • <code>{coins}</code> • <code>{random:1-100}</code> • <code>{srv:key}</code> • <code>{ch:key}</code></div><div style="display:flex;flex-wrap:wrap;gap:6px;"><button type="button" id="v21-doc-open-v15-tut" class="btn-accent px-3 py-1.5 text-xs font-semibold">📚 Open V15 Interactive Tutorials</button><button type="button" id="v21-doc-open-v15-vars" class="btn-ghost border b-hair px-3 py-1.5 text-xs font-semibold">💾 Open V15 Vars Inspector</button></div></div><div class="v21-panel"><div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">💾 Live Variable Inspector</div><div style="font-size:11.5px;color:#4ade80;font-weight:700;">Server (${sv.length})</div><div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;">${sv.length ? sv.map(([k, v]) => `<code>{srv:${esc(k)}}</code> = <strong>${esc(v)}</strong>`).join("<br/>") : "None yet."}</div><div style="font-size:11.5px;color:#38bdf8;font-weight:700;">Channel (${cv.length})</div><div style="font-size:11.5px;color:var(--text-2);">${cv.length ? cv.map(([k, v]) => `<code>{ch:${esc(k)}}</code> = <strong>${esc(v)}</strong>`).join("<br/>") : "None yet."}</div></div></div>`;
   }
 
   function bindPortalEvents(el) {
-    const ts = el.querySelector("#v20-tpl-search");
+    const ts = el.querySelector("#v21-tpl-search");
     if (ts) ts.oninput = () => {
-      const pos = ts.selectionStart; V20.tplSearch = ts.value; renderV20PortalBody();
-      const ns = document.getElementById("v20-tpl-search"); if (ns) { ns.focus(); try { ns.setSelectionRange(pos, pos); } catch {} }
+      const pos = ts.selectionStart; V21.tplSearch = ts.value; renderV21PortalBody();
+      const ns = document.getElementById("v21-tpl-search"); if (ns) { ns.focus(); try { ns.setSelectionRange(pos, pos); } catch {} }
     };
-    el.querySelectorAll("[data-v20-tcat]").forEach((b) => { b.onclick = () => { V20.tplCat = b.dataset.v20Tcat; renderV20PortalBody(); }; });
-    el.querySelectorAll("[data-v20-tpl-buy]").forEach((b) => { b.onclick = async () => {
-      const t = V20_TEMPLATES.find((x) => x.id === b.dataset.v20TplBuy); if (!t) return;
+    el.querySelectorAll("[data-v21-tcat]").forEach((b) => { b.onclick = () => { V21.tplCat = b.dataset.v21Tcat; renderV21PortalBody(); }; });
+    el.querySelectorAll("[data-v21-tpl-buy]").forEach((b) => { b.onclick = async () => {
+      const t = V21_TEMPLATES.find((x) => x.id === b.dataset.v21TplBuy); if (!t) return;
       if (myCoins() < t.price) { toast(`Need ${t.price.toLocaleString()} 🪙!`, "error"); return; }
-      if (await awardUserCoins(-t.price)) { await markTemplateOwned(t.id); toast(`🎉 Unlocked "${t.title}"!`, "success"); renderV20PortalBody(); }
+      if (await awardUserCoins(-t.price)) { await markTemplateOwned(t.id); toast(`🎉 Unlocked "${t.title}"!`, "success"); renderV21PortalBody(); }
     }; });
-    el.querySelectorAll("[data-v20-tpl-inst]").forEach((b) => { b.onclick = async () => {
-      const t = V20_TEMPLATES.find((x) => x.id === b.dataset.v20TplInst); if (!t) return;
+    el.querySelectorAll("[data-v21-tpl-inst]").forEach((b) => { b.onclick = async () => {
+      const t = V21_TEMPLATES.find((x) => x.id === b.dataset.v21TplInst); if (!t) return;
       await installCommandToServer(JSON.parse(JSON.stringify(t)), state.activeServerId || getManagedServers()[0]?.id || "");
     }; });
     const loadTpl = (id, mode) => {
-      const t = V20_TEMPLATES.find((x) => x.id === id); if (!t) return;
-      V20.draft = { ...JSON.parse(JSON.stringify(t)), id:makeId("cmd"), mode, customCodeEdited:false };
-      V20.draft.code = compileBlocksToJs(V20.draft); V20.studioMode = mode; V20.portalTab = "studio"; V20.simOutputs = [];
-      mountV20PortalInWorkshop(true);
+      const t = V21_TEMPLATES.find((x) => x.id === id); if (!t) return;
+      V21.draft = { ...JSON.parse(JSON.stringify(t)), id:makeId("cmd"), mode, customCodeEdited:false };
+      V21.draft.code = compileBlocksToJs(V21.draft); V21.studioMode = mode; V21.portalTab = "studio"; V21.simOutputs = [];
+      mountV21PortalInWorkshop(true);
     };
-    el.querySelectorAll("[data-v20-tpl-blk]").forEach((b) => { b.onclick = () => loadTpl(b.dataset.v20TplBlk, "blocks"); });
-    el.querySelectorAll("[data-v20-tpl-code]").forEach((b) => { b.onclick = () => loadTpl(b.dataset.v20TplCode, "code"); });
-    el.querySelectorAll("[data-v20-smode]").forEach((b) => { b.onclick = () => {
-      const nm = b.dataset.v20Smode;
-      if (nm === "code" && V20.studioMode === "blocks" && !V20.draft.customCodeEdited) V20.draft.code = compileBlocksToJs(V20.draft);
-      V20.studioMode = nm; V20.draft.mode = nm; renderV20PortalBody();
+    el.querySelectorAll("[data-v21-tpl-blk]").forEach((b) => { b.onclick = () => loadTpl(b.dataset.v21TplBlk, "blocks"); });
+    el.querySelectorAll("[data-v21-tpl-code]").forEach((b) => { b.onclick = () => loadTpl(b.dataset.v21TplCode, "code"); });
+    el.querySelectorAll("[data-v21-smode]").forEach((b) => { b.onclick = () => {
+      const nm = b.dataset.v21Smode;
+      if (nm === "code" && V21.studioMode === "blocks" && !V21.draft.customCodeEdited) V21.draft.code = compileBlocksToJs(V21.draft);
+      V21.studioMode = nm; V21.draft.mode = nm; renderV21PortalBody();
     }; });
-    const cb = el.querySelector("#v20-compile-btn"); if (cb) cb.onclick = () => { V20.draft.code = compileBlocksToJs(V20.draft); V20.draft.customCodeEdited = false; V20.studioMode = "code"; V20.draft.mode = "code"; toast("⚡ Compiled Blocks → JS!", "success"); renderV20PortalBody(); };
-    const nd = el.querySelector("#v20-new-draft"); if (nd) nd.onclick = () => { V20.draft = createBlankDraft(); V20.simOutputs = []; renderV20PortalBody(); };
-    [["#v20-d-name","name"],["#v20-d-title","title"],["#v20-d-bot","botName"],["#v20-d-desc","description"]].forEach(([sel, k]) => {
-      const n = el.querySelector(sel); if (n) n.oninput = () => { V20.draft[k] = n.value; const p = el.querySelector("#v20-live-preview"); if (p) p.innerHTML = renderLivePreviewHtml(V20.draft); };
+    const cb = el.querySelector("#v21-compile-btn"); if (cb) cb.onclick = () => { V21.draft.code = compileBlocksToJs(V21.draft); V21.draft.customCodeEdited = false; V21.studioMode = "code"; V21.draft.mode = "code"; toast("⚡ Compiled Blocks → JS!", "success"); renderV21PortalBody(); };
+    const nd = el.querySelector("#v21-new-draft"); if (nd) nd.onclick = () => { V21.draft = createBlankDraft(); V21.simOutputs = []; renderV21PortalBody(); };
+    const jc = el.querySelector("#v21-jump-classic-bld"); if (jc) jc.onclick = () => { V21.portalTab = "classic_studio"; mountV21PortalInWorkshop(true); };
+    [["#v21-d-name","name"],["#v21-d-title","title"],["#v21-d-bot","botName"],["#v21-d-desc","description"]].forEach(([sel, k]) => {
+      const n = el.querySelector(sel); if (n) n.oninput = () => { V21.draft[k] = n.value; const p = el.querySelector("#v21-live-preview"); if (p) p.innerHTML = renderLivePreviewHtml(V21.draft); };
     });
-    el.querySelectorAll("input[type='text'], textarea").forEach((n) => n.addEventListener("focus", () => { V20.lastFocusedEl = n; }));
-    el.querySelectorAll("[data-v20-var]").forEach((chip) => { chip.onclick = () => {
-      const tgt = V20.lastFocusedEl && document.body.contains(V20.lastFocusedEl) ? V20.lastFocusedEl : el.querySelector("#v20-code-editor");
+    el.querySelectorAll("input[type='text'], textarea").forEach((n) => n.addEventListener("focus", () => { V21.lastFocusedEl = n; }));
+    el.querySelectorAll("[data-v21-var]").forEach((chip) => { chip.onclick = () => {
+      const tgt = V21.lastFocusedEl && document.body.contains(V21.lastFocusedEl) ? V21.lastFocusedEl : el.querySelector("#v21-code-editor");
       if (!tgt) return; const s = tgt.selectionStart ?? tgt.value.length, e = tgt.selectionEnd ?? tgt.value.length;
-      tgt.value = tgt.value.slice(0, s) + chip.dataset.v20Var + tgt.value.slice(e); tgt.dispatchEvent(new Event("input", { bubbles:true })); tgt.focus();
+      tgt.value = tgt.value.slice(0, s) + chip.dataset.v21Var + tgt.value.slice(e); tgt.dispatchEvent(new Event("input", { bubbles:true })); tgt.focus();
     }; });
-    el.querySelectorAll("[data-v20-addblk]").forEach((b) => { b.onclick = () => { const def = BLOCK_CATALOG.find((x) => x.type === b.dataset.v20Addblk); if (def) { V20.draft.blocks.push({ id:makeId("blk"), type:def.type, ...JSON.parse(JSON.stringify(def.defaults || {})) }); renderV20PortalBody(); } }; });
-    el.querySelectorAll("[data-v20-bup]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v20Bup); if (i > 0) { const a = V20.draft.blocks; [a[i-1], a[i]] = [a[i], a[i-1]]; renderV20PortalBody(); } }; });
-    el.querySelectorAll("[data-v20-bdn]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v20Bdn), a = V20.draft.blocks; if (i < a.length - 1) { [a[i+1], a[i]] = [a[i], a[i+1]]; renderV20PortalBody(); } }; });
-    el.querySelectorAll("[data-v20-bdup]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v20Bdup); V20.draft.blocks.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(V20.draft.blocks[i])), id:makeId("blk") }); renderV20PortalBody(); }; });
-    el.querySelectorAll("[data-v20-bdel]").forEach((b) => { b.onclick = () => { V20.draft.blocks.splice(Number(b.dataset.v20Bdel), 1); renderV20PortalBody(); }; });
-    el.querySelectorAll("[data-v20-bf]").forEach((n) => n.addEventListener(n.tagName === "SELECT" || n.type === "color" ? "change" : "input", () => {
-      const [i, k] = n.dataset.v20Bf.split(":"), blk = V20.draft.blocks[Number(i)]; if (!blk) return;
-      blk[k] = n.value; const p = el.querySelector("#v20-live-preview"); if (p) p.innerHTML = renderLivePreviewHtml(V20.draft);
+    el.querySelectorAll("[data-v21-addblk]").forEach((b) => { b.onclick = () => { const def = BLOCK_CATALOG.find((x) => x.type === b.dataset.v21Addblk); if (def) { V21.draft.blocks.push({ id:makeId("blk"), type:def.type, ...JSON.parse(JSON.stringify(def.defaults || {})) }); renderV21PortalBody(); } }; });
+    el.querySelectorAll("[data-v21-bup]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v21Bup); if (i > 0) { const a = V21.draft.blocks; [a[i-1], a[i]] = [a[i], a[i-1]]; renderV21PortalBody(); } }; });
+    el.querySelectorAll("[data-v21-bdn]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v21Bdn), a = V21.draft.blocks; if (i < a.length - 1) { [a[i+1], a[i]] = [a[i], a[i+1]]; renderV21PortalBody(); } }; });
+    el.querySelectorAll("[data-v21-bdup]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v21Bdup); V21.draft.blocks.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(V21.draft.blocks[i])), id:makeId("blk") }); renderV21PortalBody(); }; });
+    el.querySelectorAll("[data-v21-bdel]").forEach((b) => { b.onclick = () => { V21.draft.blocks.splice(Number(b.dataset.v21Bdel), 1); renderV21PortalBody(); }; });
+    el.querySelectorAll("[data-v21-bf]").forEach((n) => n.addEventListener(n.tagName === "SELECT" || n.type === "color" ? "change" : "input", () => {
+      const [i, k] = n.dataset.v21Bf.split(":"), blk = V21.draft.blocks[Number(i)]; if (!blk) return;
+      blk[k] = n.value; const p = el.querySelector("#v21-live-preview"); if (p) p.innerHTML = renderLivePreviewHtml(V21.draft);
     }));
-    el.querySelectorAll("[data-v20-bchk]").forEach((n) => { n.onchange = () => { const [i, k] = n.dataset.v20Bchk.split(":"); if (V20.draft.blocks[Number(i)]) V20.draft.blocks[Number(i)][k] = n.checked; }; });
-    const ed = el.querySelector("#v20-code-editor");
+    el.querySelectorAll("[data-v21-bchk]").forEach((n) => { n.onchange = () => { const [i, k] = n.dataset.v21Bchk.split(":"); if (V21.draft.blocks[Number(i)]) V21.draft.blocks[Number(i)][k] = n.checked; }; });
+    const ed = el.querySelector("#v21-code-editor");
     if (ed) {
-      ed.oninput = () => { V20.draft.code = ed.value; V20.draft.customCodeEdited = true; };
-      ed.onkeydown = (e) => { if (e.key === "Tab") { e.preventDefault(); const s = ed.selectionStart; ed.value = ed.value.slice(0, s) + "  " + ed.value.slice(ed.selectionEnd); ed.selectionStart = ed.selectionEnd = s + 2; V20.draft.code = ed.value; } };
+      ed.oninput = () => { V21.draft.code = ed.value; V21.draft.customCodeEdited = true; };
+      ed.onkeydown = (e) => { if (e.key === "Tab") { e.preventDefault(); const s = ed.selectionStart; ed.value = ed.value.slice(0, s) + "  " + ed.value.slice(ed.selectionEnd); ed.selectionStart = ed.selectionEnd = s + 2; V21.draft.code = ed.value; } };
     }
     const SNIPS = {
       embed:`\nawait omni.embed({ title:"⚡ Embed", description:"Hello " + ctx.user.name + "!", color:"#5865f2", buttons:[{ id:"b1", label:"Click", emoji:"✨", style:"primary", action:"reply_ephemeral", value:"Clicked!" }] });\n`,
@@ -35783,76 +36095,109 @@ const allSrv = await api.serverVars.all();`
       modal:`\nomni.modal("Quick Form|Your Idea|Extra Details");\n`, vars:`\nconst n = await omni.vars.write("server","uses",1,"inc");\nawait omni.reply("Used " + n + "x!");\n`,
       ephemeral:`\nomni.ephemeral("👁️ Only for " + ctx.user.name);\n`
     };
-    el.querySelectorAll("[data-v20-snip]").forEach((b) => { b.onclick = () => { if (!ed) return; ed.value += SNIPS[b.dataset.v20Snip] || ""; V20.draft.code = ed.value; V20.draft.customCodeEdited = true; }; });
-    const sr = el.querySelector("#v20-sim-run"); if (sr) sr.onclick = async () => { V20.simOutputs = (await executeCommandObject(V20.draft, el.querySelector("#v20-sim-args")?.value || "", { sandbox:true })).outputs || []; renderV20PortalBody(); };
-    const sv = el.querySelector("#v20-save-install"); if (sv) sv.onclick = async () => { await installCommandToServer(V20.draft, el.querySelector("#v20-target-srv")?.value || ""); };
-    const ex = el.querySelector("#v20-export-json"); if (ex) ex.onclick = () => { const j = JSON.stringify(V20.draft, null, 2); if (typeof copyText === "function") copyText(j); else navigator.clipboard?.writeText(j); toast("📤 Copied JSON!", "success"); };
-    const im = el.querySelector("#v20-import-json"); if (im) im.onclick = () => { const p = safeParse(window.prompt("Paste OmniHub V20 Command JSON:") || "", null); if (!p?.name) { toast("Invalid JSON.", "error"); return; } V20.draft = { ...createBlankDraft(), ...p }; V20.studioMode = V20.draft.mode === "code" ? "code" : "blocks"; renderV20PortalBody(); };
-    const inew = el.querySelector("#v20-inst-new"); if (inew) inew.onclick = () => { V20.draft = createBlankDraft(); V20.portalTab = "studio"; mountV20PortalInWorkshop(true); };
-    el.querySelectorAll("[data-v20-edblk],[data-v20-edcode]").forEach((b) => { b.onclick = () => {
-      const name = b.dataset.v20Edblk || b.dataset.v20Edcode, mode = b.dataset.v20Edcode ? "code" : "blocks";
+    el.querySelectorAll("[data-v21-snip]").forEach((b) => { b.onclick = () => { if (!ed) return; ed.value += SNIPS[b.dataset.v21Snip] || ""; V21.draft.code = ed.value; V21.draft.customCodeEdited = true; }; });
+    const sr = el.querySelector("#v21-sim-run"); if (sr) sr.onclick = async () => { V21.simOutputs = (await executeCommandObject(V21.draft, el.querySelector("#v21-sim-args")?.value || "", { sandbox:true })).outputs || []; renderV21PortalBody(); };
+    const sv = el.querySelector("#v21-save-install"); if (sv) sv.onclick = async () => { await installCommandToServer(V21.draft, el.querySelector("#v21-target-srv")?.value || ""); };
+    const ex = el.querySelector("#v21-export-json"); if (ex) ex.onclick = () => { const j = JSON.stringify(V21.draft, null, 2); if (typeof copyText === "function") copyText(j); else navigator.clipboard?.writeText(j); toast("📤 Copied JSON!", "success"); };
+    const im = el.querySelector("#v21-import-json"); if (im) im.onclick = () => { const p = safeParse(window.prompt("Paste OmniHub Command JSON:") || "", null); if (!p?.name) { toast("Invalid JSON.", "error"); return; } V21.draft = { ...createBlankDraft(), ...p }; V21.studioMode = V21.draft.mode === "code" ? "code" : "blocks"; renderV21PortalBody(); };
+    const inew = el.querySelector("#v21-inst-new"); if (inew) inew.onclick = () => { V21.draft = createBlankDraft(); V21.portalTab = "studio"; mountV21PortalInWorkshop(true); };
+    const v10Btn = el.querySelector("#v21-open-v10-studio"); if (v10Btn) v10Btn.onclick = () => { if (window.OmniHubV10?.openCommandStudio) window.OmniHubV10.openCommandStudio(); else toast("Open a server first to manage V10 Auto-Responders.", "info"); };
+    const dTut = el.querySelector("#v21-doc-open-v15-tut"); if (dTut) dTut.onclick = () => { const b = document.querySelector("#main-view .v11-shell .v11-tab-btn[data-v15-tut], #v15-open-tut-btn"); if (b) b.click(); else { V21.portalTab = "classic_studio"; mountV21PortalInWorkshop(true); toast("Switched to Classic Workshop — click Tutorials in the toolbar.", "info"); } };
+    const dVars = el.querySelector("#v21-doc-open-v15-vars"); if (dVars) dVars.onclick = () => { const b = document.querySelector("#v15-open-vars-btn"); if (b) b.click(); else toast("Live variables shown on the right card!", "info"); };
+    el.querySelectorAll("[data-v21-edblk],[data-v21-edcode]").forEach((b) => { b.onclick = () => {
+      const name = b.dataset.v21Edblk || b.dataset.v21Edcode, mode = b.dataset.v21Edcode ? "code" : "blocks";
       const found = getInstalledServerCommands().find((c) => String(c.name).toLowerCase() === String(name).toLowerCase()); if (!found) return;
-      V20.draft = { ...JSON.parse(JSON.stringify(found)), mode }; V20.studioMode = mode; V20.portalTab = "studio"; mountV20PortalInWorkshop(true);
+      V21.draft = { ...JSON.parse(JSON.stringify(found)), mode }; V21.studioMode = mode; V21.portalTab = "studio"; mountV21PortalInWorkshop(true);
     }; });
-    el.querySelectorAll("[data-v20-delcmd]").forEach((b) => { b.onclick = async () => { await removeServerCommand(b.dataset.v20Delcmd); renderV20PortalBody(); }; });
+    el.querySelectorAll("[data-v21-delcmd]").forEach((b) => { b.onclick = async () => { await removeServerCommand(b.dataset.v21Delcmd); renderV21PortalBody(); }; });
   }
-  function renderV20PortalBody() {
-    const body = document.getElementById("v20-portal-body"); if (!body) return;
-    V20.isSyncing = true;
+
+  function renderV21PortalBody() {
+    const body = document.getElementById("v21-portal-body"); if (!body) return;
+    V21.isSyncing = true;
     try {
-      body.innerHTML = V20.portalTab === "templates" ? renderTemplatesTabHtml()
-                     : V20.portalTab === "studio" ? renderStudioTabHtml()
-                     : V20.portalTab === "installed" ? renderInstalledTabHtml()
-                     : V20.portalTab === "docs" ? renderDocsTabHtml() : "";
+      body.innerHTML = V21.portalTab === "templates" ? renderTemplatesTabHtml()
+                     : V21.portalTab === "studio" ? renderStudioTabHtml()
+                     : V21.portalTab === "installed" ? renderInstalledTabHtml()
+                     : V21.portalTab === "docs" ? renderDocsTabHtml() : "";
       bindPortalEvents(body);
-    } finally { V20.isSyncing = false; }
+    } finally { V21.isSyncing = false; }
   }
-  function mountV20PortalInWorkshop(force = false) {
-    if (!V20_FLAGS.studio && !V20_FLAGS.templates) return;
+
+  function mountV21PortalInWorkshop(force = false) {
+    if (!FLAGS.studio && !FLAGS.restore) return;
     const shell = document.querySelector("#main-view .v11-shell"); if (!shell) return;
-    let portal = document.getElementById("v20-portal-root");
-    if (!force && portal && portal.dataset.v20Tab === V20.portalTab) return;
-    V20.isSyncing = true;
+    shell.querySelectorAll("#v20-portal-root").forEach((old) => old.remove());
+    let portal = document.getElementById("v21-portal-root");
+    if (!force && portal && portal.dataset.v21Tab === V21.portalTab) return;
+    V21.isSyncing = true;
     try {
-      if (!portal) { portal = document.createElement("div"); portal.id = "v20-portal-root"; shell.insertBefore(portal, shell.firstChild); }
-      portal.dataset.v20Tab = V20.portalTab;
-      const tabs = [{ id:"templates", label:"🚀 Templates & Hub" }, { id:"studio", label:"🧩 Block & Code Studio" }, { id:"installed", label:"⚡ Server Commands" }, { id:"bots", label:"🤖 Bot Apps & Legacy" }, { id:"docs", label:"📖 Docs & Vars" }];
-      portal.innerHTML = `<div class="v20-portal-bar"><div class="v20-portal-tabs">${tabs.map((t) => `<button type="button" data-v20-ptab="${t.id}" class="v20-ptab ${V20.portalTab === t.id ? "active" : ""}">${t.label}</button>`).join("")}</div><span class="v20-app-badge">✓ DISCORD DEV PORTAL V20</span></div><div id="v20-portal-body"></div>`;
-      const legacy = V20.portalTab === "bots";
-      Array.from(shell.children).forEach((ch) => { if (ch.id !== "v20-portal-root") ch.style.display = legacy ? "" : "none"; });
-      const body = document.getElementById("v20-portal-body"); if (body) body.style.display = legacy ? "none" : "block";
-      portal.querySelectorAll("[data-v20-ptab]").forEach((b) => { b.onclick = () => { V20.portalTab = b.dataset.v20Ptab; mountV20PortalInWorkshop(true); }; });
-      if (!legacy) renderV20PortalBody();
-    } finally { V20.isSyncing = false; }
+      if (!portal) { portal = document.createElement("div"); portal.id = "v21-portal-root"; shell.insertBefore(portal, shell.firstChild); }
+      portal.dataset.v21Tab = V21.portalTab;
+
+      const tabs = [
+        { id:"studio", label:"🧩 V21 Discord Builder", essential:false },
+        { id:"classic_studio", label:"🛠️ Classic V11 Builder", essential:true },
+        { id:"templates", label:"🚀 Instant Templates", essential:false },
+        { id:"classic_market", label:"🛒 Creator Marketplace", essential:true },
+        { id:"bots_pro", label:"🤖 Bots & Pro Events", essential:true },
+        { id:"installed", label:"⚡ Server Commands", essential:false },
+        { id:"docs", label:"📖 Docs & Vars", essential:false }
+      ];
+      portal.innerHTML = `<div class="v21-portal-bar"><div class="v21-portal-top"><div class="v21-portal-tabs">${tabs.map((t) => `<button type="button" data-v21-ptab="${t.id}" class="v21-ptab ${t.essential ? "essential-pill" : ""} ${V21.portalTab === t.id ? "active" : ""}">${t.label}</button>`).join("")}</div><span class="v21-app-badge">✓ OMNIHUB V21 UNIFIED</span></div>` +
+        `<div class="v21-quick-strip"><span style="color:var(--text-3);font-weight:700;">Essential Tools:</span>` +
+        `<button type="button" class="v21-qbtn" id="v21-q-v10">⚙️ V10 Auto-Responders</button>` +
+        `<button type="button" class="v21-qbtn" id="v21-q-v19">🎛️ V19 Interactive Pro</button>` +
+        `<button type="button" class="v21-qbtn" id="v21-q-newbot">🤖 + Create Bot</button>` +
+        `<button type="button" class="v21-qbtn" id="v21-q-theme">🎨 JS Code Theme</button>` +
+        `</div></div><div id="v21-portal-body"></div>`;
+
+      const isClassic = V21.portalTab === "classic_studio" || V21.portalTab === "classic_market" || V21.portalTab === "bots_pro";
+      shell.classList.toggle("v21-classic-active", isClassic);
+      Array.from(shell.children).forEach((ch) => { if (ch.id !== "v21-portal-root") ch.style.display = isClassic ? "" : "none"; });
+      const body = document.getElementById("v21-portal-body");
+      if (body) body.style.display = isClassic ? "none" : "block";
+
+      portal.querySelectorAll("[data-v21-ptab]").forEach((b) => { b.onclick = () => { V21.portalTab = b.dataset.v21Ptab; mountV21PortalInWorkshop(true); }; });
+      const q10 = document.getElementById("v21-q-v10"); if (q10) q10.onclick = () => { if (window.OmniHubV10?.openCommandStudio) window.OmniHubV10.openCommandStudio(); else toast("Select a server first to open V10 Server Studio.", "info"); };
+      const q19 = document.getElementById("v21-q-v19"); if (q19) q19.onclick = () => { V21.portalTab = "classic_market"; mountV21PortalInWorkshop(true); setTimeout(() => { if (window.OmniHubV19?.openPremiumTemplates) window.OmniHubV19.openPremiumTemplates(); else shell.querySelector('[data-v19-tab]')?.click(); }, 90); };
+      const qBot = document.getElementById("v21-q-newbot"); if (qBot) qBot.onclick = () => { if (window.OmniHubV13?.openCreateBotModal) window.OmniHubV13.openCreateBotModal(); else { V21.portalTab = "bots_pro"; mountV21PortalInWorkshop(true); } };
+      const qTh = document.getElementById("v21-q-theme"); if (qTh) qTh.onclick = () => { if (window.OmniHubV13?.getCodeTheme && window.OmniHubV13?.setCodeTheme) { const next = window.OmniHubV13.getCodeTheme() === "darkgreen" ? "black" : "darkgreen"; window.OmniHubV13.setCodeTheme(next); toast(`💻 Code theme: ${next}`, "info"); } };
+
+      if (isClassic) activateClassicSubTab(shell, V21.portalTab);
+      else renderV21PortalBody();
+    } finally { V21.isSyncing = false; }
   }
 
   let rafQueued = false;
   function scheduleSync() {
-    if (V20.isSyncing || rafQueued) return;
+    if (V21.isSyncing || rafQueued) return;
     rafQueued = true;
     requestAnimationFrame(() => {
-      rafQueued = false; V20.isSyncing = true;
-      try { enhanceComposerAndSidebar(); hydrateChatBotMessages(); if (state.scope === "workshop") mountV20PortalInWorkshop(false); }
-      finally { V20.isSyncing = false; }
+      rafQueued = false; V21.isSyncing = true;
+      try { enhanceComposerAndSidebar(); hydrateChatBotMessages(); if (state.scope === "workshop") mountV21PortalInWorkshop(false); }
+      finally { V21.isSyncing = false; }
     });
   }
   const mo = new MutationObserver((muts) => {
-    if (V20.isSyncing) return;
-    if (muts.every((m) => m.target?.closest?.("#v20-portal-root,#v20-slash-drawer,.v20-hydrated-mount,.v20-ephemeral-box"))) return;
+    if (V21.isSyncing) return;
+    if (muts.every((m) => m.target?.closest?.("#v21-portal-root,#v21-slash-drawer,.v21-hydrated-mount,.v21-ephemeral-box"))) return;
     scheduleSync();
   });
   const mv = document.getElementById("main-view"), sc = document.getElementById("sidebar-content");
   if (mv) mo.observe(mv, { childList:true, subtree:true });
   if (sc) mo.observe(sc, { childList:true });
   document.addEventListener("click", (ev) => {
-    if (V20.slashOpen && !ev.target?.closest?.("#v20-slash-drawer") && !ev.target?.closest?.(".v20-slash-btn") && ev.target?.id !== "chat-input") closeSlashDrawer();
+    if (V21.slashOpen && !ev.target?.closest?.("#v21-slash-drawer") && !ev.target?.closest?.(".v21-slash-btn") && ev.target?.id !== "chat-input") closeSlashDrawer();
   });
-  setTimeout(scheduleSync, 400);
+  setTimeout(scheduleSync, 350);
 
-  window.OmniHubV20 = { openStudio:() => openV20Workshop("studio"), openTemplates:() => openV20Workshop("templates"), runSlash:runSlashCommandLine, templates:V20_TEMPLATES, compileBlocksToJs, showEphemeral:showEphemeralInChat };
-  console.log("[OmniHub V20 Unified Commands, Block ↔ Code Studio & Discord UI] Ready.");
+  const api = { openStudio:() => openV21Workshop("studio"), openClassicBuilder:() => openV21Workshop("classic_studio"), openTemplates:() => openV21Workshop("templates"), openBots:() => openV21Workshop("bots_pro"), runSlash:runSlashCommandLine, templates:V21_TEMPLATES, compileBlocksToJs, showEphemeral:showEphemeralInChat };
+  window.OmniHubV21 = api;
+  window.OmniHubV20 = api;
+  console.log("[OmniHub V21 Essential Commands Restored, Unified Builder & Zero-Corruption UI] Ready.");
 })();
-/* OMNIHUB_V20_DISCORD_CMD_ENGINE_END */
+/* OMNIHUB_V21_UNIFIED_ESSENTIAL_ENGINE_END */
 
 </script>
 
