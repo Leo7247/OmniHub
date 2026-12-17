@@ -5666,6 +5666,507 @@ html[data-v21-uifix="1"] .av-deco-wrap > img {
 .v21-srv-cmd-btn:hover { filter:brightness(1.14); }
   </style>
   <!-- OMNIHUB_V21_CSS_END -->
+
+  <!-- OMNIHUB_V22_CSS_START -->
+  <script id="omnihub-v22-flags">window.__OMNIHUB_V22_FLAGS__ = {"members":true,"invites":true,"giftcards":true,"linkcards":true};</script>
+  <style id="omnihub-v22-social-css">
+/* =========================================================================
+   OMNIHUB V22 — CLOSABLE MEMBERS, DISCORD INVITE UI & GIFT CARD EMBEDS
+   100% Additive Layer • Theme-Safe (Dark & Light) • Zero Z-Index Collisions
+========================================================================= */
+
+/* 1. CLOSABLE & SEARCHABLE SERVER MEMBERS PANEL (#right-panel) */
+html[data-v22-rp-closed="1"][data-v18-rp-drawer="0"] #right-panel,
+html[data-v22-rp-closed="1"]:not([data-v18-rp-drawer="1"]) #right-panel {
+  display: none !important;
+}
+html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
+  transform: translateX(106%) !important;
+  pointer-events: none !important;
+}
+
+#v22-rp-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--bg-1, #111317);
+  border-bottom: 1px solid var(--border, #262a34);
+  padding: 10px 10px 8px;
+  margin: -12px -12px 10px -12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  backdrop-filter: blur(8px);
+}
+.v22-rp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.v22-rp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2, #b5bac1);
+}
+.v22-rp-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(88, 101, 242, 0.18);
+  color: #a5b4fc;
+}
+.v22-rp-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.v22-rp-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #2b2f3a);
+  background: var(--bg-2, #1b1e27);
+  color: var(--text-2, #b5bac1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+.v22-rp-icon-btn:hover {
+  background: var(--bg-hover, #282d3a);
+  color: var(--text-1, #fff);
+  border-color: var(--accent, #5865f2);
+}
+.v22-rp-icon-btn.v22-rp-close:hover {
+  background: rgba(218, 55, 60, 0.22);
+  border-color: rgba(218, 55, 60, 0.65);
+  color: #fca5a5;
+}
+#v22-rp-search {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #2b2f3a);
+  background: var(--bg-0, #0b0c0e);
+  color: var(--text-1, #f2f3f5);
+  font-size: 12px;
+  outline: none;
+}
+#v22-rp-search:focus { border-color: var(--accent, #5865f2); }
+.v22-rp-hidden-member { display: none !important; }
+
+#toggle-right-panel-btn.v22-rp-btn-open {
+  border-color: rgba(88, 101, 242, 0.55) !important;
+  background: rgba(88, 101, 242, 0.16) !important;
+  color: var(--text-1, #fff) !important;
+}
+
+/* Sidebar Quick Invite Button */
+.v22-srv-invite-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(35, 165, 90, 0.16), rgba(88, 101, 242, 0.14));
+  border: 1px solid rgba(35, 165, 90, 0.42);
+  color: var(--text-1, #f2f3f5);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 130ms ease, transform 110ms ease;
+}
+.v22-srv-invite-btn:hover { filter: brightness(1.14); }
+.v22-srv-invite-btn:active { transform: scale(0.98); }
+
+/* 2. DISCORD-STYLE SERVER INVITE EMBED CARD (IN CHAT) */
+.v22-mount {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  max-width: min(460px, 100%);
+  min-width: 0;
+}
+
+.v22-inv-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-1, #2b2d31);
+  border: 1px solid var(--border-strong, #383a40);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+.v22-inv-card:hover { border-color: rgba(88, 101, 242, 0.6); }
+.v22-inv-banner {
+  height: 54px;
+  width: 100%;
+  background: linear-gradient(135deg, #5865f2, #7c3aed 55%, #23a55a);
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+.v22-inv-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.52));
+}
+.v22-inv-body { padding: 11px 13px 13px; }
+.v22-inv-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3, #949ba4);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.v22-inv-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.v22-inv-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #5865f2, #4752c4);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid var(--bg-1, #2b2d31);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+}
+.v22-inv-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v22-inv-meta { flex: 1 1 0%; min-width: 0; }
+.v22-inv-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-1, #f2f3f5);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v22-inv-verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #23a55a;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.v22-inv-counts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--text-2, #b5bac1);
+}
+.v22-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.v22-dot-on { background: #23a55a; }
+.v22-dot-off { background: #80848e; }
+.v22-inv-desc {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-2, #b5bac1);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.v22-inv-btns {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.v22-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter 120ms ease, transform 90ms ease, background-color 120ms ease;
+}
+.v22-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.v22-btn:active:not(:disabled) { transform: scale(0.97); }
+.v22-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.v22-btn-green { background: #248046; color: #fff; }
+.v22-btn-blurple { background: #5865f2; color: #fff; }
+.v22-btn-sec { background: var(--bg-3, #383a40); color: var(--text-1, #f2f3f5); border: 1px solid var(--border-strong, #4e5058); }
+
+/* 3. FULL DISCORD-STYLE INVITE SPLASH MODAL */
+#v22-invite-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9978;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: radial-gradient(circle at 30% 20%, rgba(88, 101, 242, 0.28), rgba(7, 9, 14, 0.86) 62%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#v22-invite-splash.open { display: flex; }
+.v22-splash-card {
+  width: min(440px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--bg-1, #1e1f22);
+  border: 1px solid var(--border-strong, #383a40);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+  animation: v22Pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+@keyframes v22Pop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.v22-splash-banner {
+  height: 112px;
+  background: linear-gradient(135deg, #5865f2, #8b5cf6 52%, #23a55a);
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+.v22-splash-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(0, 0, 0, 0.48);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.v22-splash-close:hover { background: rgba(0, 0, 0, 0.72); }
+.v22-splash-avatar-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: -40px;
+  position: relative;
+  z-index: 2;
+}
+.v22-splash-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 22px;
+  border: 5px solid var(--bg-1, #1e1f22);
+  background: linear-gradient(135deg, #5865f2, #4752c4);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.v22-splash-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.v22-splash-content { padding: 12px 24px 24px; text-align: center; }
+
+/* 4. GIFT CARD AUTO-DETECT EMBED CARD */
+.v22-gc-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-1, #1e1f22);
+  border: 1px solid var(--border-strong, #383a40);
+  border-left: 4px solid var(--gc-color, #5865f2);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+}
+.v22-gc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  background: linear-gradient(135deg, var(--gc-bg, rgba(88,101,242,0.18)), transparent 75%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.v22-gc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.v22-gc-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--gc-color, #5865f2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  padding: 7px;
+}
+.v22-gc-icon img,
+.v22-gc-icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.v22-gc-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-1, #f2f3f5);
+  line-height: 1.25;
+}
+.v22-gc-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3, #949ba4);
+}
+.v22-gc-val-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  white-space: nowrap;
+}
+.v22-gc-body { padding: 11px 13px 13px; }
+.v22-gc-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--bg-0, #111214);
+  border: 1px dashed var(--border-strong, #4e5058);
+}
+.v22-gc-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-1, #f2f3f5);
+  word-break: break-all;
+  transition: filter 140ms ease;
+}
+.v22-gc-code.masked {
+  filter: blur(5px);
+  user-select: none;
+}
+.v22-gc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+.v22-gc-redeem {
+  flex: 1 1 auto;
+  background: var(--gc-color, #5865f2);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.v22-gc-card.v22-gc-claimed { opacity: 0.72; }
+.v22-gc-claimed-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(35, 165, 90, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(35, 165, 90, 0.45);
+}
+
+/* 5. SMART LINK PREVIEW CARDS (YOUTUBE & GITHUB) */
+.v22-link-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-1, #1e1f22);
+  border: 1px solid var(--border-strong, #383a40);
+  border-left: 4px solid #ef4444;
+  text-decoration: none;
+  color: var(--text-1, #f2f3f5);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.v22-link-card:hover { background: var(--bg-hover, #2b2d31); }
+.v22-yt-thumb {
+  width: 96px;
+  height: 56px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #000;
+}
+  </style>
+  <!-- OMNIHUB_V22_CSS_END -->
 </head>
 <body class="select-none">
 
@@ -36198,6 +36699,1138 @@ const allSrv = await api.serverVars.all();`
   console.log("[OmniHub V21 Essential Commands Restored, Unified Builder & Zero-Corruption UI] Ready.");
 })();
 /* OMNIHUB_V21_UNIFIED_ESSENTIAL_ENGINE_END */
+
+/* OMNIHUB_V22_SOCIAL_CARDS_START */
+(function __omniHubV22SocialCards() {
+  if (window.__OMNIHUB_V22_LOADED__) return;
+  window.__OMNIHUB_V22_LOADED__ = true;
+
+  const FLAGS = window.__OMNIHUB_V22_FLAGS__ || { members:true, invites:true, giftcards:true, linkcards:true };
+  const LS_RP_CLOSED = "omnihub_v22_rp_closed_v1";
+  const LS_GC_CLAIMED = "omnihub_v22_gc_claimed_v1";
+
+  const safeParse = (r, fb) => { try { return JSON.parse(r); } catch { return fb; } };
+  const esc = (s) => typeof escapeHtml === "function" ? escapeHtml(String(s ?? "")) : String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V22]", t, m);
+  const uid = () => state?.user?.uid || auth?.currentUser?.uid || "";
+  const myName = () => state?.profile?.displayName || state?.profile?.username || state?.user?.email?.split("@")[0] || "User";
+  const getActiveServer = () => (state?.servers || []).find((s) => s.id === state.activeServerId) || null;
+  const getActiveChannel = () => (state?.channels || []).find((c) => c.id === state.activeChannelId) || null;
+
+  function copyStr(text, successMsg = "📋 Copied to clipboard!") {
+    const val = String(text || "");
+    if (!val) return;
+    if (typeof copyText === "function") { try { copyText(val); } catch {} }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(val).catch(() => {});
+    else {
+      const ta = document.createElement("textarea"); ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove();
+    }
+    if (successMsg) toast(successMsg, "success");
+  }
+
+  const V22 = {
+    rpClosedDesktop: localStorage.getItem(LS_RP_CLOSED) === "1",
+    rpFilter: "",
+    claimedCodes: new Set(safeParse(localStorage.getItem(LS_GC_CLAIMED) || "[]", [])),
+    inviteCache: new Map(),
+    pendingUrlInvite: null,
+    isSyncing: false
+  };
+
+  function persistClaimed() {
+    try { localStorage.setItem(LS_GC_CLAIMED, JSON.stringify(Array.from(V22.claimedCodes).slice(-200))); } catch {}
+  }
+
+  /* =========================================================================
+     MODULE 1: CLOSABLE & SEARCHABLE SERVER MEMBERS SCREEN (#right-panel)
+  ========================================================================= */
+  function isDrawerMode() {
+    return document.documentElement.getAttribute("data-v18-rp-drawer") === "1" || window.innerWidth < 1024;
+  }
+
+  function isMembersPanelOpen() {
+    const rp = document.getElementById("right-panel");
+    if (!rp) return false;
+    if (isDrawerMode()) {
+      return rp.classList.contains("v18-rp-open") || rp.classList.contains("v16-rp-mobile-open") || rp.classList.contains("v17-rp-open");
+    }
+    if (document.documentElement.getAttribute("data-v22-rp-closed") === "1") return false;
+    if (rp.classList.contains("v18-rp-collapsed") || rp.classList.contains("hidden")) return false;
+    return getComputedStyle(rp).display !== "none";
+  }
+
+  function setMembersPanelOpen(open, savePref = true) {
+    const rp = document.getElementById("right-panel");
+    if (!rp) return;
+    const drawer = isDrawerMode();
+    const bd = document.getElementById("v18-backdrop") || document.getElementById("v16-rp-backdrop") || document.getElementById("v17-drawer-backdrop");
+    const leftOpen = document.getElementById("left-drawer")?.classList.contains("v18-open") || document.getElementById("left-drawer")?.classList.contains("open");
+
+    if (open) {
+      document.documentElement.removeAttribute("data-v22-rp-closed");
+      rp.classList.remove("v18-rp-collapsed", "hidden");
+      if (drawer) {
+        rp.classList.add("v18-rp-open", "v16-rp-mobile-open", "v17-rp-open");
+        if (bd) bd.classList.add("open");
+      } else {
+        rp.style.display = "";
+        if (savePref) { V22.rpClosedDesktop = false; try { localStorage.setItem(LS_RP_CLOSED, "0"); } catch {} }
+      }
+    } else {
+      document.documentElement.setAttribute("data-v22-rp-closed", "1");
+      rp.classList.remove("v18-rp-open", "v16-rp-mobile-open", "v17-rp-open");
+      rp.classList.add("v18-rp-collapsed");
+      if (bd && !leftOpen) bd.classList.remove("open");
+      if (!drawer && savePref) { V22.rpClosedDesktop = true; try { localStorage.setItem(LS_RP_CLOSED, "1"); } catch {} }
+    }
+    syncMembersToggleBtnState();
+  }
+
+  function syncMembersToggleBtnState() {
+    const btn = document.getElementById("toggle-right-panel-btn");
+    if (!btn) return;
+    const open = isMembersPanelOpen();
+    btn.classList.toggle("v22-rp-btn-open", open);
+    btn.title = open ? "Hide Server Members (Alt+M)" : "Show Server Members (Alt+M)";
+    btn.setAttribute("aria-pressed", open ? "true" : "false");
+  }
+
+  function filterMembersPanelRows(query) {
+    const rp = document.getElementById("right-panel");
+    if (!rp) return;
+    const q = String(query || "").toLowerCase().trim();
+    Array.from(rp.children).forEach((child) => {
+      if (child.id === "v22-rp-header") return;
+      child.querySelectorAll("button, [data-uid], [data-prof-uid], .nav-item, .flex.items-center").forEach((item) => {
+        if (item.closest("#v22-rp-header")) return;
+        const isRow = item.tagName === "BUTTON" || item.hasAttribute("data-uid") || item.hasAttribute("data-prof-uid") || item.classList.contains("nav-item");
+        if (!isRow) return;
+        const txt = (item.textContent || "").toLowerCase();
+        item.classList.toggle("v22-rp-hidden-member", Boolean(q) && !txt.includes(q));
+      });
+    });
+  }
+
+  function enhanceRightMembersPanel() {
+    if (!FLAGS.members) return;
+    const rp = document.getElementById("right-panel");
+    if (!rp) return;
+
+    // Apply saved desktop collapsed preference on first load
+    if (!isDrawerMode() && V22.rpClosedDesktop && document.documentElement.getAttribute("data-v22-rp-closed") !== "1") {
+      document.documentElement.setAttribute("data-v22-rp-closed", "1");
+      rp.classList.add("v18-rp-collapsed");
+    }
+
+    const srv = getActiveServer();
+    const memberCount = srv?.members?.length || 0;
+    const titleLabel = state.scope === "server" ? "Members" : "Info";
+
+    let hdr = document.getElementById("v22-rp-header");
+    if (!hdr) {
+      hdr = document.createElement("div");
+      hdr.id = "v22-rp-header";
+      rp.insertBefore(hdr, rp.firstChild);
+    } else if (rp.firstChild !== hdr) {
+      rp.insertBefore(hdr, rp.firstChild);
+    }
+
+    const desiredKey = `${titleLabel}:${memberCount}:${srv?.id || ""}`;
+    if (hdr.dataset.v22Key !== desiredKey) {
+      hdr.dataset.v22Key = desiredKey;
+      hdr.innerHTML =
+        `<div class="v22-rp-top">` +
+          `<div class="v22-rp-title"><span>👥 ${esc(titleLabel)}</span>${memberCount ? `<span class="v22-rp-count">${memberCount}</span>` : ""}</div>` +
+          `<div class="v22-rp-actions">` +
+            (FLAGS.invites && srv ? `<button type="button" id="v22-rp-inv-btn" class="v22-rp-icon-btn" title="Invite People to ${esc(srv.name)}">📨</button>` : "") +
+            `<button type="button" id="v22-rp-close-btn" class="v22-rp-icon-btn v22-rp-close" title="Close Members Screen (Alt+M)" aria-label="Close Members Panel">✕</button>` +
+          `</div>` +
+        `</div>` +
+        (state.scope === "server" ? `<input id="v22-rp-search" type="search" value="${esc(V22.rpFilter)}" placeholder="Search members..." autocomplete="off" />` : "");
+
+      const closeBtn = hdr.querySelector("#v22-rp-close-btn");
+      if (closeBtn) closeBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); setMembersPanelOpen(false); };
+
+      const invBtn = hdr.querySelector("#v22-rp-inv-btn");
+      if (invBtn && srv) invBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openShareInviteModal(srv); };
+
+      const searchInp = hdr.querySelector("#v22-rp-search");
+      if (searchInp) {
+        searchInp.oninput = () => { V22.rpFilter = searchInp.value; filterMembersPanelRows(V22.rpFilter); };
+      }
+    }
+    if (V22.rpFilter) filterMembersPanelRows(V22.rpFilter);
+    syncMembersToggleBtnState();
+  }
+
+  if (FLAGS.members) {
+    // Capture-phase clean toggle for #toggle-right-panel-btn so V16/V17/V18/V22 never fight
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target?.closest?.("#toggle-right-panel-btn");
+      if (!btn) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      setMembersPanelOpen(!isMembersPanelOpen());
+    }, true);
+
+    // Alt+M shortcut to toggle Members panel; Escape closes drawer mode
+    document.addEventListener("keydown", (ev) => {
+      if (ev.altKey && (ev.key === "m" || ev.key === "M")) {
+        ev.preventDefault();
+        setMembersPanelOpen(!isMembersPanelOpen());
+      } else if (ev.key === "Escape" && isDrawerMode() && isMembersPanelOpen()) {
+        setMembersPanelOpen(false, false);
+      }
+    });
+  }
+
+  /* =========================================================================
+     MODULE 2: DISCORD-STYLE SERVER INVITE UI, SPLASH MODAL & SHARE DIALOG
+  ========================================================================= */
+  function buildInviteUrl(code) {
+    const clean = encodeURIComponent(String(code || "").trim());
+    try {
+      const base = location.origin && location.origin !== "null" ? (location.origin + location.pathname) : "https://omnihub.gg/";
+      return `${base}?invite=${clean}`;
+    } catch {
+      return `https://omnihub.gg/${clean}`;
+    }
+  }
+
+  function extractInviteCodes(text) {
+    const s = String(text || "");
+    const codes = new Set();
+    const patterns = [
+      /[?#&]invite=([A-Za-z0-9_-]{4,32})/gi,
+      /(?:https?:\/\/)?(?:www\.)?(?:omnihub\.gg|omnihub\.app\/invite|omnihub\.chat\/invite)\/([A-Za-z0-9_-]{4,32})/gi,
+      /\binvite:([A-Za-z0-9_-]{4,32})\b/gi
+    ];
+    for (const rx of patterns) {
+      let m;
+      while ((m = rx.exec(s)) !== null) {
+        if (m[1]) codes.add(m[1].trim());
+      }
+    }
+    return Array.from(codes);
+  }
+
+  async function resolveServerByInvite(code) {
+    const raw = String(code || "").trim();
+    if (!raw) return null;
+    const key = raw.toLowerCase();
+    if (V22.inviteCache.has(key)) return V22.inviteCache.get(key);
+
+    // 1. Local state.servers lookup (instant)
+    const local = (state?.servers || []).find((s) =>
+      String(s.inviteCode || "").toLowerCase() === key || String(s.id || "").toLowerCase() === key
+    );
+    if (local) { V22.inviteCache.set(key, local); return local; }
+
+    // 2. Firestore lookup by inviteCode (exact + uppercase) or direct server ID
+    try {
+      const tryCodes = Array.from(new Set([raw, raw.toUpperCase(), raw.toLowerCase()]));
+      for (const candidate of tryCodes) {
+        const snap = await getDocs(query(collection(db, "servers"), where("inviteCode", "==", candidate)));
+        if (!snap.empty) {
+          const d = { id: snap.docs[0].id, ...snap.docs[0].data() };
+          V22.inviteCache.set(key, d);
+          return d;
+        }
+      }
+      const byId = await getDoc(doc(db, "servers", raw));
+      if (byId.exists()) {
+        const d = { id: byId.id, ...byId.data() };
+        V22.inviteCache.set(key, d);
+        return d;
+      }
+    } catch (err) {
+      console.warn("[OmniHub V22 Invite Lookup]", err?.message || err);
+    }
+    V22.inviteCache.set(key, null);
+    return null;
+  }
+
+  function isAlreadyMember(srv) {
+    const u = uid();
+    if (!srv || !u) return false;
+    return (Array.isArray(srv.members) && srv.members.includes(u)) ||
+           (state?.servers || []).some((s) => s.id === srv.id);
+  }
+
+  async function joinServerViaInvite(srv) {
+    const u = uid();
+    if (!srv?.id) { toast("Invalid server invite.", "error"); return false; }
+    if (!u) { toast("Please sign in to join this server!", "warning"); return false; }
+
+    if (isAlreadyMember(srv)) {
+      if (typeof selectServer === "function") selectServer(srv.id);
+      else { state.scope = "server"; state.activeServerId = srv.id; if (typeof renderSidebar === "function") renderSidebar(); if (typeof renderMainView === "function") renderMainView(); }
+      toast(`Opened ${srv.name}!`, "info");
+      return true;
+    }
+
+    try {
+      await updateDoc(doc(db, "servers", srv.id), { members: arrayUnion(u) });
+      srv.members = Array.from(new Set([...(srv.members || []), u]));
+      V22.inviteCache.set(String(srv.inviteCode || srv.id).toLowerCase(), srv);
+      if (Array.isArray(state?.servers) && !state.servers.some((s) => s.id === srv.id)) {
+        state.servers.push(srv);
+      }
+      if (typeof selectServer === "function") selectServer(srv.id);
+      else { state.scope = "server"; state.activeServerId = srv.id; if (typeof renderSidebar === "function") renderSidebar(); if (typeof renderMainView === "function") renderMainView(); }
+      toast(`🎉 Welcome to ${srv.name}!`, "success");
+      return true;
+    } catch (err) {
+      toast("Could not join server: " + (err?.message || "Check Firestore permissions."), "error");
+      return false;
+    }
+  }
+
+  function estimateOnlineCount(srv) {
+    const total = Array.isArray(srv?.members) ? srv.members.length : 1;
+    if (!state?.usersMap) return Math.max(1, Math.ceil(total * 0.4));
+    let on = 0;
+    (srv?.members || []).forEach((id) => {
+      const st = state.usersMap[id]?.status;
+      if (st === "online" || st === "idle" || st === "dnd") on++;
+    });
+    return Math.max(1, on || Math.ceil(total * 0.35));
+  }
+
+  function serverInitials(name) {
+    return String(name || "OH").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "OH";
+  }
+
+  function buildInviteCardHtml(code, srv, loading = false) {
+    if (loading) {
+      return `<div class="v22-inv-card" data-v22-invcode="${esc(code)}"><div class="v22-inv-body"><div class="v22-inv-kicker"><span>YOU'VE BEEN INVITED TO JOIN A SERVER</span><span>#${esc(code)}</span></div><div style="font-size:12.5px;color:var(--text-3);padding:8px 0;">⏳ Loading server invite…</div></div></div>`;
+    }
+    if (!srv) {
+      return `<div class="v22-inv-card" data-v22-invcode="${esc(code)}"><div class="v22-inv-body"><div class="v22-inv-kicker"><span>SERVER INVITE</span><span style="color:#f87171;">EXPIRED / INVALID</span></div><div class="v22-inv-row"><div class="v22-inv-icon" style="background:#383a40;">?</div><div class="v22-inv-meta"><div class="v22-inv-name">Invite Invalid</div><div class="v22-inv-counts">Code <code>${esc(code)}</code> was not found or may have expired.</div></div></div></div></div>`;
+    }
+    const joined = isAlreadyMember(srv);
+    const total = Array.isArray(srv.members) ? srv.members.length : 1;
+    const online = estimateOnlineCount(srv);
+    const iconUrl = srv.iconUrl || srv.icon || srv.avatarUrl || "";
+    const bannerStyle = srv.bannerUrl ? `background-image:url('${esc(srv.bannerUrl)}')` : (srv.bannerColor ? `background:${esc(srv.bannerColor)}` : "");
+
+    return `<div class="v22-inv-card" data-v22-invcode="${esc(code)}">` +
+      `<div class="v22-inv-banner" style="${bannerStyle}"></div>` +
+      `<div class="v22-inv-body">` +
+        `<div class="v22-inv-kicker"><span>YOU'VE BEEN INVITED TO JOIN A SERVER</span><span>INVITE • ${esc(srv.inviteCode || code)}</span></div>` +
+        `<div class="v22-inv-row">` +
+          `<div class="v22-inv-icon">${iconUrl && /^https?:|^data:/.test(iconUrl) ? `<img src="${esc(iconUrl)}" alt="${esc(srv.name)}" />` : esc(serverInitials(srv.name))}</div>` +
+          `<div class="v22-inv-meta">` +
+            `<div class="v22-inv-name"><span class="v22-inv-verified" title="OmniHub Community">✓</span><span>${esc(srv.name || "OmniHub Server")}</span></div>` +
+            `<div class="v22-inv-counts">` +
+              `<span><span class="v22-dot v22-dot-on"></span>${online} Online</span>` +
+              `<span><span class="v22-dot v22-dot-off"></span>${total} ${total === 1 ? "Member" : "Members"}</span>` +
+            `</div>` +
+          `</div>` +
+        `</div>` +
+        (srv.description ? `<div class="v22-inv-desc">${esc(srv.description)}</div>` : "") +
+        `<div class="v22-inv-btns">` +
+          `<button type="button" class="v22-btn ${joined ? "v22-btn-sec" : "v22-btn-green"}" data-v22-inv-join="${esc(code)}" style="flex:1;">${joined ? "✓ Joined — Open Server" : "Join Server"}</button>` +
+          `<button type="button" class="v22-btn v22-btn-sec" data-v22-inv-preview="${esc(code)}">Preview</button>` +
+        `</div>` +
+      `</div>` +
+    `</div>`;
+  }
+
+  async function openInviteSplashModal(code, inviterName = "") {
+    let overlay = document.getElementById("v22-invite-splash");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "v22-invite-splash";
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) closeInviteSplashModal(); });
+      document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `<div class="v22-splash-card"><div class="v22-splash-banner"><button type="button" class="v22-splash-close" id="v22-sp-x">✕</button></div><div class="v22-splash-content" style="padding:32px 24px;"><div style="font-size:14px;color:var(--text-2);">⏳ Looking up invite <code>${esc(code)}</code>…</div></div></div>`;
+    overlay.classList.add("open");
+    overlay.querySelector("#v22-sp-x").onclick = closeInviteSplashModal;
+
+    const srv = await resolveServerByInvite(code);
+    if (!overlay.classList.contains("open")) return;
+
+    if (!srv) {
+      overlay.innerHTML = `<div class="v22-splash-card">` +
+        `<div class="v22-splash-banner" style="background:linear-gradient(135deg,#da373c,#4f1d24);"><button type="button" class="v22-splash-close" id="v22-sp-x">✕</button></div>` +
+        `<div class="v22-splash-avatar-wrap"><div class="v22-splash-avatar" style="background:#2b2d31;">!</div></div>` +
+        `<div class="v22-splash-content">` +
+          `<div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#f87171;text-transform:uppercase;">Invite Invalid</div>` +
+          `<h2 style="margin:6px 0;font-size:20px;font-weight:800;color:var(--text-1);">This invite is invalid or expired</h2>` +
+          `<p style="font-size:13px;color:var(--text-2);margin:0 0 18px;">We couldn't find an active server matching code <code>${esc(code)}</code>.</p>` +
+          `<button type="button" id="v22-sp-close-btn" class="v22-btn v22-btn-blurple" style="width:100%;">Continue to OmniHub</button>` +
+        `</div></div>`;
+      overlay.querySelector("#v22-sp-x").onclick = closeInviteSplashModal;
+      overlay.querySelector("#v22-sp-close-btn").onclick = closeInviteSplashModal;
+      return;
+    }
+
+    const joined = isAlreadyMember(srv);
+    const total = Array.isArray(srv.members) ? srv.members.length : 1;
+    const online = estimateOnlineCount(srv);
+    const iconUrl = srv.iconUrl || srv.icon || srv.avatarUrl || "";
+    const bannerStyle = srv.bannerUrl ? `background-image:url('${esc(srv.bannerUrl)}')` : (srv.bannerColor ? `background:${esc(srv.bannerColor)}` : "");
+    const shareUrl = buildInviteUrl(srv.inviteCode || code);
+
+    overlay.innerHTML = `<div class="v22-splash-card">` +
+      `<div class="v22-splash-banner" style="${bannerStyle}"><button type="button" class="v22-splash-close" id="v22-sp-x">✕</button></div>` +
+      `<div class="v22-splash-avatar-wrap"><div class="v22-splash-avatar">${iconUrl && /^https?:|^data:/.test(iconUrl) ? `<img src="${esc(iconUrl)}" alt="${esc(srv.name)}" />` : esc(serverInitials(srv.name))}</div></div>` +
+      `<div class="v22-splash-content">` +
+        `<div style="font-size:12px;color:var(--text-3);font-weight:600;">${inviterName ? `${esc(inviterName)} invited you to join` : "You've been invited to join"}</div>` +
+        `<h2 style="margin:5px 0 6px;font-size:22px;font-weight:800;color:var(--text-1);display:flex;align-items:center;justify-content:center;gap:6px;"><span class="v22-inv-verified">✓</span><span>${esc(srv.name)}</span></h2>` +
+        `<div style="display:flex;align-items:center;justify-content:center;gap:14px;font-size:12.5px;color:var(--text-2);margin-bottom:12px;">` +
+          `<span><span class="v22-dot v22-dot-on"></span>${online} Online</span>` +
+          `<span><span class="v22-dot v22-dot-off"></span>${total} ${total === 1 ? "Member" : "Members"}</span>` +
+        `</div>` +
+        (srv.description ? `<div style="background:var(--bg-0,#111214);border:1px solid var(--border,#2b2d31);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--text-2);margin-bottom:16px;line-height:1.45;">${esc(srv.description)}</div>` : "") +
+        `<button type="button" id="v22-sp-accept" class="v22-btn ${joined ? "v22-btn-blurple" : "v22-btn-green"}" style="width:100%;min-height:42px;font-size:14px;">${joined ? "Open Server" : "Accept Invite"}</button>` +
+        `<div style="display:flex;gap:8px;margin-top:8px;">` +
+          `<button type="button" id="v22-sp-copy" class="v22-btn v22-btn-sec" style="flex:1;">📋 Copy Link</button>` +
+          `<button type="button" id="v22-sp-no" class="v22-btn v22-btn-sec" style="flex:1;">No Thanks</button>` +
+        `</div>` +
+      `</div></div>`;
+
+    overlay.querySelector("#v22-sp-x").onclick = closeInviteSplashModal;
+    overlay.querySelector("#v22-sp-no").onclick = closeInviteSplashModal;
+    overlay.querySelector("#v22-sp-copy").onclick = () => copyStr(shareUrl, "📋 Invite link copied!");
+    overlay.querySelector("#v22-sp-accept").onclick = async () => {
+      const btn = overlay.querySelector("#v22-sp-accept");
+      btn.disabled = true; btn.textContent = joined ? "Opening..." : "Joining...";
+      const ok = await joinServerViaInvite(srv);
+      if (ok) closeInviteSplashModal();
+      else { btn.disabled = false; btn.textContent = "Accept Invite"; }
+    };
+  }
+
+  function closeInviteSplashModal() {
+    document.getElementById("v22-invite-splash")?.classList.remove("open");
+  }
+
+  async function ensureServerInviteCode(srv) {
+    if (!srv) return "";
+    if (srv.inviteCode) return srv.inviteCode;
+    const code = Math.random().toString(36).slice(2, 10).toUpperCase();
+    try {
+      await updateDoc(doc(db, "servers", srv.id), { inviteCode: code });
+      srv.inviteCode = code;
+    } catch {}
+    return srv.inviteCode || srv.id;
+  }
+
+  async function openShareInviteModal(srv = getActiveServer()) {
+    if (!srv) { toast("Open a server first to create an invite link.", "info"); return; }
+    const code = await ensureServerInviteCode(srv);
+    const url = buildInviteUrl(code);
+    const dms = Array.isArray(state?.dms) ? state.dms.slice(0, 8) : [];
+    const me = uid();
+
+    const dmRowsHtml = dms.length ? dms.map((dm) => {
+      const otherId = (dm.participants || []).find((p) => p !== me) || "";
+      const u = state?.usersMap?.[otherId];
+      const label = dm.name || u?.displayName || u?.username || "Direct Message";
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:var(--bg-0);border:1px solid var(--border);"><span style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${esc(label)}</span><button type="button" data-v22-send-dm="${esc(dm.id)}" class="v22-btn v22-btn-green" style="min-height:28px;padding:3px 10px;font-size:11.5px;">Invite</button></div>`;
+    }).join("") : `<div style="font-size:11.5px;color:var(--text-3);padding:6px 0;">Copy the link below to share anywhere!</div>`;
+
+    openModal(`📨 Invite friends to ${srv.name}`, `
+      <div class="space-y-3 text-xs">
+        <div style="font-size:12px;color:var(--text-2);">Share this link so anyone can preview and join <strong>${esc(srv.name)}</strong> with the Discord-style invite screen.</div>
+        <div>
+          <label class="block font-bold t-3 mb-1" style="text-transform:uppercase;font-size:10px;letter-spacing:.05em;">Server Invite Link</label>
+          <div style="display:flex;gap:6px;">
+            <input id="v22-share-url" type="text" readonly value="${esc(url)}" class="input-field flex-1 px-3 py-2 text-xs font-mono" />
+            <button type="button" id="v22-share-copy" class="v22-btn v22-btn-blurple">Copy</button>
+          </div>
+          <div style="margin-top:5px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-3);">
+            <span>Invite Code: <strong style="color:var(--text-1);font-family:monospace;">${esc(code)}</strong></span>
+            <button type="button" id="v22-share-preview" style="background:none;border:none;color:#818cf8;font-weight:700;cursor:pointer;font-size:11px;">👁️ Preview Invite Screen</button>
+          </div>
+        </div>
+        <div style="padding-top:8px;border-top:1px solid var(--border);">
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Quick Send to Direct Messages</div>
+          <div class="space-y-1.5" style="max-height:170px;overflow-y:auto;">${dmRowsHtml}</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+          <button type="button" id="v22-share-post-ch" class="v22-btn v22-btn-sec">💬 Post Invite Card in Chat</button>
+          <button type="button" id="v22-share-done" class="btn-ghost px-3 py-1.5">Close</button>
+        </div>
+      </div>`, "max-w-md");
+
+    document.getElementById("v22-share-done").onclick = () => closeModal();
+    document.getElementById("v22-share-copy").onclick = (e) => {
+      copyStr(url, "📋 Invite link copied!");
+      e.target.textContent = "Copied ✓";
+      e.target.classList.remove("v22-btn-blurple");
+      e.target.classList.add("v22-btn-green");
+      setTimeout(() => { e.target.textContent = "Copy"; e.target.classList.add("v22-btn-blurple"); e.target.classList.remove("v22-btn-green"); }, 1800);
+    };
+    document.getElementById("v22-share-preview").onclick = () => { closeModal(); openInviteSplashModal(code, myName()); };
+    document.getElementById("v22-share-post-ch").onclick = async () => {
+      closeModal();
+      const ch = getActiveChannel();
+      if (!ch || !state.activeServerId) { toast("Open a text channel first.", "warning"); return; }
+      try {
+        await addDoc(collection(db, "servers", state.activeServerId, "channels", ch.id, "messages"), {
+          authorId: uid(), senderId: uid(), senderName: myName(),
+          text: `Join **${srv.name}**! ${url}`, mediaUrl: "", mediaType: "", replyTo: null, reactions: {}, pinned: false, edited: false,
+          createdAt: serverTimestamp()
+        });
+        toast("📨 Invite card posted in chat!", "success");
+      } catch (err) { toast("Could not post invite: " + (err?.message || err), "error"); }
+    };
+    document.querySelectorAll("[data-v22-send-dm]").forEach((btn) => {
+      btn.onclick = async () => {
+        const dmId = btn.dataset.v22SendDm;
+        btn.disabled = true; btn.textContent = "Sending...";
+        try {
+          await addDoc(collection(db, "dms", dmId, "messages"), {
+            authorId: uid(), senderId: uid(), senderName: myName(),
+            text: `Hey! Join **${srv.name}** on OmniHub: ${url}`, mediaUrl: "", mediaType: "", replyTo: null, reactions: {}, pinned: false, edited: false,
+            createdAt: serverTimestamp()
+          });
+          updateDoc(doc(db, "dms", dmId), { lastMessage: `Invite: ${srv.name}`, lastSenderId: uid(), updatedAt: serverTimestamp() }).catch(() => {});
+          btn.textContent = "Sent ✓";
+        } catch (err) { btn.disabled = false; btn.textContent = "Retry"; toast("DM failed: " + (err?.message || err), "error"); }
+      };
+    });
+  }
+
+  // Check URL for ?invite=CODE or #invite=CODE on load
+  function checkUrlInviteOnBoot() {
+    if (!FLAGS.invites) return;
+    try {
+      const sp = new URLSearchParams(location.search);
+      let code = sp.get("invite") || "";
+      if (!code && location.hash) {
+        const hm = location.hash.match(/invite=([A-Za-z0-9_-]{4,32})/i);
+        if (hm) code = hm[1];
+      }
+      if (code) {
+        V22.pendingUrlInvite = code;
+        const attemptOpen = () => {
+          if (!V22.pendingUrlInvite) return;
+          const c = V22.pendingUrlInvite;
+          V22.pendingUrlInvite = null;
+          openInviteSplashModal(c);
+          try {
+            const cleanUrl = location.pathname + (location.hash.includes("invite=") ? "" : location.hash);
+            history.replaceState(null, "", cleanUrl);
+          } catch {}
+        };
+        setTimeout(attemptOpen, 900);
+      }
+    } catch {}
+  }
+
+  /* =========================================================================
+     MODULE 3: AUTO GIFT CARD DETECTION & RICH EMBEDS (17 PLATFORMS)
+  ========================================================================= */
+  const GIFT_PLATFORMS = [
+    {
+      id: "roblox", name: "Roblox", subtitle: "Roblox Digital Gift Card", color: "#00A2FF", bg: "rgba(0,162,255,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/roblox/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M5.164 0L.16 18.928L18.836 24L23.84 5.072L5.164 0ZM14.023 15.208L8.792 13.801L10.199 8.57L15.43 9.977L14.023 15.208Z"/></svg>`,
+      redeemUrl: (code) => `https://www.roblox.com/redeem`,
+      redeemLabel: "Redeem on Roblox",
+      keywords: /\b(roblox|robux|rbx)\b/i,
+      strictRegex: /\b((?:RI|RBX)-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|RI[A-Z0-9]{10,14})\b/g,
+      kwCodeRegex: /\b([A-Z0-9]{3,5}-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?|[A-Z0-9]{10,16})\b/g
+    },
+    {
+      id: "apple", name: "Apple App Store", subtitle: "Apple Gift Card & iTunes", color: "#0D96F6", bg: "rgba(13,150,246,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/appstore/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>`,
+      redeemUrl: (code) => `https://apps.apple.com/redeem?code=${encodeURIComponent(code.replace(/-/g, ""))}`,
+      redeemLabel: "Redeem on App Store",
+      keywords: /\b(apple|app\s*store|itunes|icloud)\b/i,
+      strictRegex: /\b(X[A-Z0-9]{15}|X[A-Z0-9]{3}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g,
+      kwCodeRegex: /\b(X?[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|X[A-Z0-9]{15})\b/g
+    },
+    {
+      id: "googleplay", name: "Google Play", subtitle: "Google Play Gift Card", color: "#34A853", bg: "rgba(52,168,83,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/googleplay/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M3.609 1.814L13.792 12 3.61 22.186a1.75 1.75 0 01-.61-1.34V3.154c0-.517.224-.995.609-1.34zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>`,
+      redeemUrl: (code) => `https://play.google.com/redeem?code=${encodeURIComponent(code.replace(/-/g, ""))}`,
+      redeemLabel: "Redeem on Google Play",
+      keywords: /\b(google\s*play|play\s*store|gplay)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?|[A-Z0-9]{16,20})\b/g
+    },
+    {
+      id: "xbox", name: "Xbox / Microsoft", subtitle: "25-Character Digital Code", color: "#107C10", bg: "rgba(16,124,16,0.24)",
+      iconUrl: "https://cdn.simpleicons.org/xbox/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm5.6 15.2c-1.5-2.6-3.7-4.7-5.6-6.2-1.9 1.5-4.1 3.6-5.6 6.2a8 8 0 01-1.6-9.7c1.4.4 3.4 1.5 5.4 3.1-1.9-1.8-3.7-3.4-5.2-4a8 8 0 0114 0c-1.5.6-3.3 2.2-5.2 4 2-1.6 4-2.7 5.4-3.1a8 8 0 01-1.6 9.7z"/></svg>`,
+      redeemUrl: () => `https://redeem.microsoft.com/`,
+      redeemLabel: "Redeem on Microsoft / Xbox",
+      keywords: /\b(xbox|microsoft|game\s*pass)\b/i,
+      strictRegex: /\b([A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5})\b/g,
+      kwCodeRegex: /\b([A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}|[A-Z0-9]{25})\b/g
+    },
+    {
+      id: "steam", name: "Steam Wallet", subtitle: "Steam Digital Wallet Code", color: "#2A75BB", bg: "rgba(42,117,187,0.24)",
+      iconUrl: "https://cdn.simpleicons.org/steam/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-9.9 8.6l5.3 2.2a2.8 2.8 0 011.6-.5l2.4-3.5a3.7 3.7 0 113.7 3.7h-.1l-3.4 2.5a2.8 2.8 0 01-5.5.6l-3.8-1.6A10 10 0 1012 2z"/></svg>`,
+      redeemUrl: () => `https://store.steampowered.com/account/redeemwalletcode`,
+      redeemLabel: "Redeem on Steam",
+      keywords: /\b(steam|valve)\b/i,
+      strictRegex: /\b([A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5})\b/g,
+      kwCodeRegex: /\b([A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}|[A-Z0-9]{15})\b/g
+    },
+    {
+      id: "playstation", name: "PlayStation Store", subtitle: "PSN 12-Digit Voucher", color: "#0070D1", bg: "rgba(0,112,209,0.24)",
+      iconUrl: "https://cdn.simpleicons.org/playstation/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 4v15.4l3 1.1V7.2c0-.8.5-1.1 1.1-.9.7.2 1 .8 1 1.7v4.6c2.2 1.1 3.9.1 3.9-2.5 0-2.5-1-3.9-3.5-4.8L9.5 4zm-1 11.4l-4.7 1.7c-1.5.5-1.8 1.5-.6 2.1 1.1.5 2.7.5 4.2 0l1.1-.4v-3.4zm6.4-.8v2.7l3.7-1.3c1.4-.5 1.7-1.4.6-2-1-.5-2.6-.5-4.3.1z"/></svg>`,
+      redeemUrl: () => `https://store.playstation.com/redeem`,
+      redeemLabel: "Redeem on PlayStation",
+      keywords: /\b(playstation|psn|ps5|ps4)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{12})\b/g
+    },
+    {
+      id: "amazon", name: "Amazon", subtitle: "Amazon Gift Card Claim Code", color: "#FF9900", bg: "rgba(255,153,0,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/amazon/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M3.5 16.5c4.5 3.3 11.3 3.3 15.8.2.4-.3.9.2.5.6-4.9 3.7-12.5 3.8-17-.1-.4-.3.2-.9.7-.7zm16.6-1.3c-.3-.4-2-.2-2.7-.1-.2 0-.3-.2-.1-.3 1.3-.9 3.5-.7 3.8-.3.3.4-.1 2.6-1.3 3.7-.2.2-.4.1-.3-.1.3-.7.9-2.4.6-2.9z"/></svg>`,
+      redeemUrl: () => `https://www.amazon.com/gc/redeem`,
+      redeemLabel: "Redeem on Amazon",
+      keywords: /\b(amazon|amzn)\b/i,
+      strictRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{6}-[A-Z0-9]{4})\b/g,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{6}-[A-Z0-9]{4}|[A-Z0-9]{14})\b/g
+    },
+    {
+      id: "nintendo", name: "Nintendo eShop", subtitle: "Nintendo eShop Download Code", color: "#E60012", bg: "rgba(230,0,18,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/nintendo/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 3h5.5l5 11.5V3H20v18h-5.5l-5-11.5V21H4V3z"/></svg>`,
+      redeemUrl: () => `https://ec.nintendo.com/redeem#/`,
+      redeemLabel: "Redeem on Nintendo eShop",
+      keywords: /\b(nintendo|eshop|switch)\b/i,
+      strictRegex: /\b((?:B0|E0|C0)[A-Z0-9]{2}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{16})\b/g
+    },
+    {
+      id: "discord", name: "Discord Nitro", subtitle: "Discord Nitro Gift Link", color: "#5865F2", bg: "rgba(88,101,242,0.24)",
+      iconUrl: "https://cdn.simpleicons.org/discord/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M20.3 4.4A19.8 19.8 0 0015.4 3l-.2.5a18 18 0 014.4 1.7 14 14 0 00-15.2 0A18 18 0 018.8 3.5L8.6 3a19.8 19.8 0 00-4.9 1.4C.6 9-.2 13.5.2 17.9a20 20 0 006 3l1.3-2.1a13 13 0 01-2-.9l.5-.4a14 14 0 0012 0l.5.4a13 13 0 01-2 .9l1.3 2.1a20 20 0 006-3c.5-5.1-.8-9.6-3.5-13.5zM8.5 15.2c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2zm7 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2z"/></svg>`,
+      redeemUrl: (code) => /^https?:\/\//i.test(code) ? code : `https://discord.com/gifts/${encodeURIComponent(code.replace(/^NITRO-/i, ""))}`,
+      redeemLabel: "Claim Discord Gift",
+      keywords: /\b(discord|nitro)\b/i,
+      strictRegex: /(?:https?:\/\/)?(?:discord\.gift|discord\.com\/gifts)\/([A-Za-z0-9]{12,24})|\b(NITRO-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g,
+      kwCodeRegex: /\b(NITRO-[A-Z0-9-]{8,}|[A-Za-z0-9]{16,24})\b/g
+    },
+    {
+      id: "fortnite", name: "Fortnite V-Bucks", subtitle: "Epic Games / V-Bucks Card", color: "#7C3AED", bg: "rgba(124,58,237,0.24)",
+      iconUrl: "https://cdn.simpleicons.org/epicgames/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 2h16v15.5L12 22l-8-4.5V2zm4 4v9h8v-2h-5v-1.5h4v-2h-4V8h5V6H8z"/></svg>`,
+      redeemUrl: () => `https://www.fortnite.com/vbuckscard`,
+      redeemLabel: "Redeem V-Bucks Card",
+      keywords: /\b(v-?bucks|fortnite|epic\s*games)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{16})\b/g
+    },
+    {
+      id: "riot", name: "Riot Games / Valorant", subtitle: "Riot Prepaid Gift Card", color: "#FA4454", bg: "rgba(250,68,84,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/riotgames/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12.5 2L2 6.8l2.5 9.7h3.3l-.9-6.6 1-.4 1.5 7h3.4l-.8-8.1 1-.4 1.4 8.5h3.5l1.6-10.7L12.5 2zM6.3 18.6l1.3 3.4 11.4-2.2v-2.6L6.3 18.6z"/></svg>`,
+      redeemUrl: () => `https://shop.riotgames.com/`,
+      redeemLabel: "Redeem Riot PIN",
+      keywords: /\b(riot|valorant|league\s*of\s*legends|lol\s*rp)\b/i,
+      strictRegex: /\b(RA-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g,
+      kwCodeRegex: /\b(RA-[A-Z0-9-]{12,}|[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}|[A-Z0-9]{16})\b/g
+    },
+    {
+      id: "netflix", name: "Netflix", subtitle: "Netflix Prepaid Gift Card", color: "#E50914", bg: "rgba(229,9,20,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/netflix/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 2h4l4 11.5V2h4v20h-4l-4-11.5V22H6V2z"/></svg>`,
+      redeemUrl: () => `https://www.netflix.com/redeem`,
+      redeemLabel: "Redeem on Netflix",
+      keywords: /\b(netflix)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{3,4}|[A-Z0-9]{11})\b/g
+    },
+    {
+      id: "spotify", name: "Spotify", subtitle: "Spotify Premium Gift Card", color: "#1DB954", bg: "rgba(29,185,84,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/spotify/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm4.6 14.4a.7.7 0 01-1 .2c-2.6-1.6-6-2-9.9-1.1a.7.7 0 01-.3-1.4c4.3-1 8-.5 11 1.3a.7.7 0 01.2 1zm1.2-2.7a.9.9 0 01-1.2.3c-3-1.9-7.6-2.4-11.1-1.3a.9.9 0 01-.5-1.7c4.1-1.2 9.1-.6 12.5 1.5a.9.9 0 01.3 1.2zm.1-2.8C14.3 8.8 8.4 8.6 5 9.6a1.1 1.1 0 01-.6-2c3.9-1.2 10.4-.9 14.5 1.5a1.1 1.1 0 01-1 1.8z"/></svg>`,
+      redeemUrl: () => `https://www.spotify.com/redeem/`,
+      redeemLabel: "Redeem on Spotify",
+      keywords: /\b(spotify)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{2,4}|[A-Z0-9]{10,16})\b/g
+    },
+    {
+      id: "minecraft", name: "Minecraft", subtitle: "Minecraft / Minecoins Code", color: "#52A535", bg: "rgba(82,165,53,0.22)",
+      iconUrl: "https://cdn.simpleicons.org/minecraft/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16v16H4V4zm3 3v4h4V7H7zm6 0v4h4V7h-4zm-3 5v2H8v4h2v-2h4v2h2v-4h-2v-2h-4z"/></svg>`,
+      redeemUrl: () => `https://www.minecraft.net/en-us/redeem`,
+      redeemLabel: "Redeem on Minecraft.net",
+      keywords: /\b(minecraft|minecoins)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}|[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g
+    },
+    {
+      id: "razer", name: "Razer Gold", subtitle: "Razer Gold PIN", color: "#44D62C", bg: "rgba(68,214,44,0.20)",
+      iconUrl: "https://cdn.simpleicons.org/razer/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2"/></svg>`,
+      redeemUrl: () => `https://gold.razer.com/reload`,
+      redeemLabel: "Reload Razer Gold",
+      keywords: /\b(razer\s*gold|razer)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([0-9]{14}|[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4,6})\b/g
+    },
+    {
+      id: "starbucks", name: "Starbucks", subtitle: "Starbucks eGift Card", color: "#00704A", bg: "rgba(0,112,74,0.24)",
+      iconUrl: "https://cdn.simpleicons.org/starbucks/ffffff",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 6.6L21 9l-5 4.2 1.7 6.8L12 16.4 6.3 20 8 13.2 3 9l6.6-.4L12 2z"/></svg>`,
+      redeemUrl: () => `https://www.starbucks.com/card`,
+      redeemLabel: "Redeem on Starbucks",
+      keywords: /\b(starbucks)\b/i,
+      strictRegex: null,
+      kwCodeRegex: /\b([0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}|[0-9]{16})\b/g
+    },
+    {
+      id: "omnihub", name: "OmniHub Gift", subtitle: "OmniHub Digital Voucher", color: "#F59E0B", bg: "rgba(245,158,11,0.22)",
+      iconUrl: "",
+      fallbackSvg: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2L3 9l9 13 9-13-9-7zm0 3.2L17.4 9 12 16.8 6.6 9 12 5.2z"/></svg>`,
+      redeemUrl: null,
+      redeemLabel: "Copy OmniHub Code",
+      keywords: /\b(omnihub|omnicoin)\b/i,
+      strictRegex: /\b(OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?)\b/g,
+      kwCodeRegex: /\b(OMNI-[A-Z0-9-]{8,})\b/g
+    }
+  ];
+
+  function looksLikeValidGiftCode(code, platformId) {
+    const clean = String(code || "").trim();
+    if (clean.length < 10) return false;
+    // Ignore standard UUIDs
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean)) return false;
+    // Require at least one digit unless discord gift link or explicit OMNI/RI prefix
+    if (platformId !== "discord" && !/^(RI|RBX|RA|OMNI|NITRO)-/i.test(clean) && !/\d/.test(clean)) return false;
+    return true;
+  }
+
+  function extractGiftValue(text) {
+    const m = String(text || "").match(/((?:US|HK|CA|AU)?\$\s?\d+(?:,\d{3})*(?:\.\d{2})?|[£€¥]\s?\d+(?:,\d{3})*|\d+(?:,\d{3})*\s?(?:Robux|V-?Bucks|Coins|Minecoins|RP|Months?))/i);
+    return m ? m[1].trim() : "";
+  }
+
+  function detectGiftCardsInText(rawText) {
+    const text = String(rawText || "");
+    if (text.length < 10) return [];
+    const results = [];
+    const seenCodes = new Set();
+    const detectedVal = extractGiftValue(text);
+
+    // Strip standard URLs except discord.gift so URL path segments aren't misread
+    const safeText = text.replace(/https?:\/\/(?!discord\.gift|discord\.com\/gifts)[^\s]+/gi, " ");
+
+    // Pass 1: Keyword-matched platforms (highest specificity when user names the platform)
+    for (const plat of GIFT_PLATFORMS) {
+      if (plat.keywords && plat.keywords.test(text) && plat.kwCodeRegex) {
+        const rx = new RegExp(plat.kwCodeRegex.source, plat.kwCodeRegex.flags);
+        let m;
+        while ((m = rx.exec(safeText)) !== null) {
+          const code = (m[1] || m[0] || "").trim();
+          const norm = code.toUpperCase();
+          if (!code || seenCodes.has(norm) || !looksLikeValidGiftCode(code, plat.id)) continue;
+          seenCodes.add(norm);
+          results.push({ platform: plat, code, value: detectedVal });
+        }
+      }
+    }
+
+    // Pass 2: Unmistakable standalone formats (no keyword required!)
+    for (const plat of GIFT_PLATFORMS) {
+      if (!plat.strictRegex) continue;
+      const rx = new RegExp(plat.strictRegex.source, plat.strictRegex.flags);
+      let m;
+      while ((m = rx.exec(plat.id === "discord" ? text : safeText)) !== null) {
+        const code = (m[1] || m[2] || m[0] || "").trim();
+        const norm = code.toUpperCase();
+        if (!code || seenCodes.has(norm) || !looksLikeValidGiftCode(code, plat.id)) continue;
+        seenCodes.add(norm);
+        results.push({ platform: plat, code, value: detectedVal });
+      }
+    }
+
+    return results.slice(0, 4);
+  }
+
+  function buildGiftCardEmbedHtml(hit) {
+    const p = hit.platform;
+    const code = hit.code;
+    const norm = code.toUpperCase();
+    const claimed = V22.claimedCodes.has(norm);
+    const redeemHref = p.redeemUrl ? p.redeemUrl(code) : "";
+    const fbUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(p.fallbackSvg);
+    const iconHtml = p.iconUrl
+      ? `<img src="${esc(p.iconUrl)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fbUri}';" />`
+      : p.fallbackSvg;
+
+    return `<div class="v22-gc-card ${claimed ? "v22-gc-claimed" : ""}" style="--gc-color:${esc(p.color)};--gc-bg:${esc(p.bg)};" data-v22-gccode="${esc(code)}">` +
+      `<div class="v22-gc-top">` +
+        `<div class="v22-gc-brand">` +
+          `<div class="v22-gc-icon">${iconHtml}</div>` +
+          `<div style="min-width:0;">` +
+            `<div class="v22-gc-title">${esc(p.name)} Gift Card</div>` +
+            `<div class="v22-gc-sub">${esc(p.subtitle)}</div>` +
+          `</div>` +
+        `</div>` +
+        `<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">` +
+          (hit.value ? `<span class="v22-gc-val-pill">${esc(hit.value)}</span>` : "") +
+          (claimed ? `<span class="v22-gc-claimed-tag">✓ Redeemed</span>` : "") +
+        `</div>` +
+      `</div>` +
+      `<div class="v22-gc-body">` +
+        `<div class="v22-gc-code-box">` +
+          `<span class="v22-gc-code" data-v22-code-txt>${esc(code)}</span>` +
+          `<div style="display:flex;gap:4px;flex-shrink:0;">` +
+            `<button type="button" class="v22-rp-icon-btn" data-v22-gc-mask title="Hide / Reveal Code">👁️</button>` +
+            `<button type="button" class="v22-rp-icon-btn" data-v22-gc-copy="${esc(code)}" title="Copy Gift Code">📋</button>` +
+          `</div>` +
+        `</div>` +
+        `<div class="v22-gc-actions">` +
+          (redeemHref
+            ? `<a href="${esc(redeemHref)}" target="_blank" rel="noopener noreferrer" class="v22-btn v22-gc-redeem" data-v22-gc-redeem="${esc(code)}" data-v22-gc-plat="${esc(p.name)}">🎁 ${esc(p.redeemLabel)} ↗</a>`
+            : `<button type="button" class="v22-btn v22-gc-redeem" data-v22-gc-copy="${esc(code)}">📋 ${esc(p.redeemLabel)}</button>`) +
+          `<button type="button" class="v22-btn v22-btn-sec" data-v22-gc-toggle-claim="${esc(norm)}">${claimed ? "Undo" : "Mark Used"}</button>` +
+        `</div>` +
+      `</div>` +
+    `</div>`;
+  }
+
+  function openGiftCardComposerModal() {
+    openModal("🎁 Send a Gift Card Embed", `
+      <form id="v22-gc-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold t-2 mb-1">Gift Card Platform</label>
+          <select id="v22-gc-plat" class="input-field w-full px-3 py-2 text-xs">
+            ${GIFT_PLATFORMS.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.subtitle)}</option>`).join("")}
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 120px;gap:8px;">
+          <div>
+            <label class="block font-bold t-2 mb-1">Gift Card Code</label>
+            <input id="v22-gc-code" type="text" required placeholder="e.g. RI-1234-5678-9012" class="input-field w-full px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold t-2 mb-1">Value (Optional)</label>
+            <input id="v22-gc-val" type="text" placeholder="$25" class="input-field w-full px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold t-2 mb-1">Personal Note (Optional)</label>
+          <input id="v22-gc-note" type="text" placeholder="Enjoy this gift!" class="input-field w-full px-3 py-2 text-xs" />
+        </div>
+        <div id="v22-gc-live-prev"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t b-hair">
+          <button type="button" id="v22-gc-cancel" class="btn-ghost px-3 py-1.5">Cancel</button>
+          <button type="submit" class="v22-btn v22-btn-green">🎁 Send Gift Card</button>
+        </div>
+      </form>`, "max-w-md");
+
+    const platSel = document.getElementById("v22-gc-plat");
+    const codeInp = document.getElementById("v22-gc-code");
+    const valInp = document.getElementById("v22-gc-val");
+    const prevEl = document.getElementById("v22-gc-live-prev");
+    const renderPrev = () => {
+      const p = GIFT_PLATFORMS.find((x) => x.id === platSel.value) || GIFT_PLATFORMS[0];
+      prevEl.innerHTML = buildGiftCardEmbedHtml({ platform: p, code: (codeInp.value || "XXXX-XXXX-XXXX-XXXX").trim(), value: valInp.value.trim() });
+    };
+    platSel.onchange = renderPrev; codeInp.oninput = renderPrev; valInp.oninput = renderPrev; renderPrev();
+    document.getElementById("v22-gc-cancel").onclick = () => closeModal();
+    document.getElementById("v22-gc-form").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const p = GIFT_PLATFORMS.find((x) => x.id === platSel.value) || GIFT_PLATFORMS[0];
+      const code = codeInp.value.trim(); if (!code) return;
+      const val = valInp.value.trim();
+      const note = document.getElementById("v22-gc-note").value.trim();
+      const msgText = `${note ? note + "\n" : ""}🎁 **${p.name} Gift Card**${val ? ` (${val})` : ""}: \`${code}\``;
+      closeModal();
+
+      let colRef = null;
+      if (state.scope === "server" && state.activeServerId && state.activeChannelId) {
+        colRef = collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages");
+      } else if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+        colRef = collection(db, "dms", state.activeDmId, "messages");
+      }
+      if (!colRef) { toast("Open a channel or DM first to send a gift card.", "warning"); return; }
+      try {
+        await addDoc(colRef, {
+          authorId: uid(), senderId: uid(), senderName: myName(), text: msgText,
+          mediaUrl: "", mediaType: "", replyTo: null, reactions: {}, pinned: false, edited: false,
+          createdAt: serverTimestamp()
+        });
+        toast(`🎁 Sent ${p.name} gift card!`, "success");
+      } catch (err) { toast("Failed to send gift card: " + (err?.message || err), "error"); }
+    };
+  }
+
+  /* =========================================================================
+     MODULE 4: SMART LINK PREVIEW CARDS (YOUTUBE & GITHUB)
+  ========================================================================= */
+  function buildSmartLinkCardsHtml(text) {
+    if (!FLAGS.linkcards) return "";
+    const s = String(text || "");
+    const parts = [];
+
+    // YouTube Video Card
+    const ytMatch = s.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/i);
+    if (ytMatch) {
+      const vid = ytMatch[1];
+      const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
+      const thumb = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+      parts.push(
+        `<a class="v22-link-card" href="${esc(watchUrl)}" target="_blank" rel="noopener noreferrer" style="border-left-color:#FF0000;">` +
+          `<img class="v22-yt-thumb" src="${esc(thumb)}" alt="YouTube video" loading="lazy" />` +
+          `<div style="min-width:0;flex:1;">` +
+            `<div style="font-size:10px;font-weight:800;color:#f87171;text-transform:uppercase;letter-spacing:.05em;">▶ YouTube Video</div>` +
+            `<div style="font-size:12.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Watch Video (${esc(vid)})</div>` +
+            `<div style="font-size:11px;color:var(--text-3);margin-top:2px;">Opens on YouTube ↗</div>` +
+          `</div>` +
+        `</a>`
+      );
+    }
+
+    // GitHub Repository Card
+    const ghMatch = s.match(/https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:\/|\b)/i);
+    if (ghMatch && !["topics", "explore", "settings", "notifications"].includes(ghMatch[1].toLowerCase())) {
+      const repo = `${ghMatch[1]}/${ghMatch[2]}`;
+      const url = `https://github.com/${repo}`;
+      parts.push(
+        `<a class="v22-link-card" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="border-left-color:#8b949e;">` +
+          `<div class="v22-gc-icon" style="background:#24292f;"><img src="https://cdn.simpleicons.org/github/ffffff" alt="GitHub" onerror="this.style.display='none';" /></div>` +
+          `<div style="min-width:0;flex:1;">` +
+            `<div style="font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;">GitHub Repository</div>` +
+            `<div style="font-size:13px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(repo)}</div>` +
+          `</div>` +
+          `<span class="v22-btn v22-btn-sec" style="min-height:28px;padding:3px 10px;font-size:11px;">Open ↗</span>` +
+        `</a>`
+      );
+    }
+    return parts.join("");
+  }
+
+  /* =========================================================================
+     CHAT HYDRATOR, SIDEBAR ENHANCER & SLASH COMMAND HOOKS
+  ========================================================================= */
+  function hydrateChatSocialCards() {
+    const scroll = document.getElementById("chat-scroll-area");
+    if (!scroll || !Array.isArray(state?.messages)) return;
+    const msgMap = new Map();
+    state.messages.forEach((m) => { if (m?.id) msgMap.set(m.id, m); });
+
+    scroll.querySelectorAll(".msg-row[data-msg-id], .msg-row[id]").forEach((row) => {
+      const mid = row.dataset.msgId || (row.id || "").replace(/^msg-/, "");
+      const m = msgMap.get(mid);
+      if (!m) return;
+      const text = String(m.text || "");
+      const sig = `${mid}:${text.length}:${text.slice(0, 24)}`;
+      if (row.dataset.v22Sig === sig && row.querySelector(".v22-mount")) return;
+
+      const invCodes = FLAGS.invites ? extractInviteCodes(text) : [];
+      const giftHits = FLAGS.giftcards ? detectGiftCardsInText(text) : [];
+      const linkHtml = FLAGS.linkcards ? buildSmartLinkCardsHtml(text) : "";
+      if (!invCodes.length && !giftHits.length && !linkHtml) return;
+
+      row.dataset.v22Sig = sig;
+      row.querySelectorAll(".v22-mount").forEach((old) => old.remove());
+      const host = row.querySelector(".min-w-0.flex-1") || row;
+      const mount = document.createElement("div");
+      mount.className = "v22-mount";
+
+      const chunks = [];
+      giftHits.forEach((hit) => chunks.push(buildGiftCardEmbedHtml(hit)));
+      invCodes.forEach((code) => {
+        const cached = V22.inviteCache.has(code.toLowerCase()) ? V22.inviteCache.get(code.toLowerCase()) : undefined;
+        chunks.push(buildInviteCardHtml(code, cached || null, cached === undefined));
+      });
+      if (linkHtml) chunks.push(linkHtml);
+
+      mount.innerHTML = chunks.join("");
+      host.appendChild(mount);
+
+      // Resolve any uncached server invites asynchronously
+      invCodes.forEach(async (code) => {
+        if (V22.inviteCache.has(code.toLowerCase())) return;
+        const srv = await resolveServerByInvite(code);
+        const card = mount.querySelector(`.v22-inv-card[data-v22-invcode="${CSS.escape(code)}"]`);
+        if (card) {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = buildInviteCardHtml(code, srv, false);
+          if (wrap.firstElementChild) card.replaceWith(wrap.firstElementChild);
+        }
+      });
+    });
+  }
+
+  function enhanceServerSidebarInviteButton() {
+    if (!FLAGS.invites) return;
+    const sb = document.getElementById("sidebar-content");
+    if (state.scope !== "server" || !sb || sb.querySelector(".v22-srv-invite-btn")) return;
+    const srv = getActiveServer();
+    if (!srv) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "v22-srv-invite-btn";
+    btn.innerHTML = `<span>📨 Invite People</span><span style="font-size:10px;opacity:.85;">Share Link</span>`;
+    btn.onclick = () => openShareInviteModal(getActiveServer());
+    const afterCmd = sb.querySelector(".v21-srv-cmd-btn");
+    if (afterCmd) afterCmd.insertAdjacentElement("afterend", btn);
+    else sb.insertBefore(btn, sb.firstChild);
+  }
+
+  // Delegated click handlers for Invite Cards & Gift Card Embeds
+  document.addEventListener("click", async (ev) => {
+    const joinBtn = ev.target?.closest?.("[data-v22-inv-join]");
+    if (joinBtn) {
+      ev.preventDefault();
+      const code = joinBtn.dataset.v22InvJoin;
+      joinBtn.disabled = true; joinBtn.textContent = "Joining...";
+      const srv = await resolveServerByInvite(code);
+      if (srv) {
+        const ok = await joinServerViaInvite(srv);
+        joinBtn.disabled = false;
+        joinBtn.textContent = ok ? "✓ Joined — Open Server" : "Join Server";
+      } else {
+        joinBtn.disabled = false; joinBtn.textContent = "Invalid Invite";
+      }
+      return;
+    }
+
+    const prevBtn = ev.target?.closest?.("[data-v22-inv-preview]");
+    if (prevBtn) {
+      ev.preventDefault();
+      openInviteSplashModal(prevBtn.dataset.v22InvPreview);
+      return;
+    }
+
+    const maskBtn = ev.target?.closest?.("[data-v22-gc-mask]");
+    if (maskBtn) {
+      ev.preventDefault();
+      const card = maskBtn.closest(".v22-gc-card");
+      const txt = card?.querySelector("[data-v22-code-txt]");
+      if (txt) {
+        const masked = txt.classList.toggle("masked");
+        maskBtn.textContent = masked ? "🙈" : "👁️";
+      }
+      return;
+    }
+
+    const copyBtn = ev.target?.closest?.("[data-v22-gc-copy]");
+    if (copyBtn) {
+      ev.preventDefault();
+      copyStr(copyBtn.dataset.v22GcCopy, "📋 Gift card code copied!");
+      return;
+    }
+
+    const redeemLink = ev.target?.closest?.("[data-v22-gc-redeem]");
+    if (redeemLink) {
+      const code = redeemLink.dataset.v22GcRedeem;
+      const plat = redeemLink.dataset.v22GcPlat || "the redeem page";
+      copyStr(code, `📋 Code copied! Paste it on ${plat}.`);
+      return;
+    }
+
+    const claimBtn = ev.target?.closest?.("[data-v22-gc-toggle-claim]");
+    if (claimBtn) {
+      ev.preventDefault();
+      const norm = claimBtn.dataset.v22GcToggleClaim;
+      const card = claimBtn.closest(".v22-gc-card");
+      if (V22.claimedCodes.has(norm)) {
+        V22.claimedCodes.delete(norm);
+        card?.classList.remove("v22-gc-claimed");
+        claimBtn.textContent = "Mark Used";
+        card?.querySelector(".v22-gc-claimed-tag")?.remove();
+      } else {
+        V22.claimedCodes.add(norm);
+        card?.classList.add("v22-gc-claimed");
+        claimBtn.textContent = "Undo";
+        const rightSlot = card?.querySelector(".v22-gc-top > div:last-child");
+        if (rightSlot && !rightSlot.querySelector(".v22-gc-claimed-tag")) {
+          const sp = document.createElement("span");
+          sp.className = "v22-gc-claimed-tag";
+          sp.textContent = "✓ Redeemed";
+          rightSlot.appendChild(sp);
+        }
+      }
+      persistClaimed();
+      return;
+    }
+  });
+
+  // V22 Slash Commands (/invite, /joininvite, /giftcard, /members)
+  window.addEventListener("submit", async (ev) => {
+    if (!ev.target || ev.target.id !== "chat-compose-form") return;
+    const input = document.getElementById("chat-input");
+    const raw = (input?.value || "").trim();
+    if (!raw.startsWith("/")) return;
+    const sp = raw.indexOf(" ");
+    const cmd = (sp === -1 ? raw.slice(1) : raw.slice(1, sp)).toLowerCase();
+    const args = sp === -1 ? "" : raw.slice(sp + 1).trim();
+
+    if (cmd === "invite" && FLAGS.invites) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+      openShareInviteModal(getActiveServer());
+    } else if (cmd === "joininvite" && FLAGS.invites) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+      if (!args) toast("Usage: /joininvite INVITE_CODE", "info");
+      else openInviteSplashModal(args.replace(/^.*[/?=]/, ""));
+    } else if (cmd === "giftcard" && FLAGS.giftcards) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+      openGiftCardComposerModal();
+    } else if (cmd === "members" && FLAGS.members) {
+      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+      setMembersPanelOpen(!isMembersPanelOpen());
+    }
+  }, true);
+
+  let v22Raf = false;
+  function scheduleV22Sync() {
+    if (V22.isSyncing || v22Raf) return;
+    v22Raf = true;
+    requestAnimationFrame(() => {
+      v22Raf = false;
+      V22.isSyncing = true;
+      try {
+        enhanceRightMembersPanel();
+        enhanceServerSidebarInviteButton();
+        hydrateChatSocialCards();
+      } finally {
+        V22.isSyncing = false;
+      }
+    });
+  }
+
+  const v22Mo = new MutationObserver((muts) => {
+    if (V22.isSyncing) return;
+    if (muts.every((m) => m.target?.closest?.(".v22-mount,#v22-rp-header,#v22-invite-splash"))) return;
+    scheduleV22Sync();
+  });
+  ["main-view", "right-panel", "sidebar-content"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) v22Mo.observe(el, { childList: true, subtree: id === "main-view" });
+  });
+  window.addEventListener("resize", () => syncMembersToggleBtnState());
+
+  setTimeout(scheduleV22Sync, 420);
+  checkUrlInviteOnBoot();
+
+  window.OmniHubV22 = {
+    openInviteModal: openInviteSplashModal,
+    openShareInvite: openShareInviteModal,
+    openGiftCardComposer: openGiftCardComposerModal,
+    toggleMembers: () => setMembersPanelOpen(!isMembersPanelOpen()),
+    closeMembers: () => setMembersPanelOpen(false),
+    openMembers: () => setMembersPanelOpen(true),
+    detectGiftCards: detectGiftCardsInText,
+    giftPlatforms: GIFT_PLATFORMS
+  };
+  console.log("[OmniHub V22 Closable Members, Discord Invite UI & Gift Card Embeds] Ready.");
+})();
+/* OMNIHUB_V22_SOCIAL_CARDS_END */
+
 
 </script>
 
