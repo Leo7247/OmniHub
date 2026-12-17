@@ -5412,6 +5412,98 @@ html[data-v19-uifix="1"] .v10-ac-popover {
 }
   </style>
   <!-- OMNIHUB_V19_CMD_PRO_CSS_END -->
+
+  <!-- OMNIHUB_V20_CSS_START -->
+  <script id="omnihub-v20-flags">window.__OMNIHUB_V20_FLAGS__ = {"engine":true,"studio":true,"templates":true,"discord":true,"freeTemplates":true};</script>
+  <style id="omnihub-v20-discord-cmd-css">
+/* OMNIHUB V20 — DISCORD UI, SLASH DRAWER & STUDIO LAYER */
+#chat-compose-form { position:relative; }
+
+/* V19 badge fallbacks when patching base index.html without V19 */
+.v19-price-tag { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:rgba(251,191,36,.16); color:#fde047; border:1px solid rgba(251,191,36,.45); white-space:nowrap; }
+.v19-owned-tag { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:rgba(35,165,90,.18); color:#4ade80; border:1px solid rgba(35,165,90,.45); white-space:nowrap; }
+.v19-var-chip { padding:2px 8px; border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:10.5px; font-weight:700; background:rgba(88,101,242,.14); color:#a5b4fc; border:1px solid rgba(88,101,242,.35); cursor:pointer; }
+.v19-mini-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; background:rgba(88,101,242,.16); color:#a5b4fc; border:1px solid rgba(88,101,242,.38); }
+
+.v20-slash-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; border:1px solid rgba(88,101,242,.45); background:rgba(88,101,242,.16); color:#a5b4fc; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; font-weight:800; cursor:pointer; flex-shrink:0; transition:all 130ms ease; }
+.v20-slash-btn:hover { background:#5865f2; color:#fff; border-color:#5865f2; transform:translateY(-1px); }
+
+#v20-slash-drawer { position:absolute; bottom:calc(100% + 8px); left:0; right:0; max-width:560px; height:320px; max-height:55vh; z-index:86; background:var(--bg-1,#1e1f22); border:1px solid var(--border-strong,#383a40); border-radius:12px; box-shadow:0 20px 54px rgba(0,0,0,.68); display:none; overflow:hidden; }
+#v20-slash-drawer.open { display:grid; grid-template-columns:54px minmax(0,1fr); }
+.v20-sd-rail { background:var(--bg-0,#111214); border-right:1px solid var(--border,#2b2d31); display:flex; flex-direction:column; align-items:center; padding:8px 4px; gap:6px; overflow-y:auto; }
+.v20-sd-cat { width:38px; height:38px; border-radius:12px; border:1px solid transparent; background:var(--bg-2,#2b2d31); color:var(--text-2,#b5bac1); font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 130ms ease; }
+.v20-sd-cat:hover, .v20-sd-cat.active { background:#5865f2; color:#fff; border-radius:10px; }
+.v20-sd-main { display:flex; flex-direction:column; min-width:0; min-height:0; }
+.v20-sd-hdr { padding:8px 12px; border-bottom:1px solid var(--border,#2b2d31); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-3,#80848e); }
+.v20-sd-list { flex:1 1 0%; overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:3px; }
+.v20-sd-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border-radius:8px; background:transparent; border:1px solid transparent; text-align:left; cursor:pointer; color:var(--text-1,#f2f3f5); transition:background-color 110ms ease; }
+.v20-sd-item:hover, .v20-sd-item.active { background:rgba(88,101,242,.18); border-color:rgba(88,101,242,.4); }
+.v20-sd-cmd { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; font-weight:700; color:#f2f3f5; }
+.v20-sd-arg { display:inline-block; margin-left:4px; padding:1px 6px; border-radius:5px; font-size:10.5px; font-weight:600; background:var(--bg-0,#111214); color:var(--text-2,#b5bac1); border:1px solid var(--border,#383a40); }
+
+.v20-app-badge { display:inline-flex!important; align-items:center!important; gap:2.5px!important; padding:1.5px 5.5px!important; border-radius:4px!important; font-size:9px!important; line-height:1.15!important; font-weight:800!important; letter-spacing:.04em!important; background:#5865f2!important; color:#fff!important; vertical-align:middle!important; white-space:nowrap!important; }
+.v20-interaction-row { display:flex; align-items:center; gap:6px; margin-bottom:4px; padding-left:14px; font-size:11.5px; color:var(--text-3,#949ba4); }
+.v20-interaction-spine { width:24px; height:11px; border-left:2px solid var(--border-strong,#4e5058); border-top:2px solid var(--border-strong,#4e5058); border-top-left-radius:6px; margin-top:5px; flex-shrink:0; }
+.v20-interaction-cmd { color:#93c5fd; background:rgba(88,101,242,.16); padding:0 5px; border-radius:4px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11px; font-weight:700; }
+
+.v20-discord-embed { margin-top:6px; max-width:min(520px,100%); background:var(--bg-1,#2b2d31); border:1px solid rgba(255,255,255,.06); border-left:4px solid #5865f2; border-radius:6px; padding:12px 14px; box-shadow:0 4px 14px rgba(0,0,0,.22); }
+.v20-emb-author { display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700; color:var(--text-1,#f2f3f5); margin-bottom:5px; }
+.v20-emb-title { font-size:14px; font-weight:700; color:var(--text-1,#fff); line-height:1.35; }
+.v20-emb-desc { margin-top:5px; font-size:13px; color:var(--text-2,#dbdee1); line-height:1.48; white-space:pre-wrap; word-break:break-word; }
+.v20-emb-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:8px 12px; margin-top:9px; }
+.v20-emb-field-name { font-size:11.5px; font-weight:700; color:var(--text-1,#f2f3f5); margin-bottom:2px; }
+.v20-emb-field-val { font-size:12px; color:var(--text-2,#dbdee1); line-height:1.4; }
+.v20-emb-footer { margin-top:10px; font-size:10.5px; color:var(--text-3,#949ba4); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+
+.v20-comp-rows { margin-top:8px; display:flex; flex-direction:column; gap:7px; max-width:min(520px,100%); }
+.v20-btn-bar { display:flex; flex-wrap:wrap; gap:7px; }
+.v20-dc-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:6px 14px; border-radius:4px; font-size:12.5px; font-weight:600; border:none; cursor:pointer; color:#fff; transition:filter 120ms ease,transform 90ms ease,opacity 120ms ease; }
+.v20-dc-btn:hover:not(:disabled) { filter:brightness(1.1); }
+.v20-dc-btn:active:not(:disabled) { transform:scale(.97); }
+.v20-dc-btn:disabled { opacity:.5; cursor:not-allowed; }
+.v20-dc-primary { background:#5865f2; }
+.v20-dc-success { background:#248046; }
+.v20-dc-danger { background:#da373c; }
+.v20-dc-secondary { background:#4e5058; }
+.v20-dc-gold { background:linear-gradient(135deg,#f59e0b,#eab308); color:#111317; }
+.v20-dc-pill { padding:1px 6px; border-radius:999px; background:rgba(0,0,0,.3); font-size:11px; font-weight:800; }
+.v20-dc-select { width:100%; max-width:400px; padding:8px 11px; border-radius:4px; background:var(--bg-0,#1e1f22); color:var(--text-1,#f2f3f5); border:1px solid var(--border-strong,#383a40); font-size:12.5px; font-weight:500; cursor:pointer; }
+
+.v20-ephemeral-box { margin:8px 16px; padding:10px 14px; border-radius:8px; background:rgba(88,101,242,.11); border-left:3px solid #5865f2; font-size:12.5px; color:var(--text-1,#f2f3f5); animation:v20FadeIn 160ms ease-out; }
+@keyframes v20FadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.v20-ephemeral-meta { margin-top:6px; font-size:11px; color:var(--text-3,#949ba4); display:flex; align-items:center; gap:8px; }
+.v20-ephemeral-dismiss { color:#60a5fa; background:none; border:none; padding:0; font-size:11px; font-weight:600; cursor:pointer; }
+.v20-ephemeral-dismiss:hover { text-decoration:underline; }
+
+.v20-portal-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:var(--bg-1,#1e1f22); border:1px solid var(--border-strong,#353b48); margin-bottom:12px; }
+.v20-portal-tabs { display:flex; flex-wrap:wrap; gap:6px; }
+.v20-ptab { display:inline-flex; align-items:center; gap:5px; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; border:1px solid var(--border,#2e3340); background:var(--bg-2,#2b2d31); color:var(--text-2,#b5bac1); cursor:pointer; transition:all 130ms ease; }
+.v20-ptab:hover { color:var(--text-1); border-color:#5865f2; }
+.v20-ptab.active { background:#5865f2; border-color:#5865f2; color:#fff; }
+.v20-studio-layout { display:grid; grid-template-columns:230px minmax(0,1fr) 330px; gap:12px; align-items:start; }
+@media (max-width:1320px) { .v20-studio-layout { grid-template-columns:220px minmax(0,1fr); } .v20-studio-layout > :nth-child(3) { grid-column:1 / -1; } }
+@media (max-width:880px) { .v20-studio-layout { grid-template-columns:minmax(0,1fr); } }
+.v20-panel { background:var(--bg-1,#1e1f22); border:1px solid var(--border,#2e3340); border-radius:12px; padding:13px; }
+.v20-blk-card { background:var(--bg-2,#2b2d31); border:1px solid var(--border-strong,#3e4149); border-left:4px solid #5865f2; border-radius:10px; padding:10px 11px; margin-bottom:8px; }
+.v20-blk-card.cat-logic { border-left-color:#f0b232; }
+.v20-blk-card.cat-ui { border-left-color:#5865f2; }
+.v20-blk-card.cat-server { border-left-color:#23a55a; }
+.v20-blk-card.cat-util { border-left-color:#38bdf8; }
+.v20-pal-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:7px 9px; border-radius:8px; font-size:11.5px; font-weight:600; background:var(--bg-2,#2b2d31); border:1px solid var(--border,#343844); color:var(--text-1); cursor:pointer; text-align:left; margin-bottom:5px; }
+.v20-pal-btn:hover { border-color:#5865f2; background:var(--bg-hover); }
+.v20-mode-seg { display:inline-flex; background:var(--bg-0,#111214); border:1px solid var(--border-strong,#383a40); border-radius:9px; padding:3px; gap:3px; }
+.v20-mode-seg button { padding:5px 11px; border-radius:7px; border:none; background:transparent; color:var(--text-2); font-size:11.5px; font-weight:700; cursor:pointer; }
+.v20-mode-seg button.active { background:#5865f2; color:#fff; }
+.v20-tpl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+.v20-tpl-card { background:var(--bg-1,#1e1f22); border:1px solid var(--border,#2f3442); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; transition:border-color 140ms ease,transform 140ms ease; }
+.v20-tpl-card:hover { border-color:#5865f2; transform:translateY(-2px); }
+.v20-code-box { width:100%; min-height:340px; background:var(--v13-code-bg,#050f0a); color:var(--v13-code-fg,#86efac); border:1.5px solid var(--v13-code-border,#14532d); border-radius:10px; padding:12px 14px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.58; tab-size:2; resize:vertical; outline:none; }
+.v20-code-box:focus { border-color:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.22); }
+#sidebar-content .nav-item { border-radius:6px!important; padding-top:6px; padding-bottom:6px; }
+.v20-srv-cmd-btn { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; padding:7px 10px; margin-bottom:6px; border-radius:8px; background:linear-gradient(90deg,rgba(88,101,242,.18),rgba(35,165,90,.12)); border:1px solid rgba(88,101,242,.42); color:var(--text-1); font-size:11.5px; font-weight:700; cursor:pointer; transition:filter 130ms ease; }
+.v20-srv-cmd-btn:hover { filter:brightness(1.14); }
+  </style>
+  <!-- OMNIHUB_V20_CSS_END -->
 </head>
 <body class="select-none">
 
@@ -34782,6 +34874,986 @@ const allSrv = await api.serverVars.all();`
   console.log("[OmniHub V19 Command Builder Pro, Premium Templates & UI Anti-Corruption] Loaded cleanly (add-only).");
 })();
 /* OMNIHUB_V19_CMD_PRO_MODULE_END */
+
+/* OMNIHUB_V20_DISCORD_CMD_ENGINE_START */
+(function __omniHubV20Engine() {
+  if (window.__OMNIHUB_V20_LOADED__) return;
+  window.__OMNIHUB_V20_LOADED__ = true;
+
+  const V20_FLAGS = window.__OMNIHUB_V20_FLAGS__ || { engine:true, studio:true, templates:true, discord:true, freeTemplates:true };
+  const V20_LS_CMDS = "omnihub_v20_commands_v1";
+  const V20_LS_PANELS = "omnihub_v20_panels_v1";
+  const V20_LS_PSTATES = "omnihub_v20_pstates_v1";
+  const V20_LS_OWNED = "omnihub_v20_owned_tpl_v1";
+  const V20_LS_LOGS = "omnihub_v20_run_logs_v1";
+  const V20_PANELS_COL = ["artifacts", "omnihub", "public", "data", "v19_interactive_panels"];
+
+  const safeParse = (r, fb) => { try { return JSON.parse(r); } catch { return fb; } };
+  const makeId = (p = "v20") => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const esc = (s) => typeof escapeHtml === "function" ? escapeHtml(String(s ?? "")) : String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V20]", t, m);
+  const uid = () => state?.user?.uid || auth?.currentUser?.uid || "";
+  const myName = () => state?.profile?.displayName || state?.profile?.username || state?.user?.email?.split("@")[0] || "User";
+  const myUsername = () => state?.profile?.username || myName().toLowerCase().replace(/\s+/g, "");
+  const myCoins = () => Number(state?.profile?.coins) || 0;
+  const isGlobalAdmin = () => Boolean(state?.isAdmin || state?.profile?.isAdmin || state?.profile?.role === "admin" || (typeof isEmailAdmin === "function" && isEmailAdmin(state?.user?.email)));
+  const getActiveServer = () => (state?.servers || []).find((s) => s.id === state.activeServerId) || null;
+  const getActiveChannel = () => (state?.channels || []).find((c) => c.id === state.activeChannelId) || null;
+  const isServerStaff = (srv) => {
+    const u = uid();
+    if (!srv || !u) return false;
+    return isGlobalAdmin() || srv.ownerId === u ||
+      (srv.memberRoles && Array.isArray(srv.memberRoles[u]) && srv.memberRoles[u].length > 0) ||
+      (Array.isArray(srv.admins) && srv.admins.includes(u)) ||
+      (Array.isArray(srv.moderators) && srv.moderators.includes(u));
+  };
+  const getManagedServers = () => (state?.servers || []).filter((s) => isServerStaff(s));
+
+  const V20 = {
+    portalTab: "templates", tplCat: "All", tplSearch: "", studioMode: "blocks",
+    draft: null, simOutputs: [],
+    commands: safeParse(localStorage.getItem(V20_LS_CMDS) || "[]", []),
+    panels: safeParse(localStorage.getItem(V20_LS_PANELS) || "{}", {}),
+    panelStates: safeParse(localStorage.getItem(V20_LS_PSTATES) || "{}", {}),
+    logs: safeParse(localStorage.getItem(V20_LS_LOGS) || "[]", []),
+    slashOpen: false, slashCat: "all", slashIdx: 0, slashMatches: [],
+    lastFocusedEl: null, isSyncing: false
+  };
+
+  function persistLocal() {
+    try {
+      localStorage.setItem(V20_LS_CMDS, JSON.stringify(V20.commands.slice(0, 120)));
+      localStorage.setItem(V20_LS_PANELS, JSON.stringify(V20.panels));
+      localStorage.setItem(V20_LS_PSTATES, JSON.stringify(V20.panelStates));
+      localStorage.setItem(V20_LS_LOGS, JSON.stringify(V20.logs.slice(0, 80)));
+    } catch {}
+  }
+  function addRunLog(entry) {
+    V20.logs.unshift({ id: makeId("log"), at: Date.now(), ...entry });
+    if (V20.logs.length > 80) V20.logs.length = 80;
+    persistLocal();
+  }
+  function getOwnedTemplates() {
+    const set = new Set();
+    const pArr = state?.profile?.v19OwnedTemplates || state?.profile?.v20OwnedTemplates || [];
+    if (Array.isArray(pArr)) pArr.forEach((x) => set.add(x));
+    const ls = safeParse(localStorage.getItem(V20_LS_OWNED) || "[]", []);
+    if (Array.isArray(ls)) ls.forEach((x) => set.add(x));
+    return set;
+  }
+  async function markTemplateOwned(tplId) {
+    const set = getOwnedTemplates(); set.add(tplId);
+    try { localStorage.setItem(V20_LS_OWNED, JSON.stringify(Array.from(set))); } catch {}
+    if (uid()) { try { await updateDoc(doc(db, "users", uid()), { v20OwnedTemplates: arrayUnion(tplId) }); } catch {} }
+  }
+
+  const BLOCK_CATALOG = [
+    { type:"check_staff", cat:"logic", icon:"🛡️", label:"Require Server Staff", defaults:{ failMsg:"⛔ Only server staff can use this command." } },
+    { type:"check_args", cat:"logic", icon:"🔎", label:"Require Arguments", defaults:{ failMsg:"⚠️ Please provide input after the command (e.g. `/{cmd} hello`)." } },
+    { type:"check_coins", cat:"logic", icon:"🪙", label:"Require Min Coins", defaults:{ minCoins:100, failMsg:"🪙 You need at least {min} OmniCoins!" } },
+    { type:"random_pick", cat:"logic", icon:"🎲", label:"Random Choice → {pick}", defaults:{ options:"Yes!|No way!|Ask again later|100% Definitely" } },
+    { type:"send_embed", cat:"ui", icon:"🃏", label:"Send Discord Embed", defaults:{ botName:"OmniBot", title:"Hello {user}!", description:"Welcome to **{server}** in {channel}!", color:"#5865f2", footer:"Powered by OmniHub V20" } },
+    { type:"send_text", cat:"ui", icon:"💬", label:"Send Bot Message", defaults:{ botName:"OmniBot", text:"Hey {mention}! You said: {args}" } },
+    { type:"add_button", cat:"ui", icon:"🔘", label:"Attach Action Button", defaults:{ label:"Click Me", emoji:"✨", style:"primary", action:"reply_ephemeral", value:"You clicked the button, {user}!", singleUse:false } },
+    { type:"add_select", cat:"ui", icon:"📋", label:"Attach Select Dropdown", defaults:{ placeholder:"Pick an option...", items:"🎮 Gamer|toggle_role|Gamer\n🎨 Artist|toggle_role|Artist\n📢 Updates|toggle_role|Announcements" } },
+    { type:"ephemeral", cat:"ui", icon:"👁️", label:"Ephemeral Notice (Private)", defaults:{ text:"Only you can see this, {user}!" } },
+    { type:"open_modal", cat:"ui", icon:"📝", label:"Open Popup Form Modal", defaults:{ title:"Quick Submission", questions:"Your Name|Details or Message" } },
+    { type:"toggle_role", cat:"server", icon:"🎭", label:"Toggle Server Role", defaults:{ roleName:"Member" } },
+    { type:"award_coins", cat:"server", icon:"💰", label:"Award OmniCoins", defaults:{ amount:100 } },
+    { type:"open_ticket", cat:"server", icon:"🎫", label:"Open Real Ticket Channel", defaults:{ category:"support" } },
+    { type:"set_var", cat:"server", icon:"💾", label:"Set Channel/Server Var", defaults:{ scope:"server", key:"counter", value:"1", mode:"inc" } },
+    { type:"server_stats", cat:"util", icon:"📊", label:"Insert Live Server Stats", defaults:{ color:"#5865f2" } },
+    { type:"log_audit", cat:"util", icon:"🧾", label:"Write Audit Log", defaults:{ note:"{user} ran command with args: {args}" } }
+  ];
+
+  const BUTTON_ACTIONS = [
+    { id:"open_ticket", label:"🎫 Open Real Ticket Channel (value = slug)" },
+    { id:"claim_ticket", label:"🙋 Claim Support Ticket (Staff)" },
+    { id:"ticket_transcript", label:"📄 Export Ticket Transcript (.txt)" },
+    { id:"close_ticket", label:"🔒 Close & Delete Ticket Channel" },
+    { id:"toggle_role", label:"🎭 Toggle Server Role (value = Role Name)" },
+    { id:"buy_role", label:"🛒 Buy Role w/ Coins (RoleName|Cost)" },
+    { id:"vote_tally", label:"📊 Live Vote / Join Counter (value = Label)" },
+    { id:"draw_winner", label:"🏆 Draw Random Winner from Voters (Staff)" },
+    { id:"open_form", label:"📝 Open Popup Modal Form (Title|Q1|Q2)" },
+    { id:"award_coins", label:"🪙 Claim OmniCoins Reward (value = Amount)" },
+    { id:"reply_ephemeral", label:"👁️ Ephemeral Private Reply (value = Text)" },
+    { id:"reply_chat", label:"💬 Post Bot Message in Chat (value = Text)" },
+    { id:"run_cmd", label:"⚡ Trigger Another Command (value = /cmd)" }
+  ];
+
+  function compileBlocksToJs(draft) {
+    const blocks = Array.isArray(draft?.blocks) ? draft.blocks : [];
+    const lines = [
+      `// Auto-compiled from Visual Blocks for /${draft?.name || "custom"}`,
+      `let _embed = null; const _buttons = []; let _select = null;`
+    ];
+    const s = (v) => JSON.stringify(String(v ?? ""));
+    for (const b of blocks) {
+      if (b.type === "check_staff") lines.push(`if (!ctx.isStaff) { omni.ephemeral(${s(b.failMsg || "Staff only.")}); return; }`);
+      else if (b.type === "check_args") lines.push(`if (!ctx.args.trim()) { omni.ephemeral(${s(b.failMsg || "Arguments required.")}); return; }`);
+      else if (b.type === "check_coins") { const min = Number(b.minCoins) || 0; lines.push(`if (ctx.user.coins < ${min}) { omni.ephemeral(${s((b.failMsg || "Need {min} coins").replace("{min}", String(min)))}); return; }`); }
+      else if (b.type === "random_pick") { const opts = String(b.options || "Yes|No").split("|").map((x) => x.trim()).filter(Boolean); lines.push(`const _opts = ${JSON.stringify(opts)}; ctx.vars.pick = _opts[Math.floor(Math.random() * _opts.length)] || "";`); }
+      else if (b.type === "send_embed") lines.push(`_embed = { botName:${s(b.botName || draft?.botName || "OmniBot")}, title:omni.expand(${s(b.title)}), description:omni.expand(${s(b.description)}), color:${s(b.color || "#5865f2")}, footer:omni.expand(${s(b.footer || "OmniHub V20")}) };`);
+      else if (b.type === "add_button") lines.push(`_buttons.push({ id:"b_" + _buttons.length, label:omni.expand(${s(b.label || "Action")}), emoji:${s(b.emoji || "")}, style:${s(b.style || "primary")}, action:${s(b.action || "reply_ephemeral")}, value:omni.expand(${s(b.value || "")}), singleUse:${Boolean(b.singleUse)} });`);
+      else if (b.type === "add_select") {
+        const opts = String(b.items || "").split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => { const [label, action, value] = ln.split("|").map((p) => (p || "").trim()); return { label:label || "Option", action:action || "reply_ephemeral", value:value || label || "" }; });
+        lines.push(`_select = { enabled:true, placeholder:${s(b.placeholder || "Choose an option...")}, options:${JSON.stringify(opts)} };`);
+      }
+      else if (b.type === "send_text") lines.push(`await omni.reply(omni.expand(${s(b.text)}), ${s(b.botName || draft?.botName || "OmniBot")});`);
+      else if (b.type === "ephemeral") lines.push(`omni.ephemeral(omni.expand(${s(b.text)}));`);
+      else if (b.type === "open_modal") lines.push(`omni.modal(${s((b.title || "Form") + "|" + (b.questions || "Response"))});`);
+      else if (b.type === "toggle_role") lines.push(`await omni.role(${s(b.roleName || "Member")});`);
+      else if (b.type === "award_coins") lines.push(`await omni.coins(${Math.max(1, Math.min(25000, Number(b.amount) || 50))});`);
+      else if (b.type === "open_ticket") lines.push(`await omni.ticket(${s(b.category || "support")});`);
+      else if (b.type === "set_var") lines.push(`await omni.vars.write(${s(b.scope || "server")}, ${s(b.key || "counter")}, ${s(b.value || "1")}, ${s(b.mode || "inc")});`);
+      else if (b.type === "server_stats") lines.push(`_embed = omni.buildServerStatsEmbed(${s(b.color || "#5865f2")});`);
+      else if (b.type === "log_audit") lines.push(`omni.log(omni.expand(${s(b.note || "Executed")}));`);
+    }
+    lines.push(`if (_embed) { await omni.embed({ ..._embed, buttons:_buttons, selectMenu:_select }); }`);
+    return lines.join("\n");
+  }
+
+  const V20_TEMPLATES = [
+    { id:"v20_tpl_tickets", name:"ticketpanel", title:"Support Ticket Hub", category:"Support", icon:"🎫", price:0, botName:"Ticket Master", description:"Posts a Discord Ticket Panel that opens real Firestore ticket channels with Claim, Transcript & Close buttons.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Ticket Master", title:"🎫 {server} Support Center", description:"Click a button below to open a **real private ticket channel** right now.", color:"#5865f2", footer:"Support Desk • Instant Channels" },
+      { id:"b2", type:"add_button", label:"General Support", emoji:"🛟", style:"primary", action:"open_ticket", value:"support", singleUse:false },
+      { id:"b3", type:"add_button", label:"Report Bug", emoji:"🐛", style:"danger", action:"open_ticket", value:"bug", singleUse:false },
+      { id:"b4", type:"add_button", label:"Billing / VIP", emoji:"💎", style:"success", action:"open_ticket", value:"vip", singleUse:false }
+    ]},
+    { id:"v20_tpl_roles", name:"roles", title:"Self-Role Picker", category:"Community", icon:"🎭", price:0, botName:"Role Manager", description:"Let members toggle real server roles with 1 click via buttons and a dropdown.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Role Manager", title:"🎭 Pick Your Server Roles", description:"Click a button or select from the menu to **add or remove** roles in **{server}**.", color:"#23a55a", footer:"Live Role Sync" },
+      { id:"b2", type:"add_button", label:"Gamer", emoji:"🎮", style:"primary", action:"toggle_role", value:"Gamer", singleUse:false },
+      { id:"b3", type:"add_button", label:"Creator", emoji:"🎬", style:"success", action:"toggle_role", value:"Creator", singleUse:false },
+      { id:"b4", type:"add_button", label:"Developer", emoji:"💻", style:"secondary", action:"toggle_role", value:"Developer", singleUse:false },
+      { id:"b5", type:"add_select", placeholder:"Pick notification ping roles...", items:"📢 Announcements|toggle_role|Announcements\n🎉 Giveaways|toggle_role|Giveaways\n🔔 Events|toggle_role|Events" }
+    ]},
+    { id:"v20_tpl_verify", name:"verify", title:"Server Verification Gate", category:"Moderation", icon:"✅", price:0, botName:"Sentinel Gate", description:"1-click Discord verification card granting the Verified role and private rules notice.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Sentinel Gate", title:"✅ Verify to Enter {server}", description:"• Be respectful\n• No spam or scams\n• Keep channels on-topic\n\nClick **Verify Me** to receive the **Verified** role.", color:"#248046", footer:"Sentinel Verification" },
+      { id:"b2", type:"add_button", label:"Verify Me", emoji:"✅", style:"success", action:"toggle_role", value:"Verified", singleUse:false },
+      { id:"b3", type:"add_button", label:"Read Rules", emoji:"📜", style:"secondary", action:"reply_ephemeral", value:"📜 Rules for {server}: 1) Be kind  2) No spam  3) Follow staff guidance.", singleUse:false }
+    ]},
+    { id:"v20_tpl_giveaway", name:"giveaway", title:"Live Button Giveaway", category:"Events", icon:"🎉", price:0, botName:"Giveaway Bot", description:"Host giveaways with a live entrant counter button and staff Random Winner picker.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Giveaway Bot", title:"🎉 GIVEAWAY: {args}", description:"Hosted by **{mention}** in **{server}**!\nClick **Enter Giveaway** to join. Staff can click **Draw Winner** anytime.", color:"#f59e0b", footer:"Live Entrant Pool" },
+      { id:"b2", type:"add_button", label:"Enter Giveaway", emoji:"🎉", style:"gold", action:"vote_tally", value:"Entrants", singleUse:false },
+      { id:"b3", type:"add_button", label:"Draw Winner (Staff)", emoji:"🏆", style:"primary", action:"draw_winner", value:"Entrants", singleUse:false }
+    ]},
+    { id:"v20_tpl_poll", name:"quickpoll", title:"Interactive Live Poll", category:"Community", icon:"📊", price:0, botName:"Poll Master", description:"Instant Discord button polls with live synced vote counters.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Poll Master", title:"📊 Community Poll: {args}", description:"Cast your vote below! Click again to withdraw.", color:"#38bdf8", footer:"Started by {user}" },
+      { id:"b2", type:"add_button", label:"Yes / Support", emoji:"👍", style:"success", action:"vote_tally", value:"Yes", singleUse:false },
+      { id:"b3", type:"add_button", label:"Neutral", emoji:"🤷", style:"secondary", action:"vote_tally", value:"Neutral", singleUse:false },
+      { id:"b4", type:"add_button", label:"No / Against", emoji:"👎", style:"danger", action:"vote_tally", value:"No", singleUse:false }
+    ]},
+    { id:"v20_tpl_apply", name:"apply", title:"Staff Application Desk", category:"Support", icon:"📋", price:500, botName:"HR Desk", description:"Opens a popup modal form and posts answers with Approve / Deny review buttons.", blocks:[
+      { id:"b1", type:"send_embed", botName:"HR Desk", title:"📋 {server} Staff Applications", description:"Click below to apply for a staff position!", color:"#a855f7", footer:"Applications Review Desk" },
+      { id:"b2", type:"add_button", label:"Apply for Moderator", emoji:"🛡️", style:"primary", action:"open_form", value:"Moderator Application|Why join staff?|Daily activity?|Prior experience?", singleUse:false },
+      { id:"b3", type:"add_button", label:"Apply for Event Host", emoji:"🎉", style:"success", action:"open_form", value:"Event Host Application|Event ideas?|Timezone?", singleUse:false }
+    ]},
+    { id:"v20_tpl_faucet", name:"claimdrop", title:"OmniCoin Reward Drop", category:"Economy", icon:"🎁", price:500, botName:"Vault Bot", description:"Drop a claimable OmniCoin chest with single-use-per-member protection.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Vault Bot", title:"🎁 Coin Chest Dropped!", description:"**{user}** dropped a bonus chest in {channel}! (1 claim per member)", color:"#eab308", footer:"OmniCoin Vault" },
+      { id:"b2", type:"add_button", label:"Claim +250 🪙", emoji:"🪙", style:"gold", action:"award_coins", value:"250", singleUse:true }
+    ]},
+    { id:"v20_tpl_mod", name:"modpanel", title:"Moderation Command Center", category:"Moderation", icon:"🛡️", price:800, botName:"AutoMod Pro", description:"Staff-only quick hub for warning forms, announcements & incident tickets.", blocks:[
+      { id:"b1", type:"check_staff", failMsg:"⛔ Only server owners and moderators can open `/modpanel`." },
+      { id:"b2", type:"send_embed", botName:"AutoMod Pro", title:"🛡️ {server} Moderation Hub", description:"Quick staff actions for **{user}**.", color:"#da373c", footer:"Staff Panel • {date} {time}" },
+      { id:"b3", type:"add_button", label:"Issue Warning Form", emoji:"⚠️", style:"danger", action:"open_form", value:"Moderation Warning|Target @username|Reason|Action taken", singleUse:false },
+      { id:"b4", type:"add_button", label:"Post Announcement", emoji:"📢", style:"primary", action:"open_form", value:"Server Announcement|Headline|Details", singleUse:false },
+      { id:"b5", type:"add_button", label:"Staff Ticket", emoji:"🎫", style:"secondary", action:"open_ticket", value:"staff-incident", singleUse:false }
+    ]},
+    { id:"v20_tpl_welcome", name:"welcome", title:"Discord Welcome & Onboarding", category:"Community", icon:"👋", price:0, botName:"Welcome Guide", description:"Rich onboarding card with starter role, guide & help ticket button.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Welcome Guide", title:"👋 Welcome to {server}!", description:"Glad you're here, **{mention}**! We now have **{members}** members.", color:"#5865f2", footer:"Joined {date}" },
+      { id:"b2", type:"add_button", label:"Claim Starter Role", emoji:"🌟", style:"success", action:"toggle_role", value:"Newcomer", singleUse:false },
+      { id:"b3", type:"add_button", label:"Server Guide", emoji:"📖", style:"secondary", action:"reply_ephemeral", value:"📖 Tip: Type `/` anytime to browse commands in {server}!", singleUse:false },
+      { id:"b4", type:"add_button", label:"Need Help?", emoji:"🎫", style:"primary", action:"open_ticket", value:"help", singleUse:false }
+    ]},
+    { id:"v20_tpl_shop", name:"minishop", title:"Server Coin Role Shop", category:"Economy", icon:"🛒", price:1000, botName:"Server Merchant", description:"Spend OmniCoins to unlock colored server roles inside chat.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Server Merchant", title:"🛒 {server} Role Shop", description:"Spend OmniCoins to unlock exclusive roles right here!", color:"#f59e0b", footer:"Instant Coin Checkout" },
+      { id:"b2", type:"add_button", label:"Supporter (500 🪙)", emoji:"⭐", style:"primary", action:"buy_role", value:"Supporter|500", singleUse:false },
+      { id:"b3", type:"add_button", label:"Legend (1,500 🪙)", emoji:"🔥", style:"gold", action:"buy_role", value:"Legend|1500", singleUse:false },
+      { id:"b4", type:"add_button", label:"Mythic (3,000 🪙)", emoji:"👑", style:"success", action:"buy_role", value:"Mythic|3000", singleUse:false }
+    ]},
+    { id:"v20_tpl_feedback", name:"feedback", title:"Feedback & Suggestion Box", category:"Support", icon:"💡", price:0, botName:"Idea Desk", description:"Collect suggestions & bug reports with a popup form and upvote buttons.", blocks:[
+      { id:"b1", type:"send_embed", botName:"Idea Desk", title:"💡 Suggestions & Bug Reports", description:"Submit ideas or bugs to help improve **{server}**!", color:"#38bdf8", footer:"Community Feedback" },
+      { id:"b2", type:"add_button", label:"Suggest Feature", emoji:"💡", style:"primary", action:"open_form", value:"Feature Suggestion|Idea Title|How would it help?", singleUse:false },
+      { id:"b3", type:"add_button", label:"Report Bug", emoji:"🐞", style:"danger", action:"open_form", value:"Bug Report|What happened?|Steps to reproduce", singleUse:false }
+    ]},
+    { id:"v20_tpl_stats", name:"servercard", title:"Dynamic Server Stats Card", category:"Utility", icon:"📈", price:0, botName:"Analytics Bot", description:"Displays live member count, channels, roles & installed commands.", blocks:[
+      { id:"b1", type:"server_stats", color:"#5865f2" },
+      { id:"b2", type:"add_button", label:"Open Command Studio", emoji:"🧩", style:"primary", action:"run_cmd", value:"/studio", singleUse:false }
+    ]}
+  ].map((t) => ({ ...t, mode:"blocks", code:compileBlocksToJs(t) }));
+
+  function createBlankDraft() {
+    const d = {
+      id:makeId("cmd"), name:"mycommand", title:"My Discord Command", category:"Community", icon:"⚡",
+      botName:"OmniBot", description:"Custom interactive Discord command", mode:"blocks",
+      blocks:[
+        { id:makeId("blk"), type:"send_embed", botName:"OmniBot", title:"⚡ Hello {user}!", description:"Running inside **{server}** ({channel}).\nArguments: `{args}`", color:"#5865f2", footer:"Built in OmniHub V20 Studio" },
+        { id:makeId("blk"), type:"add_button", label:"Say Hi Back", emoji:"👋", style:"primary", action:"reply_ephemeral", value:"👋 Hey {user}! Everything works cleanly!", singleUse:false }
+      ], code:""
+    };
+    d.code = compileBlocksToJs(d);
+    return d;
+  }
+  V20.draft = createBlankDraft();
+
+  function readVarValue(scope, key) {
+    const srv = getActiveServer(), ch = getActiveChannel();
+    return scope === "channel" ? (ch?.botVars?.[key] ?? "") : (srv?.botVars?.[key] ?? "");
+  }
+  async function writeVarValue(scope, key, value, mode = "set") {
+    const srv = getActiveServer(), ch = getActiveChannel();
+    const cleanKey = String(key || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32);
+    if (!srv || !cleanKey) return value;
+    const cur = readVarValue(scope, cleanKey);
+    const nextVal = mode === "inc" ? (Number(cur) || 0) + (Number(value) || 1)
+                  : mode === "dec" ? (Number(cur) || 0) - (Number(value) || 1) : value;
+    try {
+      if (scope === "channel" && ch) {
+        const nextMap = { ...(ch.botVars || {}), [cleanKey]: nextVal };
+        await updateDoc(doc(db, "servers", srv.id, "channels", ch.id), { botVars: nextMap });
+        ch.botVars = nextMap;
+      } else {
+        const nextMap = { ...(srv.botVars || {}), [cleanKey]: nextVal };
+        await updateDoc(doc(db, "servers", srv.id), { botVars: nextMap });
+        srv.botVars = nextMap;
+      }
+    } catch (err) { toast("Var sync note: " + (err?.message || err), "warning"); }
+    return nextVal;
+  }
+  function expandVars(str, extra = {}) {
+    const srv = getActiveServer(), ch = getActiveChannel();
+    const rawArgs = String(extra.args || "").trim();
+    const argParts = rawArgs ? rawArgs.split(/\s+/) : [];
+    const base = {
+      user:myName(), username:myUsername(), mention:"@" + myUsername(), user_mention:"@" + myUsername(),
+      server:srv?.name || "Direct Message", channel:ch?.name ? "#" + ch.name : "chat",
+      members:String(srv?.members?.length || 1), coins:myCoins().toLocaleString(),
+      args:rawArgs || "(none)", arg1:argParts[0] || "", arg2:argParts[1] || "",
+      cmd:extra.cmd || "command", pick:extra.vars?.pick || "",
+      date:new Date().toLocaleDateString(), time:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" })
+    };
+    return String(str ?? "").replace(/\{([^}]+)\}/g, (match, token) => {
+      const t = token.trim();
+      if (t in base) return base[t];
+      if (t.startsWith("ch:")) return String(readVarValue("channel", t.slice(3)) ?? "0");
+      if (t.startsWith("srv:")) return String(readVarValue("server", t.slice(4)) ?? "0");
+      if (t.startsWith("random:")) {
+        const [a, b] = t.slice(7).split("-").map(Number);
+        const lo = Number.isFinite(a) ? a : 1, hi = Number.isFinite(b) ? b : 100;
+        return String(Math.floor(lo + Math.random() * (Math.max(lo, hi) - lo + 1)));
+      }
+      return (extra.vars && t in extra.vars) ? String(extra.vars[t]) : match;
+    });
+  }
+
+  function getActiveChatContext() {
+    if (state.scope === "server" && state.activeServerId && state.activeChannelId) {
+      return { type:"channel", server:getActiveServer(), channel:getActiveChannel(), colRef:collection(db, "servers", state.activeServerId, "channels", state.activeChannelId, "messages") };
+    }
+    if (state.scope === "home" && state.homeSub === "dm" && state.activeDmId) {
+      return { type:"dm", server:null, channel:null, dmId:state.activeDmId, colRef:collection(db, "dms", state.activeDmId, "messages") };
+    }
+    return null;
+  }
+  function showEphemeralInChat(htmlOrText, botName = "OmniBot", isHtml = false) {
+    const scroll = document.getElementById("chat-scroll-area");
+    if (!scroll) { toast(String(htmlOrText).replace(/<[^>]+>/g, ""), "info"); return; }
+    const box = document.createElement("div");
+    box.className = "v20-ephemeral-box";
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><strong style="font-size:12.5px;">${esc(botName)}</strong><span class="v20-app-badge">✓ APP</span></div>` +
+      `<div>${isHtml ? htmlOrText : (typeof renderMarkdown === "function" ? renderMarkdown(String(htmlOrText)) : esc(htmlOrText))}</div>` +
+      `<div class="v20-ephemeral-meta"><span>👁️ Only you can see this</span><span>•</span><button type="button" class="v20-ephemeral-dismiss">Dismiss message</button></div>`;
+    box.querySelector(".v20-ephemeral-dismiss").onclick = () => box.remove();
+    scroll.appendChild(box); scroll.scrollTop = scroll.scrollHeight;
+  }
+  async function savePanelConfig(panel) {
+    V20.panels[panel.id] = panel; persistLocal();
+    try { await setDoc(doc(db, ...V20_PANELS_COL, panel.id), { ...panel, updatedAt: Date.now() }, { merge: true }); } catch {}
+  }
+  async function getPanelConfig(pid) {
+    if (!pid) return null;
+    if (V20.panels[pid]) return V20.panels[pid];
+    const lm = (state?.messages || []).find((m) => m.v20PanelId === pid || m.v19PanelId === pid);
+    if (lm?.v20Panel) { V20.panels[pid] = lm.v20Panel; return lm.v20Panel; }
+    if (lm?.v19Panel) { V20.panels[pid] = lm.v19Panel; return lm.v19Panel; }
+    try {
+      const snap = await getDoc(doc(db, ...V20_PANELS_COL, pid));
+      if (snap.exists()) { const d = snap.data(); V20.panels[pid] = d; if (d.runtimeState) V20.panelStates[pid] = d.runtimeState; persistLocal(); return d; }
+    } catch {}
+    return null;
+  }
+  const getPanelState = (pid) => V20.panelStates[pid] || (V20.panelStates[pid] = { votes:{}, voters:{}, claimed:{}, ticketClaimedBy:null, winner:null });
+  async function savePanelState(pid, st) {
+    V20.panelStates[pid] = st; persistLocal();
+    try { await setDoc(doc(db, ...V20_PANELS_COL, pid), { runtimeState: st, updatedAt: Date.now() }, { merge: true }); } catch {}
+  }
+
+  async function postDiscordBotMessage(chatCtx, opts = {}) {
+    if (!chatCtx?.colRef) { showEphemeralInChat("Open a server channel or DM to send bot messages.", opts.botName || "OmniBot"); return null; }
+    const panelId = (opts.buttons?.length || opts.selectMenu?.enabled) ? (opts.panelId || makeId("v20p")) : null;
+    const panelObj = panelId ? { id:panelId, serverId:chatCtx.server?.id || null, channelId:chatCtx.channel?.id || null, buttons:opts.buttons || [], selectMenu:opts.selectMenu || null, createdAt:Date.now() } : null;
+    if (panelObj) await savePanelConfig(panelObj);
+    const fBase = opts.footer || "OmniHub V20";
+    const payload = {
+      authorId:uid(), senderId:uid(), senderName:opts.botName || "OmniBot", text:opts.plainText || "",
+      mediaUrl:"", mediaType:"", replyTo:null, reactions:{}, pinned:false, edited:false, isBot:true,
+      v20Bot:{ name:opts.botName || "OmniBot", badge:"APP", commandUsed:opts.commandUsed || "", runnerName:myName(), runnerUid:uid() },
+      v20Embed:opts.embed === false ? null : { botName:opts.botName || "OmniBot", title:opts.title || "", description:opts.description || "", color:opts.color || "#5865f2", fields:Array.isArray(opts.fields) ? opts.fields : [], footer:panelId && !fBase.includes("V20:") ? `${fBase} • V20:${panelId}` : fBase },
+      v20PanelId:panelId, v20Panel:panelObj, createdAt:serverTimestamp()
+    };
+    try {
+      const ref = await addDoc(chatCtx.colRef, payload);
+      if (chatCtx.type === "dm" && chatCtx.dmId) {
+        updateDoc(doc(db, "dms", chatCtx.dmId), { lastMessage:opts.title || opts.plainText || "[Bot Embed]", lastSenderId:uid(), updatedAt:serverTimestamp() }).catch(() => {});
+      }
+      return ref;
+    } catch (err) { toast("Failed to send bot message: " + (err?.message || err), "error"); return null; }
+  }
+
+  async function toggleRoleInServer(srv, roleName) {
+    if (!srv || !roleName) { showEphemeralInChat("Roles can only be toggled inside a server channel.", "Role Manager"); return false; }
+    const u = uid();
+    const roles = Array.isArray(srv.roles) ? srv.roles.map((r) => ({ ...r })) : [];
+    let role = roles.find((r) => String(r.name || "").toLowerCase() === roleName.toLowerCase());
+    if (!role) { role = { id:makeId("role"), name:roleName, color:"#5865f2" }; roles.push(role); }
+    const memberRoles = { ...(srv.memberRoles || {}) };
+    const cur = Array.isArray(memberRoles[u]) ? [...memberRoles[u]] : [];
+    const has = cur.includes(role.id) || cur.includes(role.name);
+    memberRoles[u] = has ? cur.filter((x) => x !== role.id && x !== role.name) : Array.from(new Set([...cur, role.id]));
+    try {
+      await updateDoc(doc(db, "servers", srv.id), { roles, memberRoles });
+      srv.roles = roles; srv.memberRoles = memberRoles;
+      showEphemeralInChat(has ? `➖ Removed role **${role.name}** from your profile.` : `✅ Granted role **${role.name}** to your profile!`, "Role Manager");
+      return !has;
+    } catch (err) { toast("Role update failed: " + (err?.message || err), "error"); return false; }
+  }
+  async function awardUserCoins(amount) {
+    const amt = Math.floor(Number(amount) || 0), u = uid();
+    if (!u || !amt) return false;
+    try {
+      await updateDoc(doc(db, "users", u), { coins: increment(amt) });
+      if (state.profile) state.profile.coins = (Number(state.profile.coins) || 0) + amt;
+      if (typeof renderUserBar === "function") renderUserBar();
+      return true;
+    } catch (err) { toast("Coin update failed: " + (err?.message || err), "error"); return false; }
+  }
+  async function openRealTicketChannel(srv, categorySlug = "support") {
+    if (!srv) { showEphemeralInChat("Tickets can only be opened inside a server.", "Ticket Master"); return null; }
+    const u = uid(), num = Math.floor(100 + Math.random() * 900);
+    const slug = String(categorySlug || "support").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 12) || "support";
+    const userSlug = myUsername().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10) || "user";
+    const chName = `ticket-${slug}-${userSlug}-${num}`;
+    try {
+      const chRef = await addDoc(collection(db, "servers", srv.id, "channels"), {
+        name:chName, type:"text", category:"🎫 Support Tickets", topic:`Support Ticket (${slug}) opened by ${myName()}`,
+        isTicket:true, ticketOwnerId:u, ticketCategory:slug, createdAt:serverTimestamp()
+      });
+      const msgCol = collection(db, "servers", srv.id, "channels", chRef.id, "messages");
+      await postDiscordBotMessage({ type:"channel", server:srv, channel:{ id:chRef.id, name:chName }, colRef:msgCol }, {
+        botName:"Ticket Master", title:`🎫 Ticket #${num} — ${slug.toUpperCase()}`,
+        description:`Welcome **${myName()}**!\nExplain your issue here and staff will assist shortly.`,
+        color:"#248046", footer:`Ticket Channel • Opened by ${myName()}`,
+        buttons:[
+          { id:"tk_claim", label:"Claim Ticket", emoji:"🙋", style:"primary", action:"claim_ticket", value:chRef.id },
+          { id:"tk_trans", label:"Save Transcript", emoji:"📄", style:"secondary", action:"ticket_transcript", value:chName },
+          { id:"tk_close", label:"Close Ticket", emoji:"🔒", style:"danger", action:"close_ticket", value:chRef.id }
+        ]
+      });
+      state.activeServerId = srv.id;
+      if (typeof selectChannel === "function") setTimeout(() => selectChannel(chRef.id), 350);
+      else { state.activeChannelId = chRef.id; if (typeof renderSidebar === "function") renderSidebar(); if (typeof renderMainView === "function") renderMainView(); }
+      toast(`🎫 Opened ticket #${chName}!`, "success");
+      return chRef.id;
+    } catch (err) { toast("Could not open ticket: " + (err?.message || "Update Firestore rules to allow member tickets."), "error"); return null; }
+  }
+  async function closeRealTicketChannel(srv, channelId) {
+    if (!srv) return;
+    const targetId = channelId || state.activeChannelId;
+    const ch = (state?.channels || []).find((c) => c.id === targetId);
+    if (!ch) { toast("Ticket channel not found.", "warning"); return; }
+    if (!isServerStaff(srv) && ch.ticketOwnerId !== uid()) { showEphemeralInChat("⛔ Only the ticket creator or staff can close this ticket.", "Ticket Master"); return; }
+    const fb = (state?.channels || []).find((c) => c.id !== targetId);
+    try {
+      await deleteDoc(doc(db, "servers", srv.id, "channels", targetId));
+      if (fb && typeof selectChannel === "function") selectChannel(fb.id);
+      toast(`🔒 Closed & deleted ticket #${ch.name}.`, "success");
+    } catch (err) { toast("Could not close ticket: " + (err?.message || err), "error"); }
+  }
+  function exportTicketTranscript(label = "ticket") {
+    const rows = (state?.messages || []).map((m) => {
+      const who = m.v20Bot?.name || m.senderName || state.usersMap?.[m.authorId]?.displayName || "User";
+      const txt = m.text || m.v20Embed?.title || m.embed?.title || "[Attachment]";
+      return `[${new Date(getTsMillis(m.createdAt) || Date.now()).toLocaleString()}] ${who}: ${txt}`;
+    });
+    const blob = new Blob([`OmniHub Transcript — ${label}\n====================================\n` + rows.join("\n")], { type:"text/plain;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${String(label).replace(/[^a-z0-9-_]/gi, "_")}_transcript.txt`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    toast("📄 Transcript downloaded!", "success");
+  }
+  function openFormModal(specStr, chatCtx) {
+    const parts = String(specStr || "Form|Your Answer").split("|").map((x) => x.trim()).filter(Boolean);
+    const title = parts[0] || "Submission Form", qs = parts.slice(1);
+    if (!qs.length) qs.push("Your Response");
+    openModal(`📝 ${title}`, `<form id="v20-modal-form" class="space-y-3 text-xs">` +
+      qs.map((q, i) => `<div><label class="block font-semibold t-2 mb-1">${esc(q)}</label><textarea data-v20-q="${i}" rows="2" required class="w-full input-field px-3 py-2 text-xs" placeholder="Type your response..."></textarea></div>`).join("") +
+      `<div class="flex justify-end gap-2 pt-2 border-t b-hair"><button type="button" id="v20-mf-cancel" class="btn-ghost px-3 py-1.5">Cancel</button><button type="submit" class="btn-accent px-4 py-1.5 font-semibold">Submit</button></div></form>`, "max-w-md");
+    document.getElementById("v20-mf-cancel").onclick = () => closeModal();
+    document.getElementById("v20-modal-form").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const fields = qs.map((q, i) => ({ name:q, value:(document.querySelector(`[data-v20-q="${i}"]`)?.value || "").trim() || "_Empty_" }));
+      closeModal();
+      await postDiscordBotMessage(chatCtx || getActiveChatContext(), {
+        botName:"Form Desk", title:`📝 ${title} — ${myName()}`, description:`Submitted by **${myName()}** in **${getActiveServer()?.name || "OmniHub"}**.`,
+        color:"#f0b232", fields, footer:"Click below to review or vote",
+        buttons:[{ id:"fm_ok", label:"Approve", emoji:"✅", style:"success", action:"vote_tally", value:"Approved" }, { id:"fm_no", label:"Deny", emoji:"❌", style:"danger", action:"vote_tally", value:"Denied" }]
+      });
+      toast(`✅ Submitted "${title}"!`, "success");
+    };
+  }
+
+  async function executeComponentAction(panelId, item, chatCtx) {
+    const srv = chatCtx?.server || getActiveServer(), st = getPanelState(panelId), u = uid();
+    const act = item.action, val = expandVars(item.value || "");
+    if (item.singleUse && st.claimed?.[item.id]?.includes(u)) { showEphemeralInChat("⚠️ You already claimed/used this button!", "OmniBot"); return; }
+    if (act === "open_ticket") await openRealTicketChannel(srv, val || "support");
+    else if (act === "claim_ticket") {
+      if (!isServerStaff(srv)) { showEphemeralInChat("⛔ Only server staff can claim support tickets.", "Ticket Master"); return; }
+      st.ticketClaimedBy = myName(); await savePanelState(panelId, st);
+      await postDiscordBotMessage(chatCtx || getActiveChatContext(), { botName:"Ticket Master", title:"🙋 Ticket Claimed", description:`**${myName()}** is now handling this ticket.`, color:"#5865f2", footer:"Support Staff" });
+    } else if (act === "ticket_transcript") exportTicketTranscript(val || getActiveChannel()?.name || "ticket");
+    else if (act === "close_ticket") await closeRealTicketChannel(srv, val || state.activeChannelId);
+    else if (act === "toggle_role") await toggleRoleInServer(srv, val || "Member");
+    else if (act === "buy_role") {
+      const [roleName, costRaw] = val.split("|").map((x) => x.trim()), cost = Math.max(1, Number(costRaw) || 500);
+      if (myCoins() < cost) { showEphemeralInChat(`🪙 You need **${cost.toLocaleString()}** OmniCoins for **${roleName}**.`, "Server Merchant"); return; }
+      if (await awardUserCoins(-cost)) { await toggleRoleInServer(srv, roleName || "Supporter"); showEphemeralInChat(`🎉 Purchased **${roleName}** for **${cost.toLocaleString()} 🪙**!`, "Server Merchant"); }
+    } else if (act === "vote_tally") {
+      const bucket = val || item.label || "Votes"; st.votes = st.votes || {}; st.voters = st.voters || {};
+      const list = Array.isArray(st.votes[bucket]) ? [...st.votes[bucket]] : [], has = list.includes(u);
+      st.votes[bucket] = has ? list.filter((x) => x !== u) : [...list, u];
+      if (!has) st.voters[u] = myName();
+      await savePanelState(panelId, st); refreshAllPanelButtonsInDom();
+      showEphemeralInChat(has ? `Removed entry from **${bucket}**.` : `✅ Counted for **${bucket}** (${st.votes[bucket].length} total)!`, "Live Counter");
+    } else if (act === "draw_winner") {
+      if (!isServerStaff(srv)) { showEphemeralInChat("⛔ Only staff can draw winners.", "Giveaway Bot"); return; }
+      const pool = Array.isArray(st.votes?.[val || "Entrants"]) ? st.votes[val || "Entrants"] : [];
+      if (!pool.length) { showEphemeralInChat("⚠️ Nobody has entered yet!", "Giveaway Bot"); return; }
+      const wUid = pool[Math.floor(Math.random() * pool.length)], wName = st.voters?.[wUid] || state.usersMap?.[wUid]?.displayName || "Winner";
+      st.winner = wName; await savePanelState(panelId, st);
+      await postDiscordBotMessage(chatCtx || getActiveChatContext(), { botName:"Giveaway Bot", title:"🏆 Giveaway Winner Drawn!", description:`Congratulations **@${wName}**! Won out of **${pool.length}** entrant(s)! 🎉`, color:"#eab308", footer:`Drawn by ${myName()}` });
+    } else if (act === "open_form") openFormModal(val, chatCtx || getActiveChatContext());
+    else if (act === "award_coins") {
+      const amt = Math.max(1, Math.min(25000, Number(val) || 100));
+      if (await awardUserCoins(amt)) {
+        if (item.singleUse) { st.claimed = st.claimed || {}; st.claimed[item.id] = Array.from(new Set([...(st.claimed[item.id] || []), u])); await savePanelState(panelId, st); refreshAllPanelButtonsInDom(); }
+        showEphemeralInChat(`🪙 Claimed **+${amt.toLocaleString()} OmniCoins**!`, "Vault Bot");
+      }
+    } else if (act === "reply_ephemeral") showEphemeralInChat(val || "Done!", "OmniBot");
+    else if (act === "reply_chat") await postDiscordBotMessage(chatCtx || getActiveChatContext(), { botName:"OmniBot", embed:false, plainText:val || "Done!" });
+    else if (act === "run_cmd") await runSlashCommandLine(val.startsWith("/") ? val : "/" + val);
+  }
+
+  function buildServerStatsEmbed(color = "#5865f2") {
+    const srv = getActiveServer();
+    if (!srv) return { botName:"Analytics Bot", title:"📊 OmniHub Overview", description:"Open a server to inspect stats.", color };
+    return {
+      botName:"Analytics Bot", title:`📊 ${srv.name} — Server Stats`, description:srv.description || "Community server on OmniHub", color,
+      fields:[
+        { name:"👥 Members", value:String(srv.members?.length || 1) },
+        { name:"💬 Channels", value:String((state?.channels || []).length) },
+        { name:"🎭 Roles", value:String((srv.roles || []).length) },
+        { name:"⚡ Commands", value:String(getInstalledServerCommands(srv.id).length) },
+        { name:"🔑 Invite", value:srv.inviteCode || "—" },
+        { name:"🛡️ Status", value:"Active" }
+      ], footer:`Server ID: ${srv.id.slice(0, 10)}`
+    };
+  }
+
+  async function executeCommandObject(cmdObj, rawArgs = "", opts = {}) {
+    const isSandbox = Boolean(opts.sandbox), chatCtx = isSandbox ? null : getActiveChatContext(), srv = getActiveServer();
+    const vars = {}, outputs = [], cmdLabel = `/${cmdObj.name}${rawArgs ? " " + rawArgs : ""}`;
+    const omni = {
+      expand:(s) => expandVars(s, { args:rawArgs, cmd:cmdObj.name, vars }),
+      buildServerStatsEmbed,
+      embed:async (e) => {
+        const clean = { botName:e.botName || cmdObj.botName || "OmniBot", title:e.title || "", description:e.description || "", color:e.color || "#5865f2", fields:e.fields || [], footer:e.footer || "OmniHub V20", buttons:e.buttons || [], selectMenu:e.selectMenu || null, commandUsed:cmdLabel };
+        if (isSandbox) outputs.push({ kind:"embed", data:clean }); else await postDiscordBotMessage(chatCtx, clean);
+      },
+      reply:async (text, bn) => {
+        if (isSandbox) outputs.push({ kind:"text", botName:bn || cmdObj.botName || "OmniBot", text:String(text || "") });
+        else await postDiscordBotMessage(chatCtx, { botName:bn || cmdObj.botName || "OmniBot", embed:false, plainText:String(text || ""), commandUsed:cmdLabel });
+      },
+      ephemeral:(text) => { if (isSandbox) outputs.push({ kind:"ephemeral", text:String(text || "") }); else showEphemeralInChat(String(text || ""), cmdObj.botName || "OmniBot"); },
+      role:async (rn) => isSandbox ? (outputs.push({ kind:"ephemeral", text:`[Sandbox] Toggle role "${rn}"` }), true) : toggleRoleInServer(srv, rn),
+      coins:async (amt) => { if (isSandbox) { outputs.push({ kind:"ephemeral", text:`[Sandbox] Award +${amt} 🪙` }); return true; } const ok = await awardUserCoins(amt); if (ok) showEphemeralInChat(`🪙 Awarded **+${Number(amt).toLocaleString()} OmniCoins**!`, cmdObj.botName || "OmniBot"); return ok; },
+      ticket:async (cat) => isSandbox ? (outputs.push({ kind:"ephemeral", text:`[Sandbox] Create #ticket-${cat}-...` }), "sim_ticket") : openRealTicketChannel(srv, cat),
+      modal:(spec) => { if (isSandbox) outputs.push({ kind:"ephemeral", text:`[Sandbox] Open modal: ${spec}` }); else openFormModal(spec, chatCtx); },
+      vars:{ get:readVarValue, write:async (sc, k, v, m = "set") => isSandbox ? (outputs.push({ kind:"ephemeral", text:`[Sandbox] Var ${sc}.${k} (${m}) = ${v}` }), v) : writeVarValue(sc, k, v, m) },
+      log:(note) => addRunLog({ command:cmdLabel, user:myName(), status:"ok", note:String(note || "") })
+    };
+    const ctx = {
+      args:rawArgs, argList:rawArgs ? rawArgs.split(/\s+/) : [], isStaff:isServerStaff(srv),
+      server:srv ? { id:srv.id, name:srv.name, members:srv.members?.length || 1 } : null,
+      channel:getActiveChannel() ? { id:getActiveChannel().id, name:getActiveChannel().name } : null,
+      user:{ uid:uid(), name:myName(), username:myUsername(), coins:myCoins() }, vars
+    };
+    const code = cmdObj.mode === "code" && (cmdObj.code || "").trim() ? cmdObj.code : compileBlocksToJs(cmdObj);
+    try {
+      const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
+      await new AsyncFn("omni", "ctx", code)(omni, ctx);
+      addRunLog({ command:cmdLabel, user:myName(), status:isSandbox ? "sandbox" : "ok", note:cmdObj.title || cmdObj.name });
+      return { ok:true, outputs };
+    } catch (err) {
+      const msg = err?.message || String(err);
+      addRunLog({ command:cmdLabel, user:myName(), status:"error", note:msg });
+      if (isSandbox) outputs.push({ kind:"error", text:msg });
+      else showEphemeralInChat(`❌ Command error in \`/${cmdObj.name}\`: \`${msg}\``, cmdObj.botName || "OmniBot");
+      return { ok:false, error:msg, outputs };
+    }
+  }
+
+  function getInstalledServerCommands(serverId = state.activeServerId) {
+    const srv = (state?.servers || []).find((s) => s.id === serverId);
+    const map = new Map();
+    [...V20.commands.filter((c) => !c.serverId || c.serverId === serverId), ...(Array.isArray(srv?.v20Commands) ? srv.v20Commands : [])].forEach((c) => {
+      if (c?.name) map.set(c.name.toLowerCase(), c);
+    });
+    return Array.from(map.values());
+  }
+  async function installCommandToServer(cmdObj, targetServerId = state.activeServerId) {
+    const cleanName = String(cmdObj.name || "").toLowerCase().replace(/^\/+/, "").replace(/[^a-z0-9_-]/g, "");
+    if (!cleanName) { toast("Enter a valid command name.", "error"); return false; }
+    const toSave = { ...cmdObj, id:cmdObj.id || makeId("cmd"), name:cleanName, code:cmdObj.mode === "code" ? cmdObj.code : compileBlocksToJs(cmdObj), enabled:cmdObj.enabled !== false, updatedAt:Date.now() };
+    V20.commands = [toSave, ...V20.commands.filter((x) => x.name.toLowerCase() !== cleanName || x.serverId !== (targetServerId || null))];
+    persistLocal();
+    const srv = targetServerId ? (state?.servers || []).find((s) => s.id === targetServerId) : null;
+    if (srv) {
+      const nextList = [{ ...toSave, serverId:srv.id }, ...(Array.isArray(srv.v20Commands) ? srv.v20Commands.filter((x) => String(x.name || "").toLowerCase() !== cleanName) : [])];
+      try { await updateDoc(doc(db, "servers", srv.id), { v20Commands: nextList }); srv.v20Commands = nextList; toast(`🚀 Installed /${cleanName} to ${srv.name}!`, "success"); return true; }
+      catch (err) { toast(`Saved /${cleanName} locally (${err?.message || "sync restricted"}).`, "warning"); return true; }
+    }
+    toast(`💾 Saved /${cleanName}!`, "success"); return true;
+  }
+  async function removeServerCommand(cmdName, serverId = state.activeServerId) {
+    const low = String(cmdName || "").toLowerCase();
+    V20.commands = V20.commands.filter((c) => c.name.toLowerCase() !== low); persistLocal();
+    const srv = (state?.servers || []).find((s) => s.id === serverId);
+    if (srv && Array.isArray(srv.v20Commands)) {
+      const next = srv.v20Commands.filter((c) => String(c.name || "").toLowerCase() !== low);
+      try { await updateDoc(doc(db, "servers", srv.id), { v20Commands: next }); srv.v20Commands = next; } catch {}
+    }
+    toast(`🗑️ Removed /${low}`, "info");
+  }
+
+  const BUILTIN_SLASH = [
+    { name:"help", args:"", desc:"Show interactive Discord command directory", cat:"builtin", icon:"📖" },
+    { name:"embed", args:"Title | Description", desc:"Post a sleek Discord embed message", cat:"builtin", icon:"🃏" },
+    { name:"poll", args:"Question | Opt1 | Opt2", desc:"Start an interactive button poll", cat:"builtin", icon:"📊" },
+    { name:"giveaway", args:"Prize", desc:"Launch a live button giveaway", cat:"builtin", icon:"🎉" },
+    { name:"ticket", args:"[topic]", desc:"Open a real support ticket channel", cat:"builtin", icon:"🎫" },
+    { name:"serverinfo", args:"", desc:"Show live server stats card", cat:"builtin", icon:"📈" },
+    { name:"userinfo", args:"[@user]", desc:"Show a member info card", cat:"builtin", icon:"🪪" },
+    { name:"announce", args:"Title | Message", desc:"Post announcement embed (Staff)", cat:"builtin", icon:"📢" },
+    { name:"coinflip", args:"", desc:"Flip a coin (Heads or Tails)", cat:"builtin", icon:"🪙" },
+    { name:"roll", args:"[max]", desc:"Roll a dice (default 1–100)", cat:"builtin", icon:"🎲" },
+    { name:"8ball", args:"question", desc:"Ask the Magic 8-Ball", cat:"builtin", icon:"🎱" },
+    { name:"studio", args:"", desc:"Open the V20 Block & Code Studio", cat:"builtin", icon:"🧩" }
+  ];
+
+  async function runBuiltinSlash(name, rawArgs) {
+    const chatCtx = getActiveChatContext(), srv = getActiveServer(), cmdLabel = `/${name}${rawArgs ? " " + rawArgs : ""}`;
+    if (name === "studio") { openV20Workshop("studio"); return true; }
+    if (name === "help") {
+      const inst = getInstalledServerCommands();
+      await postDiscordBotMessage(chatCtx, {
+        botName:"OmniBot", title:"⚡ Discord Slash Commands Directory", description:"Type `/` in chat or click the `/` button to open the command drawer!", color:"#5865f2",
+        fields:[{ name:"Built-In Commands", value:BUILTIN_SLASH.map((c) => `\`/${c.name}\``).join(" • ") }, { name:"Server Commands", value:inst.length ? inst.map((c) => `\`/${c.name}\``).join(" • ") : "_None installed yet!_" }],
+        footer:"OmniHub V20 • Verified App", commandUsed:cmdLabel,
+        buttons:[{ id:"h_st", label:"Open Command Studio", emoji:"🧩", style:"primary", action:"run_cmd", value:"/studio" }, { id:"h_tk", label:"Open Ticket", emoji:"🎫", style:"success", action:"open_ticket", value:"support" }]
+      }); return true;
+    }
+    if (name === "embed") { const [t, d] = rawArgs.split("|").map((s) => s.trim()); if (!t) { showEphemeralInChat("Usage: `/embed Title | Description`", "OmniBot"); return true; } await postDiscordBotMessage(chatCtx, { botName:myName(), title:t, description:d || "", color:"#5865f2", footer:`Embed by ${myName()}`, commandUsed:cmdLabel }); return true; }
+    if (name === "poll") {
+      const parts = rawArgs.split("|").map((s) => s.trim()).filter(Boolean), q = parts[0] || "Community Poll", opts = parts.length >= 3 ? parts.slice(1, 5) : ["Yes", "No"], st = ["primary", "success", "danger", "secondary"];
+      await postDiscordBotMessage(chatCtx, { botName:"Poll Master", title:`📊 ${q}`, description:"Click a button below to vote live!", color:"#38bdf8", footer:`Poll by ${myName()}`, commandUsed:cmdLabel, buttons:opts.map((o, i) => ({ id:"po_" + i, label:o, emoji:["1️⃣","2️⃣","3️⃣","4️⃣"][i] || "•", style:st[i % st.length], action:"vote_tally", value:o })) }); return true;
+    }
+    if (name === "giveaway") { await executeCommandObject(V20_TEMPLATES.find((t) => t.id === "v20_tpl_giveaway"), rawArgs || "Mystery Prize"); return true; }
+    if (name === "ticket") { await openRealTicketChannel(srv, rawArgs || "support"); return true; }
+    if (name === "serverinfo") { await postDiscordBotMessage(chatCtx, { ...buildServerStatsEmbed("#5865f2"), commandUsed:cmdLabel }); return true; }
+    if (name === "userinfo") {
+      const cq = rawArgs.replace(/^@/, "").toLowerCase();
+      const u = (cq ? Object.values(state?.usersMap || {}).find((x) => String(x.username || "").toLowerCase() === cq || String(x.displayName || "").toLowerCase().includes(cq)) : null) || state.profile;
+      await postDiscordBotMessage(chatCtx, { botName:"OmniBot", title:`🪪 ${u?.displayName || u?.username || "User"}`, description:u?.bio || "No bio set.", color:"#5865f2", fields:[{ name:"Handle", value:"@" + (u?.username || "user") }, { name:"Coins", value:`🪙 ${(Number(u?.coins) || 0).toLocaleString()}` }, { name:"VIP", value:u?.isVip ? "👑 Active" : "Standard" }, { name:"Friends", value:String((u?.friends || []).length) }], footer:"Member Profile Card", commandUsed:cmdLabel }); return true;
+    }
+    if (name === "announce") {
+      if (srv && !isServerStaff(srv)) { showEphemeralInChat("⛔ Only server staff can use `/announce`.", "OmniBot"); return true; }
+      const [t, d] = rawArgs.split("|").map((s) => s.trim()); if (!t) { showEphemeralInChat("Usage: `/announce Headline | Message`", "OmniBot"); return true; }
+      await postDiscordBotMessage(chatCtx, { botName:"Announcements", title:`📢 ${t}`, description:d || "", color:"#f0b232", footer:`Announced by ${myName()}`, commandUsed:cmdLabel }); return true;
+    }
+    if (name === "coinflip") { await postDiscordBotMessage(chatCtx, { botName:"Game Bot", title:"Coin Flip", description:`${myName()} got ${Math.random() < 0.5 ? "🪙 **Heads!**" : "🪙 **Tails!**"}`, color:"#eab308", commandUsed:cmdLabel }); return true; }
+    if (name === "roll") { const max = Math.max(2, Math.min(1000000, Number(rawArgs) || 100)); await postDiscordBotMessage(chatCtx, { botName:"Game Bot", title:`🎲 Rolled 1–${max}`, description:`**${myName()}** rolled **${Math.floor(1 + Math.random() * max)}**!`, color:"#23a55a", commandUsed:cmdLabel }); return true; }
+    if (name === "8ball") { const ans = ["It is certain.","Without a doubt.","Outlook good.","Ask again later.","My sources say no.","Very doubtful.","100% Yes!"]; await postDiscordBotMessage(chatCtx, { botName:"Magic 8-Ball", title:"🎱 Magic 8-Ball", description:`**Q:** ${rawArgs || "Will today be awesome?"}\n**A:** ${ans[Math.floor(Math.random() * ans.length)]}`, color:"#a855f7", commandUsed:cmdLabel }); return true; }
+    return false;
+  }
+
+  async function runSlashCommandLine(rawLine) {
+    const trimmed = String(rawLine || "").trim();
+    if (!trimmed.startsWith("/")) return false;
+    const sp = trimmed.indexOf(" "), cmdName = (sp === -1 ? trimmed.slice(1) : trimmed.slice(1, sp)).toLowerCase().trim(), rawArgs = sp === -1 ? "" : trimmed.slice(sp + 1).trim();
+    if (!cmdName) return false;
+    const matched = getInstalledServerCommands().find((c) => c.enabled !== false && String(c.name || "").toLowerCase() === cmdName);
+    if (matched) { await executeCommandObject(matched, rawArgs); return true; }
+    if (BUILTIN_SLASH.some((b) => b.name === cmdName)) return runBuiltinSlash(cmdName, rawArgs);
+    const tpl = V20_TEMPLATES.find((t) => t.name === cmdName && (V20_FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id)));
+    if (tpl) { await executeCommandObject(tpl, rawArgs); return true; }
+    return false;
+  }
+
+  if (V20_FLAGS.engine) {
+    window.addEventListener("submit", async (ev) => {
+      if (!ev.target || ev.target.id !== "chat-compose-form") return;
+      const input = document.getElementById("chat-input"), text = (input?.value || "").trim();
+      if (!text.startsWith("/")) return;
+      const sp = text.indexOf(" "), cmdName = (sp === -1 ? text.slice(1) : text.slice(1, sp)).toLowerCase();
+      const willHandle = getInstalledServerCommands().some((c) => c.enabled !== false && String(c.name || "").toLowerCase() === cmdName) ||
+        BUILTIN_SLASH.some((b) => b.name === cmdName) ||
+        V20_TEMPLATES.some((t) => t.name === cmdName && (V20_FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id)));
+      if (!willHandle) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = ""; closeSlashDrawer();
+      await runSlashCommandLine(text);
+    }, true);
+  }
+
+  function buildDiscordEmbedHtml(embedObj, panelObj, panelId, botMeta = null) {
+    const st = panelId ? getPanelState(panelId) : {}, u = uid(), color = embedObj?.color || "#5865f2";
+    const fields = Array.isArray(embedObj?.fields) ? embedObj.fields : [];
+    const btns = Array.isArray(panelObj?.buttons) ? panelObj.buttons : [];
+    const sel = panelObj?.selectMenu?.enabled ? panelObj.selectMenu : null;
+    const interHtml = botMeta?.commandUsed ? `<div class="v20-interaction-row"><span class="v20-interaction-spine"></span><span><strong>@${esc(botMeta.runnerName || "User")}</strong> used <span class="v20-interaction-cmd">${esc(botMeta.commandUsed)}</span></span></div>` : "";
+    const embHtml = embedObj ? `<div class="v20-discord-embed" style="border-left-color:${esc(color)};"><div class="v20-emb-author"><span>🤖 ${esc(embedObj.botName || botMeta?.name || "OmniBot")}</span><span class="v20-app-badge">✓ APP</span></div>` +
+      (embedObj.title ? `<div class="v20-emb-title">${esc(embedObj.title)}</div>` : "") +
+      (embedObj.description ? `<div class="v20-emb-desc">${typeof renderMarkdown === "function" ? renderMarkdown(embedObj.description) : esc(embedObj.description)}</div>` : "") +
+      (fields.length ? `<div class="v20-emb-fields">${fields.map((f) => `<div><div class="v20-emb-field-name">${esc(f.name)}</div><div class="v20-emb-field-val">${typeof renderMarkdown === "function" ? renderMarkdown(String(f.value ?? "")) : esc(f.value ?? "")}</div></div>`).join("")}</div>` : "") +
+      (embedObj.footer ? `<div class="v20-emb-footer"><span>${esc(String(embedObj.footer).replace(/\s*•\s*V(19|20):[^\s]+/g, ""))}</span></div>` : "") + `</div>` : "";
+    const compHtml = (btns.length || sel) ? `<div class="v20-comp-rows" data-v20-panel="${esc(panelId || "")}">` +
+      (btns.length ? `<div class="v20-btn-bar">${btns.map((b, idx) => {
+        const cls = ["primary","success","danger","secondary","gold"].includes(b.style) ? `v20-dc-${b.style}` : "v20-dc-primary";
+        const isV = b.action === "vote_tally", cnt = isV ? (st.votes?.[b.value || b.label || "Votes"]?.length || 0) : 0, used = b.singleUse && st.claimed?.[b.id]?.includes(u);
+        return `<button type="button" class="v20-dc-btn ${cls}" data-v20-pbtn="${idx}" data-v20-pid="${esc(panelId || "")}" ${used ? "disabled" : ""}>${b.emoji ? `<span>${esc(b.emoji)}</span>` : ""}<span>${esc(used ? "Claimed ✓" : b.label)}</span>${isV ? `<span class="v20-dc-pill">${cnt}</span>` : ""}</button>`;
+      }).join("")}</div>` : "") +
+      (sel?.options?.length ? `<select class="v20-dc-select" data-v20-psel="${esc(panelId || "")}"><option value="">${esc(sel.placeholder || "Choose an option...")}</option>${sel.options.map((o, idx) => `<option value="${idx}">${o.emoji ? esc(o.emoji) + " " : ""}${esc(o.label)}</option>`).join("")}</select>` : "") + `</div>` : "";
+    return `${interHtml}${embHtml}${compHtml}`;
+  }
+
+  function hydrateChatBotMessages() {
+    const scroll = document.getElementById("chat-scroll-area");
+    if (!scroll || !Array.isArray(state?.messages)) return;
+    const msgMap = new Map(); state.messages.forEach((m) => { if (m?.id) msgMap.set(m.id, m); });
+    scroll.querySelectorAll(".msg-row[data-msg-id], .msg-row[id]").forEach((row) => {
+      const mid = row.dataset.msgId || (row.id || "").replace(/^msg-/, ""), m = msgMap.get(mid);
+      if (!m || (!m.v20Embed && !m.v20Panel && !m.v20Bot) || row.dataset.v20Hydrated === mid) return;
+      row.dataset.v20Hydrated = mid;
+      const host = row.querySelector(".min-w-0.flex-1") || row, nameRow = host.querySelector(".flex.items-center");
+      if (nameRow) {
+        const ab = nameRow.querySelector("[data-msg-prof]");
+        if (ab && m.v20Bot?.name) ab.textContent = m.v20Bot.name;
+        if (!nameRow.querySelector(".v20-app-badge")) {
+          const badge = document.createElement("span"); badge.className = "v20-app-badge"; badge.textContent = "✓ APP";
+          nameRow.insertBefore(badge, nameRow.children[1] || null);
+        }
+      }
+      const mount = document.createElement("div"); mount.className = "v20-hydrated-mount";
+      mount.innerHTML = buildDiscordEmbedHtml(m.v20Embed, m.v20Panel, m.v20PanelId, m.v20Bot);
+      host.appendChild(mount);
+    });
+  }
+  function refreshAllPanelButtonsInDom() {
+    document.querySelectorAll(".v20-comp-rows[data-v20-panel]").forEach(async (wrap) => {
+      const pid = wrap.dataset.v20Panel; if (!pid) return;
+      const panel = await getPanelConfig(pid); if (!panel) return;
+      const st = getPanelState(pid), u = uid();
+      wrap.querySelectorAll("[data-v20-pbtn]").forEach((btn) => {
+        const cfg = panel.buttons?.[Number(btn.dataset.v20Pbtn)]; if (!cfg) return;
+        const pill = btn.querySelector(".v20-dc-pill");
+        if (pill && cfg.action === "vote_tally") pill.textContent = String(st.votes?.[cfg.value || cfg.label || "Votes"]?.length || 0);
+        if (cfg.singleUse && st.claimed?.[cfg.id]?.includes(u)) btn.disabled = true;
+      });
+    });
+  }
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target?.closest?.("[data-v20-pbtn]"); if (!btn) return;
+    ev.preventDefault();
+    const panel = await getPanelConfig(btn.dataset.v20Pid), item = panel?.buttons?.[Number(btn.dataset.v20Pbtn)];
+    if (item) await executeComponentAction(btn.dataset.v20Pid, item, getActiveChatContext());
+  });
+  document.addEventListener("change", async (ev) => {
+    const sel = ev.target?.closest?.("[data-v20-psel]"); if (!sel || sel.value === "") return;
+    const pid = sel.dataset.v20Psel, idx = Number(sel.value); sel.value = "";
+    const opt = (await getPanelConfig(pid))?.selectMenu?.options?.[idx];
+    if (opt) await executeComponentAction(pid, opt, getActiveChatContext());
+  });
+
+  function getAllSlashEntries() {
+    const out = [], seen = new Set();
+    getInstalledServerCommands().forEach((c) => { const k = String(c.name || "").toLowerCase(); if (c.enabled === false || !k || seen.has(k)) return; seen.add(k); out.push({ name:k, args:"", desc:c.description || c.title || "Server Command", cat:"server", icon:c.icon || "⚡", app:c.botName || "Server App" }); });
+    BUILTIN_SLASH.forEach((b) => { if (!seen.has(b.name)) { seen.add(b.name); out.push({ ...b, app:"OmniBot" }); } });
+    V20_TEMPLATES.forEach((t) => { if (!seen.has(t.name) && (V20_FLAGS.freeTemplates || t.price === 0 || getOwnedTemplates().has(t.id))) { seen.add(t.name); out.push({ name:t.name, args:t.name === "giveaway" ? "Prize" : "", desc:t.description, cat:"templates", icon:t.icon, app:t.botName }); } });
+    return out;
+  }
+  function closeSlashDrawer() { V20.slashOpen = false; document.getElementById("v20-slash-drawer")?.classList.remove("open"); }
+  function pickSlashEntry(entry) { const i = document.getElementById("chat-input"); if (!i || !entry) return; i.value = `/${entry.name}${entry.args ? " " : ""}`; i.focus(); closeSlashDrawer(); }
+  function renderSlashDrawer(filterQuery = "") {
+    const form = document.getElementById("chat-compose-form"); if (!form) return;
+    let drawer = document.getElementById("v20-slash-drawer");
+    if (!drawer) { drawer = document.createElement("div"); drawer.id = "v20-slash-drawer"; form.appendChild(drawer); }
+    const q = filterQuery.toLowerCase().trim();
+    const filtered = getAllSlashEntries().filter((it) => (V20.slashCat === "all" || it.cat === V20.slashCat) && (!q || it.name.includes(q) || it.desc.toLowerCase().includes(q) || it.app.toLowerCase().includes(q)));
+    V20.slashMatches = filtered; if (V20.slashIdx >= filtered.length) V20.slashIdx = 0;
+    const cats = [{ id:"all", icon:"⚡", title:"All" }, { id:"server", icon:"🖥️", title:"Server" }, { id:"templates", icon:"📦", title:"Templates" }, { id:"builtin", icon:"🤖", title:"Built-in" }];
+    drawer.innerHTML = `<div class="v20-sd-rail">${cats.map((c) => `<button type="button" class="v20-sd-cat ${V20.slashCat === c.id ? "active" : ""}" data-v20-sdcat="${c.id}" title="${c.title}">${c.icon}</button>`).join("")}</div>` +
+      `<div class="v20-sd-main"><div class="v20-sd-hdr"><span>Slash Commands (${filtered.length})</span><button type="button" id="v20-sd-open-studio" style="color:#a5b4fc;background:none;border:none;font-size:11px;font-weight:700;cursor:pointer;">🧩 Open Studio →</button></div>` +
+      `<div class="v20-sd-list">${filtered.length ? filtered.map((it, idx) => `<button type="button" class="v20-sd-item ${idx === V20.slashIdx ? "active" : ""}" data-v20-sdi="${idx}"><div style="min-width:0;flex:1;"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${esc(it.icon)}</span><span class="v20-sd-cmd">/${esc(it.name)}</span>${it.args ? `<span class="v20-sd-arg">${esc(it.args)}</span>` : ""}</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.desc)}</div></div><span class="v20-app-badge">${esc(it.app)}</span></button>`).join("") : `<div style="padding:28px 12px;text-align:center;color:var(--text-3);font-size:12px;">No matches.</div>`}</div></div>`;
+    drawer.classList.add("open"); V20.slashOpen = true;
+    drawer.querySelectorAll("[data-v20-sdcat]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); V20.slashCat = b.dataset.v20Sdcat; V20.slashIdx = 0; renderSlashDrawer(q); }; });
+    const sb = document.getElementById("v20-sd-open-studio"); if (sb) sb.onclick = () => { closeSlashDrawer(); openV20Workshop("studio"); };
+    drawer.querySelectorAll("[data-v20-sdi]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); pickSlashEntry(filtered[Number(b.dataset.v20Sdi)]); }; });
+  }
+  function enhanceComposerAndSidebar() {
+    if (!V20_FLAGS.discord) return;
+    const form = document.getElementById("chat-compose-form"), input = document.getElementById("chat-input");
+    if (form && input && !form.querySelector(".v20-slash-btn")) {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "v20-slash-btn"; btn.title = "Browse Slash Commands (/)"; btn.textContent = "/";
+      btn.onclick = (e) => { e.preventDefault(); if (V20.slashOpen) closeSlashDrawer(); else renderSlashDrawer(""); };
+      input.parentElement?.insertBefore(btn, input);
+      input.addEventListener("input", () => { const v = input.value || ""; if (v.startsWith("/") && !v.includes(" ")) renderSlashDrawer(v.slice(1)); else if (V20.slashOpen) closeSlashDrawer(); });
+      input.addEventListener("keydown", (e) => {
+        if (!V20.slashOpen || !V20.slashMatches.length) return;
+        if (e.key === "ArrowDown") { e.preventDefault(); V20.slashIdx = (V20.slashIdx + 1) % V20.slashMatches.length; renderSlashDrawer((input.value || "").replace(/^\/+/, "")); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); V20.slashIdx = (V20.slashIdx - 1 + V20.slashMatches.length) % V20.slashMatches.length; renderSlashDrawer((input.value || "").replace(/^\/+/, "")); }
+        else if (e.key === "Tab") { e.preventDefault(); pickSlashEntry(V20.slashMatches[V20.slashIdx]); }
+        else if (e.key === "Escape") { e.preventDefault(); closeSlashDrawer(); }
+      });
+    }
+    const sb = document.getElementById("sidebar-content");
+    if (state.scope === "server" && sb && !sb.querySelector(".v20-srv-cmd-btn")) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "v20-srv-cmd-btn";
+      b.innerHTML = `<span>⚡ Commands &amp; Templates</span><span class="v20-app-badge">${getInstalledServerCommands().length}</span>`;
+      b.onclick = () => openV20Workshop("templates");
+      sb.insertBefore(b, sb.firstChild);
+    }
+  }
+
+  function openV20Workshop(tab = "templates") {
+    V20.portalTab = tab;
+    if (state.scope !== "workshop") {
+      if (window.OmniHubV11?.openWorkshop) window.OmniHubV11.openWorkshop();
+      else if (typeof navigate === "function") navigate("workshop");
+    }
+    setTimeout(() => mountV20PortalInWorkshop(true), 80);
+  }
+  function renderLivePreviewHtml(d) {
+    const embBlk = (d.blocks || []).find((b) => b.type === "send_embed" || b.type === "server_stats");
+    const btns = (d.blocks || []).filter((b) => b.type === "add_button");
+    const selBlk = (d.blocks || []).find((b) => b.type === "add_select");
+    const selMenu = selBlk ? { enabled:true, placeholder:selBlk.placeholder || "Choose...", options:String(selBlk.items || "").split("\n").map((ln) => ln.trim()).filter(Boolean).map((ln) => { const [label, action, value] = ln.split("|").map((p) => (p || "").trim()); return { label:label || "Option", action:action || "reply_ephemeral", value:value || "" }; }) } : null;
+    const emb = embBlk?.type === "server_stats" ? buildServerStatsEmbed(embBlk.color || "#5865f2")
+      : embBlk ? { botName:embBlk.botName || d.botName || "OmniBot", title:expandVars(embBlk.title || ""), description:expandVars(embBlk.description || ""), color:embBlk.color || "#5865f2", footer:expandVars(embBlk.footer || "OmniHub V20") }
+      : { botName:d.botName || "OmniBot", title:`/${d.name || "command"}`, description:d.mode === "code" ? "Click **▶ Run** below to test JS output!" : "Add a **Send Discord Embed** block to preview.", color:"#5865f2", footer:"Live Discord Preview" };
+    return buildDiscordEmbedHtml(emb, { buttons:btns, selectMenu:selMenu }, "", { name:d.botName || "OmniBot", commandUsed:`/${d.name || "command"}`, runnerName:myName() });
+  }
+  function renderTemplatesTabHtml() {
+    const owned = getOwnedTemplates(), cats = ["All","Support","Community","Moderation","Events","Economy","Utility"], q = V20.tplSearch.toLowerCase().trim();
+    const list = V20_TEMPLATES.filter((t) => (V20.tplCat === "All" || t.category === V20.tplCat) && (!q || t.title.toLowerCase().includes(q) || t.name.includes(q) || t.description.toLowerCase().includes(q)));
+    const activeSrv = getActiveServer() || getManagedServers()[0] || null;
+    return `<div class="v20-panel" style="margin-bottom:12px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"><div><div style="font-size:14px;font-weight:800;">🚀 Ready-to-Use Discord Templates (${V20_TEMPLATES.length})</div><div style="font-size:11.5px;color:var(--text-3);margin-top:2px;">Works in live chat AND opens as <strong>Visual Blocks</strong> or <strong>JS Code</strong>.</div></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="v19-price-tag">🪙 ${myCoins().toLocaleString()}</span><input id="v20-tpl-search" type="text" value="${esc(V20.tplSearch)}" placeholder="Search templates..." class="input-field px-3 py-1.5 text-xs" style="width:190px;" /></div></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${cats.map((c) => `<button type="button" data-v20-tcat="${c}" class="v20-ptab ${V20.tplCat === c ? "active" : ""}" style="padding:4px 10px;font-size:11px;">${c}</button>`).join("")}</div></div>` +
+      `<div class="v20-tpl-grid">${list.map((t) => {
+        const isFree = V20_FLAGS.freeTemplates || t.price === 0, isOwned = isFree || owned.has(t.id);
+        return `<div class="v20-tpl-card"><div><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px;">${t.icon}</span><div><div style="font-size:13px;font-weight:800;">${esc(t.title)}</div><div style="font-size:11px;color:#a5b4fc;font-family:monospace;">/${esc(t.name)} • ${esc(t.category)}</div></div></div>${isOwned ? `<span class="v19-owned-tag">${isFree ? "FREE" : "OWNED ✓"}</span>` : `<span class="v19-price-tag">🪙 ${t.price.toLocaleString()}</span>`}</div><p style="font-size:12px;color:var(--text-2);margin:8px 0 0;line-height:1.45;">${esc(t.description)}</p><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"><span class="v20-app-badge">🧩 ${t.blocks.length} Blocks</span><span class="v19-mini-pill">💻 JS Code Ready</span></div></div>` +
+          `<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--border);">${isOwned ? `<button type="button" data-v20-tpl-inst="${t.id}" class="btn-accent px-3 py-1.5 text-xs font-semibold" style="flex:1;">🚀 Install${activeSrv ? " to " + esc(activeSrv.name.slice(0, 12)) : ""}</button><button type="button" data-v20-tpl-blk="${t.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">🧩 Blocks</button><button type="button" data-v20-tpl-code="${t.id}" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">💻 Code</button>` : `<button type="button" data-v20-tpl-buy="${t.id}" class="v20-dc-btn v20-dc-gold" style="width:100%;font-size:12px;">🔓 Unlock for ${t.price.toLocaleString()} 🪙</button>`}</div></div>`;
+      }).join("")}</div>`;
+  }
+  function renderBlockFieldsHtml(b, idx) {
+    const inp = (k, l, v, ph = "") => `<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">${l}</label><input type="text" data-v20-bf="${idx}:${k}" value="${esc(v ?? "")}" placeholder="${esc(ph)}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div>`;
+    const ta = (k, l, v, r = 2) => `<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">${l}</label><textarea data-v20-bf="${idx}:${k}" rows="${r}" class="input-field w-full px-2.5 py-1.5 text-xs">${esc(v ?? "")}</textarea></div>`;
+    if (b.type === "send_embed") return `<div style="display:grid;grid-template-columns:1fr 90px;gap:6px;">${inp("title","Embed Title",b.title,"Hello {user}!")}<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Color</label><input type="color" data-v20-bf="${idx}:color" value="${esc(b.color || "#5865f2")}" style="width:100%;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg-0);" /></div></div>${ta("description","Description (Markdown + {vars})",b.description,3)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">${inp("botName","Bot Name",b.botName)}${inp("footer","Footer Text",b.footer)}</div>`;
+    if (b.type === "add_button") return `<div style="display:grid;grid-template-columns:72px 1fr 110px;gap:6px;">${inp("emoji","Emoji",b.emoji)}${inp("label","Label",b.label)}<div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Style</label><select data-v20-bf="${idx}:style" class="input-field w-full px-2 py-1.5 text-xs">${["primary","success","danger","secondary","gold"].map((st) => `<option value="${st}" ${b.style === st ? "selected" : ""}>${st}</option>`).join("")}</select></div></div><div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Click Action</label><select data-v20-bf="${idx}:action" class="input-field w-full px-2 py-1.5 text-xs">${BUTTON_ACTIONS.map((a) => `<option value="${a.id}" ${b.action === a.id ? "selected" : ""}>${esc(a.label)}</option>`).join("")}</select></div>${inp("value","Action Value",b.value)}<label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:var(--text-2);cursor:pointer;"><input type="checkbox" data-v20-bchk="${idx}:singleUse" ${b.singleUse ? "checked" : ""} /> Single-use per member</label>`;
+    if (b.type === "add_select") return inp("placeholder","Placeholder",b.placeholder) + ta("items","Options (Label|action|value)",b.items,3);
+    if (b.type === "send_text") return inp("botName","Bot Name",b.botName) + ta("text","Message Text",b.text,2);
+    if (b.type === "ephemeral") return ta("text","Private Message",b.text,2);
+    if (b.type === "open_modal") return inp("title","Modal Title",b.title) + inp("questions","Questions (| separated)",b.questions);
+    if (b.type === "toggle_role") return inp("roleName","Role Name",b.roleName);
+    if (b.type === "award_coins") return inp("amount","OmniCoins",b.amount);
+    if (b.type === "open_ticket") return inp("category","Ticket Slug",b.category);
+    if (b.type === "check_staff" || b.type === "check_args") return inp("failMsg","Failure Ephemeral",b.failMsg);
+    if (b.type === "check_coins") return inp("minCoins","Min Coins",b.minCoins) + inp("failMsg","Failure Message",b.failMsg);
+    if (b.type === "random_pick") return inp("options","Choices (| separated → {pick})",b.options);
+    if (b.type === "set_var") return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;"><div style="margin-top:6px;"><label style="display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;">Scope</label><select data-v20-bf="${idx}:scope" class="input-field w-full px-2 py-1.5 text-xs"><option value="server" ${b.scope !== "channel" ? "selected" : ""}>Server</option><option value="channel" ${b.scope === "channel" ? "selected" : ""}>Channel</option></select></div>${inp("key","Key",b.key)}${inp("value","Value/Delta",b.value)}</div>`;
+    if (b.type === "server_stats") return inp("color","Accent Hex",b.color);
+    if (b.type === "log_audit") return inp("note","Log Note",b.note);
+    return "";
+  }
+  function renderStudioTabHtml() {
+    const d = V20.draft, servers = getManagedServers();
+    const varsList = ["{user}","{mention}","{args}","{server}","{channel}","{members}","{coins}","{random:1-100}","{srv:counter}","{ch:counter}","{date}","{time}"];
+    const palHtml = V20.studioMode === "blocks"
+      ? `<div style="font-size:12px;font-weight:800;margin-bottom:8px;">🧩 Add Discord Blocks</div>` + ["ui","server","logic","util"].map((cat) => `<div style="font-size:10px;text-transform:uppercase;color:var(--text-3);font-weight:700;margin:8px 0 4px;">${{ui:"Discord UI",server:"Roles & Tickets",logic:"Checks",util:"Stats & Logs"}[cat]}</div>` + BLOCK_CATALOG.filter((x) => x.cat === cat).map((b) => `<button type="button" class="v20-pal-btn" data-v20-addblk="${b.type}"><span>${b.icon} ${esc(b.label)}</span><span style="color:#a5b4fc;">+</span></button>`).join("")).join("")
+      : `<div style="font-size:12px;font-weight:800;margin-bottom:8px;">💻 Quick JS SDK Snippets</div>` +
+        [["embed","🃏 Embed + Buttons"],["ticket","🎫 Open Ticket"],["role","🎭 Toggle Role"],["coins","🪙 Award Coins"],["modal","📝 Form Modal"],["vars","💾 Inc Server Var"],["ephemeral","👁️ Ephemeral"]].map(([k,l]) => `<button type="button" class="v20-pal-btn" data-v20-snip="${k}">${l}</button>`).join("") +
+        `<div style="margin-top:10px;font-size:11px;color:var(--text-3);line-height:1.5;"><code>omni.embed / reply / ephemeral / role / coins / ticket / modal / vars</code></div>`;
+    const midHtml = V20.studioMode === "blocks"
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="font-size:12.5px;font-weight:800;">🧱 Block Stack (${d.blocks.length})</div><span style="font-size:11px;color:var(--text-3);">Top → bottom</span></div>` +
+        (d.blocks.length ? d.blocks.map((b, i) => { const m = BLOCK_CATALOG.find((x) => x.type === b.type) || { icon:"⚡", label:b.type, cat:"ui" }; return `<div class="v20-blk-card cat-${m.cat}"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><div style="font-size:12px;font-weight:800;">${i + 1}. ${m.icon} ${esc(m.label)}</div><div style="display:flex;gap:4px;"><button type="button" data-v20-bup="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">↑</button><button type="button" data-v20-bdn="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">↓</button><button type="button" data-v20-bdup="${i}" class="btn-ghost px-1.5 py-0.5 text-xs">⧉</button><button type="button" data-v20-bdel="${i}" class="btn-ghost px-1.5 py-0.5 text-xs" style="color:#f87171;">✕</button></div></div>${renderBlockFieldsHtml(b, i)}</div>`; }).join("") : `<div style="padding:36px 14px;text-align:center;color:var(--text-3);font-size:12px;border:1px dashed var(--border-strong);border-radius:10px;">Pick a block from the left palette!</div>`)
+      : `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="font-size:12.5px;font-weight:800;">💻 JavaScript Command Code</div><span style="font-size:11px;color:#4ade80;">Async Sandbox</span></div><textarea id="v20-code-editor" class="v20-code-box" spellcheck="false">${esc(d.code || compileBlocksToJs(d))}</textarea>`;
+    const simHtml = V20.simOutputs.length ? V20.simOutputs.map((o) => o.kind === "embed" ? buildDiscordEmbedHtml(o.data, { buttons:o.data.buttons, selectMenu:o.data.selectMenu }, "", { name:o.data.botName, commandUsed:o.data.commandUsed, runnerName:myName() }) : o.kind === "error" ? `<div style="padding:8px;border-radius:8px;background:rgba(218,55,60,.18);color:#fca5a5;font-size:11.5px;margin-top:6px;">❌ ${esc(o.text)}</div>` : `<div class="v20-ephemeral-box" style="margin:6px 0;">${esc(o.text)}</div>`).join("") : `<div style="font-size:11px;color:var(--text-3);padding:8px 0;">Run here to verify before installing.</div>`;
+    return `<div class="v20-panel" style="margin-bottom:12px;"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="v20-mode-seg"><button type="button" data-v20-smode="blocks" class="${V20.studioMode === "blocks" ? "active" : ""}">🧩 Visual Blocks</button><button type="button" data-v20-smode="code" class="${V20.studioMode === "code" ? "active" : ""}">💻 JS Code</button></div><button type="button" id="v20-compile-btn" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold">⚡ Blocks → JS Code</button><button type="button" id="v20-new-draft" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">+ New Blank</button></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><select id="v20-target-srv" class="input-field px-2.5 py-1.5 text-xs" style="max-width:170px;"><option value="">Personal / Global</option>${servers.map((s) => `<option value="${esc(s.id)}" ${s.id === state.activeServerId ? "selected" : ""}>🖥️ ${esc(s.name)}</option>`).join("")}</select><button type="button" id="v20-save-install" class="btn-accent px-3.5 py-1.5 text-xs font-bold">🚀 Save &amp; Install</button><button type="button" id="v20-export-json" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">📤 Export</button><button type="button" id="v20-import-json" class="btn-ghost border b-hair px-2.5 py-1.5 text-xs">📥 Import</button></div></div>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;"><div><label class="block text-[10.5px] t-3 mb-1">Command Name</label><input id="v20-d-name" type="text" value="${esc(d.name)}" class="input-field w-full px-2.5 py-1.5 text-xs font-mono" /></div><div><label class="block text-[10.5px] t-3 mb-1">Display Title</label><input id="v20-d-title" type="text" value="${esc(d.title)}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10.5px] t-3 mb-1">Bot Name</label><input id="v20-d-bot" type="text" value="${esc(d.botName || "OmniBot")}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10.5px] t-3 mb-1">Description</label><input id="v20-d-desc" type="text" value="${esc(d.description || "")}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div></div>` +
+      `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center;"><span style="font-size:10.5px;color:var(--text-3);font-weight:700;">Insert variable:</span>${varsList.map((v) => `<button type="button" data-v20-var="${v}" class="v19-var-chip">${v}</button>`).join("")}</div></div>` +
+      `<div class="v20-studio-layout"><div class="v20-panel">${palHtml}</div><div class="v20-panel">${midHtml}</div><div class="v20-panel"><div style="font-size:12.5px;font-weight:800;margin-bottom:8px;">🎮 Live Discord Preview</div><div id="v20-live-preview" style="background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:10px;">${renderLivePreviewHtml(d)}</div><div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><div style="font-size:12px;font-weight:800;margin-bottom:6px;">🧪 Test in Sandbox</div><div style="display:flex;gap:6px;"><input id="v20-sim-args" type="text" placeholder="Test args..." class="input-field flex-1 px-2.5 py-1.5 text-xs" /><button type="button" id="v20-sim-run" class="btn-accent px-3 py-1.5 text-xs font-bold">▶ Run</button></div><div id="v20-sim-out" style="margin-top:8px;max-height:220px;overflow-y:auto;">${simHtml}</div></div></div></div>`;
+  }
+  function renderInstalledTabHtml() {
+    const srv = getActiveServer(), list = getInstalledServerCommands();
+    return `<div class="v20-panel" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><div><div style="font-size:14px;font-weight:800;">⚡ Installed Commands (${list.length})${srv ? ` — ${esc(srv.name)}` : ""}</div><div style="font-size:11.5px;color:var(--text-3);">Edit as Visual Blocks or JS Code, or remove.</div></div><button type="button" id="v20-inst-new" class="btn-accent px-3 py-1.5 text-xs font-bold">+ Create Command</button></div>` +
+      (list.length ? `<div class="v20-tpl-grid">${list.map((c) => `<div class="v20-tpl-card"><div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-weight:800;font-size:13px;">${esc(c.icon || "⚡")} /${esc(c.name)}</div><span class="v20-app-badge">${c.mode === "code" ? "💻 CODE" : "🧩 BLOCKS"}</span></div><div style="font-size:12px;color:var(--text-2);margin-top:4px;">${esc(c.description || c.title || "Custom command")}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);"><button type="button" data-v20-edblk="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">🧩 Blocks</button><button type="button" data-v20-edcode="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs">💻 Code</button><button type="button" data-v20-delcmd="${esc(c.name)}" class="btn-ghost border b-hair px-2.5 py-1 text-xs" style="color:#f87171;">🗑️ Remove</button></div></div>`).join("")}</div>` : `<div class="v20-panel" style="text-align:center;padding:32px;color:var(--text-3);font-size:12.5px;">No custom commands installed yet.</div>`) +
+      `<div class="v20-panel" style="margin-top:14px;"><div style="font-size:13px;font-weight:800;margin-bottom:8px;">🧾 Recent Logs (${V20.logs.length})</div><div style="max-height:210px;overflow-y:auto;font-family:monospace;font-size:11.5px;">${V20.logs.length ? V20.logs.slice(0, 25).map((l) => `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;"><span><strong style="color:${l.status === "error" ? "#f87171" : "#4ade80"};">[${esc(l.status)}]</strong> ${esc(l.command)} — ${esc(l.user)}</span><span style="color:var(--text-3);">${new Date(l.at).toLocaleTimeString()}</span></div>`).join("") : `<div style="color:var(--text-3);">No runs logged yet.</div>`}</div></div>`;
+  }
+  function renderDocsTabHtml() {
+    const sv = Object.entries(getActiveServer()?.botVars || {}), cv = Object.entries(getActiveChannel()?.botVars || {});
+    return `<div class="v20-tpl-grid"><div class="v20-panel"><div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">📖 Variables Cheatsheet</div><div style="font-size:12px;color:var(--text-2);line-height:1.7;"><code>{user}</code> • <code>{mention}</code> • <code>{args}</code> • <code>{arg1}</code> • <code>{server}</code> • <code>{channel}</code> • <code>{members}</code> • <code>{coins}</code> • <code>{random:1-100}</code> • <code>{srv:key}</code> • <code>{ch:key}</code></div></div><div class="v20-panel"><div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">💾 Live Variable Inspector</div><div style="font-size:11.5px;color:#4ade80;font-weight:700;">Server (${sv.length})</div><div style="font-size:11.5px;color:var(--text-2);margin-bottom:8px;">${sv.length ? sv.map(([k, v]) => `<code>{srv:${esc(k)}}</code> = <strong>${esc(v)}</strong>`).join("<br/>") : "None yet."}</div><div style="font-size:11.5px;color:#38bdf8;font-weight:700;">Channel (${cv.length})</div><div style="font-size:11.5px;color:var(--text-2);">${cv.length ? cv.map(([k, v]) => `<code>{ch:${esc(k)}}</code> = <strong>${esc(v)}</strong>`).join("<br/>") : "None yet."}</div></div></div>`;
+  }
+
+  function bindPortalEvents(el) {
+    const ts = el.querySelector("#v20-tpl-search");
+    if (ts) ts.oninput = () => {
+      const pos = ts.selectionStart; V20.tplSearch = ts.value; renderV20PortalBody();
+      const ns = document.getElementById("v20-tpl-search"); if (ns) { ns.focus(); try { ns.setSelectionRange(pos, pos); } catch {} }
+    };
+    el.querySelectorAll("[data-v20-tcat]").forEach((b) => { b.onclick = () => { V20.tplCat = b.dataset.v20Tcat; renderV20PortalBody(); }; });
+    el.querySelectorAll("[data-v20-tpl-buy]").forEach((b) => { b.onclick = async () => {
+      const t = V20_TEMPLATES.find((x) => x.id === b.dataset.v20TplBuy); if (!t) return;
+      if (myCoins() < t.price) { toast(`Need ${t.price.toLocaleString()} 🪙!`, "error"); return; }
+      if (await awardUserCoins(-t.price)) { await markTemplateOwned(t.id); toast(`🎉 Unlocked "${t.title}"!`, "success"); renderV20PortalBody(); }
+    }; });
+    el.querySelectorAll("[data-v20-tpl-inst]").forEach((b) => { b.onclick = async () => {
+      const t = V20_TEMPLATES.find((x) => x.id === b.dataset.v20TplInst); if (!t) return;
+      await installCommandToServer(JSON.parse(JSON.stringify(t)), state.activeServerId || getManagedServers()[0]?.id || "");
+    }; });
+    const loadTpl = (id, mode) => {
+      const t = V20_TEMPLATES.find((x) => x.id === id); if (!t) return;
+      V20.draft = { ...JSON.parse(JSON.stringify(t)), id:makeId("cmd"), mode, customCodeEdited:false };
+      V20.draft.code = compileBlocksToJs(V20.draft); V20.studioMode = mode; V20.portalTab = "studio"; V20.simOutputs = [];
+      mountV20PortalInWorkshop(true);
+    };
+    el.querySelectorAll("[data-v20-tpl-blk]").forEach((b) => { b.onclick = () => loadTpl(b.dataset.v20TplBlk, "blocks"); });
+    el.querySelectorAll("[data-v20-tpl-code]").forEach((b) => { b.onclick = () => loadTpl(b.dataset.v20TplCode, "code"); });
+    el.querySelectorAll("[data-v20-smode]").forEach((b) => { b.onclick = () => {
+      const nm = b.dataset.v20Smode;
+      if (nm === "code" && V20.studioMode === "blocks" && !V20.draft.customCodeEdited) V20.draft.code = compileBlocksToJs(V20.draft);
+      V20.studioMode = nm; V20.draft.mode = nm; renderV20PortalBody();
+    }; });
+    const cb = el.querySelector("#v20-compile-btn"); if (cb) cb.onclick = () => { V20.draft.code = compileBlocksToJs(V20.draft); V20.draft.customCodeEdited = false; V20.studioMode = "code"; V20.draft.mode = "code"; toast("⚡ Compiled Blocks → JS!", "success"); renderV20PortalBody(); };
+    const nd = el.querySelector("#v20-new-draft"); if (nd) nd.onclick = () => { V20.draft = createBlankDraft(); V20.simOutputs = []; renderV20PortalBody(); };
+    [["#v20-d-name","name"],["#v20-d-title","title"],["#v20-d-bot","botName"],["#v20-d-desc","description"]].forEach(([sel, k]) => {
+      const n = el.querySelector(sel); if (n) n.oninput = () => { V20.draft[k] = n.value; const p = el.querySelector("#v20-live-preview"); if (p) p.innerHTML = renderLivePreviewHtml(V20.draft); };
+    });
+    el.querySelectorAll("input[type='text'], textarea").forEach((n) => n.addEventListener("focus", () => { V20.lastFocusedEl = n; }));
+    el.querySelectorAll("[data-v20-var]").forEach((chip) => { chip.onclick = () => {
+      const tgt = V20.lastFocusedEl && document.body.contains(V20.lastFocusedEl) ? V20.lastFocusedEl : el.querySelector("#v20-code-editor");
+      if (!tgt) return; const s = tgt.selectionStart ?? tgt.value.length, e = tgt.selectionEnd ?? tgt.value.length;
+      tgt.value = tgt.value.slice(0, s) + chip.dataset.v20Var + tgt.value.slice(e); tgt.dispatchEvent(new Event("input", { bubbles:true })); tgt.focus();
+    }; });
+    el.querySelectorAll("[data-v20-addblk]").forEach((b) => { b.onclick = () => { const def = BLOCK_CATALOG.find((x) => x.type === b.dataset.v20Addblk); if (def) { V20.draft.blocks.push({ id:makeId("blk"), type:def.type, ...JSON.parse(JSON.stringify(def.defaults || {})) }); renderV20PortalBody(); } }; });
+    el.querySelectorAll("[data-v20-bup]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v20Bup); if (i > 0) { const a = V20.draft.blocks; [a[i-1], a[i]] = [a[i], a[i-1]]; renderV20PortalBody(); } }; });
+    el.querySelectorAll("[data-v20-bdn]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v20Bdn), a = V20.draft.blocks; if (i < a.length - 1) { [a[i+1], a[i]] = [a[i], a[i+1]]; renderV20PortalBody(); } }; });
+    el.querySelectorAll("[data-v20-bdup]").forEach((b) => { b.onclick = () => { const i = Number(b.dataset.v20Bdup); V20.draft.blocks.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(V20.draft.blocks[i])), id:makeId("blk") }); renderV20PortalBody(); }; });
+    el.querySelectorAll("[data-v20-bdel]").forEach((b) => { b.onclick = () => { V20.draft.blocks.splice(Number(b.dataset.v20Bdel), 1); renderV20PortalBody(); }; });
+    el.querySelectorAll("[data-v20-bf]").forEach((n) => n.addEventListener(n.tagName === "SELECT" || n.type === "color" ? "change" : "input", () => {
+      const [i, k] = n.dataset.v20Bf.split(":"), blk = V20.draft.blocks[Number(i)]; if (!blk) return;
+      blk[k] = n.value; const p = el.querySelector("#v20-live-preview"); if (p) p.innerHTML = renderLivePreviewHtml(V20.draft);
+    }));
+    el.querySelectorAll("[data-v20-bchk]").forEach((n) => { n.onchange = () => { const [i, k] = n.dataset.v20Bchk.split(":"); if (V20.draft.blocks[Number(i)]) V20.draft.blocks[Number(i)][k] = n.checked; }; });
+    const ed = el.querySelector("#v20-code-editor");
+    if (ed) {
+      ed.oninput = () => { V20.draft.code = ed.value; V20.draft.customCodeEdited = true; };
+      ed.onkeydown = (e) => { if (e.key === "Tab") { e.preventDefault(); const s = ed.selectionStart; ed.value = ed.value.slice(0, s) + "  " + ed.value.slice(ed.selectionEnd); ed.selectionStart = ed.selectionEnd = s + 2; V20.draft.code = ed.value; } };
+    }
+    const SNIPS = {
+      embed:`\nawait omni.embed({ title:"⚡ Embed", description:"Hello " + ctx.user.name + "!", color:"#5865f2", buttons:[{ id:"b1", label:"Click", emoji:"✨", style:"primary", action:"reply_ephemeral", value:"Clicked!" }] });\n`,
+      ticket:`\nawait omni.ticket(ctx.args || "support");\n`, role:`\nawait omni.role("Gamer");\n`, coins:`\nawait omni.coins(150);\n`,
+      modal:`\nomni.modal("Quick Form|Your Idea|Extra Details");\n`, vars:`\nconst n = await omni.vars.write("server","uses",1,"inc");\nawait omni.reply("Used " + n + "x!");\n`,
+      ephemeral:`\nomni.ephemeral("👁️ Only for " + ctx.user.name);\n`
+    };
+    el.querySelectorAll("[data-v20-snip]").forEach((b) => { b.onclick = () => { if (!ed) return; ed.value += SNIPS[b.dataset.v20Snip] || ""; V20.draft.code = ed.value; V20.draft.customCodeEdited = true; }; });
+    const sr = el.querySelector("#v20-sim-run"); if (sr) sr.onclick = async () => { V20.simOutputs = (await executeCommandObject(V20.draft, el.querySelector("#v20-sim-args")?.value || "", { sandbox:true })).outputs || []; renderV20PortalBody(); };
+    const sv = el.querySelector("#v20-save-install"); if (sv) sv.onclick = async () => { await installCommandToServer(V20.draft, el.querySelector("#v20-target-srv")?.value || ""); };
+    const ex = el.querySelector("#v20-export-json"); if (ex) ex.onclick = () => { const j = JSON.stringify(V20.draft, null, 2); if (typeof copyText === "function") copyText(j); else navigator.clipboard?.writeText(j); toast("📤 Copied JSON!", "success"); };
+    const im = el.querySelector("#v20-import-json"); if (im) im.onclick = () => { const p = safeParse(window.prompt("Paste OmniHub V20 Command JSON:") || "", null); if (!p?.name) { toast("Invalid JSON.", "error"); return; } V20.draft = { ...createBlankDraft(), ...p }; V20.studioMode = V20.draft.mode === "code" ? "code" : "blocks"; renderV20PortalBody(); };
+    const inew = el.querySelector("#v20-inst-new"); if (inew) inew.onclick = () => { V20.draft = createBlankDraft(); V20.portalTab = "studio"; mountV20PortalInWorkshop(true); };
+    el.querySelectorAll("[data-v20-edblk],[data-v20-edcode]").forEach((b) => { b.onclick = () => {
+      const name = b.dataset.v20Edblk || b.dataset.v20Edcode, mode = b.dataset.v20Edcode ? "code" : "blocks";
+      const found = getInstalledServerCommands().find((c) => String(c.name).toLowerCase() === String(name).toLowerCase()); if (!found) return;
+      V20.draft = { ...JSON.parse(JSON.stringify(found)), mode }; V20.studioMode = mode; V20.portalTab = "studio"; mountV20PortalInWorkshop(true);
+    }; });
+    el.querySelectorAll("[data-v20-delcmd]").forEach((b) => { b.onclick = async () => { await removeServerCommand(b.dataset.v20Delcmd); renderV20PortalBody(); }; });
+  }
+  function renderV20PortalBody() {
+    const body = document.getElementById("v20-portal-body"); if (!body) return;
+    V20.isSyncing = true;
+    try {
+      body.innerHTML = V20.portalTab === "templates" ? renderTemplatesTabHtml()
+                     : V20.portalTab === "studio" ? renderStudioTabHtml()
+                     : V20.portalTab === "installed" ? renderInstalledTabHtml()
+                     : V20.portalTab === "docs" ? renderDocsTabHtml() : "";
+      bindPortalEvents(body);
+    } finally { V20.isSyncing = false; }
+  }
+  function mountV20PortalInWorkshop(force = false) {
+    if (!V20_FLAGS.studio && !V20_FLAGS.templates) return;
+    const shell = document.querySelector("#main-view .v11-shell"); if (!shell) return;
+    let portal = document.getElementById("v20-portal-root");
+    if (!force && portal && portal.dataset.v20Tab === V20.portalTab) return;
+    V20.isSyncing = true;
+    try {
+      if (!portal) { portal = document.createElement("div"); portal.id = "v20-portal-root"; shell.insertBefore(portal, shell.firstChild); }
+      portal.dataset.v20Tab = V20.portalTab;
+      const tabs = [{ id:"templates", label:"🚀 Templates & Hub" }, { id:"studio", label:"🧩 Block & Code Studio" }, { id:"installed", label:"⚡ Server Commands" }, { id:"bots", label:"🤖 Bot Apps & Legacy" }, { id:"docs", label:"📖 Docs & Vars" }];
+      portal.innerHTML = `<div class="v20-portal-bar"><div class="v20-portal-tabs">${tabs.map((t) => `<button type="button" data-v20-ptab="${t.id}" class="v20-ptab ${V20.portalTab === t.id ? "active" : ""}">${t.label}</button>`).join("")}</div><span class="v20-app-badge">✓ DISCORD DEV PORTAL V20</span></div><div id="v20-portal-body"></div>`;
+      const legacy = V20.portalTab === "bots";
+      Array.from(shell.children).forEach((ch) => { if (ch.id !== "v20-portal-root") ch.style.display = legacy ? "" : "none"; });
+      const body = document.getElementById("v20-portal-body"); if (body) body.style.display = legacy ? "none" : "block";
+      portal.querySelectorAll("[data-v20-ptab]").forEach((b) => { b.onclick = () => { V20.portalTab = b.dataset.v20Ptab; mountV20PortalInWorkshop(true); }; });
+      if (!legacy) renderV20PortalBody();
+    } finally { V20.isSyncing = false; }
+  }
+
+  let rafQueued = false;
+  function scheduleSync() {
+    if (V20.isSyncing || rafQueued) return;
+    rafQueued = true;
+    requestAnimationFrame(() => {
+      rafQueued = false; V20.isSyncing = true;
+      try { enhanceComposerAndSidebar(); hydrateChatBotMessages(); if (state.scope === "workshop") mountV20PortalInWorkshop(false); }
+      finally { V20.isSyncing = false; }
+    });
+  }
+  const mo = new MutationObserver((muts) => {
+    if (V20.isSyncing) return;
+    if (muts.every((m) => m.target?.closest?.("#v20-portal-root,#v20-slash-drawer,.v20-hydrated-mount,.v20-ephemeral-box"))) return;
+    scheduleSync();
+  });
+  const mv = document.getElementById("main-view"), sc = document.getElementById("sidebar-content");
+  if (mv) mo.observe(mv, { childList:true, subtree:true });
+  if (sc) mo.observe(sc, { childList:true });
+  document.addEventListener("click", (ev) => {
+    if (V20.slashOpen && !ev.target?.closest?.("#v20-slash-drawer") && !ev.target?.closest?.(".v20-slash-btn") && ev.target?.id !== "chat-input") closeSlashDrawer();
+  });
+  setTimeout(scheduleSync, 400);
+
+  window.OmniHubV20 = { openStudio:() => openV20Workshop("studio"), openTemplates:() => openV20Workshop("templates"), runSlash:runSlashCommandLine, templates:V20_TEMPLATES, compileBlocksToJs, showEphemeral:showEphemeralInChat };
+  console.log("[OmniHub V20 Unified Commands, Block ↔ Code Studio & Discord UI] Ready.");
+})();
+/* OMNIHUB_V20_DISCORD_CMD_ENGINE_END */
+
 </script>
 
   <script id="omnihub-module-boot-guard">
