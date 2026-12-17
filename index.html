@@ -4322,6 +4322,762 @@ body.v17-touch-ui .msg-row.v17-msg-active .msg-toolbar {
 }
   </style>
   <!-- OMNIHUB_V17_IPAD_MOBILE_CSS_END -->
+
+  <!-- OMNIHUB_V18_ULTRA_UI_CSS_START -->
+  <script id="omnihub-v18-flags">window.__OMNIHUB_V18_FLAGS__ = {"tablet":true,"header":true,"safari":true,"mobilePref":true,"defaultMobile":true,"corruptUi":true,"supersedeV17":true};window.__OMNIHUB_V17_LOADED__ = true;</script>
+  <style id="omnihub-v18-ultra-ui-css">
+/* =========================================================================
+   OMNIHUB V18 — ULTRA TABLET/IPAD, MOBILE & ANTI-CORRUPTION UI ENGINE
+   100% Additive Override Layer • Mutually Exclusive Modes • Zero Stacking
+========================================================================= */
+
+:root {
+  --v18-vh: 100dvh;
+  --v18-safe-top: env(safe-area-inset-top, 0px);
+  --v18-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --v18-safe-left: env(safe-area-inset-left, 0px);
+  --v18-safe-right: env(safe-area-inset-right, 0px);
+  --v18-nav-h: 58px;
+  --v18-hud-bottom: 16px;
+}
+
+/* 1. ROOT VIEWPORT & FLEX-COLUMN BODY FIX
+   Fixes the critical iPad Safari bug where #ios-pwa-banner / #global-announcement
+   pushed #app-shell (height: 100dvh) off the bottom of the screen! */
+html[data-v18-active="1"] {
+  font-size: 16px !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  height: var(--v18-vh, 100dvh) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  -webkit-text-size-adjust: 100% !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+html[data-v18-active="1"] body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  height: var(--v18-vh, 100dvh) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  font-size: var(--font-size, 14.5px) !important;
+}
+
+/* Banners shrink gracefully above #app-shell without clipping the bottom */
+html[data-v18-active="1"] #global-announcement:not(.hidden),
+html[data-v18-active="1"] #ios-pwa-banner:not(.hidden) {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  padding-top: max(6px, var(--v18-safe-top)) !important;
+  padding-left: max(12px, var(--v18-safe-left)) !important;
+  padding-right: max(12px, var(--v18-safe-right)) !important;
+  z-index: 35 !important;
+}
+html[data-v18-active="1"] #global-announcement:not(.hidden) + #ios-pwa-banner:not(.hidden) {
+  padding-top: 6px !important;
+}
+
+/* Main App Shell fills exact REMAINING height inside flex-column body */
+html[data-v18-active="1"] #app-shell:not(.hidden) {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+html[data-v18-active="1"] #app-shell > div:first-child {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+html[data-v18-active="1"] #app-shell main {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
+  padding-bottom: 0 !important;
+}
+
+html[data-v18-active="1"] #app-shell main > div {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+html[data-v18-active="1"] #main-view {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html[data-v18-active="1"] #chat-scroll-area {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+}
+
+/* 2. KILL DUPLICATE LEGACY CONTROLS, DOUBLE BACKDROPS & CONFLICTING OVERLAYS */
+html[data-v18-active="1"] #mobile-menu-btn,
+html[data-v18-active="1"] #v17-drawer-toggle-btn,
+html[data-v18-active="1"] #v17-mode-btn,
+html[data-v18-active="1"] #v17-mobile-nav,
+html[data-v18-active="1"] #v17-mode-popover,
+html[data-v18-active="1"] #v17-drawer-backdrop,
+html[data-v18-active="1"] #mobile-drawer-backdrop,
+html[data-v18-active="1"] #v16-rp-backdrop,
+html[data-v18-active="1"] #oh-command-dock,
+html[data-v18-active="1"] #app-shell > nav {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 3. UNIFIED SINGLE-ROW ANTI-STACKING HEADER */
+html[data-v18-active="1"] #app-shell main > header {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 52px !important;
+  height: auto !important;
+  padding-top: max(6px, var(--v18-hdr-safe-top, 0px)) !important;
+  padding-bottom: 6px !important;
+  padding-left: max(10px, var(--v18-safe-left)) !important;
+  padding-right: max(10px, var(--v18-safe-right)) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  overflow: visible !important;
+  position: relative !important;
+  z-index: 26 !important;
+}
+
+html[data-v18-active="1"] #app-shell main > header > div:first-child {
+  flex: 1 1 0% !important;
+  min-width: 68px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  overflow: hidden !important;
+}
+
+html[data-v18-active="1"] #main-header-title {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 14px !important;
+  line-height: 1.25 !important;
+}
+
+html[data-v18-active="1"] #main-header-subtitle {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html[data-v18-mode="mobile"] #main-header-subtitle,
+html[data-v18-mode="tablet"] #main-header-subtitle {
+  display: none !important;
+}
+
+html[data-v18-active="1"] #app-shell main > header > div:last-child {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  overflow: visible !important;
+}
+
+html[data-v18-active="1"] #main-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+}
+
+html[data-v18-active="1"] .v18-folded {
+  display: none !important;
+}
+
+/* Ensure right-panel toggle is ALWAYS available on every device/mode */
+html[data-v18-active="1"] #toggle-right-panel-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* V18 Crisp Header Pill Buttons */
+.v18-hdr-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 9px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--border, #2a2f3b) !important;
+  background: var(--bg-1, #141720) !important;
+  color: var(--text-1, #f2f3f5) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 110ms ease !important;
+}
+.v18-hdr-btn:hover {
+  border-color: var(--accent, #5865f2) !important;
+  background: var(--bg-hover, rgba(255,255,255,0.08)) !important;
+}
+.v18-hdr-btn:active {
+  transform: scale(0.96) !important;
+}
+.v18-hdr-btn.v18-accent-pill {
+  border-color: rgba(88, 101, 242, 0.5) !important;
+  background: rgba(88, 101, 242, 0.14) !important;
+}
+.v18-more-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent, #5865f2);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Hide drawer button ONLY in Desktop mode (where left sidebar is always docked) */
+html[data-v18-mode="desktop"] #v18-drawer-btn {
+  display: none !important;
+}
+html[data-v18-mode="mobile"] #v18-drawer-btn,
+html[data-v18-mode="tablet"] #v18-drawer-btn {
+  display: inline-flex !important;
+}
+
+/* 4. UNIFIED BACKDROP (SINGLE SOURCE OF TRUTH) */
+#v18-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 55 !important;
+  background: rgba(0, 0, 0, 0.58) !important;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+#v18-backdrop.open {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* 5. LEFT DRAWER — CLEAN MUTUALLY EXCLUSIVE BEHAVIOR PER MODE */
+html[data-v18-active="1"] #left-drawer {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-shrink: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  box-shadow: none !important;
+  z-index: 20 !important;
+}
+html[data-v18-active="1"] #left-drawer > aside {
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+html[data-v18-active="1"] #left-drawer > aside:first-child {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+html[data-v18-active="1"] #sidebar-content {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+/* Prevent user bar at bottom of sidebar from crushing or wrapping */
+html[data-v18-active="1"] #user-bar-profile {
+  min-width: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+}
+
+/* DESKTOP MODE: Classic full-width docked sidebar */
+html[data-v18-mode="desktop"] #left-drawer {
+  width: 316px !important;
+  max-width: 316px !important;
+}
+html[data-v18-mode="desktop"] #left-drawer > aside:first-child {
+  width: 68px !important;
+}
+html[data-v18-mode="desktop"] #left-drawer > aside:last-child {
+  width: 248px !important;
+}
+
+/* TABLET MODE — DOCKED (Landscape iPad > 960px): Compact proportions for spacious chat/content */
+html[data-v18-mode="tablet"][data-v18-sidebar="docked"] #left-drawer {
+  width: 274px !important;
+  max-width: 274px !important;
+  transition: width 200ms ease !important;
+}
+html[data-v18-mode="tablet"][data-v18-sidebar="docked"] #left-drawer > aside:first-child {
+  width: 58px !important;
+  padding-left: var(--v18-safe-left) !important;
+}
+html[data-v18-mode="tablet"][data-v18-sidebar="docked"] #left-drawer > aside:last-child {
+  width: 216px !important;
+}
+
+/* TABLET MODE — COLLAPSED (User tapped ☰ in Landscape iPad for full-width view) */
+html[data-v18-mode="tablet"][data-v18-sidebar="collapsed"] #left-drawer {
+  width: 0 !important;
+  max-width: 0 !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* MOBILE MODE OR TABLET DRAWER MODE (Portrait iPad / Split View <= 960px): Crisp full-height slide-over drawer */
+html[data-v18-mode="mobile"] #left-drawer,
+html[data-v18-mode="tablet"][data-v18-sidebar="drawer"] #left-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  height: var(--v18-vh, 100dvh) !important;
+  width: min(318px, 86vw) !important;
+  max-width: 86vw !important;
+  z-index: 62 !important;
+  transform: translateX(-106%) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  box-shadow: 18px 0 48px rgba(0, 0, 0, 0.68) !important;
+  background: var(--bg-1, #111317) !important;
+}
+html[data-v18-mode="mobile"] #left-drawer.v18-open,
+html[data-v18-mode="tablet"][data-v18-sidebar="drawer"] #left-drawer.v18-open {
+  transform: translateX(0) !important;
+}
+html[data-v18-mode="mobile"] #left-drawer > aside:first-child,
+html[data-v18-mode="tablet"][data-v18-sidebar="drawer"] #left-drawer > aside:first-child {
+  width: 62px !important;
+  padding-top: max(12px, var(--v18-safe-top)) !important;
+  padding-bottom: max(10px, var(--v18-safe-bottom)) !important;
+}
+html[data-v18-mode="mobile"] #left-drawer > aside:last-child,
+html[data-v18-mode="tablet"][data-v18-sidebar="drawer"] #left-drawer > aside:last-child {
+  width: calc(100% - 62px) !important;
+  min-width: 0 !important;
+  padding-top: var(--v18-safe-top) !important;
+  padding-bottom: var(--v18-safe-bottom) !important;
+}
+
+/* 6. RIGHT PANEL — NEVER CRUSHES IPAD CONTENT! */
+html[data-v18-rp-drawer="1"] #right-panel {
+  display: flex !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: var(--v18-vh, 100dvh) !important;
+  width: min(304px, 85vw) !important;
+  max-width: 85vw !important;
+  z-index: 62 !important;
+  transform: translateX(106%) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  box-shadow: -18px 0 48px rgba(0, 0, 0, 0.68) !important;
+  padding-top: max(12px, var(--v18-safe-top)) !important;
+  padding-bottom: max(14px, var(--v18-safe-bottom)) !important;
+  padding-right: max(12px, var(--v18-safe-right)) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  pointer-events: none !important;
+}
+html[data-v18-rp-drawer="1"] #right-panel.v18-rp-open {
+  transform: translateX(0) !important;
+  pointer-events: auto !important;
+}
+
+/* Desktop / Wide Tablet (>=1280px) Docked Right Panel */
+html[data-v18-rp-drawer="0"] #right-panel {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  box-shadow: none !important;
+  width: 248px !important;
+  flex-shrink: 0 !important;
+  height: 100% !important;
+  overflow-y: auto !important;
+  z-index: 15 !important;
+}
+html[data-v18-rp-drawer="0"] #right-panel.v18-rp-collapsed {
+  display: none !important;
+}
+
+/* 7. MOBILE-PREFERRED SINGLE BOTTOM NAVIGATION BAR (Auto-Hides When Keyboard Opens!) */
+#v18-mobile-nav {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: calc(var(--v18-nav-h) + var(--v18-safe-bottom)) !important;
+  padding-bottom: var(--v18-safe-bottom) !important;
+  padding-left: max(6px, var(--v18-safe-left)) !important;
+  padding-right: max(6px, var(--v18-safe-right)) !important;
+  background: var(--bg-0, #0b0c0e) !important;
+  border-top: 1px solid var(--border, #262a34) !important;
+  z-index: 40 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: space-around !important;
+  gap: 4px !important;
+}
+html[data-v18-mode="mobile"]:not([data-v18-kb="1"]) #v18-mobile-nav {
+  display: flex !important;
+}
+html[data-v18-mode="mobile"]:not([data-v18-kb="1"]) {
+  --v18-hud-bottom: calc(var(--v18-nav-h) + var(--v18-safe-bottom) + 12px);
+}
+.v18-mnav-btn {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--text-2, #a1a7b5) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  padding: 4px 2px !important;
+  transition: background-color 130ms ease, color 130ms ease !important;
+}
+.v18-mnav-btn .v18-ico { font-size: 17px; line-height: 1.1; }
+.v18-mnav-btn.active,
+.v18-mnav-btn:active {
+  color: var(--text-1, #f2f3f5) !important;
+  background: rgba(88, 101, 242, 0.16) !important;
+}
+
+/* 8. POPOVERS (MODE SWITCHER & UNIFIED MORE TOOLS MENU) */
+.v18-popover {
+  position: fixed !important;
+  top: 58px;
+  right: 12px;
+  z-index: 82 !important;
+  width: min(290px, calc(100vw - 24px)) !important;
+  max-height: calc(var(--v18-vh, 100dvh) - 82px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  background: var(--bg-1, #12141a) !important;
+  border: 1px solid var(--border-strong, #353b48) !important;
+  border-radius: 14px !important;
+  padding: 8px !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7) !important;
+  color: var(--text-1, #f2f3f5) !important;
+  display: none !important;
+}
+.v18-popover.open {
+  display: block !important;
+}
+.v18-pop-hdr {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3, #788092);
+  padding: 4px 8px 6px;
+}
+.v18-pop-item {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 9px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-1, #f2f3f5) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+.v18-pop-item small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-3, #8c95aa);
+}
+.v18-pop-item:hover {
+  background: var(--bg-hover, rgba(255,255,255,0.07)) !important;
+}
+.v18-pop-item.selected {
+  background: rgba(88, 101, 242, 0.16) !important;
+  border-color: rgba(88, 101, 242, 0.45) !important;
+}
+.v18-pop-sep {
+  height: 1px;
+  background: var(--border, #262a34);
+  margin: 6px 4px;
+}
+
+/* Clamp legacy popovers so they NEVER clip off-screen on iPad/Mobile */
+html[data-v18-active="1"] .v9-emoji-popover,
+html[data-v18-active="1"] .v10-ac-popover,
+html[data-v18-active="1"] #v16-tools-popover,
+html[data-v18-active="1"] #v16-react-picker,
+html[data-v18-active="1"] #v14-rail-ctx-menu {
+  max-width: calc(100vw - 20px) !important;
+  z-index: 84 !important;
+}
+
+/* 9. CONTENT, CHAT, GRIDS, EMBEDS & TABLES ANTI-CORRUPTION */
+html[data-v18-active="1"] #main-view img,
+html[data-v18-active="1"] #main-view video,
+html[data-v18-active="1"] #main-view canvas,
+html[data-v18-active="1"] #main-view iframe {
+  max-width: 100% !important;
+}
+html[data-v18-active="1"] #main-view img,
+html[data-v18-active="1"] #main-view video {
+  height: auto;
+}
+html[data-v18-active="1"] #main-view pre,
+html[data-v18-active="1"] .md-code-block,
+html[data-v18-active="1"] .v15-code-sample {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+html[data-v18-active="1"] .msg-row,
+html[data-v18-active="1"] .msg-row > div,
+html[data-v18-active="1"] .v10-embed,
+html[data-v18-active="1"] .v9-poll-box,
+html[data-v18-active="1"] .v16-gift-card {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* Prevent wide tables (Admin, Workshop, Analytics) from blowing out iPad/mobile width */
+html[data-v18-active="1"] #main-view table,
+html[data-v18-active="1"] #modal-root table {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Adaptive Responsive Grids per Mode */
+html[data-v18-mode="mobile"] .v11-shell { padding: 10px !important; }
+html[data-v18-mode="mobile"] .v11-market-grid,
+html[data-v18-mode="mobile"] .v13-bot-grid,
+html[data-v18-mode="mobile"] .v8-media-grid,
+html[data-v18-mode="mobile"] .v8-voice-grid,
+html[data-v18-mode="mobile"] .v11-studio-grid,
+html[data-v18-mode="mobile"] .v15-tut-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px !important;
+}
+html[data-v18-mode="mobile"] .msg-row {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+html[data-v18-mode="tablet"] .v11-shell { padding: 12px !important; }
+html[data-v18-mode="tablet"] .v11-market-grid,
+html[data-v18-mode="tablet"] .v13-bot-grid,
+html[data-v18-mode="tablet"] .v8-media-grid,
+html[data-v18-mode="tablet"] .v8-voice-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+html[data-v18-mode="tablet"] .v11-studio-grid,
+html[data-v18-mode="tablet"] .v15-tut-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* Fix Auth & Onboarding top-clipping on short screens / iPad Landscape with keyboard */
+html[data-v18-active="1"] #auth-screen:not(.hidden),
+html[data-v18-active="1"] #onboarding-screen:not(.hidden),
+html[data-v18-active="1"] #banned-screen:not(.hidden),
+html[data-v18-active="1"] #maintenance-screen:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  height: var(--v18-vh, 100dvh) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: max(16px, var(--v18-safe-top)) 14px max(20px, var(--v18-safe-bottom)) !important;
+  z-index: 9950 !important;
+}
+html[data-v18-active="1"] #auth-screen > div,
+html[data-v18-active="1"] #onboarding-screen > div,
+html[data-v18-active="1"] #banned-screen > div,
+html[data-v18-active="1"] #maintenance-screen > div {
+  margin: auto !important;
+  max-width: min(520px, calc(100vw - 24px)) !important;
+}
+@media (max-width: 520px) {
+  html[data-v18-active="1"] #ob-theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* 10. MODALS, BOTTOM-SHEETS, THREAD DRAWER & CLEAN TOUCH MESSAGE TOOLBAR */
+html[data-v18-active="1"] #modal-root:not(.hidden),
+html[data-v18-active="1"] #confirm-modal-root:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  height: var(--v18-vh, 100dvh) !important;
+  padding: max(12px, var(--v18-safe-top)) 10px max(12px, var(--v18-safe-bottom)) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+html[data-v18-active="1"] #modal-root:not(.hidden) { z-index: 9955 !important; }
+html[data-v18-active="1"] #confirm-modal-root:not(.hidden) { z-index: 9970 !important; }
+html[data-v18-active="1"] #lightbox-root:not(.hidden) { z-index: 9975 !important; }
+
+html[data-v18-active="1"] #modal-root > div,
+html[data-v18-active="1"] #confirm-modal-root > div {
+  max-width: min(680px, calc(100vw - 20px)) !important;
+  max-height: calc(var(--v18-vh, 100dvh) - 24px - var(--v18-safe-top) - var(--v18-safe-bottom)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+/* Crisp Bottom-Sheet Modals in Mobile Mode */
+html[data-v18-mode="mobile"] #modal-root:not(.hidden),
+html[data-v18-mode="mobile"] #confirm-modal-root:not(.hidden) {
+  align-items: flex-end !important;
+  padding-bottom: max(8px, var(--v18-safe-bottom)) !important;
+}
+html[data-v18-mode="mobile"] #modal-root > div,
+html[data-v18-mode="mobile"] #confirm-modal-root > div {
+  width: 100% !important;
+  max-width: 560px !important;
+  border-radius: 18px !important;
+}
+
+/* Thread Drawer Z-Index & Height Sync */
+html[data-v18-active="1"] #v16-thread-drawer {
+  z-index: 70 !important;
+  max-width: 100vw !important;
+  height: var(--v18-vh, 100dvh) !important;
+}
+
+/* Non-Overlapping Touch Message Toolbar (Never covers previous message or clips!) */
+html[data-v18-touch="1"] .msg-row .msg-toolbar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html[data-v18-touch="1"] .msg-row.v18-msg-active {
+  background-color: var(--bg-hover) !important;
+  padding-top: 34px !important;
+}
+html[data-v18-touch="1"] .msg-row.v18-msg-active .msg-toolbar {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  top: 4px !important;
+  right: 8px !important;
+  max-width: calc(100% - 16px) !important;
+  overflow-x: auto !important;
+  z-index: 18 !important;
+}
+
+/* De-Stacked Toasts & Upload HUDs (Never cover Mobile Nav or Composer) */
+html[data-v18-active="1"] #toast-root {
+  bottom: var(--v18-hud-bottom, 16px) !important;
+  right: max(12px, var(--v18-safe-right)) !important;
+  max-width: min(340px, calc(100vw - 24px)) !important;
+  z-index: 90 !important;
+}
+html[data-v18-active="1"] #v12-turbo-hud,
+html[data-v18-active="1"] #v16-upload-hud {
+  bottom: calc(var(--v18-hud-bottom, 16px) + 52px) !important;
+  right: max(12px, var(--v18-safe-right)) !important;
+  width: min(330px, calc(100vw - 24px)) !important;
+  z-index: 88 !important;
+}
+
+/* 11. ANTI-AUTO-ZOOM ON ALL TOUCH / IPAD / IOS INPUTS */
+html[data-v18-touch="1"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html[data-v18-touch="1"] textarea,
+html[data-v18-touch="1"] select,
+html[data-v18-mode="mobile"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html[data-v18-mode="mobile"] textarea,
+html[data-v18-mode="mobile"] select {
+  font-size: 16px !important;
+}
+  </style>
+  <!-- OMNIHUB_V18_ULTRA_UI_CSS_END -->
 </head>
 <body class="select-none">
 
@@ -32242,5 +32998,830 @@ const allSrv = await api.serverVars.all();`
 })();
   </script>
   <!-- OMNIHUB_V17_IPAD_MOBILE_JS_END -->
+
+  <!-- OMNIHUB_V18_ULTRA_UI_JS_START -->
+  <script id="omnihub-v18-ultra-ui-js">
+/* =========================================================================
+   OMNIHUB V18 ADD-ONLY RUNTIME ENGINE:
+   - Mutually Exclusive Mobile / Tablet / Desktop Layout Controller
+   - Single-Row Real-Width Header Folding + Unified "More Tools" Popover
+   - iOS / iPadOS VisualViewport Keyboard Sync (Hides Bottom Bar While Typing)
+   - Viewport-Clamped Popovers, Swipe Gestures & Zero Ghost Backdrops
+========================================================================= */
+(function () {
+  "use strict";
+  if (window.__OMNIHUB_V18_LOADED__) return;
+  window.__OMNIHUB_V18_LOADED__ = true;
+
+  var FLAGS = window.__OMNIHUB_V18_FLAGS__ || {
+    tablet: true,
+    header: true,
+    safari: true,
+    mobilePref: true,
+    defaultMobile: true,
+    corruptUi: true,
+    supersedeV17: true
+  };
+
+  var STORAGE_KEY = "omnihub_v18_view_mode";
+  var tabletSidebarCollapsed = false;
+  var baselineHeight = window.innerHeight || 700;
+  var foldedEntries = [];
+  var scheduled = false;
+
+  /* 1. Accurate Device & Pointer Detection (Beats iPadOS "Request Desktop Website") */
+  function detectDevice() {
+    var ua = navigator.userAgent || "";
+    var maxTouch = navigator.maxTouchPoints || 0;
+    var isIPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && maxTouch > 1);
+    var isIPhone = /iPhone|iPod/i.test(ua);
+    var isAndroid = /Android/i.test(ua);
+    var isAndroidTablet = isAndroid && !/Mobile/i.test(ua);
+    var isCoarse = false;
+    try { isCoarse = window.matchMedia("(pointer: coarse)").matches; } catch (_) {}
+    var isTouch = maxTouch > 0 || isCoarse || isIPad || isIPhone || isAndroid;
+    var w = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 768;
+    var isTablet = isIPad || isAndroidTablet || (isTouch && w >= 768 && w <= 1366);
+    var isPhone = isIPhone || (isAndroid && !isAndroidTablet) || (w < 768);
+    return {
+      isIPad: isIPad,
+      isIPhone: isIPhone,
+      isAndroid: isAndroid,
+      isTouch: isTouch,
+      isTablet: isTablet,
+      isPhone: isPhone,
+      width: w,
+      height: h
+    };
+  }
+
+  /* 2. Upgrade Viewport Meta (Add-Only) */
+  function upgradeViewportMeta() {
+    if (!FLAGS.safari) return;
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) {
+      vp = document.createElement("meta");
+      vp.name = "viewport";
+      vp.content = "width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content";
+      if (document.head) document.head.appendChild(vp);
+      return;
+    }
+    var content = vp.getAttribute("content") || "";
+    if (content.indexOf("viewport-fit=cover") === -1) {
+      content = (content ? content + ", " : "") + "viewport-fit=cover";
+    }
+    if (content.indexOf("interactive-widget") === -1) {
+      content += ", interactive-widget=resizes-content";
+    }
+    vp.setAttribute("content", content);
+  }
+
+  /* 3. VisualViewport Height & Soft-Keyboard Sync */
+  function syncViewportAndKeyboard() {
+    if (!FLAGS.safari) return;
+    var dev = detectDevice();
+    var winH = window.innerHeight || 600;
+    var vvH = window.visualViewport ? Math.round(window.visualViewport.height) : winH;
+    var effectiveH = (dev.isTouch || dev.width <= 1366) ? vvH : winH;
+
+    // Track resting baseline height per orientation
+    if (winH > baselineHeight) baselineHeight = winH;
+    var activeEl = document.activeElement;
+    var isTyping = activeEl && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName);
+    var kbOpen = Boolean(dev.isTouch && isTyping && (baselineHeight - vvH > 130 || winH - vvH > 120));
+
+    if (effectiveH > 200) {
+      document.documentElement.style.setProperty("--v18-vh", effectiveH + "px");
+      document.documentElement.style.setProperty("--v17-vh", effectiveH + "px");
+    }
+    document.documentElement.setAttribute("data-v18-kb", kbOpen ? "1" : "0");
+
+    // Check if a top banner is visible so header doesn't double-apply safe-area-inset-top
+    var ann = document.getElementById("global-announcement");
+    var iosB = document.getElementById("ios-pwa-banner");
+    var hasTopBanner = (ann && !ann.classList.contains("hidden")) || (iosB && !iosB.classList.contains("hidden"));
+    document.documentElement.style.setProperty("--v18-hdr-safe-top", hasTopBanner ? "0px" : "var(--v18-safe-top)");
+
+    // Clear any leftover V17 inline height on #app-shell that causes bottom clipping
+    var shell = document.getElementById("app-shell");
+    if (shell && shell.style.height) {
+      shell.style.height = "";
+    }
+
+    // Prevent iOS Safari viewport drift when keyboard opens/closes
+    if (kbOpen && window.scrollY > 0) {
+      try { window.scrollTo(0, 0); } catch (_) {}
+    }
+  }
+
+  /* 4. Mode Persistence (?view=mobile|tablet|desktop|auto -> localStorage -> Smart Auto) */
+  function getSavedMode() {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var qv = (params.get("view") || params.get("mode") || "").toLowerCase();
+      if (qv === "mobile" || qv === "tablet" || qv === "desktop" || qv === "auto") {
+        localStorage.setItem(STORAGE_KEY, qv);
+        return qv;
+      }
+    } catch (_) {}
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "mobile" || saved === "tablet" || saved === "desktop" || saved === "auto") {
+        return saved;
+      }
+    } catch (_) {}
+    return "auto";
+  }
+
+  function setSavedMode(mode) {
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (_) {}
+    closeAllOverlays();
+    applyLayoutMode();
+    renderModePopover();
+  }
+
+  function resolveEffectiveMode(prefMode, dev) {
+    if (!FLAGS.mobilePref && !FLAGS.tablet) return "desktop";
+    if (prefMode === "mobile" || prefMode === "tablet" || prefMode === "desktop") {
+      return prefMode;
+    }
+    // Smart Auto Mode
+    if (dev.isPhone || dev.width < 768) return "mobile";
+    if (dev.isIPad || dev.isTablet) {
+      if (FLAGS.defaultMobile && dev.width <= 900) return "mobile";
+      return "tablet";
+    }
+    if (dev.width < 1024) return "tablet";
+    return "desktop";
+  }
+
+  /* 5. Unified Backdrop, Left Drawer & Right Panel Controllers (Zero Ghost Backdrops) */
+  function ensureBackdrop() {
+    var bd = document.getElementById("v18-backdrop");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "v18-backdrop";
+      bd.addEventListener("click", closeAllOverlays);
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+
+  function isLeftDrawerMode() {
+    var html = document.documentElement;
+    var mode = html.getAttribute("data-v18-mode");
+    var sb = html.getAttribute("data-v18-sidebar");
+    return mode === "mobile" || (mode === "tablet" && sb === "drawer");
+  }
+
+  function isRightPanelDrawerMode() {
+    return document.documentElement.getAttribute("data-v18-rp-drawer") === "1";
+  }
+
+  function syncBackdrop() {
+    var drawer = document.getElementById("left-drawer");
+    var rp = document.getElementById("right-panel");
+    var drawerOpen = isLeftDrawerMode() && drawer && drawer.classList.contains("v18-open");
+    var rpOpen = isRightPanelDrawerMode() && rp && rp.classList.contains("v18-rp-open");
+    var bd = ensureBackdrop();
+    bd.classList.toggle("open", Boolean(drawerOpen || rpOpen));
+  }
+
+  function openLeftDrawer() {
+    var drawer = document.getElementById("left-drawer");
+    if (!drawer) return;
+    if (!isLeftDrawerMode()) {
+      tabletSidebarCollapsed = false;
+      applyLayoutMode();
+      return;
+    }
+    closeRightPanel();
+    closePopovers();
+    drawer.classList.add("v18-open");
+    syncBackdrop();
+  }
+
+  function closeLeftDrawer() {
+    var drawer = document.getElementById("left-drawer");
+    if (drawer) drawer.classList.remove("v18-open", "open", "v17-drawer-open");
+    syncBackdrop();
+  }
+
+  function toggleLeftDrawer() {
+    var mode = document.documentElement.getAttribute("data-v18-mode");
+    if (mode === "tablet" && !isLeftDrawerMode()) {
+      tabletSidebarCollapsed = !tabletSidebarCollapsed;
+      applyLayoutMode();
+      return;
+    }
+    var drawer = document.getElementById("left-drawer");
+    if (!drawer) return;
+    if (drawer.classList.contains("v18-open")) closeLeftDrawer();
+    else openLeftDrawer();
+  }
+
+  function openRightPanel() {
+    var rp = document.getElementById("right-panel");
+    if (!rp) return;
+    if (!isRightPanelDrawerMode()) {
+      rp.classList.remove("v18-rp-collapsed", "hidden");
+      return;
+    }
+    closeLeftDrawer();
+    closePopovers();
+    rp.classList.add("v18-rp-open");
+    syncBackdrop();
+  }
+
+  function closeRightPanel() {
+    var rp = document.getElementById("right-panel");
+    if (rp) rp.classList.remove("v18-rp-open", "v16-rp-mobile-open", "v17-rp-open");
+    syncBackdrop();
+  }
+
+  function toggleRightPanel() {
+    var rp = document.getElementById("right-panel");
+    if (!rp) return;
+    if (!isRightPanelDrawerMode()) {
+      rp.classList.toggle("v18-rp-collapsed");
+      return;
+    }
+    if (rp.classList.contains("v18-rp-open")) closeRightPanel();
+    else openRightPanel();
+  }
+
+  function closePopovers() {
+    var ids = ["v18-mode-popover", "v18-more-popover", "v16-tools-popover", "v16-react-picker"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.classList.remove("open");
+    }
+  }
+
+  function closeAllOverlays() {
+    closeLeftDrawer();
+    closeRightPanel();
+    closePopovers();
+  }
+
+  /* 6. Clamp Any Open Popover Inside Visible Viewport */
+  function clampPopover(pop, anchorEl) {
+    if (!pop) return;
+    var vw = window.innerWidth || 360;
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 640;
+    if (anchorEl) {
+      var rect = anchorEl.getBoundingClientRect();
+      var top = Math.min(rect.bottom + 6, vh - 120);
+      pop.style.top = Math.max(8, Math.round(top)) + "px";
+      var right = Math.max(10, Math.round(vw - rect.right));
+      pop.style.right = right + "px";
+      pop.style.left = "auto";
+    }
+    requestAnimationFrame(function () {
+      var pr = pop.getBoundingClientRect();
+      if (pr.left < 10) {
+        pop.style.right = "10px";
+        pop.style.left = "10px";
+      }
+      if (pr.bottom > vh - 10) {
+        pop.style.maxHeight = Math.max(180, Math.round(vh - pr.top - 14)) + "px";
+      }
+    });
+  }
+
+  /* 7. Header Controls (Single Drawer Button, Mode Switcher & Unified More Menu) */
+  function ensureHeaderControls() {
+    var header = document.querySelector("#app-shell main > header");
+    if (!header) return;
+    var leftGroup = header.firstElementChild;
+    var rightGroup = header.lastElementChild;
+
+    if (leftGroup && !document.getElementById("v18-drawer-btn")) {
+      var dBtn = document.createElement("button");
+      dBtn.id = "v18-drawer-btn";
+      dBtn.type = "button";
+      dBtn.className = "v18-hdr-btn";
+      dBtn.title = "Toggle Channels & Servers";
+      dBtn.setAttribute("aria-label", "Toggle Sidebar");
+      dBtn.textContent = "☰";
+      dBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleLeftDrawer();
+      });
+      leftGroup.insertBefore(dBtn, leftGroup.firstChild);
+    }
+
+    if (FLAGS.header && rightGroup && !document.getElementById("v18-more-btn")) {
+      var moreBtn = document.createElement("button");
+      moreBtn.id = "v18-more-btn";
+      moreBtn.type = "button";
+      moreBtn.className = "v18-hdr-btn";
+      moreBtn.style.display = "none";
+      moreBtn.title = "More Tools & Actions";
+      moreBtn.setAttribute("aria-label", "More Tools");
+      moreBtn.innerHTML = '<span>⋯</span><span id="v18-more-count" class="v18-more-count">0</span>';
+      moreBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleMorePopover(moreBtn);
+      });
+      var inboxBtn = document.getElementById("open-inbox-btn");
+      if (inboxBtn && inboxBtn.parentNode === rightGroup) {
+        rightGroup.insertBefore(moreBtn, inboxBtn);
+      } else {
+        rightGroup.appendChild(moreBtn);
+      }
+    }
+
+    if (FLAGS.mobilePref && rightGroup && !document.getElementById("v18-mode-btn")) {
+      var mBtn = document.createElement("button");
+      mBtn.id = "v18-mode-btn";
+      mBtn.type = "button";
+      mBtn.className = "v18-hdr-btn v18-accent-pill";
+      mBtn.title = "Switch Layout (Mobile / Tablet / Desktop)";
+      mBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleModePopover(mBtn);
+      });
+      var rpBtn = document.getElementById("toggle-right-panel-btn");
+      if (rpBtn && rpBtn.parentNode === rightGroup) {
+        rightGroup.insertBefore(mBtn, rpBtn);
+      } else {
+        rightGroup.appendChild(mBtn);
+      }
+    }
+
+    updateModeButtonLabel();
+  }
+
+  function updateModeButtonLabel() {
+    var btn = document.getElementById("v18-mode-btn");
+    if (!btn) return;
+    var pref = getSavedMode();
+    var eff = resolveEffectiveMode(pref, detectDevice());
+    var icon = eff === "mobile" ? "📱" : eff === "tablet" ? "🧭" : "🖥️";
+    var label = pref === "auto" ? "Auto" : (eff === "mobile" ? "Mobile" : eff === "tablet" ? "iPad" : "Desktop");
+    var showText = (window.innerWidth || 0) >= 520;
+    btn.innerHTML = showText ? ('<span>' + icon + '</span><span>' + label + '</span>') : ('<span>' + icon + '</span>');
+  }
+
+  function renderModePopover() {
+    var pop = document.getElementById("v18-mode-popover");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "v18-mode-popover";
+      pop.className = "v18-popover";
+      document.body.appendChild(pop);
+    }
+    var pref = getSavedMode();
+    var dev = detectDevice();
+    var eff = resolveEffectiveMode(pref, dev);
+    var opts = [
+      { id: "mobile",  ico: "📱", name: "Mobile-Preferred", sub: "Full-width chat, bottom bar & slide drawers" },
+      { id: "tablet",  ico: "🧭", name: "iPad / Tablet Pro", sub: "Collapsible sidebar, 2-col grids & slide panel" },
+      { id: "desktop", ico: "🖥️", name: "Desktop View",     sub: "Full multi-column workspace" },
+      { id: "auto",    ico: "✨", name: "Auto Smart",       sub: "Active now: " + eff.toUpperCase() + " (" + dev.width + "px)" }
+    ];
+    pop.innerHTML =
+      '<div class="v18-pop-hdr">Layout Mode</div>' +
+      opts.map(function (o) {
+        var sel = pref === o.id ? " selected" : "";
+        return (
+          '<button type="button" data-v18-mode="' + o.id + '" class="v18-pop-item' + sel + '">' +
+            '<span>' + o.ico + ' ' + o.name + '<small>' + o.sub + '</small></span>' +
+            '<span>' + (pref === o.id ? "✓" : "") + '</span>' +
+          '</button>'
+        );
+      }).join("");
+
+    pop.querySelectorAll("[data-v18-mode]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setSavedMode(b.getAttribute("data-v18-mode"));
+        pop.classList.remove("open");
+      });
+    });
+  }
+
+  function toggleModePopover(anchorEl) {
+    renderModePopover();
+    var pop = document.getElementById("v18-mode-popover");
+    if (!pop) return;
+    var willOpen = !pop.classList.contains("open");
+    closePopovers();
+    if (willOpen) {
+      pop.classList.add("open");
+      clampPopover(pop, anchorEl);
+    }
+  }
+
+  function getFriendlyLabel(el) {
+    if (!el) return "Action";
+    if (el.tagName === "INPUT") return "🔍 " + (el.getAttribute("placeholder") || "Search Chat");
+    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    var title = (el.getAttribute("title") || el.getAttribute("aria-label") || "").trim();
+    if (txt && txt.length >= 2 && txt.length <= 28) return txt;
+    if (title) return (txt ? txt + " " : "") + title;
+    return el.id || "Tool";
+  }
+
+  function toggleMorePopover(anchorEl) {
+    var pop = document.getElementById("v18-more-popover");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "v18-more-popover";
+      pop.className = "v18-popover";
+      document.body.appendChild(pop);
+    }
+    var willOpen = !pop.classList.contains("open");
+    closePopovers();
+    if (!willOpen) return;
+
+    var html = '<div class="v18-pop-hdr">Header Tools</div>';
+    if (!foldedEntries.length) {
+      html += '<div style="padding:8px 10px;font-size:12px;color:var(--text-3);">All tools are visible in the top bar.</div>';
+    } else {
+      for (var i = 0; i < foldedEntries.length; i++) {
+        var item = foldedEntries[i];
+        html +=
+          '<button type="button" class="v18-pop-item" data-v18-fold-idx="' + i + '">' +
+            '<span>' + item.label.replace(/</g, "&lt;") + '</span>' +
+            '<span style="opacity:0.6;">›</span>' +
+          '</button>';
+      }
+    }
+    html +=
+      '<div class="v18-pop-sep"></div>' +
+      '<button type="button" class="v18-pop-item" data-v18-quick="settings"><span>⚙️ Settings &amp; Profile</span><span>›</span></button>';
+
+    pop.innerHTML = html;
+    pop.querySelectorAll("[data-v18-fold-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = parseInt(btn.getAttribute("data-v18-fold-idx"), 10);
+        var target = foldedEntries[idx] && foldedEntries[idx].el;
+        pop.classList.remove("open");
+        if (!target) return;
+        if (target.tagName === "INPUT") {
+          var q = window.prompt(target.getAttribute("placeholder") || "Search messages:", target.value || "");
+          if (q !== null) {
+            target.value = q;
+            target.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        } else {
+          target.click();
+        }
+      });
+    });
+    var qSet = pop.querySelector('[data-v18-quick="settings"]');
+    if (qSet) {
+      qSet.addEventListener("click", function () {
+        pop.classList.remove("open");
+        var sBtn = document.getElementById("open-settings-btn");
+        if (sBtn) sBtn.click();
+      });
+    }
+
+    pop.classList.add("open");
+    clampPopover(pop, anchorEl);
+  }
+
+  /* 8. Real-Width Priority Header Folding (Zero Overflow, Zero Clipping, Zero Stacking) */
+  function guardHeaderOverflow() {
+    if (!FLAGS.header) return;
+    var header = document.querySelector("#app-shell main > header");
+    if (!header) return;
+    var rightGroup = header.lastElementChild;
+    var actionsBox = document.getElementById("main-header-actions");
+    var moreBtn = document.getElementById("v18-more-btn");
+    var countEl = document.getElementById("v18-more-count");
+    if (!rightGroup) return;
+
+    // 1. Reset prior fold classes (including stale V16/V17 classes)
+    header.querySelectorAll(".v18-folded, .v17-hdr-folded, .v16-hdr-folded").forEach(function (el) {
+      el.classList.remove("v18-folded", "v17-hdr-folded", "v16-hdr-folded");
+    });
+    if (moreBtn) moreBtn.style.display = "none";
+    foldedEntries = [];
+
+    // 2. Collect all foldable candidate controls in right group + #main-header-actions
+    var pinnedIds = {
+      "v18-more-btn": true,
+      "v18-mode-btn": true,
+      "open-inbox-btn": true,
+      "toggle-right-panel-btn": true
+    };
+    var priorityOrder = [
+      "chat-search-input",
+      "v14-shield-hud-btn",
+      "oh-hdr-stage-btn",
+      "oh-hdr-upload-btn",
+      "v16-hdr-gift-btn",
+      "v16-hdr-qs-btn",
+      "v10-mentions-hdr-btn",
+      "header-admin-btn",
+      "v16-hdr-tools-btn"
+    ];
+
+    var candidates = [];
+    function collectFrom(container) {
+      if (!container) return;
+      var kids = container.children;
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        if (el.id === "main-header-actions") continue;
+        if (el.id && pinnedIds[el.id]) continue;
+        if (el.classList.contains("hidden")) continue;
+        var st = null;
+        try { st = window.getComputedStyle(el); } catch (_) {}
+        if (st && st.display === "none") continue;
+        candidates.push(el);
+      }
+    }
+    collectFrom(actionsBox);
+    collectFrom(rightGroup);
+
+    // Sort candidates so priority items fold first, then any extra dynamic buttons
+    candidates.sort(function (a, b) {
+      var ia = priorityOrder.indexOf(a.id);
+      var ib = priorityOrder.indexOf(b.id);
+      if (ia === -1) ia = 50;
+      if (ib === -1) ib = 50;
+      return ia - ib;
+    });
+
+    // 3. Measure available room while protecting title space
+    var hdrW = header.clientWidth || window.innerWidth || 360;
+    var minLeftReserve = hdrW < 420 ? 115 : hdrW < 680 ? 155 : hdrW < 960 ? 200 : 240;
+    var maxRightW = Math.max(132, hdrW - minLeftReserve - 24);
+
+    function overflows() {
+      return rightGroup.scrollWidth > maxRightW || header.scrollWidth > hdrW + 2;
+    }
+
+    if (overflows() && candidates.length > 0) {
+      if (moreBtn) moreBtn.style.display = "inline-flex";
+      for (var c = 0; c < candidates.length; c++) {
+        if (!overflows()) break;
+        var el = candidates[c];
+        el.classList.add("v18-folded");
+        foldedEntries.push({ el: el, label: getFriendlyLabel(el) });
+      }
+      if (moreBtn) {
+        if (foldedEntries.length > 0) {
+          moreBtn.style.display = "inline-flex";
+          if (countEl) countEl.textContent = String(foldedEntries.length);
+        } else {
+          moreBtn.style.display = "none";
+        }
+      }
+    }
+  }
+
+  /* 9. Single Clean Mobile-Preferred Bottom Navigation Bar */
+  function ensureMobileNav() {
+    if (!FLAGS.mobilePref) return;
+    var shell = document.getElementById("app-shell");
+    if (!shell) return;
+    var nav = document.getElementById("v18-mobile-nav");
+    if (nav) return;
+
+    nav = document.createElement("nav");
+    nav.id = "v18-mobile-nav";
+    nav.setAttribute("aria-label", "Mobile Navigation");
+    nav.innerHTML =
+      '<button type="button" class="v18-mnav-btn" data-v18-nav="drawer"><span class="v18-ico">☰</span><span>Menu</span></button>' +
+      '<button type="button" class="v18-mnav-btn active" data-v18-nav="home"><span class="v18-ico">🏠</span><span>Home</span></button>' +
+      '<button type="button" class="v18-mnav-btn" data-v18-nav="feed"><span class="v18-ico">📰</span><span>Feed</span></button>' +
+      '<button type="button" class="v18-mnav-btn" data-v18-nav="watch"><span class="v18-ico">🎬</span><span>Watch</span></button>' +
+      '<button type="button" class="v18-mnav-btn" data-v18-nav="members"><span class="v18-ico">👥</span><span>Members</span></button>';
+    shell.appendChild(nav);
+
+    nav.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-v18-nav]");
+      if (!btn) return;
+      var act = btn.getAttribute("data-v18-nav");
+      nav.querySelectorAll(".v18-mnav-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+
+      if (act === "drawer") {
+        toggleLeftDrawer();
+      } else if (act === "home") {
+        closeAllOverlays();
+        var hb = document.querySelector('[data-mob-nav="friends"]') || document.getElementById("rail-home-btn");
+        if (hb) hb.click();
+      } else if (act === "feed") {
+        closeAllOverlays();
+        var fb = document.querySelector('[data-mob-nav="feed"]') || document.getElementById("rail-feed-btn");
+        if (fb) fb.click();
+      } else if (act === "watch") {
+        closeAllOverlays();
+        var wb = document.querySelector('[data-mob-nav="watch"]') || document.getElementById("rail-watch-btn");
+        if (wb) wb.click();
+      } else if (act === "members") {
+        toggleRightPanel();
+      }
+    });
+  }
+
+  /* 10. Master Layout Sync (Mutually Exclusive Attributes Only!) */
+  function applyLayoutMode() {
+    var html = document.documentElement;
+    var body = document.body;
+    if (!html || !body) return;
+
+    var dev = detectDevice();
+    var pref = getSavedMode();
+    var eff = resolveEffectiveMode(pref, dev);
+
+    // Strip any conflicting V17 classes so they can NEVER stack with V18
+    body.classList.remove("v17-ipad-device", "v17-touch-ui", "v17-mobile-pref", "v17-ipad-layout", "v17-ipad-drawer-mode", "v17-native-nav-visible");
+
+    html.setAttribute("data-v18-active", "1");
+    html.setAttribute("data-v18-mode", eff);
+    html.setAttribute("data-v18-touch", dev.isTouch ? "1" : "0");
+
+    // Left sidebar state in Tablet mode
+    if (eff === "tablet") {
+      if (dev.width <= 960) {
+        html.setAttribute("data-v18-sidebar", "drawer");
+      } else {
+        html.setAttribute("data-v18-sidebar", tabletSidebarCollapsed ? "collapsed" : "docked");
+        // Ensure drawer overlay classes are cleared when docked/collapsed
+        var ld = document.getElementById("left-drawer");
+        if (ld) ld.classList.remove("v18-open", "open");
+      }
+    } else if (eff === "mobile") {
+      html.setAttribute("data-v18-sidebar", "drawer");
+    } else {
+      html.setAttribute("data-v18-sidebar", "docked");
+      var ld2 = document.getElementById("left-drawer");
+      if (ld2) ld2.classList.remove("v18-open", "open");
+    }
+
+    // Right panel drawer vs docked state (never crush content below 1280px in tablet/mobile or <1024px in desktop!)
+    var rpAsDrawer =
+      eff === "mobile" ||
+      (eff === "tablet" && dev.width <= 1280) ||
+      (eff === "desktop" && dev.width < 1024);
+    html.setAttribute("data-v18-rp-drawer", rpAsDrawer ? "1" : "0");
+    if (!rpAsDrawer) {
+      var rp = document.getElementById("right-panel");
+      if (rp) rp.classList.remove("v18-rp-open", "v16-rp-mobile-open", "v17-rp-open");
+    }
+
+    ensureBackdrop();
+    ensureHeaderControls();
+    ensureMobileNav();
+    updateModeButtonLabel();
+    syncViewportAndKeyboard();
+    syncBackdrop();
+    guardHeaderOverflow();
+  }
+
+  /* 11. Global Event Delegation, Swipe Gestures & Keyboard Handling */
+  function bindInteractions() {
+    document.addEventListener("click", function (ev) {
+      // Intercept #toggle-right-panel-btn so it works cleanly in ALL modes
+      var rpBtn = ev.target.closest("#toggle-right-panel-btn");
+      if (rpBtn) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        toggleRightPanel();
+        return;
+      }
+
+      // Close V18 popovers when clicking outside
+      var mPop = document.getElementById("v18-mode-popover");
+      var mBtn = document.getElementById("v18-mode-btn");
+      if (mPop && mPop.classList.contains("open") && !mPop.contains(ev.target) && (!mBtn || !mBtn.contains(ev.target))) {
+        mPop.classList.remove("open");
+      }
+      var morePop = document.getElementById("v18-more-popover");
+      var moreBtn = document.getElementById("v18-more-btn");
+      if (morePop && morePop.classList.contains("open") && !morePop.contains(ev.target) && (!moreBtn || !moreBtn.contains(ev.target))) {
+        morePop.classList.remove("open");
+      }
+
+      // Auto-close slide-over left drawer when picking a channel or DM in the 2nd sidebar column
+      if (isLeftDrawerMode()) {
+        var secondAside = document.querySelector("#left-drawer > aside:last-child");
+        if (secondAside && secondAside.contains(ev.target)) {
+          var actionable = ev.target.closest("button, a, [data-channel-id], [data-dm-id]");
+          var insideHeaderOrPop = ev.target.closest("#sidebar-header, #status-switcher-popover, .v8-srv-menu, input");
+          if (actionable && !insideHeaderOrPop) {
+            setTimeout(closeLeftDrawer, 120);
+          }
+        }
+      }
+
+      // Clean non-overlapping tap-to-reveal message toolbar on touch devices
+      if (document.documentElement.getAttribute("data-v18-touch") === "1") {
+        var row = ev.target.closest(".msg-row");
+        if (row && !ev.target.closest("button, a, input, textarea, .v9-spoiler")) {
+          var was = row.classList.contains("v18-msg-active");
+          document.querySelectorAll(".msg-row.v18-msg-active, .msg-row.v16-msg-active, .msg-row.v17-msg-active").forEach(function (r) {
+            r.classList.remove("v18-msg-active", "v16-msg-active", "v17-msg-active");
+          });
+          if (!was) row.classList.add("v18-msg-active");
+        } else if (!row && !ev.target.closest(".msg-toolbar")) {
+          document.querySelectorAll(".msg-row.v18-msg-active").forEach(function (r) {
+            r.classList.remove("v18-msg-active");
+          });
+        }
+      }
+    }, true);
+
+    // Focus/Blur tracking for smooth keyboard sync
+    document.addEventListener("focusin", function () { setTimeout(syncViewportAndKeyboard, 80); });
+    document.addEventListener("focusout", function () { setTimeout(syncViewportAndKeyboard, 120); });
+
+    // Swipe-edge gesture for slide-over left drawer
+    var sx = 0, sy = 0;
+    document.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener("touchend", function (e) {
+      if (!e.changedTouches || !e.changedTouches[0] || !isLeftDrawerMode()) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      var dy = Math.abs(e.changedTouches[0].clientY - sy);
+      if (dy > 55) return;
+      var drawer = document.getElementById("left-drawer");
+      var isOpen = drawer && drawer.classList.contains("v18-open");
+      if (!isOpen && sx < 26 && dx > 60) openLeftDrawer();
+      else if (isOpen && dx < -60) closeLeftDrawer();
+    }, { passive: true });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAllOverlays();
+    });
+  }
+
+  /* 12. Scheduler & Bootstrap */
+  function scheduleSync() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      try { applyLayoutMode(); } catch (_) {}
+    });
+  }
+
+  function boot() {
+    upgradeViewportMeta();
+    bindInteractions();
+    applyLayoutMode();
+
+    window.addEventListener("resize", scheduleSync);
+    window.addEventListener("orientationchange", function () {
+      baselineHeight = window.innerHeight || baselineHeight;
+      closePopovers();
+      setTimeout(scheduleSync, 180);
+      setTimeout(scheduleSync, 480);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportAndKeyboard);
+      window.visualViewport.addEventListener("scroll", syncViewportAndKeyboard);
+    }
+    if (typeof ResizeObserver === "function") {
+      var header = document.querySelector("#app-shell main > header");
+      if (header) {
+        var ro = new ResizeObserver(guardHeaderOverflow);
+        ro.observe(header);
+      }
+    }
+
+    // Watch banners & header actions for dynamic additions/visibility changes
+    if (typeof MutationObserver === "function") {
+      var mo = new MutationObserver(scheduleSync);
+      var actions = document.getElementById("main-header-actions");
+      if (actions) mo.observe(actions, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+      var ann = document.getElementById("global-announcement");
+      if (ann) mo.observe(ann, { attributes: true, attributeFilter: ["class"] });
+      var iosB = document.getElementById("ios-pwa-banner");
+      if (iosB) mo.observe(iosB, { attributes: true, attributeFilter: ["class"] });
+      var shell = document.getElementById("app-shell");
+      if (shell) mo.observe(shell, { attributes: true, attributeFilter: ["class"] });
+    }
+  }
+
+  // Public API + Backwards-compatible V17 aliases
+  window.v18SetViewMode = setSavedMode;
+  window.v18ToggleLeftDrawer = toggleLeftDrawer;
+  window.v18ToggleRightPanel = toggleRightPanel;
+  window.v17SetViewMode = setSavedMode;
+  window.v17ToggleLeftDrawer = toggleLeftDrawer;
+  window.v17ToggleRightPanel = toggleRightPanel;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+  setTimeout(scheduleSync, 350);
+  setTimeout(scheduleSync, 1200);
+})();
+  </script>
+  <!-- OMNIHUB_V18_ULTRA_UI_JS_END -->
 </body>
 </html>
