@@ -6611,11 +6611,12 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
   <!-- OMNIHUB_V23_CSS_END -->
 
   <!-- OMNIHUB_V24_CSS_START -->
-  <script id="omnihub-v24-flags">window.__OMNIHUB_V24_FLAGS__ = {"omnicard":true,"chatcard":true,"manager":true,"approvals":true};</script>
+  <script id="omnihub-v24-flags">window.__OMNIHUB_V24_FLAGS__ = {"omnicard":true,"chatcard":true,"moretools":true,"manager":true,"approvals":true};</script>
   <style id="omnihub-v24-suite-css">
 /* =========================================================================
-   OMNIHUB V24 — OMNICARD GIFT CARD ENGINE & PLATFORM MANAGER ROLE
-   100% Additive Layer • Theme-Safe • Responsive on Desktop, iPad & Mobile
+   OMNIHUB V24.2 — OMNICARD GENERATOR, PRINT STUDIO, SCAM SHIELD,
+   WORKING "MORE TOOLS" HUB & PLATFORM MANAGER ROLE
+   100% Additive Layer • Theme-Safe • iOS Safari & All-OS Print Ready
 ========================================================================= */
 
 /* 1. METALLIC OMNICARD EMBED (IN-CHAT & MODAL PREVIEW) */
@@ -6625,7 +6626,7 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
   border-radius: 15px;
   padding: 14px 16px;
   margin-top: 6px;
-  max-width: min(440px, 100%);
+  max-width: min(450px, 100%);
   border: 1px solid rgba(251, 191, 36, 0.55);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
   color: #f8fafc;
@@ -6662,6 +6663,24 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
 }
 .v24-omnicard.is-used {
   filter: saturate(0.45) brightness(0.82);
+}
+.v24-omnicard.is-scam {
+  background: linear-gradient(135deg, #2b0709 0%, #5c0d13 52%, #240608 100%) !important;
+  border: 2px solid #ef4444 !important;
+  box-shadow: 0 0 0 1px rgba(239,68,68,0.35), 0 12px 30px rgba(185, 28, 28, 0.45) !important;
+  filter: none !important;
+}
+.v24-scam-banner {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.25);
+  border: 1px solid rgba(252, 165, 165, 0.6);
+  color: #fee2e2;
+  font-size: 11px;
+  line-height: 1.45;
+  position: relative;
+  z-index: 1;
 }
 .v24-oc-top {
   display: flex;
@@ -6743,7 +6762,7 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
 }
 .v24-oc-tag.ok { background: rgba(34, 197, 94, 0.28); border-color: rgba(74, 222, 128, 0.55); color: #bbf7d0; }
 .v24-oc-tag.warn { background: rgba(245, 158, 11, 0.3); border-color: rgba(253, 224, 71, 0.55); color: #fef08a; }
-.v24-oc-tag.err { background: rgba(239, 68, 68, 0.32); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+.v24-oc-tag.err { background: rgba(239, 68, 68, 0.35); border-color: rgba(248, 113, 113, 0.65); color: #fecaca; }
 .v24-oc-actions {
   display: flex;
   flex-wrap: wrap;
@@ -6772,10 +6791,39 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
 .v24-btn-gold { background: linear-gradient(135deg, #f59e0b, #eab308); border-color: transparent; color: #111317; }
 .v24-btn-teal { background: linear-gradient(135deg, #0d9488, #14b8a6); border-color: transparent; color: #042f2e; }
 .v24-btn-green { background: #23a55a; border-color: transparent; color: #ffffff; }
-.v24-btn-danger { background: rgba(218, 55, 60, 0.22); border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }
+.v24-btn-danger { background: rgba(218, 55, 60, 0.24); border-color: rgba(248, 113, 113, 0.55); color: #fca5a5; }
 .v24-btn-sm { padding: 4px 8px; font-size: 10.5px; border-radius: 7px; }
 
-/* 2. MANAGER ROLE BADGE & HEADER BUTTONS */
+/* 2. MORE TOOLS HUB GRID */
+.v24-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.v24-tool-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #2e3340);
+  background: var(--bg-0, #111214);
+  color: var(--text-1, #f2f3f5);
+  text-align: left;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.v24-tool-tile:hover {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.1);
+  transform: translateY(-1px);
+}
+.v24-tool-tile .ico { font-size: 19px; line-height: 1; }
+.v24-tool-tile .ttl { font-size: 12px; font-weight: 800; }
+.v24-tool-tile .sub { font-size: 10px; color: var(--text-3, #949ba4); line-height: 1.3; }
+
+/* 3. MANAGER ROLE BADGE & HEADER BUTTONS */
 .v24-mgr-badge {
   display: inline-flex !important;
   align-items: center !important;
@@ -6826,7 +6874,7 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
   font-weight: 800;
 }
 
-/* 3. MODAL TABS, CARDS & TIMEOUT BANNER */
+/* 4. MODAL TABS, CARDS & COMPOSER BUTTON */
 .v24-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -6860,18 +6908,6 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
   border: 1px solid var(--border, #2e3340);
   border-radius: 10px;
   padding: 10px 12px;
-}
-.v24-kpi-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
-}
-.v24-kpi {
-  background: var(--bg-0, #111214);
-  border: 1px solid var(--border, #2e3340);
-  border-radius: 10px;
-  padding: 9px 10px;
-  text-align: center;
 }
 .v24-preset-row {
   display: flex;
@@ -6914,6 +6950,94 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
   transition: all 130ms ease;
 }
 .v24-comp-btn:hover { background: rgba(245, 158, 11, 0.3); transform: translateY(-1px); }
+
+/* 5. PRINT STUDIO PREVIEW & UNIVERSAL ALL-OS / iOS SAFARI PRINT STAGE */
+.v24-print-preview-wrap {
+  background: #181c26;
+  border: 1px solid var(--border, #2e3340);
+  border-radius: 12px;
+  padding: 12px;
+  max-height: 300px;
+  overflow: auto;
+}
+.v24-p-sheet-mini {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 6px;
+  padding: 10px;
+  margin: 0 auto 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.v24-p-grid {
+  display: grid;
+  gap: 4mm;
+  justify-content: center;
+  align-content: start;
+}
+.v24-p-card {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 3.5mm;
+  padding: 3.2mm 3.8mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color-adjust: exact !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.v24-p-card.cut-guide {
+  outline: 0.35mm dashed #64748b;
+  outline-offset: 1.2mm;
+}
+.v24-p-card.pc-gold { background: linear-gradient(135deg,#2b1d06,#784c08 50%,#b47409 85%,#3a2607); color:#fff; border:0.4mm solid #facc15; }
+.v24-p-card.pc-obsidian { background: linear-gradient(135deg,#090b10,#1f2638 55%,#334155); color:#fff; border:0.4mm solid #94a3b8; }
+.v24-p-card.pc-cyber { background: linear-gradient(135deg,#0b102c,#31166b 50%,#0e4a6d); color:#fff; border:0.4mm solid #38bdf8; }
+.v24-p-card.pc-emerald { background: linear-gradient(135deg,#052216,#0d5236 55%,#15803d); color:#fff; border:0.4mm solid #4ade80; }
+.v24-p-card.pc-diamond { background: linear-gradient(135deg,#10203a,#254b82 50%,#3b82f6); color:#fff; border:0.4mm solid #bae6fd; }
+.v24-p-card.pc-light { background: #ffffff !important; color: #0f172a !important; border: 0.5mm solid #0f172a !important; }
+
+/* In-document print stage (hidden on screen, sole visible element during print) */
+#v24-print-stage {
+  display: none;
+}
+@media print {
+  body.v24-printing > *:not(#v24-print-stage) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.v24-printing {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  body.v24-printing #v24-print-stage {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .v24-print-page {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6mm;
+    background: #ffffff !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .v24-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
   </style>
   <!-- OMNIHUB_V24_CSS_END -->
 </head>
@@ -33851,7 +33975,7 @@ const allSrv = await api.serverVars.all();`
       tb.id = "v16-hdr-tools-btn";
       tb.type = "button";
       tb.className = "v16-hdr-btn";
-      tb.title = "More Tools & Discord Features";
+      tb.title = "More Tools";
       tb.innerHTML = `<span>⋯</span>`;
       tb.onclick = (e) => {
         e.stopPropagation();
@@ -40659,7 +40783,7 @@ const allSrv = await api.serverVars.all();`
   if (window.__OMNIHUB_V24_LOADED__) return;
   window.__OMNIHUB_V24_LOADED__ = true;
 
-  const FLAGS = window.__OMNIHUB_V24_FLAGS__ || { omnicard:true, chatcard:true, manager:true, approvals:true };
+  const FLAGS = window.__OMNIHUB_V24_FLAGS__ || { omnicard:true, chatcard:true, moretools:true, manager:true, approvals:true };
 
   const LS = {
     CARDS: "omnihub_v24_omnicards_v1",
@@ -40675,7 +40799,6 @@ const allSrv = await api.serverVars.all();`
   const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V24]", t, m);
   const uid = () => state?.user?.uid || auth?.currentUser?.uid || "";
   const myName = () => state?.profile?.displayName || state?.profile?.username || state?.user?.email?.split("@")[0] || "User";
-  const myUsername = () => (state?.profile?.username || "").toLowerCase();
   const isAdmin = () => Boolean(state?.isAdmin);
   const isManagerUser = (u) => Boolean(u && !u.isAdmin && (u.isManager === true || String(u.role || "").toLowerCase() === "manager"));
   const isMeManager = () => Boolean(!isAdmin() && isManagerUser(state?.profile));
@@ -40693,9 +40816,9 @@ const allSrv = await api.serverVars.all();`
     isSyncing: false,
     unsubRequests: null,
     unsubAudit: null,
-    unsubCards: null,
-    firestoreCardsOk: true,
-    firestoreReqsOk: true
+    verifyCache: new Map(), // code -> { checkedAt, found, card, error }
+    alertedScams: new Set(),
+    printSelection: [] // array of card objects loaded into Print Studio
   };
 
   function copyStr(text, msg = "📋 Copied!") {
@@ -40741,7 +40864,7 @@ const allSrv = await api.serverVars.all();`
 
   async function postToCurrentChat(text) {
     const col = getActiveMsgCol();
-    if (!col) { toast("Open a server channel or DM to post the card in chat.", "warning"); return false; }
+    if (!col) { toast("Open a server channel or DM to post in chat.", "warning"); return false; }
     try {
       await addDoc(col, {
         authorId: uid(), senderId: uid(), senderName: myName(),
@@ -40788,7 +40911,164 @@ const allSrv = await api.serverVars.all();`
   }
 
   /* =========================================================================
-     MODULE 1: OMNICARD (OMNICOIN GIFT CARD) STORAGE, GENERATION & REDEMPTION
+     MODULE 0: WORKING "⋯ MORE TOOLS" HUB (FIXES V16/V18 CLICK COLLISION)
+  ========================================================================= */
+  function openMoreToolsHubModal() {
+    // Close any open popovers first
+    ["v18-more-popover", "v18-mode-popover", "v16-tools-popover"].forEach((id) => {
+      document.getElementById(id)?.classList.remove("open");
+    });
+
+    const shopCount = typeof COSMETICS_CATALOG !== "undefined" ? COSMETICS_CATALOG.length : 88;
+    const tiles = [
+      { id: "mt-omnicard", ico: "🪙", ttl: "OmniCard Studio", sub: "Buy, redeem & verify OmniCoin gift cards" },
+      { id: "mt-print", ico: "🖨️", ttl: "Print Gift Cards", sub: "Print sheets for iOS Safari, Mac & PC" },
+      { id: "mt-gift", ico: "🎁", ttl: "Gift OmniCoins", sub: "Send coins directly to any user" },
+      { id: "mt-qs", ico: "⚡", ttl: "Quick Switcher", sub: "Jump to servers, DMs & hubs (Ctrl+K)" },
+      { id: "mt-shop", ico: "💎", ttl: "Decoration Shop", sub: `${shopCount} frames, effects & themes` },
+      { id: "mt-act", ico: "🎮", ttl: "Rich Presence", sub: "Set custom Playing / Listening status" },
+      { id: "mt-keys", ico: "⌨️", ttl: "Shortcuts & Slash", sub: "All commands & hotkeys (Ctrl+/)" },
+      { id: "mt-search", ico: "🔍", ttl: "Search Messages", sub: "Filter messages in current channel" },
+      { id: "mt-bots", ico: "🤖", ttl: "Bot Accounts & Lab", sub: "Create & manage custom bots" },
+      { id: "mt-ultimate", ico: "👑", ttl: "VIP & Quests Suite", sub: "VIP perks, quests & server tools" },
+      { id: "mt-inbox", ico: "📥", ttl: "Inbox & Mentions", sub: "Unread mentions & notifications" },
+      { id: "mt-settings", ico: "⚙️", ttl: "Settings & Profile", sub: "Account, themes & audio" }
+    ];
+    if (isStaff()) {
+      const pend = STORE.requests.filter((r) => r.status === "pending").length;
+      tiles.unshift({
+        id: "mt-manager",
+        ico: "🛡️",
+        ttl: isAdmin() ? "Staff & Approvals" : "Manager Workspace",
+        sub: pend > 0 ? `${pend} pending approval / scam report(s)` : "Coins, timeouts, moderation & audit"
+      });
+    }
+
+    openModal("⋯ More Tools", `
+      <div class="space-y-3 text-xs">
+        <div class="v24-tools-grid">
+          ${tiles.map((t) => `
+            <button type="button" class="v24-tool-tile" data-v24-mt="${t.id}">
+              <span class="ico">${t.ico}</span>
+              <span class="ttl">${esc(t.ttl)}</span>
+              <span class="sub">${esc(t.sub)}</span>
+            </button>`).join("")}
+        </div>
+      </div>`, "max-w-xl");
+
+    document.querySelectorAll("[data-v24-mt]").forEach((btn) => {
+      btn.onclick = () => {
+        const act = btn.dataset.v24Mt;
+        closeModal();
+        setTimeout(() => {
+          if (act === "mt-omnicard") openOmniCardModal("generate");
+          else if (act === "mt-print") openPrintStudioModal();
+          else if (act === "mt-manager") openManagerWorkspaceModal();
+          else if (act === "mt-gift") {
+            if (typeof openV16GiftCoinsModal === "function") openV16GiftCoinsModal();
+            else document.getElementById("v16-hdr-gift-btn")?.click();
+          } else if (act === "mt-qs") {
+            if (typeof openV16QuickSwitcher === "function") openV16QuickSwitcher();
+            else if (typeof openUltimateModal === "function") openUltimateModal("switcher");
+            else document.getElementById("v16-hdr-qs-btn")?.click();
+          } else if (act === "mt-shop") {
+            if (typeof navigate === "function") navigate("shop");
+            else if (typeof state !== "undefined") { state.scope = "shop"; typeof renderAll === "function" && renderAll(); }
+          } else if (act === "mt-act") {
+            if (typeof openV16ActivityModal === "function") openV16ActivityModal();
+            else toast("Set your Rich Presence via /status or Settings → Profile.", "info");
+          } else if (act === "mt-keys") {
+            if (typeof openV16ShortcutsModal === "function") openV16ShortcutsModal();
+            else openModal("⌨️ Slash Commands & Shortcuts", `<div class="space-y-2 text-xs">
+              <div class="v24-box"><code>/omnicard</code> — Open OmniCard Generator &amp; Print Studio</div>
+              <div class="v24-box"><code>/redeem OMNI-...</code> — Redeem an OmniCard code</div>
+              <div class="v24-box"><code>/manager</code> / <code>/approvals</code> — Staff &amp; Manager Hub</div>
+              <div class="v24-box"><code>Ctrl + K</code> — Quick Switcher</div>
+            </div>`, "max-w-md");
+          } else if (act === "mt-search") {
+            openModal("🔍 Search Messages", `
+              <div class="space-y-3 text-xs">
+                <input id="v24-mob-search" type="search" value="${esc(state?.searchQuery || "")}" placeholder="Type to filter messages..." class="w-full input-field px-3 py-2 text-sm" />
+                <div class="flex justify-end gap-2">
+                  <button type="button" id="v24-ms-clr" class="v24-btn">Clear</button>
+                  <button type="button" id="v24-ms-ok" class="v24-btn v24-btn-gold">Apply Filter</button>
+                </div>
+              </div>`, "max-w-sm");
+            const inp = document.getElementById("v24-mob-search");
+            document.getElementById("v24-ms-clr").onclick = () => { if (state) state.searchQuery = ""; typeof renderMessagesIntoDom === "function" && renderMessagesIntoDom(); closeModal(); };
+            document.getElementById("v24-ms-ok").onclick = () => { if (state) state.searchQuery = inp.value.trim().toLowerCase(); typeof renderMessagesIntoDom === "function" && renderMessagesIntoDom(); closeModal(); };
+            setTimeout(() => inp?.focus(), 30);
+          } else if (act === "mt-bots") {
+            if (window.OmniHubV23?.openBotManager) window.OmniHubV23.openBotManager();
+            else toast("Use /bots or the Bot Studio button to manage bots.", "info");
+          } else if (act === "mt-ultimate") {
+            if (typeof openUltimateModal === "function") openUltimateModal("vip");
+          } else if (act === "mt-inbox") {
+            document.getElementById("open-inbox-btn")?.click();
+          } else if (act === "mt-settings") {
+            if (typeof openSettingsModal === "function") openSettingsModal("profile");
+            else document.getElementById("open-settings-btn")?.click();
+          }
+        }, 20);
+      };
+    });
+  }
+
+  function fixAndRenameMoreToolsUI() {
+    if (!FLAGS.moretools) return;
+    // Rename V16 header button title & intercept its click cleanly
+    const tb = document.getElementById("v16-hdr-tools-btn");
+    if (tb) {
+      if (tb.title !== "More Tools") tb.title = "More Tools";
+      tb.setAttribute("aria-label", "More Tools");
+      if (!tb.dataset.v24MoreFixed) {
+        tb.dataset.v24MoreFixed = "1";
+        tb.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openMoreToolsHubModal();
+        };
+      }
+    }
+    // Rename V18 more button title as well
+    const v18Btn = document.getElementById("v18-more-btn");
+    if (v18Btn && /More Tools & Actions/i.test(v18Btn.title || "")) {
+      v18Btn.title = "More Tools";
+    }
+    // Rename any folded item inside #v18-more-popover displaying "More Tools & Discord Features"
+    const v18Pop = document.getElementById("v18-more-popover");
+    if (v18Pop) {
+      v18Pop.querySelectorAll("button").forEach((b) => {
+        if (/more tools\s*&\s*discord features/i.test(b.textContent || "")) {
+          const firstSpan = b.querySelector("span");
+          if (firstSpan) firstSpan.textContent = "⋯ More Tools";
+          if (!b.dataset.v24FoldMoreFixed) {
+            b.dataset.v24FoldMoreFixed = "1";
+            b.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              v18Pop.classList.remove("open");
+              setTimeout(() => openMoreToolsHubModal(), 0);
+            }, true);
+          }
+        }
+      });
+    }
+  }
+
+  // Capture-phase safeguard for #v16-hdr-tools-btn so V16's document click handler can NEVER kill it
+  document.addEventListener("click", (ev) => {
+    if (!FLAGS.moretools) return;
+    const t = ev.target?.closest?.("#v16-hdr-tools-btn");
+    if (t) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      openMoreToolsHubModal();
+    }
+  }, true);
+
+  /* =========================================================================
+     MODULE 1: OMNICARD STORAGE, LIVE CLOUD VERIFICATION & SCAM DETECTION
   ========================================================================= */
   const CARD_THEMES = [
     { id: "gold", label: "Classic Gold", desc: "Iconic OmniCoin bullion finish" },
@@ -40805,67 +41085,6 @@ const allSrv = await api.serverVars.all();`
     return "gold";
   }
 
-  async function saveCardRecord(card) {
-    STORE.cards[card.code] = card;
-    saveLS(LS.CARDS, STORE.cards);
-
-    // 1. Primary shared collection (works cross-user if Firestore rules allow omniGiftCards)
-    let cloudSaved = false;
-    try {
-      await setDoc(doc(db, "omniGiftCards", card.code), {
-        ...card,
-        createdAt: serverTimestamp()
-      });
-      cloudSaved = true;
-    } catch (err) {
-      V24.firestoreCardsOk = false;
-      console.warn("[V24] omniGiftCards write fallback:", err?.code || err?.message);
-    }
-
-    // 2. Always mirror into maker's own user doc (always permitted by Firestore rules!)
-    if (uid()) {
-      try {
-        await updateDoc(doc(db, "users", uid()), {
-          [`v24IssuedCards.${card.code}`]: card
-        });
-      } catch {}
-    }
-    return cloudSaved;
-  }
-
-  async function fetchCardRecord(rawCode, fallbackHint = null) {
-    const code = String(rawCode || "").trim().toUpperCase();
-    if (!code) return null;
-
-    // 1. Try Firestore shared collection
-    try {
-      const snap = await getDoc(doc(db, "omniGiftCards", code));
-      if (snap.exists()) {
-        const data = { code, ...snap.data() };
-        STORE.cards[code] = data;
-        saveLS(LS.CARDS, STORE.cards);
-        return data;
-      }
-    } catch {}
-
-    // 2. Check all known users' v24IssuedCards in state.usersMap (cross-user fallback)
-    if (state?.usersMap) {
-      for (const u of Object.values(state.usersMap)) {
-        if (u?.v24IssuedCards && u.v24IssuedCards[code]) {
-          const data = { code, ...u.v24IssuedCards[code] };
-          STORE.cards[code] = data;
-          saveLS(LS.CARDS, STORE.cards);
-          return data;
-        }
-      }
-    }
-
-    // 3. Local cache or embedded chat hint
-    if (STORE.cards[code]) return STORE.cards[code];
-    if (fallbackHint) return fallbackHint;
-    return null;
-  }
-
   function isCardExpired(card) {
     return Boolean(card?.expiresAtMs && Date.now() > Number(card.expiresAtMs));
   }
@@ -40877,11 +41096,128 @@ const allSrv = await api.serverVars.all();`
     return Array.isArray(arr) && arr.includes(norm);
   }
 
+  async function saveCardRecord(card) {
+    STORE.cards[card.code] = card;
+    saveLS(LS.CARDS, STORE.cards);
+    V24.verifyCache.set(card.code, { checkedAt: Date.now(), found: true, card });
+
+    let cloudSaved = false;
+    try {
+      await setDoc(doc(db, "omniGiftCards", card.code), { ...card, createdAt: serverTimestamp() });
+      cloudSaved = true;
+    } catch (err) {
+      console.warn("[V24] omniGiftCards write fallback:", err?.code || err?.message);
+    }
+
+    if (uid()) {
+      try {
+        await updateDoc(doc(db, "users", uid()), { [`v24IssuedCards.${card.code}`]: card });
+      } catch {}
+    }
+    return cloudSaved;
+  }
+
+  /**
+   * Authoritative cloud lookup (NEVER trusts untrusted chat hints for validity!)
+   */
+  async function verifyOmniCardLive(rawCode, forceRefresh = false) {
+    const code = String(rawCode || "").trim().toUpperCase();
+    if (!/^OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+      return { code, validFormat: false, found: false, card: null, reason: "Invalid OmniCard code format." };
+    }
+    const cached = V24.verifyCache.get(code);
+    if (!forceRefresh && cached && (Date.now() - cached.checkedAt) < 15000) {
+      return { code, validFormat: true, ...cached };
+    }
+
+    let foundCard = null;
+    try {
+      const snap = await getDoc(doc(db, "omniGiftCards", code));
+      if (snap.exists()) foundCard = { code, ...snap.data() };
+    } catch {}
+
+    if (!foundCard && state?.usersMap) {
+      for (const u of Object.values(state.usersMap)) {
+        if (u?.v24IssuedCards && u.v24IssuedCards[code]) {
+          foundCard = { code, ...u.v24IssuedCards[code] };
+          break;
+        }
+      }
+    }
+
+    if (foundCard) {
+      STORE.cards[code] = foundCard;
+      saveLS(LS.CARDS, STORE.cards);
+      const res = { checkedAt: Date.now(), found: true, card: foundCard };
+      V24.verifyCache.set(code, res);
+      return { code, validFormat: true, ...res };
+    }
+
+    const res = { checkedAt: Date.now(), found: false, card: null };
+    V24.verifyCache.set(code, res);
+    return { code, validFormat: true, ...res };
+  }
+
+  /**
+   * Analyze a code + surrounding message/hint for scam indicators
+   */
+  function evaluateCardSecurity(code, liveRes, msgText = "", hint = null) {
+    if (!liveRes || !liveRes.checkedAt) {
+      return { state: "checking", isScam: false, label: "🔄 Verifying with OmniHub..." };
+    }
+    if (!liveRes.found || !liveRes.card) {
+      return {
+        state: "scam_unverified",
+        isScam: true,
+        label: "🚨 SCAM / UNVERIFIED CODE",
+        detail: "This OmniCard does NOT exist in OmniHub's verified registry. It is fake or forged — do NOT trade coins or items for it."
+      };
+    }
+
+    const c = liveRes.card;
+    const realAmt = Number(c.amount) || 0;
+
+    // Detect tampered embedded hint amount
+    if (hint && Number(hint.amount) > 0 && Number(hint.amount) !== realAmt) {
+      return {
+        state: "scam_tampered",
+        isScam: true,
+        label: "🚨 SCAM / TAMPERED VALUE",
+        detail: `Message claims 🪙 ${Number(hint.amount).toLocaleString()}, but the verified card only holds 🪙 ${realAmt.toLocaleString()}!`
+      };
+    }
+
+    // Detect deceptive text value claim (e.g. "50,000 OmniCoins" alongside a 100-coin card)
+    const claimedMatch = String(msgText || "").match(/(\d[\d,]{1,9})\s*(?:omnicoins?|coins?|🪙)/i);
+    if (claimedMatch) {
+      const claimedNum = Number(claimedMatch[1].replace(/,/g, ""));
+      if (claimedNum > 0 && claimedNum !== realAmt && Math.abs(claimedNum - realAmt) >= 10) {
+        return {
+          state: "scam_mismatch",
+          isScam: true,
+          label: "🚨 VALUE MISMATCH WARNING",
+          detail: `Message text mentions ${claimedNum.toLocaleString()} coins, but this card's verified value is 🪙 ${realAmt.toLocaleString()}.`
+        };
+      }
+    }
+
+    if (c.status === "refunded") {
+      return { state: "refunded", isScam: false, warnSpent: true, label: "↩ Refunded (Worth 0 🪙)", detail: "Cancelled & refunded by its maker." };
+    }
+    if (c.status === "redeemed" || hasMeRedeemed(code)) {
+      return { state: "redeemed", isScam: false, warnSpent: true, label: `✓ Redeemed${c.redeemedByName ? ` by ${c.redeemedByName}` : ""}`, detail: "Already claimed — cannot be redeemed again." };
+    }
+    if (isCardExpired(c)) {
+      return { state: "expired", isScam: false, warnSpent: true, label: "⌛ Expired (Worth 0 🪙)", detail: "This card has expired." };
+    }
+    return { state: "verified_active", isScam: false, label: "✓ Cloud Verified • Active", detail: `Verified value: 🪙 ${realAmt.toLocaleString()}` };
+  }
+
   async function generateOmniCards({ amount, qty = 1, theme = "auto", recipientQuery = "", expiryHours = 0, note = "", postToChat = true, isPromoMint = false }) {
     const me = uid();
     if (!me) throw new Error("Sign in first.");
     const amt = Math.floor(Number(amount) || 0);
-    const count = Math.min(10, Math.max(1, Math.floor(Number(qty) || 1)));
+    const count = Math.min(50, Math.max(1, Math.floor(Number(qty) || 1)));
     if (amt < 10) throw new Error("Minimum OmniCard value is 10 OmniCoins.");
     if (amt > 10000000) throw new Error("Amount too large.");
 
@@ -40889,13 +41225,12 @@ const allSrv = await api.serverVars.all();`
       if (!isStaff()) throw new Error("Only Admins or Managers can mint promo OmniCards.");
       const cap = Number(STORE.mgrCfg.maxPromoCard) || 5000;
       if (!isAdmin() && amt * count > cap) {
-        throw new Error(`Managers can mint up to ${cap.toLocaleString()} 🪙 per promo batch. Use personal balance or request Admin approval.`);
+        throw new Error(`Managers can mint up to ${cap.toLocaleString()} 🪙 per promo batch.`);
       }
     }
 
     const totalCost = amt * count;
 
-    // Resolve optional recipient lock
     let recipientUid = "", recipientName = "";
     const rq = String(recipientQuery || "").trim().replace(/^@/, "").toLowerCase();
     if (rq) {
@@ -40909,11 +41244,11 @@ const allSrv = await api.serverVars.all();`
       recipientName = found.displayName || found.username || rq;
     }
 
-    // Withdraw from maker's balance (unless Staff Promo Mint)
+    // Real OmniCoin balance withdrawal from buyer's Firestore wallet
     if (!isPromoMint) {
       const liveBal = await readLiveBalance(me);
       if (liveBal < totalCost) {
-        throw new Error(`Insufficient OmniCoins! Need 🪙 ${totalCost.toLocaleString()}, you have 🪙 ${liveBal.toLocaleString()}.`);
+        throw new Error(`Insufficient OmniCoins! Need 🪙 ${totalCost.toLocaleString()} (${count} × ${amt.toLocaleString()}), you have 🪙 ${liveBal.toLocaleString()}.`);
       }
       await updateDoc(doc(db, "users", me), { coins: increment(-totalCost) });
       if (state.profile) state.profile.coins = Math.max(0, liveBal - totalCost);
@@ -40929,6 +41264,7 @@ const allSrv = await api.serverVars.all();`
         const code = genOmniCode();
         const card = {
           code,
+          serial: `#${String(i + 1).padStart(2, "0")}/${String(count).padStart(2, "0")}`,
           amount: amt,
           theme: chosenTheme,
           makerUid: me,
@@ -40948,21 +41284,23 @@ const allSrv = await api.serverVars.all();`
         created.push(card);
       }
     } catch (err) {
-      // Automatic rollback if saving failed after withdrawal
       if (!isPromoMint) {
         await updateDoc(doc(db, "users", me), { coins: increment(totalCost) }).catch(() => {});
         if (state.profile) state.profile.coins = (Number(state.profile.coins) || 0) + totalCost;
         refreshCoinsUI();
       }
-      throw new Error("Card creation failed (balance refunded): " + (err?.message || err));
+      throw new Error("Card purchase failed (balance refunded): " + (err?.message || err));
     }
 
     if (isPromoMint) {
-      await logStaffAction("mint_promo_omnicard", recipientName || "Anyone", `Minted ${count}× 🪙 ${amt.toLocaleString()} (${created.map((c) => c.code).join(", ")})`);
+      await logStaffAction("mint_promo_omnicard", recipientName || "Anyone", `Minted ${count}× 🪙 ${amt.toLocaleString()}`);
     }
 
+    V24.printSelection = created.slice();
+
     if (postToChat && created.length) {
-      const lines = created.map((c) => {
+      const toPost = created.slice(0, 5);
+      const lines = toPost.map((c) => {
         const meta = encodeURIComponent(JSON.stringify({
           a: c.amount, t: c.theme, m: c.makerName, mu: c.makerUid,
           r: c.recipientName, ru: c.recipientUid, n: c.note, e: c.expiresAtMs, p: c.isPromo ? 1 : 0
@@ -40970,21 +41308,23 @@ const allSrv = await api.serverVars.all();`
         return `🪙 **[OmniCard]** (${c.amount.toLocaleString()} OmniCoins)${c.note ? ` — ${c.note}` : ""} \`${c.code}\` [V24:OC:${c.code}:${meta}]`;
       });
       await postToCurrentChat(lines.join("\n"));
+      if (created.length > 5) toast(`Posted first 5 of ${created.length} cards to chat. All ${created.length} are in My Cards & Print Studio!`, "info");
     }
 
     return created;
   }
 
-  async function redeemOmniCard(rawCode, fallbackHint = null) {
+  async function redeemOmniCard(rawCode) {
     const me = uid();
     if (!me) throw new Error("Sign in to redeem OmniCards.");
     const code = String(rawCode || "").trim().toUpperCase();
-    if (!/^OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
-      throw new Error("Invalid OmniCard format. Expected OMNI-XXXX-XXXX-XXXX.");
+    const live = await verifyOmniCardLive(code, true);
+    if (!live.validFormat) throw new Error(live.reason);
+    if (!live.found || !live.card) {
+      throw new Error("🚨 SCAM ALERT: This OmniCard does not exist in OmniHub's verified registry and cannot be redeemed.");
     }
 
-    const card = await fetchCardRecord(code, fallbackHint);
-    if (!card) throw new Error("OmniCard not found. Check the code and try again.");
+    const card = live.card;
     if (card.status === "refunded") throw new Error("This OmniCard was cancelled & refunded by its maker.");
     if (card.status === "redeemed" || hasMeRedeemed(code)) {
       throw new Error(`This OmniCard was already redeemed${card.redeemedByName ? ` by ${card.redeemedByName}` : ""}.`);
@@ -40997,7 +41337,6 @@ const allSrv = await api.serverVars.all();`
     const amt = Math.floor(Number(card.amount) || 0);
     if (amt <= 0) throw new Error("Invalid OmniCard balance.");
 
-    // Mark redeemed in shared Firestore collection (best effort)
     const updatedCard = {
       ...card,
       status: "redeemed",
@@ -41005,6 +41344,7 @@ const allSrv = await api.serverVars.all();`
       redeemedByName: myName(),
       redeemedAtMs: Date.now()
     };
+
     try {
       await updateDoc(doc(db, "omniGiftCards", code), {
         status: "redeemed",
@@ -41015,19 +41355,18 @@ const allSrv = await api.serverVars.all();`
       });
     } catch {}
 
-    // Credit redeemer's own user document (always permitted by Firestore rules!)
     await updateDoc(doc(db, "users", me), {
       coins: increment(amt),
       v24RedeemedCards: arrayUnion(code)
     });
 
-    // If maker is current user, also update their issued record
     if (card.makerUid === me) {
       updateDoc(doc(db, "users", me), { [`v24IssuedCards.${code}`]: updatedCard }).catch(() => {});
     }
 
     STORE.cards[code] = updatedCard;
     STORE.redeemed.add(code);
+    V24.verifyCache.set(code, { checkedAt: Date.now(), found: true, card: updatedCard });
     saveLS(LS.CARDS, STORE.cards);
     saveLS(LS.REDEEMED, Array.from(STORE.redeemed).slice(-300));
 
@@ -41043,8 +41382,9 @@ const allSrv = await api.serverVars.all();`
 
   async function refundOmniCard(code) {
     const me = uid();
-    const card = await fetchCardRecord(code);
-    if (!card) throw new Error("Card not found.");
+    const live = await verifyOmniCardLive(code, true);
+    if (!live.found || !live.card) throw new Error("Card not found.");
+    const card = live.card;
     if (card.makerUid !== me && !isAdmin()) throw new Error("Only the card maker can refund this card.");
     if (card.status !== "active") throw new Error(`Cannot refund — card is already ${card.status}.`);
     if (card.isPromo) throw new Error("Promo-minted cards have no personal balance to refund.");
@@ -41057,6 +41397,7 @@ const allSrv = await api.serverVars.all();`
       [`v24IssuedCards.${code}`]: updated
     });
     STORE.cards[code] = updated;
+    V24.verifyCache.set(code, { checkedAt: Date.now(), found: true, card: updated });
     saveLS(LS.CARDS, STORE.cards);
     if (card.makerUid === me && state.profile) {
       state.profile.coins = (Number(state.profile.coins) || 0) + amt;
@@ -41067,14 +41408,501 @@ const allSrv = await api.serverVars.all();`
   }
 
   /* =========================================================================
-     MODULE 2: INTERACTIVE IN-CHAT OMNICARD RENDERER
+     MODULE 2: UNIVERSAL CROSS-BROWSER & iOS SAFARI PRINT STUDIO
+  ========================================================================= */
+  const PAPER_SIZES = {
+    a4: { label: "A4 (210 × 297 mm)", w: 210, h: 297, css: "A4" },
+    letter: { label: "US Letter (8.5 × 11 in)", w: 215.9, h: 279.4, css: "letter" },
+    a5: { label: "A5 (148 × 210 mm)", w: 148, h: 210, css: "A5" },
+    photo4x6: { label: "4×6 in Photo Sheet", w: 101.6, h: 152.4, css: "4in 6in" },
+    receipt80: { label: "Thermal Receipt (80 mm)", w: 80, h: 220, css: "80mm auto" }
+  };
+
+  const CARD_SIZES = {
+    cr80: { label: "Standard Gift / Credit Card (85.6 × 54 mm)", w: 85.6, h: 54 },
+    business: { label: "Business Card (90 × 50 mm)", w: 90, h: 50 },
+    large: { label: "Large Presentation Voucher (120 × 70 mm)", w: 120, h: 70 },
+    mini: { label: "Mini Party Token (65 × 40 mm)", w: 65, h: 40 },
+    receipt: { label: "Receipt Slip (72 × 46 mm)", w: 72, h: 46 },
+    custom: { label: "Custom Size (mm)", w: 85.6, h: 54 }
+  };
+
+  // Deterministic crisp SVG visual verification pattern (like a mini 2D barcode/QR stamp)
+  function makeCodeStampSvg(code, darkInk = false) {
+    let h = 2166136261;
+    for (let i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const fg = darkInk ? "#0f172a" : "#ffffff";
+    const bg = darkInk ? "#f1f5f9" : "rgba(255,255,255,0.14)";
+    let rects = `<rect width="29" height="29" rx="3" fill="${bg}"/>`;
+    // Corner finders
+    const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="${fg}"/><rect x="${x+1.5}" y="${y+1.5}" width="4" height="4" fill="${darkInk ? "#fff" : "#111"}"/><rect x="${x+2.5}" y="${y+2.5}" width="2" height="2" fill="${fg}"/>`;
+    rects += finder(2, 2) + finder(20, 2) + finder(2, 20);
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        if ((r < 3 && c < 3) || (r < 3 && c > 4) || (r > 4 && c < 3)) continue;
+        h = Math.imul(h ^ (r * 31 + c * 17), 16777619);
+        if ((h >>> 0) % 2 === 0) {
+          rects += `<rect x="${3 + c * 3.3}" y="${3 + r * 3.3}" width="2.4" height="2.4" fill="${fg}"/>`;
+        }
+      }
+    }
+    return `<svg viewBox="0 0 29 29" width="38" height="38" style="flex-shrink:0;border-radius:3px;">${rects}</svg>`;
+  }
+
+  function getMyIssuedCards() {
+    const me = uid();
+    const myProfileIssued = state?.profile?.v24IssuedCards ? Object.values(state.profile.v24IssuedCards) : [];
+    const merged = new Map();
+    Object.values(STORE.cards).forEach((c) => { if (c?.code) merged.set(c.code, c); });
+    myProfileIssued.forEach((c) => { if (c?.code) merged.set(c.code, c); });
+    return Array.from(merged.values()).filter((c) => c.makerUid === me).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  }
+
+  function buildPrintableCardHtml(c, cfg) {
+    const light = cfg.inkSaver;
+    const themeCls = light ? "pc-light" : `pc-${esc(c.theme || "gold")}`;
+    const cutCls = cfg.cutMarks ? "cut-guide" : "";
+    const amtColor = light ? "#0f172a" : "#fef08a";
+    const subColor = light ? "#475569" : "rgba(255,255,255,0.82)";
+    const codeBg = light ? "#f1f5f9" : "rgba(0,0,0,0.38)";
+    const codeBorder = light ? "#cbd5e1" : "rgba(255,255,255,0.22)";
+    return `<div class="v24-p-card ${themeCls} ${cutCls}" style="width:${cfg.cardW}mm;height:${cfg.cardH}mm;">` +
+      `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;">` +
+        `<div style="min-width:0;">` +
+          `<div style="font-size:3.2mm;font-weight:900;letter-spacing:.03em;">🪙 OMNICARD GIFT CARD</div>` +
+          `<div style="font-size:2.1mm;color:${subColor};">From ${esc(c.makerName || "OmniHub")}${c.recipientName ? ` • For ${esc(c.recipientName)}` : ""}${c.serial ? ` • ${esc(c.serial)}` : ""}</div>` +
+        `</div>` +
+        `<div style="font-size:4.6mm;font-weight:900;color:${amtColor};white-space:nowrap;">${Number(c.amount || 0).toLocaleString()} 🪙</div>` +
+      `</div>` +
+      (c.note ? `<div style="font-size:2.2mm;font-style:italic;color:${subColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">“${esc(c.note)}”</div>` : "") +
+      `<div style="display:flex;align-items:center;justify-content:space-between;gap:2mm;">` +
+        `<div style="flex:1;min-width:0;">` +
+          `<div style="padding:1.4mm 2mm;border-radius:1.8mm;background:${codeBg};border:0.3mm solid ${codeBorder};font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.9mm;font-weight:900;letter-spacing:.06em;text-align:center;">${esc(c.code)}</div>` +
+          (cfg.showInstr ? `<div style="font-size:1.9mm;color:${subColor};margin-top:1mm;">Redeem in OmniHub: <strong>/redeem ${esc(c.code)}</strong>${c.expiresAtMs ? ` • Exp ${new Date(c.expiresAtMs).toLocaleDateString()}` : ""}</div>` : "") +
+        `</div>` +
+        (cfg.showStamp ? makeCodeStampSvg(c.code, light) : "") +
+      `</div>` +
+    `</div>`;
+  }
+
+  function computePrintLayout(cards, cfg) {
+    const paper = PAPER_SIZES[cfg.paper] || PAPER_SIZES.a4;
+    const pageW = cfg.orient === "landscape" ? Math.max(paper.w, paper.h) : Math.min(paper.w, paper.h);
+    const pageH = cfg.orient === "landscape" ? Math.min(paper.w, paper.h) : Math.max(paper.w, paper.h);
+    const usableW = Math.max(40, pageW - 14);
+    const usableH = Math.max(40, pageH - 16);
+    const gap = 4;
+
+    const maxCols = Math.max(1, Math.floor((usableW + gap) / (cfg.cardW + gap)));
+    const maxRows = Math.max(1, Math.floor((usableH + gap) / (cfg.cardH + gap)));
+
+    let perPage = cfg.perPage === "auto" ? Math.max(1, maxCols * maxRows) : Math.max(1, Number(cfg.perPage) || 4);
+    let cols = Math.min(maxCols, perPage);
+    if (perPage === 1) cols = 1;
+    else if (perPage === 2) cols = Math.min(maxCols, cfg.orient === "landscape" ? 2 : 1);
+    else if (perPage === 4) cols = Math.min(maxCols, 2);
+    else if (perPage === 6) cols = Math.min(maxCols, cfg.orient === "landscape" ? 3 : 2);
+    else if (perPage === 8) cols = Math.min(maxCols, cfg.orient === "landscape" ? 4 : 2);
+    else if (perPage === 9) cols = Math.min(maxCols, 3);
+    else if (perPage === 10) cols = Math.min(maxCols, cfg.orient === "landscape" ? 5 : 2);
+    else if (perPage === 12) cols = Math.min(maxCols, cfg.orient === "landscape" ? 4 : 3);
+    cols = Math.max(1, cols);
+
+    const pages = [];
+    for (let i = 0; i < cards.length; i += perPage) {
+      pages.push(cards.slice(i, i + perPage));
+    }
+    return { paper, pageW, pageH, cols, perPage, pages };
+  }
+
+  function triggerUniversalPrint(cards, cfg) {
+    if (!cards.length) return toast("Select at least 1 OmniCard to print.", "warning");
+    const layout = computePrintLayout(cards, cfg);
+
+    // Inject dynamic @page rule for exact paper size & orientation (works on Safari, iOS AirPrint, Chrome, Firefox, Edge)
+    let pageStyle = document.getElementById("v24-dynamic-page-css");
+    if (!pageStyle) {
+      pageStyle = document.createElement("style");
+      pageStyle.id = "v24-dynamic-page-css";
+      document.head.appendChild(pageStyle);
+    }
+    pageStyle.textContent = `@page { size: ${layout.paper.css} ${cfg.orient}; margin: 5mm; }`;
+
+    let stage = document.getElementById("v24-print-stage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "v24-print-stage";
+      document.body.appendChild(stage);
+    }
+
+    stage.innerHTML = layout.pages.map((pageCards, pi) => `
+      <div class="v24-print-page">
+        ${cfg.showHeader ? `<div style="display:flex;justify-content:space-between;font-size:2.8mm;color:#475569;margin-bottom:3mm;border-bottom:0.25mm solid #cbd5e1;padding-bottom:1.5mm;">
+          <strong>🪙 OmniHub Verified OmniCards (${cards.length} total)</strong>
+          <span>Page ${pi + 1} of ${layout.pages.length} • ${cfg.cardW}×${cfg.cardH}mm (${layout.perPage}/page)</span>
+        </div>` : ""}
+        <div class="v24-p-grid" style="grid-template-columns:repeat(${layout.cols}, ${cfg.cardW}mm);">
+          ${pageCards.map((c) => buildPrintableCardHtml(c, cfg)).join("")}
+        </div>
+      </div>`).join("");
+
+    document.body.classList.add("v24-printing");
+    const cleanup = () => {
+      document.body.classList.remove("v24-printing");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+
+    // Wait 2 frames so iOS Safari / WebKit paints the print stage before invoking native AirPrint/Print sheet
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        try {
+          window.print();
+        } catch (err) {
+          toast("Print dialog unavailable — use Download Printable Sheet instead.", "warning");
+        }
+        // Safe cleanup fallback for browsers (like older iOS Safari) that don't always fire afterprint
+        setTimeout(cleanup, 1500);
+      });
+    });
+  }
+
+  function downloadStandalonePrintHtml(cards, cfg) {
+    if (!cards.length) return toast("Select at least 1 OmniCard first.", "warning");
+    const layout = computePrintLayout(cards, cfg);
+    const pagesHtml = layout.pages.map((pageCards, pi) => `
+      <div class="page">
+        ${cfg.showHeader ? `<div class="hdr"><strong>🪙 OmniHub Verified OmniCards (${cards.length})</strong><span>Page ${pi + 1}/${layout.pages.length} • ${cfg.cardW}×${cfg.cardH}mm</span></div>` : ""}
+        <div class="grid" style="grid-template-columns:repeat(${layout.cols}, ${cfg.cardW}mm);">
+          ${pageCards.map((c) => buildPrintableCardHtml(c, cfg)).join("")}
+        </div>
+      </div>`).join("");
+
+    const docHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+      `<title>OmniHub Printable OmniCards (${cards.length})</title><style>` +
+      `@page{size:${layout.paper.css} ${cfg.orient};margin:5mm;}*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}` +
+      `body{margin:0;padding:12px;background:#0f172a;color:#fff;} .bar{display:flex;gap:8px;justify-content:center;margin-bottom:12px;} .bar button{padding:10px 18px;border:none;border-radius:10px;background:#f59e0b;color:#111;font-weight:800;cursor:pointer;}` +
+      `.page{background:#fff;color:#0f172a;padding:6mm;margin:0 auto 14px;max-width:${layout.pageW}mm;border-radius:6px;page-break-after:always;break-after:page;} .page:last-child{page-break-after:auto;}` +
+      `.hdr{display:flex;justify-content:space-between;font-size:2.8mm;color:#475569;margin-bottom:3mm;border-bottom:.25mm solid #cbd5e1;padding-bottom:1.5mm;}` +
+      `.grid{display:grid;gap:4mm;justify-content:center;}` +
+      `.v24-p-card{position:relative;border-radius:3.5mm;padding:3.2mm 3.8mm;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact;}` +
+      `.v24-p-card.cut-guide{outline:.35mm dashed #64748b;outline-offset:1.2mm;}` +
+      `.pc-gold{background:linear-gradient(135deg,#2b1d06,#784c08 50%,#b47409 85%,#3a2607);color:#fff;border:.4mm solid #facc15;}` +
+      `.pc-obsidian{background:linear-gradient(135deg,#090b10,#1f2638 55%,#334155);color:#fff;border:.4mm solid #94a3b8;}` +
+      `.pc-cyber{background:linear-gradient(135deg,#0b102c,#31166b 50%,#0e4a6d);color:#fff;border:.4mm solid #38bdf8;}` +
+      `.pc-emerald{background:linear-gradient(135deg,#052216,#0d5236 55%,#15803d);color:#fff;border:.4mm solid #4ade80;}` +
+      `.pc-diamond{background:linear-gradient(135deg,#10203a,#254b82 50%,#3b82f6);color:#fff;border:.4mm solid #bae6fd;}` +
+      `.pc-light{background:#fff!important;color:#0f172a!important;border:.5mm solid #0f172a!important;}` +
+      `@media print{body{background:#fff;padding:0;}.bar{display:none!important;}.page{margin:0;border-radius:0;max-width:none;}}` +
+      `</style></head><body><div class="bar"><button onclick="window.print()">🖨️ Print / AirPrint Now</button></div>${pagesHtml}</body></html>`;
+
+    const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `omnicards-print-${cards.length}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(`📄 Saved printable HTML sheet (${cards.length} cards)! Open in Safari/Chrome to AirPrint anytime.`, "success");
+  }
+
+  function downloadCardsCsv(cards) {
+    if (!cards.length) return toast("No cards to export.", "warning");
+    const rows = [["Code", "OmniCoins", "Status", "Maker", "LockedRecipient", "Note", "Expires", "Theme"]];
+    cards.forEach((c) => rows.push([
+      c.code, c.amount, c.status, c.makerName || "", c.recipientName || "Open",
+      (c.note || "").replace(/"/g, '""'), c.expiresAtMs ? new Date(c.expiresAtMs).toISOString() : "Never", c.theme || "gold"
+    ]));
+    const csv = rows.map((r) => r.map((x) => `"${String(x)}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `omnicards-${cards.length}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(`📊 Exported ${cards.length} OmniCards to CSV!`, "success");
+  }
+
+  function downloadSheetPng(cards, cfg) {
+    if (!cards.length) return toast("Select at least 1 OmniCard first.", "warning");
+    const layout = computePrintLayout(cards, cfg);
+    const pageCards = layout.pages[0]; // Render first sheet cleanly at 200 DPI
+    const pxPerMm = 6;
+    const cw = Math.round(cfg.cardW * pxPerMm);
+    const ch = Math.round(cfg.cardH * pxPerMm);
+    const gap = Math.round(4 * pxPerMm);
+    const pad = Math.round(8 * pxPerMm);
+    const cols = layout.cols;
+    const rows = Math.ceil(pageCards.length / cols);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = pad * 2 + cols * cw + (cols - 1) * gap;
+    canvas.height = pad * 2 + rows * ch + (rows - 1) * gap;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const palettes = {
+      gold: ["#2b1d06", "#b47409", "#facc15"],
+      obsidian: ["#090b10", "#334155", "#94a3b8"],
+      cyber: ["#0b102c", "#0e4a6d", "#38bdf8"],
+      emerald: ["#052216", "#15803d", "#4ade80"],
+      diamond: ["#10203a", "#3b82f6", "#bae6fd"]
+    };
+
+    pageCards.forEach((c, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = pad + col * (cw + gap);
+      const y = pad + row * (ch + gap);
+
+      if (cfg.cutMarks) {
+        ctx.save();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 6, y - 6, cw + 12, ch + 12);
+        ctx.restore();
+      }
+
+      const [c1, c2, brd] = palettes[c.theme] || palettes.gold;
+      if (cfg.inkSaver) {
+        ctx.fillStyle = "#ffffff";
+      } else {
+        const g = ctx.createLinearGradient(x, y, x + cw, y + ch);
+        g.addColorStop(0, c1);
+        g.addColorStop(1, c2);
+        ctx.fillStyle = g;
+      }
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, cw, ch, 18) : ctx.rect(x, y, cw, ch);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = cfg.inkSaver ? "#0f172a" : brd;
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.inkSaver ? "#0f172a" : "#ffffff";
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("OMNICARD GIFT CARD", x + 22, y + 36);
+
+      ctx.fillStyle = cfg.inkSaver ? "#0f172a" : "#fef08a";
+      ctx.font = "bold 30px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`${Number(c.amount || 0).toLocaleString()} Coins`, x + cw - 22, y + 40);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = cfg.inkSaver ? "#475569" : "rgba(255,255,255,0.82)";
+      ctx.font = "15px sans-serif";
+      ctx.fillText(`From: ${c.makerName || "OmniHub"}${c.recipientName ? " • For " + c.recipientName : ""}`, x + 22, y + 62);
+      if (c.note) ctx.fillText(`"${c.note.slice(0, 48)}"`, x + 22, y + 90);
+
+      // Code pill
+      ctx.fillStyle = cfg.inkSaver ? "#f1f5f9" : "rgba(0,0,0,0.42)";
+      ctx.fillRect(x + 20, y + ch - 82, cw - 40, 44);
+      ctx.fillStyle = cfg.inkSaver ? "#0f172a" : "#ffffff";
+      ctx.font = "bold 22px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(c.code, x + cw / 2, y + ch - 53);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = cfg.inkSaver ? "#475569" : "rgba(255,255,255,0.75)";
+      ctx.font = "13px sans-serif";
+      ctx.fillText(`Redeem in OmniHub: /redeem ${c.code}`, x + 22, y + ch - 16);
+    });
+
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `omnicards-sheet-${pageCards.length}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(`🖼️ Downloaded PNG card sheet (${pageCards.length} cards)! Great for AirDrop / Photos printing.`, "success");
+  }
+
+  function openPrintStudioModal(initialCards = null) {
+    const allMine = getMyIssuedCards().filter((c) => c.status === "active");
+    const selected = Array.isArray(initialCards) && initialCards.length
+      ? initialCards.slice()
+      : (V24.printSelection.length ? V24.printSelection.slice() : allMine.slice(0, 8));
+
+    const selectedCodes = new Set(selected.map((c) => c.code));
+    const poolMap = new Map();
+    [...selected, ...allMine].forEach((c) => { if (c?.code) poolMap.set(c.code, c); });
+    const pool = Array.from(poolMap.values());
+
+    openModal("🖨️ OmniCard Print Studio (iOS Safari, Mac, Windows & Android)", `
+      <div class="space-y-3 text-xs">
+        <div class="v24-box space-y-2">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+            <div>
+              <label class="block t-3 mb-1">Paper Size</label>
+              <select id="v24-pr-paper" class="input-field w-full px-2 py-1.5 text-xs">
+                ${Object.entries(PAPER_SIZES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Orientation</label>
+              <select id="v24-pr-orient" class="input-field w-full px-2 py-1.5 text-xs">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Card Physical Size</label>
+              <select id="v24-pr-csize" class="input-field w-full px-2 py-1.5 text-xs">
+                ${Object.entries(CARD_SIZES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Cards per Page</label>
+              <select id="v24-pr-per" class="input-field w-full px-2 py-1.5 text-xs">
+                <option value="auto">✨ Auto-Fit Page</option>
+                <option value="1">1 Card / Page</option>
+                <option value="2">2 Cards / Page</option>
+                <option value="4" selected>4 Cards / Page (2×2)</option>
+                <option value="6">6 Cards / Page (2×3)</option>
+                <option value="8">8 Cards / Page (2×4)</option>
+                <option value="9">9 Cards / Page (3×3)</option>
+                <option value="10">10 Cards / Page (2×5)</option>
+                <option value="12">12 Cards / Page (3×4)</option>
+              </select>
+            </div>
+          </div>
+          <div id="v24-pr-custom-row" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="block t-3 mb-1">Custom Width (mm)</label><input id="v24-pr-cw" type="number" min="40" max="195" value="85.6" step="0.5" class="input-field w-full px-2 py-1 text-xs" /></div>
+            <div><label class="block t-3 mb-1">Custom Height (mm)</label><input id="v24-pr-ch" type="number" min="28" max="140" value="54" step="0.5" class="input-field w-full px-2 py-1 text-xs" /></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:4px;">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v24-pr-cut" type="checkbox" checked /> ✂️ Cut Guides</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v24-pr-ink" type="checkbox" /> 🖨️ Ink-Saver Light Mode</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v24-pr-stamp" type="checkbox" checked /> 🔲 QR Stamp</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v24-pr-instr" type="checkbox" checked /> 📝 Redeem Instructions</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v24-pr-hdr" type="checkbox" checked /> Sheet Header</label>
+          </div>
+        </div>
+
+        <div class="v24-box space-y-1.5">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong>Select Active OmniCards to Print (<span id="v24-pr-selcount">${selectedCodes.size}</span> / ${pool.length})</strong>
+            <div style="display:flex;gap:4px;">
+              <button type="button" id="v24-pr-all" class="v24-btn v24-btn-sm">Select All</button>
+              <button type="button" id="v24-pr-none" class="v24-btn v24-btn-sm">None</button>
+              <button type="button" id="v24-pr-buy" class="v24-btn v24-btn-sm v24-btn-gold">+ Buy More</button>
+            </div>
+          </div>
+          <div style="max-height:110px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;">
+            ${pool.length ? pool.map((c) => `
+              <label style="display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:7px;background:var(--bg-1);border:1px solid var(--border);cursor:pointer;font-size:10.5px;">
+                <input type="checkbox" data-v24-prpick="${esc(c.code)}" ${selectedCodes.has(c.code) ? "checked" : ""} />
+                <span style="color:#fde047;font-weight:800;">${Number(c.amount).toLocaleString()}🪙</span>
+                <span style="font-family:monospace;">${esc(c.code)}</span>
+              </label>`).join("") : `<div class="t-3">No active OmniCards found. Click "+ Buy More" to mint copies first!</div>`}
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <strong>Live Sheet Preview</strong>
+            <span id="v24-pr-summary" class="t-3"></span>
+          </div>
+          <div id="v24-pr-preview" class="v24-print-preview-wrap"></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border);">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" id="v24-pr-dlhtml" class="v24-btn">📄 Printable HTML</button>
+            <button type="button" id="v24-pr-dlpng" class="v24-btn">🖼️ Download PNG</button>
+            <button type="button" id="v24-pr-dlcsv" class="v24-btn">📊 Export CSV</button>
+          </div>
+          <button type="button" id="v24-pr-go" class="v24-btn v24-btn-gold">🖨️ Print / AirPrint Now</button>
+        </div>
+      </div>`, "max-w-3xl");
+
+    const getCfg = () => {
+      const sizeKey = document.getElementById("v24-pr-csize").value;
+      const preset = CARD_SIZES[sizeKey] || CARD_SIZES.cr80;
+      const custom = sizeKey === "custom";
+      return {
+        paper: document.getElementById("v24-pr-paper").value,
+        orient: document.getElementById("v24-pr-orient").value,
+        cardW: custom ? Math.max(40, Number(document.getElementById("v24-pr-cw").value) || 85.6) : preset.w,
+        cardH: custom ? Math.max(28, Number(document.getElementById("v24-pr-ch").value) || 54) : preset.h,
+        perPage: document.getElementById("v24-pr-per").value,
+        cutMarks: document.getElementById("v24-pr-cut").checked,
+        inkSaver: document.getElementById("v24-pr-ink").checked,
+        showStamp: document.getElementById("v24-pr-stamp").checked,
+        showInstr: document.getElementById("v24-pr-instr").checked,
+        showHeader: document.getElementById("v24-pr-hdr").checked
+      };
+    };
+
+    const getChosenCards = () => pool.filter((c) => selectedCodes.has(c.code));
+
+    const refreshPreview = () => {
+      const csize = document.getElementById("v24-pr-csize").value;
+      document.getElementById("v24-pr-custom-row").style.display = csize === "custom" ? "grid" : "none";
+      const chosen = getChosenCards();
+      document.getElementById("v24-pr-selcount").textContent = String(chosen.length);
+      const cfg = getCfg();
+      const prev = document.getElementById("v24-pr-preview");
+      const sum = document.getElementById("v24-pr-summary");
+
+      if (!chosen.length) {
+        sum.textContent = "0 cards selected";
+        prev.innerHTML = `<div class="t-3 text-center py-6">Select at least one OmniCard above to preview the print sheet.</div>`;
+        return;
+      }
+
+      const layout = computePrintLayout(chosen, cfg);
+      sum.textContent = `${chosen.length} card(s) • ${layout.pages.length} page(s) • ${layout.cols} col(s) × ${layout.perPage}/page (${cfg.cardW}×${cfg.cardH}mm)`;
+
+      // Scaled visual preview of page 1 (and page count badge)
+      const scale = Math.min(0.62, 520 / (layout.pageW * 3.78));
+      prev.innerHTML = layout.pages.slice(0, 2).map((pg, idx) => `
+        <div style="text-align:center;font-size:10px;color:#94a3b8;margin-bottom:4px;">Page ${idx + 1} of ${layout.pages.length} (${pg.length} card${pg.length > 1 ? "s" : ""})</div>
+        <div class="v24-p-sheet-mini" style="width:${Math.round(layout.pageW * 3.78 * scale)}px;overflow:hidden;">
+          <div style="transform:scale(${scale});transform-origin:top left;width:${layout.pageW}mm;">
+            <div class="v24-p-grid" style="grid-template-columns:repeat(${layout.cols}, ${cfg.cardW}mm);">
+              ${pg.map((c) => buildPrintableCardHtml(c, cfg)).join("")}
+            </div>
+          </div>
+        </div>`).join("") + (layout.pages.length > 2 ? `<div class="t-3 text-center">+ ${layout.pages.length - 2} more page(s) will print automatically</div>` : "");
+    };
+
+    ["v24-pr-paper", "v24-pr-orient", "v24-pr-csize", "v24-pr-per", "v24-pr-cw", "v24-pr-ch", "v24-pr-cut", "v24-pr-ink", "v24-pr-stamp", "v24-pr-instr", "v24-pr-hdr"]
+      .forEach((id) => { const el = document.getElementById(id); if (el) el.onchange = el.oninput = refreshPreview; });
+
+    document.querySelectorAll("[data-v24-prpick]").forEach((cb) => {
+      cb.onchange = () => {
+        if (cb.checked) selectedCodes.add(cb.dataset.v24Prpick);
+        else selectedCodes.delete(cb.dataset.v24Prpick);
+        refreshPreview();
+      };
+    });
+    document.getElementById("v24-pr-all").onclick = () => {
+      pool.forEach((c) => selectedCodes.add(c.code));
+      document.querySelectorAll("[data-v24-prpick]").forEach((cb) => { cb.checked = true; });
+      refreshPreview();
+    };
+    document.getElementById("v24-pr-none").onclick = () => {
+      selectedCodes.clear();
+      document.querySelectorAll("[data-v24-prpick]").forEach((cb) => { cb.checked = false; });
+      refreshPreview();
+    };
+    document.getElementById("v24-pr-buy").onclick = () => { closeModal(); openOmniCardModal("generate"); };
+    document.getElementById("v24-pr-go").onclick = () => triggerUniversalPrint(getChosenCards(), getCfg());
+    document.getElementById("v24-pr-dlhtml").onclick = () => downloadStandalonePrintHtml(getChosenCards(), getCfg());
+    document.getElementById("v24-pr-dlpng").onclick = () => downloadSheetPng(getChosenCards(), getCfg());
+    document.getElementById("v24-pr-dlcsv").onclick = () => downloadCardsCsv(getChosenCards());
+
+    refreshPreview();
+  }
+
+  /* =========================================================================
+     MODULE 3: INTERACTIVE IN-CHAT OMNICARD RENDERER + LIVE SCAM SHIELD
   ========================================================================= */
   function parseOmniCardsFromText(text) {
     const raw = String(text || "");
     const out = [];
     const seen = new Set();
 
-    // Rich V24 tagged OmniCards
     const tagRx = /\[V24:OC:(OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}):([^\]]+)\]/g;
     let m;
     while ((m = tagRx.exec(raw)) !== null) {
@@ -41100,45 +41928,48 @@ const allSrv = await api.serverVars.all();`
       });
     }
 
-    // Also upgrade plain OMNI-XXXX-XXXX-XXXX codes in chat
     const plainRx = /\b(OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})\b/g;
     while ((m = plainRx.exec(raw)) !== null) {
       const code = m[1].toUpperCase();
       if (seen.has(code)) continue;
       seen.add(code);
-      out.push({ code, hint: STORE.cards[code] || null });
+      out.push({ code, hint: null });
     }
-    return out.slice(0, 4);
+    return out.slice(0, 5);
   }
 
-  function renderOmniCardHtml(code, cardObj) {
-    const c = cardObj || STORE.cards[code] || { code, amount: 0, theme: "gold", makerName: "OmniHub", status: "active" };
-    const redeemed = c.status === "redeemed" || hasMeRedeemed(code);
-    const refunded = c.status === "refunded";
-    const expired = !redeemed && !refunded && isCardExpired(c);
-    const active = !redeemed && !refunded && !expired;
-    const statusBadge = redeemed
-      ? `<span class="v24-oc-tag err">✓ Redeemed${c.redeemedByName ? ` by ${esc(c.redeemedByName)}` : ""}</span>`
-      : refunded
-        ? `<span class="v24-oc-tag err">↩ Refunded</span>`
-        : expired
-          ? `<span class="v24-oc-tag err">⌛ Expired</span>`
-          : `<span class="v24-oc-tag ok">● Active Voucher</span>`;
+  function renderOmniCardHtml(code, liveRes, msgText = "", hint = null, senderName = "") {
+    const sec = evaluateCardSecurity(code, liveRes, msgText, hint);
+    const c = (liveRes && liveRes.found && liveRes.card)
+      ? liveRes.card
+      : (hint || { code, amount: 0, theme: "gold", makerName: senderName || "Unverified", status: "unverified" });
 
-    const encodedHint = encodeURIComponent(JSON.stringify(c));
+    const isScam = sec.isScam;
+    const isActive = sec.state === "verified_active";
+    const isChecking = sec.state === "checking";
+    const isSpent = sec.warnSpent;
 
-    return `<div class="v24-omnicard theme-${esc(c.theme || "gold")} ${!active ? "is-used" : ""}" data-v24-oc-card="${esc(code)}">` +
+    const statusBadge = isScam
+      ? `<span class="v24-oc-tag err">${esc(sec.label)}</span>`
+      : isActive
+        ? `<span class="v24-oc-tag ok">${esc(sec.label)}</span>`
+        : isChecking
+          ? `<span class="v24-oc-tag warn">${esc(sec.label)}</span>`
+          : `<span class="v24-oc-tag err">${esc(sec.label)}</span>`;
+
+    return `<div class="v24-omnicard theme-${esc(c.theme || "gold")} ${isScam ? "is-scam" : (!isActive && !isChecking ? "is-used" : "")}" data-v24-oc-card="${esc(code)}">` +
+      (isScam ? `<div class="v24-scam-banner"><strong>${esc(sec.label)}</strong><br/>${esc(sec.detail)}</div>` : "") +
       `<div class="v24-oc-top">` +
         `<div class="v24-oc-brand">` +
-          `<div class="v24-oc-chip">🪙</div>` +
+          `<div class="v24-oc-chip">${isScam ? "🚨" : "🪙"}</div>` +
           `<div>` +
-            `<div style="font-size:13.5px;font-weight:900;letter-spacing:.02em;">OmniCard Gift Voucher</div>` +
+            `<div style="font-size:13.5px;font-weight:900;letter-spacing:.02em;">${isScam ? "Unverified / Suspicious OmniCard" : "OmniCard Gift Voucher"}</div>` +
             `<div style="font-size:10.5px;opacity:.82;">Issued by ${esc(c.makerName || "Member")}${c.isPromo ? " • PROMO" : ""}</div>` +
           `</div>` +
         `</div>` +
-        `<div class="v24-oc-amount">${c.amount ? `🪙 ${Number(c.amount).toLocaleString()}` : "🪙 OmniCard"}</div>` +
+        `<div class="v24-oc-amount">${isScam ? "⚠️ 0 🪙" : (c.amount ? `🪙 ${Number(c.amount).toLocaleString()}` : "🪙 OmniCard")}</div>` +
       `</div>` +
-      (c.note ? `<div style="margin-top:8px;font-size:11.5px;font-style:italic;opacity:.92;position:relative;z-index:1;">“${esc(c.note)}”</div>` : "") +
+      (c.note && !isScam ? `<div style="margin-top:8px;font-size:11.5px;font-style:italic;opacity:.92;position:relative;z-index:1;">“${esc(c.note)}”</div>` : "") +
       `<div class="v24-oc-codebar">` +
         `<span class="v24-oc-code" data-v24-oc-txt>${esc(code)}</span>` +
         `<div style="display:flex;gap:4px;flex-shrink:0;">` +
@@ -41148,34 +41979,40 @@ const allSrv = await api.serverVars.all();`
       `</div>` +
       `<div class="v24-oc-meta">` +
         statusBadge +
-        (c.recipientName ? `<span class="v24-oc-tag warn">🔒 For ${esc(c.recipientName)}</span>` : `<span class="v24-oc-tag">🌐 Open Claim</span>`) +
-        (c.expiresAtMs ? `<span class="v24-oc-tag">⏳ Exp: ${esc(new Date(c.expiresAtMs).toLocaleDateString())}</span>` : "") +
+        (c.recipientName && !isScam ? `<span class="v24-oc-tag warn">🔒 For ${esc(c.recipientName)}</span>` : (!isScam ? `<span class="v24-oc-tag">🌐 Open Claim</span>` : "")) +
+        (c.expiresAtMs && !isScam ? `<span class="v24-oc-tag">⏳ Exp: ${esc(new Date(c.expiresAtMs).toLocaleDateString())}</span>` : "") +
       `</div>` +
       `<div class="v24-oc-actions">` +
-        `<button type="button" class="v24-btn ${active ? "v24-btn-gold" : ""}" data-v24-oc-redeem="${esc(code)}" data-v24-oc-hint="${encodedHint}" ${!active ? "disabled" : ""}>${active ? `🪙 Claim ${c.amount ? Number(c.amount).toLocaleString() + " " : ""}OmniCoins` : redeemed ? "✓ Already Claimed" : refunded ? "Refunded" : "Expired"}</button>` +
-        `<button type="button" class="v24-btn" data-v24-oc-check="${esc(code)}">🔍 Verify</button>` +
+        `<button type="button" class="v24-btn ${isActive ? "v24-btn-gold" : ""}" data-v24-oc-redeem="${esc(code)}" ${!isActive ? "disabled" : ""}>${isActive ? `🪙 Claim ${Number(c.amount).toLocaleString()} OmniCoins` : isChecking ? "🔄 Verifying..." : isScam ? "🚫 Blocked (Scam Alert)" : isSpent ? esc(sec.label) : "Unavailable"}</button>` +
+        `<button type="button" class="v24-btn" data-v24-oc-check="${esc(code)}">🔍 Re-Verify</button>` +
+        (isScam || isSpent ? `<button type="button" class="v24-btn v24-btn-danger" data-v24-oc-report="${esc(code)}" data-v24-oc-sender="${esc(senderName || c.makerName || "Unknown")}" data-v24-oc-reason="${esc(sec.label + ": " + (sec.detail || ""))}">🚩 Report Scam</button>` : "") +
       `</div>` +
     `</div>`;
   }
 
   /* =========================================================================
-     MODULE 3: OMNICARD GENERATOR, REDEEMER & MY CARDS MODAL (/omnicard)
+     MODULE 4: OMNICARD GENERATOR, REDEEMER & MY CARDS MODAL (/omnicard)
   ========================================================================= */
   function openOmniCardModal(defaultTab = "generate") {
     const myBal = Number(state?.profile?.coins) || 0;
-    openModal("🪙 OmniCard — OmniCoin Gift Card Studio", `
+    openModal("🪙 OmniCard Studio — Buy, Verify, Redeem & Print", `
       <div class="space-y-3 text-xs">
-        <div class="v24-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span>Your Wallet Balance: <strong style="color:#fde047;font-size:14px;" id="v24-wallet-bal">🪙 ${myBal.toLocaleString()}</strong></span>
-          ${isStaff() ? `<span class="v24-mgr-badge">${isAdmin() ? "👑 Admin" : "🛡️ Manager"} Promo Mint Available</span>` : ""}
+        <div class="v24-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span>Wallet Balance: <strong style="color:#fde047;font-size:14px;" id="v24-wallet-bal">🪙 ${myBal.toLocaleString()}</strong></span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${isStaff() ? `<span class="v24-mgr-badge">${isAdmin() ? "👑 Admin" : "🛡️ Manager"}</span>` : ""}
+            <button type="button" id="v24-open-print-hdr" class="v24-btn v24-btn-sm v24-btn-teal">🖨️ Print Studio</button>
+          </div>
         </div>
         <div class="v24-tabs" id="v24-oc-tabs">
-          <button type="button" class="v24-tab" data-octab="generate">✨ Generate OmniCard</button>
-          <button type="button" class="v24-tab" data-octab="redeem">🎁 Redeem / Check</button>
-          <button type="button" class="v24-tab" data-octab="mine">💳 My Cards</button>
+          <button type="button" class="v24-tab" data-octab="generate">✨ Buy OmniCards</button>
+          <button type="button" class="v24-tab" data-octab="redeem">🎁 Redeem &amp; Scam Check</button>
+          <button type="button" class="v24-tab" data-octab="mine">💳 My Cards &amp; Print</button>
         </div>
         <div id="v24-oc-body"></div>
       </div>`, "max-w-xl");
+
+    document.getElementById("v24-open-print-hdr").onclick = () => { closeModal(); openPrintStudioModal(); };
 
     function renderOcTab(tab) {
       document.querySelectorAll("#v24-oc-tabs .v24-tab").forEach((b) => b.classList.toggle("active", b.dataset.octab === tab));
@@ -41188,13 +42025,17 @@ const allSrv = await api.serverVars.all();`
         body.innerHTML = `
           <form id="v24-gen-form" class="space-y-3">
             <div>
-              <label class="block font-bold t-2 mb-1">OmniCoin Value per Card</label>
+              <label class="block font-bold t-2 mb-1">OmniCoin Value per Card &amp; Number of Copies (1–50)</label>
               <div class="v24-preset-row mb-1.5">
                 ${[100, 500, 1000, 2500, 5000, 10000].map((v) => `<button type="button" class="v24-preset" data-v24-amt="${v}">🪙 ${v.toLocaleString()}</button>`).join("")}
               </div>
-              <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
+              <div style="display:grid;grid-template-columns:1fr 120px;gap:8px;">
                 <input id="v24-gen-amt" type="number" min="10" max="10000000" value="500" required class="input-field px-3 py-2 text-xs font-bold" />
-                <input id="v24-gen-qty" type="number" min="1" max="10" value="1" required class="input-field px-3 py-2 text-xs" title="Quantity (1-10)" placeholder="Qty" />
+                <input id="v24-gen-qty" type="number" min="1" max="50" value="1" required class="input-field px-3 py-2 text-xs font-bold" title="Copies to buy (1–50)" />
+              </div>
+              <div class="v24-preset-row mt-1.5">
+                <span class="t-3" style="font-size:10.5px;align-self:center;">Copies:</span>
+                ${[1, 2, 4, 6, 8, 9, 12, 20].map((q) => `<button type="button" class="v24-preset" data-v24-qty="${q}">${q}×</button>`).join("")}
               </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -41221,25 +42062,29 @@ const allSrv = await api.serverVars.all();`
                 <input id="v24-gen-recip" type="text" placeholder="@username (blank = anyone)" class="input-field w-full px-2.5 py-2 text-xs" />
               </div>
               <div>
-                <label class="block font-bold t-2 mb-1">Gift Note (Optional)</label>
-                <input id="v24-gen-note" type="text" maxlength="120" placeholder="Happy birthday!" class="input-field w-full px-2.5 py-2 text-xs" />
+                <label class="block font-bold t-2 mb-1">Gift Note / Event Title (Optional)</label>
+                <input id="v24-gen-note" type="text" maxlength="120" placeholder="Happy birthday / Giveaway!" class="input-field w-full px-2.5 py-2 text-xs" />
               </div>
             </div>
             <div class="v24-box space-y-1.5">
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
                 <input id="v24-gen-post" type="checkbox" checked />
-                <span>Post interactive OmniCard directly into the current chat</span>
+                <span>Post interactive OmniCard(s) into the current chat</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input id="v24-gen-printafter" type="checkbox" />
+                <span>🖨️ Open directly in <strong>Print Studio</strong> after purchase</span>
               </label>
               ${isStaff() ? `
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#5eead4;">
                 <input id="v24-gen-promo" type="checkbox" />
-                <span><strong>Staff Promo Mint</strong> (does not deduct your wallet${!isAdmin() ? ` • Manager cap: ${(Number(STORE.mgrCfg.maxPromoCard)||5000).toLocaleString()} 🪙` : ""})</span>
+                <span><strong>Staff Promo Mint</strong> (0 wallet withdrawal${!isAdmin() ? ` • Manager cap: ${(Number(STORE.mgrCfg.maxPromoCard)||5000).toLocaleString()} 🪙` : ""})</span>
               </label>` : ""}
             </div>
             <div id="v24-gen-preview"></div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap;">
               <span id="v24-gen-cost" style="font-weight:800;color:#fde047;">Withdraws: 🪙 500</span>
-              <button type="submit" id="v24-gen-submit" class="v24-btn v24-btn-gold">🪙 Mint &amp; Withdraw Balance</button>
+              <button type="submit" id="v24-gen-submit" class="v24-btn v24-btn-gold">🪙 Buy &amp; Withdraw Balance</button>
             </div>
           </form>`;
 
@@ -41255,20 +42100,22 @@ const allSrv = await api.serverVars.all();`
 
         const updatePrev = () => {
           const a = Math.max(0, Math.floor(Number(amtEl.value) || 0));
-          const q = Math.min(10, Math.max(1, Math.floor(Number(qtyEl.value) || 1)));
+          const q = Math.min(50, Math.max(1, Math.floor(Number(qtyEl.value) || 1)));
           const promo = Boolean(promoEl?.checked);
           const th = thEl.value === "auto" ? autoThemeForAmount(a) : thEl.value;
           costEl.textContent = promo
             ? `Promo Mint (${q}× 🪙 ${a.toLocaleString()}) — 0 deducted`
-            : `Withdraws: 🪙 ${(a * q).toLocaleString()}${q > 1 ? ` (${q} cards)` : ""}`;
-          subBtn.textContent = promo ? `🎁 Mint ${q} Promo Card${q > 1 ? "s" : ""}` : `🪙 Mint & Withdraw ${(a * q).toLocaleString()} 🪙`;
-          prevEl.innerHTML = renderOmniCardHtml("OMNI-XXXX-XXXX-XXXX", {
+            : `Withdraws: 🪙 ${(a * q).toLocaleString()}${q > 1 ? ` (${q} copies)` : ""}`;
+          subBtn.textContent = promo ? `🎁 Mint ${q} Promo Card${q > 1 ? "s" : ""}` : `🪙 Buy ${q} Copy${q > 1 ? "s" : ""} (−${(a * q).toLocaleString()} 🪙)`;
+          const mockCard = {
             code: "OMNI-XXXX-XXXX-XXXX", amount: a, theme: th, makerName: myName(),
             recipientName: recEl.value.trim(), note: noteEl.value.trim(), isPromo: promo, status: "active"
-          });
+          };
+          prevEl.innerHTML = renderOmniCardHtml("OMNI-XXXX-XXXX-XXXX", { checkedAt: Date.now(), found: true, card: mockCard });
         };
 
         body.querySelectorAll("[data-v24-amt]").forEach((b) => { b.onclick = () => { amtEl.value = b.dataset.v24Amt; updatePrev(); }; });
+        body.querySelectorAll("[data-v24-qty]").forEach((b) => { b.onclick = () => { qtyEl.value = b.dataset.v24Qty; updatePrev(); }; });
         [amtEl, qtyEl, thEl, recEl, noteEl, promoEl].forEach((el) => { if (el) el.oninput = el.onchange = updatePrev; });
         updatePrev();
 
@@ -41276,6 +42123,7 @@ const allSrv = await api.serverVars.all();`
           ev.preventDefault();
           subBtn.disabled = true;
           try {
+            const openPrint = document.getElementById("v24-gen-printafter").checked;
             const cards = await generateOmniCards({
               amount: Number(amtEl.value),
               qty: Number(qtyEl.value),
@@ -41286,8 +42134,13 @@ const allSrv = await api.serverVars.all();`
               postToChat: document.getElementById("v24-gen-post").checked,
               isPromoMint: Boolean(promoEl?.checked)
             });
-            copyStr(cards.map((c) => c.code).join("\n"), `🪙 Created ${cards.length} OmniCard${cards.length > 1 ? "s" : ""}! Code(s) copied.`);
-            renderOcTab("mine");
+            copyStr(cards.map((c) => c.code).join("\n"), `🪙 Purchased ${cards.length} verified OmniCard${cards.length > 1 ? "s" : ""}! Code(s) copied.`);
+            if (openPrint) {
+              closeModal();
+              openPrintStudioModal(cards);
+            } else {
+              renderOcTab("mine");
+            }
           } catch (err) {
             toast(err?.message || String(err), "error");
           } finally {
@@ -41301,10 +42154,10 @@ const allSrv = await api.serverVars.all();`
         body.innerHTML = `
           <div class="space-y-3">
             <div class="v24-box space-y-2.5">
-              <label class="block font-bold">Enter OmniCard Code</label>
-              <div style="display:flex;gap:6px;">
+              <label class="block font-bold">Verify Authenticity or Redeem OmniCard</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <input id="v24-rd-code" type="text" placeholder="OMNI-XXXX-XXXX-XXXX" class="input-field flex-1 px-3 py-2 text-xs font-mono uppercase" />
-                <button type="button" id="v24-rd-check" class="v24-btn">🔍 Inspect</button>
+                <button type="button" id="v24-rd-check" class="v24-btn">🔍 Verify Scam</button>
                 <button type="button" id="v24-rd-claim" class="v24-btn v24-btn-gold">🪙 Redeem</button>
               </div>
               <div id="v24-rd-result"></div>
@@ -41317,10 +42170,9 @@ const allSrv = await api.serverVars.all();`
         document.getElementById("v24-rd-check").onclick = async () => {
           const code = inp.value.trim().toUpperCase();
           if (!code) return;
-          resEl.innerHTML = `<div class="t-3">Checking OmniCard...</div>`;
-          const card = await fetchCardRecord(code);
-          if (!card) { resEl.innerHTML = `<div style="color:#f87171;">❌ No OmniCard found for <code>${esc(code)}</code>.</div>`; return; }
-          resEl.innerHTML = renderOmniCardHtml(code, card);
+          resEl.innerHTML = `<div class="t-3">Verifying against OmniHub cloud registry...</div>`;
+          const live = await verifyOmniCardLive(code, true);
+          resEl.innerHTML = renderOmniCardHtml(code, live);
         };
         document.getElementById("v24-rd-claim").onclick = async () => {
           const code = inp.value.trim().toUpperCase();
@@ -41328,43 +42180,58 @@ const allSrv = await api.serverVars.all();`
           try {
             const c = await redeemOmniCard(code);
             toast(`🎉 Redeemed +${Number(c.amount).toLocaleString()} OmniCoins!`, "success");
-            resEl.innerHTML = renderOmniCardHtml(code, c);
+            resEl.innerHTML = renderOmniCardHtml(code, { checkedAt: Date.now(), found: true, card: c });
             if (balEl) balEl.textContent = `🪙 ${(Number(state?.profile?.coins) || 0).toLocaleString()}`;
           } catch (err) {
             toast(err?.message || String(err), "error");
+            const live = await verifyOmniCardLive(code, true);
+            resEl.innerHTML = renderOmniCardHtml(code, live);
           }
         };
         return;
       }
 
-      // Tab: My Cards (Issued & Redeemed)
-      const me = uid();
-      const myProfileIssued = state?.profile?.v24IssuedCards ? Object.values(state.profile.v24IssuedCards) : [];
-      const merged = new Map();
-      Object.values(STORE.cards).forEach((c) => { if (c?.code) merged.set(c.code, c); });
-      myProfileIssued.forEach((c) => { if (c?.code) merged.set(c.code, c); });
-      const issued = Array.from(merged.values()).filter((c) => c.makerUid === me).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-
+      // Tab: My Cards & Print
+      const issued = getMyIssuedCards();
+      const activeCards = issued.filter((c) => c.status === "active");
       body.innerHTML = `
-        <div class="space-y-2.5" style="max-height:380px;overflow-y:auto;">
-          ${issued.length ? issued.map((c) => `
-            <div class="v24-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <div style="min-width:0;flex:1;">
-                <div style="font-weight:800;color:#fde047;">🪙 ${Number(c.amount).toLocaleString()} <span style="font-family:monospace;color:var(--text-1);font-size:11.5px;">${esc(c.code)}</span></div>
-                <div class="t-3" style="font-size:10.5px;">Status: <strong>${esc(c.status)}</strong>${c.redeemedByName ? ` (${esc(c.redeemedByName)})` : ""}${c.recipientName ? ` • Locked: ${esc(c.recipientName)}` : ""}${c.isPromo ? " • PROMO" : ""}</div>
-              </div>
-              <div style="display:flex;gap:4px;flex-shrink:0;">
-                <button type="button" class="v24-btn v24-btn-sm" data-v24-mcopy="${esc(c.code)}">📋 Copy</button>
-                ${c.status === "active" ? `<button type="button" class="v24-btn v24-btn-sm v24-btn-gold" data-v24-mpost="${esc(c.code)}">📤 Chat</button>` : ""}
-                ${c.status === "active" && !c.isPromo ? `<button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-mref="${esc(c.code)}">↩ Refund</button>` : ""}
-              </div>
-            </div>`).join("") : `<div class="v24-box t-3 text-center py-5">You haven't generated any OmniCards yet. Create one in the Generate tab!</div>`}
+        <div class="space-y-2.5">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+            <span class="t-2"><strong>${issued.length}</strong> total • <strong style="color:#4ade80;">${activeCards.length}</strong> active</span>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" id="v24-mc-printall" class="v24-btn v24-btn-sm v24-btn-teal" ${!activeCards.length ? "disabled" : ""}>🖨️ Print Active (${activeCards.length})</button>
+              <button type="button" id="v24-mc-csv" class="v24-btn v24-btn-sm" ${!issued.length ? "disabled" : ""}>📊 CSV</button>
+            </div>
+          </div>
+          <div class="space-y-2" style="max-height:340px;overflow-y:auto;">
+            ${issued.length ? issued.map((c) => `
+              <div class="v24-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:800;color:#fde047;">🪙 ${Number(c.amount).toLocaleString()} <span style="font-family:monospace;color:var(--text-1);font-size:11.5px;">${esc(c.code)}</span></div>
+                  <div class="t-3" style="font-size:10.5px;">Status: <strong>${esc(c.status)}</strong>${c.redeemedByName ? ` (${esc(c.redeemedByName)})` : ""}${c.recipientName ? ` • Locked: ${esc(c.recipientName)}` : ""}${c.isPromo ? " • PROMO" : ""}</div>
+                </div>
+                <div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;">
+                  <button type="button" class="v24-btn v24-btn-sm" data-v24-mcopy="${esc(c.code)}">📋</button>
+                  ${c.status === "active" ? `<button type="button" class="v24-btn v24-btn-sm v24-btn-teal" data-v24-mprint="${esc(c.code)}">🖨️</button>` : ""}
+                  ${c.status === "active" ? `<button type="button" class="v24-btn v24-btn-sm v24-btn-gold" data-v24-mpost="${esc(c.code)}">📤 Chat</button>` : ""}
+                  ${c.status === "active" && !c.isPromo ? `<button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-mref="${esc(c.code)}">↩ Refund</button>` : ""}
+                </div>
+              </div>`).join("") : `<div class="v24-box t-3 text-center py-5">You haven't purchased any OmniCards yet. Create copies in the Buy OmniCards tab!</div>`}
+          </div>
         </div>`;
 
+      document.getElementById("v24-mc-printall").onclick = () => { closeModal(); openPrintStudioModal(activeCards); };
+      document.getElementById("v24-mc-csv").onclick = () => downloadCardsCsv(issued);
       body.querySelectorAll("[data-v24-mcopy]").forEach((b) => { b.onclick = () => copyStr(b.dataset.v24Mcopy, "📋 OmniCard code copied!"); });
+      body.querySelectorAll("[data-v24-mprint]").forEach((b) => {
+        b.onclick = () => {
+          const c = issued.find((x) => x.code === b.dataset.v24Mprint);
+          if (c) { closeModal(); openPrintStudioModal([c]); }
+        };
+      });
       body.querySelectorAll("[data-v24-mpost]").forEach((b) => {
         b.onclick = async () => {
-          const c = merged.get(b.dataset.v24Mpost);
+          const c = issued.find((x) => x.code === b.dataset.v24Mpost);
           if (!c) return;
           const meta = encodeURIComponent(JSON.stringify({ a: c.amount, t: c.theme, m: c.makerName, mu: c.makerUid, r: c.recipientName, ru: c.recipientUid, n: c.note, e: c.expiresAtMs, p: c.isPromo ? 1 : 0 }));
           closeModal();
@@ -41388,13 +42255,14 @@ const allSrv = await api.serverVars.all();`
   }
 
   /* =========================================================================
-     MODULE 4: PLATFORM MANAGER ROLE & ADMIN APPROVAL QUEUE
+     MODULE 5: PLATFORM MANAGER ROLE & ADMIN APPROVAL QUEUE
   ========================================================================= */
   async function submitApprovalRequest({ type, targetUid, targetName, reason, payload = {} }) {
-    if (!isStaff()) throw new Error("Staff access required.");
+    if (!uid()) throw new Error("Sign in first.");
+    if (type !== "scam_report" && !isStaff()) throw new Error("Staff access required.");
     const req = {
       id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      type, // "system_ban" | "system_unban" | "coin_adjust" | "vip_change" | "announcement_draft"
+      type,
       targetUid: targetUid || "",
       targetName: targetName || "Platform",
       reason: String(reason || "").trim(),
@@ -41410,15 +42278,8 @@ const allSrv = await api.serverVars.all();`
 
     STORE.requests.unshift(req);
     saveLS(LS.REQUESTS, STORE.requests);
-
-    try {
-      await setDoc(doc(db, "managerRequests", req.id), { ...req, createdAt: serverTimestamp() });
-    } catch (err) {
-      V24.firestoreReqsOk = false;
-      console.warn("[V24] managerRequests cloud write fallback:", err?.code || err?.message);
-    }
-
-    await logStaffAction("request_" + type, targetName, `Submitted for Admin approval: ${req.reason}`);
+    try { await setDoc(doc(db, "managerRequests", req.id), { ...req, createdAt: serverTimestamp() }); } catch {}
+    if (isStaff()) await logStaffAction("request_" + type, targetName, req.reason);
     updateManagerHeaderButton();
     return req;
   }
@@ -41430,44 +42291,25 @@ const allSrv = await api.serverVars.all();`
     if (req.status !== "pending") throw new Error("Request already resolved.");
 
     if (approve) {
-      // Execute the approved action
       if (req.type === "system_ban" && req.targetUid) {
-        await updateDoc(doc(db, "users", req.targetUid), {
-          banned: true,
-          banReason: req.reason || "System ban approved by Admin",
-          bannedBy: myName(),
-          bannedAtMs: Date.now()
-        });
+        await updateDoc(doc(db, "users", req.targetUid), { banned: true, banReason: req.reason || "System ban approved by Admin", bannedBy: myName(), bannedAtMs: Date.now() });
         if (state.usersMap?.[req.targetUid]) state.usersMap[req.targetUid].banned = true;
       } else if (req.type === "system_unban" && req.targetUid) {
-        await updateDoc(doc(db, "users", req.targetUid), {
-          banned: false,
-          banReason: "",
-          unbannedBy: myName()
-        });
+        await updateDoc(doc(db, "users", req.targetUid), { banned: false, banReason: "", unbannedBy: myName() });
         if (state.usersMap?.[req.targetUid]) state.usersMap[req.targetUid].banned = false;
       } else if (req.type === "coin_adjust" && req.targetUid) {
         const delta = Math.floor(Number(req.payload?.delta) || 0);
         if (delta !== 0) {
           await updateDoc(doc(db, "users", req.targetUid), { coins: increment(delta) });
-          if (state.usersMap?.[req.targetUid]) {
-            state.usersMap[req.targetUid].coins = Math.max(0, (Number(state.usersMap[req.targetUid].coins) || 0) + delta);
-          }
+          if (state.usersMap?.[req.targetUid]) state.usersMap[req.targetUid].coins = Math.max(0, (Number(state.usersMap[req.targetUid].coins) || 0) + delta);
         }
       } else if (req.type === "vip_change" && req.targetUid) {
         const grant = Boolean(req.payload?.grant);
-        await updateDoc(doc(db, "users", req.targetUid), {
-          isVip: grant,
-          vip: grant,
-          vipSince: grant ? Date.now() : 0
-        });
-        if (state.usersMap?.[req.targetUid]) {
-          state.usersMap[req.targetUid].isVip = grant;
-          state.usersMap[req.targetUid].vip = grant;
-        }
+        await updateDoc(doc(db, "users", req.targetUid), { isVip: grant, vip: grant, vipSince: grant ? Date.now() : 0 });
+        if (state.usersMap?.[req.targetUid]) { state.usersMap[req.targetUid].isVip = grant; state.usersMap[req.targetUid].vip = grant; }
       } else if (req.type === "announcement_draft") {
         const text = String(req.payload?.text || req.reason || "");
-        await setDoc(doc(db, "platformConfig", "global"), { announcement: text }, { merge: true }).catch(() => {});
+        await setDoc(doc(db, "settings", "platform"), { announcement: text }, { merge: true }).catch(() => {});
         state.announcement = text;
       }
     }
@@ -41480,18 +42322,11 @@ const allSrv = await api.serverVars.all();`
 
     try {
       await updateDoc(doc(db, "managerRequests", req.id), {
-        status: req.status,
-        reviewedByName: req.reviewedByName,
-        reviewNote: req.reviewNote,
-        reviewedAtMs: req.reviewedAtMs
+        status: req.status, reviewedByName: req.reviewedByName, reviewNote: req.reviewNote, reviewedAtMs: req.reviewedAtMs
       });
     } catch {}
 
-    await logStaffAction(
-      approve ? `approved_${req.type}` : `rejected_${req.type}`,
-      req.targetName,
-      `By ${myName()}${reviewNote ? " — " + reviewNote : ""}`
-    );
+    await logStaffAction(approve ? `approved_${req.type}` : `rejected_${req.type}`, req.targetName, `By ${myName()}${reviewNote ? " — " + reviewNote : ""}`);
     updateManagerHeaderButton();
     return req;
   }
@@ -41501,27 +42336,22 @@ const allSrv = await api.serverVars.all();`
     const u = state?.usersMap?.[targetUid];
     if (!u) throw new Error("User not found.");
     const amt = Math.floor(Number(amount) || 0);
-    if (amt <= 0) throw new Error("Managers can only add positive OmniCoins directly. Submit an Admin Request for deductions.");
+    if (amt <= 0) throw new Error("Managers can only add positive OmniCoins directly.");
 
     const cap = Number(STORE.mgrCfg.maxCoinGrant) || 25000;
     if (!isAdmin() && amt > cap) {
       await submitApprovalRequest({
-        type: "coin_adjust",
-        targetUid,
-        targetName: u.displayName || u.username || targetUid,
+        type: "coin_adjust", targetUid, targetName: u.displayName || u.username || targetUid,
         reason: `${reason} (Requested +${amt.toLocaleString()} 🪙, exceeds Manager cap of ${cap.toLocaleString()})`,
         payload: { delta: amt }
       });
-      toast(`⏳ +${amt.toLocaleString()} 🪙 exceeds Manager cap (${cap.toLocaleString()}). Sent to Admin Approval Queue!`, "warning");
+      toast(`⏳ +${amt.toLocaleString()} 🪙 exceeds Manager cap. Sent to Admin Approval Queue!`, "warning");
       return { queued: true };
     }
 
     await updateDoc(doc(db, "users", targetUid), { coins: increment(amt) });
     u.coins = (Number(u.coins) || 0) + amt;
-    if (targetUid === uid() && state.profile) {
-      state.profile.coins = u.coins;
-      refreshCoinsUI();
-    }
+    if (targetUid === uid() && state.profile) { state.profile.coins = u.coins; refreshCoinsUI(); }
     await logStaffAction("add_coins", u.displayName || u.username, `+${amt.toLocaleString()} 🪙 (${reason})`);
     return { queued: false, amount: amt };
   }
@@ -41531,17 +42361,8 @@ const allSrv = await api.serverVars.all();`
     const u = state?.usersMap?.[targetUid];
     if (!u) throw new Error("User not found.");
     if (!isAdmin() && (u.isAdmin || isManagerUser(u))) throw new Error("Managers cannot moderate Admins or other Managers.");
-    const warn = {
-      id: "w_" + Date.now(),
-      reason: String(reason || "Community guidelines reminder"),
-      by: myName(),
-      byRole: isAdmin() ? "Admin" : "Manager",
-      at: Date.now()
-    };
-    await updateDoc(doc(db, "users", targetUid), {
-      warnings: arrayUnion(warn),
-      warningCount: increment(1)
-    });
+    const warn = { id: "w_" + Date.now(), reason: String(reason || "Guidelines reminder"), by: myName(), byRole: isAdmin() ? "Admin" : "Manager", at: Date.now() };
+    await updateDoc(doc(db, "users", targetUid), { warnings: arrayUnion(warn), warningCount: increment(1) });
     u.warningCount = (Number(u.warningCount) || 0) + 1;
     await logStaffAction("warn_user", u.displayName || u.username, warn.reason);
   }
@@ -41553,10 +42374,7 @@ const allSrv = await api.serverVars.all();`
     if (!isAdmin() && (u.isAdmin || isManagerUser(u))) throw new Error("Managers cannot timeout Admins or other Managers.");
     const mins = Math.max(0, Number(minutes) || 0);
     const until = mins > 0 ? Date.now() + mins * 60000 : 0;
-    await updateDoc(doc(db, "users", targetUid), {
-      mutedUntil: until,
-      timeoutReason: mins > 0 ? String(reason || "Moderator timeout") : ""
-    });
+    await updateDoc(doc(db, "users", targetUid), { mutedUntil: until, timeoutReason: mins > 0 ? String(reason || "Moderator timeout") : "" });
     u.mutedUntil = until;
     await logStaffAction(mins > 0 ? "timeout_user" : "clear_timeout", u.displayName || u.username, mins > 0 ? `${mins}m — ${reason}` : "Timeout cleared");
   }
@@ -41566,35 +42384,23 @@ const allSrv = await api.serverVars.all();`
     const u = state?.usersMap?.[targetUid];
     if (!u) throw new Error("User not found.");
     if (u.isAdmin) throw new Error("User is already a Platform Admin.");
-    await updateDoc(doc(db, "users", targetUid), {
-      isManager: Boolean(makeManager),
-      role: makeManager ? "manager" : "member"
-    });
+    await updateDoc(doc(db, "users", targetUid), { isManager: Boolean(makeManager), role: makeManager ? "manager" : "member" });
     u.isManager = Boolean(makeManager);
     u.role = makeManager ? "manager" : "member";
     await logStaffAction(makeManager ? "promote_manager" : "revoke_manager", u.displayName || u.username, makeManager ? "Appointed Platform Manager" : "Revoked Platform Manager");
   }
 
-  /* =========================================================================
-     MODULE 5: MANAGER WORKSPACE & ADMIN APPROVALS MODAL (/manager, /approvals)
-  ========================================================================= */
   function openManagerWorkspaceModal(defaultTab = null) {
-    if (!FLAGS.manager || !isStaff()) {
-      toast("Platform Manager or Admin access required.", "error");
-      return;
-    }
+    if (!FLAGS.manager || !isStaff()) { toast("Platform Manager or Admin access required.", "error"); return; }
     const pendingCount = STORE.requests.filter((r) => r.status === "pending").length;
     const initial = defaultTab || (isAdmin() && pendingCount > 0 ? "approvals" : "users");
 
     openModal(isAdmin() ? "🛡️ Staff Hub — Managers & Admin Approvals" : "🛡️ Platform Manager Workspace", `
       <div class="space-y-3 text-xs">
-        ${!isAdmin() ? `
-          <div class="v24-locked-note">
-            <strong>🛡️ Manager Scope:</strong> You can grant OmniCoins (up to <strong>${(Number(STORE.mgrCfg.maxCoinGrant)||25000).toLocaleString()} 🪙</strong>), issue warnings &amp; timeouts, moderate feed/videos, mint capped promo OmniCards, and submit <strong>System Ban / VIP / Over-Cap</strong> requests for <strong>Platform Admin approval</strong>. Maintenance Mode &amp; Platform Settings are restricted to Platform Admins.
-          </div>` : ""}
+        ${!isAdmin() ? `<div class="v24-locked-note"><strong>🛡️ Manager Scope:</strong> Direct OmniCoin grants (up to ${(Number(STORE.mgrCfg.maxCoinGrant)||25000).toLocaleString()} 🪙), warnings, timeouts, content mod, and capped promo cards. System Bans, VIP &amp; over-cap changes require <strong>Platform Admin approval</strong>.</div>` : ""}
         <div class="v24-tabs" id="v24-mgr-tabs">
           <button type="button" class="v24-tab" data-mtab="users">👥 Users, Coins &amp; Mod</button>
-          <button type="button" class="v24-tab" data-mtab="approvals">⚖️ ${isAdmin() ? "Admin Approvals" : "My Requests"} (${pendingCount})</button>
+          <button type="button" class="v24-tab" data-mtab="approvals">⚖️ ${isAdmin() ? "Approvals & Reports" : "My Requests"} (${pendingCount})</button>
           <button type="button" class="v24-tab" data-mtab="content">🧹 Content Mod</button>
           ${isAdmin() ? `<button type="button" class="v24-tab" data-mtab="roster">🛡️ Appoint Managers</button>` : ""}
           <button type="button" class="v24-tab" data-mtab="audit">📜 Audit Log</button>
@@ -41603,12 +42409,10 @@ const allSrv = await api.serverVars.all();`
       </div>`, "max-w-2xl");
 
     let searchQ = "";
-
     function renderMgrTab(tab) {
       document.querySelectorAll("#v24-mgr-tabs .v24-tab").forEach((b) => b.classList.toggle("mgr-active", b.dataset.mtab === tab));
       const body = document.getElementById("v24-mgr-body");
       if (!body) return;
-
       const allUsers = Object.values(state?.usersMap || {});
 
       if (tab === "users") {
@@ -41630,22 +42434,17 @@ const allSrv = await api.serverVars.all();`
                 const roleTag = u.isAdmin ? `<span class="v24-oc-tag warn">👑 ADMIN</span>` : isManagerUser(u) ? `<span class="v24-mgr-badge">🛡️ MGR</span>` : "";
                 const muted = Number(u.mutedUntil) > Date.now();
                 const protectedUser = !isAdmin() && (u.isAdmin || isManagerUser(u));
-                return `<div class="v24-box space-y-2">` +
-                  `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">` +
-                    `<div style="min-width:0;">` +
-                      `<div style="font-weight:800;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(u.displayName || u.username || "User")} <span class="t-3">@${esc(u.username || "user")}</span> ${roleTag} ${u.banned ? `<span class="v24-oc-tag err">BANNED</span>` : ""} ${muted ? `<span class="v24-oc-tag warn">MUTED</span>` : ""}</div>` +
-                      `<div class="t-3" style="font-size:10.5px;">🪙 ${(Number(u.coins)||0).toLocaleString()} • ⚠️ ${Number(u.warningCount)||0} warns ${u.isVip || u.vip ? "• 👑 VIP" : ""}</div>` +
-                    `</div>` +
-                    `<div style="display:flex;gap:4px;flex-wrap:wrap;">` +
-                      `<button type="button" class="v24-btn v24-btn-sm v24-btn-gold" data-v24-addc="${esc(u.uid)}" data-v24-amt="500">+500 🪙</button>` +
-                      `<button type="button" class="v24-btn v24-btn-sm v24-btn-gold" data-v24-addc="${esc(u.uid)}" data-v24-amt="2500">+2.5k 🪙</button>` +
-                      `<button type="button" class="v24-btn v24-btn-sm" data-v24-customc="${esc(u.uid)}">± Custom 🪙</button>` +
-                      `<button type="button" class="v24-btn v24-btn-sm" data-v24-warn="${esc(u.uid)}" ${protectedUser ? "disabled" : ""}>⚠️ Warn</button>` +
-                      `<button type="button" class="v24-btn v24-btn-sm" data-v24-mute="${esc(u.uid)}" ${protectedUser ? "disabled" : ""}>${muted ? "🔊 Unmute" : "🔇 Timeout"}</button>` +
-                      `<button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-banreq="${esc(u.uid)}" ${protectedUser ? "disabled" : ""}>${u.banned ? (isAdmin() ? "Unban" : "Req Unban") : (isAdmin() ? "⛔ System Ban" : "⚖️ Req System Ban")}</button>` +
-                    `</div>` +
-                  `</div>` +
-                `</div>`;
+                return `<div class="v24-box"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">` +
+                  `<div style="min-width:0;"><div style="font-weight:800;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${esc(u.displayName || u.username || "User")} <span class="t-3">@${esc(u.username || "user")}</span> ${roleTag} ${u.banned ? `<span class="v24-oc-tag err">BANNED</span>` : ""} ${muted ? `<span class="v24-oc-tag warn">MUTED</span>` : ""}</div>` +
+                  `<div class="t-3" style="font-size:10.5px;">🪙 ${(Number(u.coins)||0).toLocaleString()} • ⚠️ ${Number(u.warningCount)||0} warns ${u.isVip || u.vip ? "• 👑 VIP" : ""}</div></div>` +
+                  `<div style="display:flex;gap:4px;flex-wrap:wrap;">` +
+                    `<button type="button" class="v24-btn v24-btn-sm v24-btn-gold" data-v24-addc="${esc(u.uid)}" data-v24-amt="500">+500 🪙</button>` +
+                    `<button type="button" class="v24-btn v24-btn-sm v24-btn-gold" data-v24-addc="${esc(u.uid)}" data-v24-amt="2500">+2.5k 🪙</button>` +
+                    `<button type="button" class="v24-btn v24-btn-sm" data-v24-customc="${esc(u.uid)}">± Custom</button>` +
+                    `<button type="button" class="v24-btn v24-btn-sm" data-v24-warn="${esc(u.uid)}" ${protectedUser ? "disabled" : ""}>⚠️ Warn</button>` +
+                    `<button type="button" class="v24-btn v24-btn-sm" data-v24-mute="${esc(u.uid)}" ${protectedUser ? "disabled" : ""}>${muted ? "🔊 Unmute" : "🔇 Timeout"}</button>` +
+                    `<button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-banreq="${esc(u.uid)}" ${protectedUser ? "disabled" : ""}>${u.banned ? (isAdmin() ? "Unban" : "Req Unban") : (isAdmin() ? "⛔ Ban" : "⚖️ Req Ban")}</button>` +
+                  `</div></div></div>`;
               }).join("") || `<div class="v24-box t-3 text-center py-4">No users found.</div>`}
             </div>
           </div>`;
@@ -41653,40 +42452,30 @@ const allSrv = await api.serverVars.all();`
         document.getElementById("v24-u-search").oninput = (e) => { searchQ = e.target.value; renderMgrTab("users"); document.getElementById("v24-u-search")?.focus(); };
         document.getElementById("v24-u-promo").onclick = () => { closeModal(); openOmniCardModal("generate"); };
         const annBtn = document.getElementById("v24-u-anndraft");
-        if (annBtn) {
-          annBtn.onclick = async () => {
-            const text = prompt("Draft a Global Announcement for Platform Admin approval:");
-            if (!text || !text.trim()) return;
-            await submitApprovalRequest({ type: "announcement_draft", targetName: "Global Banner", reason: text.trim(), payload: { text: text.trim() } });
-            toast("📢 Announcement draft sent to Admin Approval Queue!", "success");
-            renderMgrTab("approvals");
-          };
-        }
-
+        if (annBtn) annBtn.onclick = async () => {
+          const text = prompt("Draft a Global Announcement for Platform Admin approval:");
+          if (!text || !text.trim()) return;
+          await submitApprovalRequest({ type: "announcement_draft", targetName: "Global Banner", reason: text.trim(), payload: { text: text.trim() } });
+          toast("📢 Announcement draft sent to Admin Approval Queue!", "success");
+          renderMgrTab("approvals");
+        };
         body.querySelectorAll("[data-v24-addc]").forEach((b) => {
           b.onclick = async () => {
-            try {
-              const res = await managerAddCoins(b.dataset.v24Addc, Number(b.dataset.v24Amt), "Quick manager grant");
-              if (!res.queued) toast(`🪙 Added +${res.amount.toLocaleString()} OmniCoins!`, "success");
-              renderMgrTab("users");
-            } catch (err) { toast(err?.message || String(err), "error"); }
+            try { const r = await managerAddCoins(b.dataset.v24Addc, Number(b.dataset.v24Amt), "Quick manager grant"); if (!r.queued) toast(`🪙 Added +${r.amount.toLocaleString()}!`, "success"); renderMgrTab("users"); }
+            catch (err) { toast(err?.message || String(err), "error"); }
           };
         });
         body.querySelectorAll("[data-v24-customc]").forEach((b) => {
           b.onclick = async () => {
-            const targetUid = b.dataset.v24Customc;
-            const u = state.usersMap?.[targetUid];
-            const raw = prompt(`Enter OmniCoins to add (or negative to request deduction) for ${u?.displayName || "user"}:`, "1000");
+            const targetUid = b.dataset.v24Customc, u = state.usersMap?.[targetUid];
+            const raw = prompt(`OmniCoins delta for ${u?.displayName || "user"}:`, "1000");
             if (raw === null) return;
-            const val = Math.floor(Number(raw));
-            if (!val) return;
-            const reason = prompt("Reason for coin adjustment:", "Event / community reward") || "Staff adjustment";
+            const val = Math.floor(Number(raw)); if (!val) return;
+            const reason = prompt("Reason:", "Event / reward") || "Staff adjustment";
             try {
               if (val < 0 && !isAdmin()) {
                 await submitApprovalRequest({ type: "coin_adjust", targetUid, targetName: u?.displayName || u?.username, reason: `${reason} (${val.toLocaleString()} 🪙)`, payload: { delta: val } });
-                toast("⏳ Coin deduction requires Admin approval. Request submitted!", "warning");
-                renderMgrTab("approvals");
-                return;
+                toast("⏳ Coin deduction sent to Admin Approval Queue!", "warning"); renderMgrTab("approvals"); return;
               }
               if (val < 0 && isAdmin()) {
                 await updateDoc(doc(db, "users", targetUid), { coins: increment(val) });
@@ -41694,8 +42483,8 @@ const allSrv = await api.serverVars.all();`
                 await logStaffAction("deduct_coins", u?.displayName, `${val.toLocaleString()} 🪙 (${reason})`);
                 toast(`Updated coins by ${val.toLocaleString()} 🪙`, "success");
               } else {
-                const res = await managerAddCoins(targetUid, val, reason);
-                if (!res.queued) toast(`🪙 Added +${val.toLocaleString()} OmniCoins!`, "success");
+                const r = await managerAddCoins(targetUid, val, reason);
+                if (!r.queued) toast(`🪙 Added +${val.toLocaleString()}!`, "success");
               }
               renderMgrTab("users");
             } catch (err) { toast(err?.message || String(err), "error"); }
@@ -41703,52 +42492,39 @@ const allSrv = await api.serverVars.all();`
         });
         body.querySelectorAll("[data-v24-warn]").forEach((b) => {
           b.onclick = async () => {
-            const reason = prompt("Enter warning reason:");
-            if (!reason || !reason.trim()) return;
-            try { await managerWarnUser(b.dataset.v24Warn, reason.trim()); toast("⚠️ Official warning issued.", "warning"); renderMgrTab("users"); }
+            const reason = prompt("Enter warning reason:"); if (!reason?.trim()) return;
+            try { await managerWarnUser(b.dataset.v24Warn, reason.trim()); toast("⚠️ Warning issued.", "warning"); renderMgrTab("users"); }
             catch (err) { toast(err?.message || String(err), "error"); }
           };
         });
         body.querySelectorAll("[data-v24-mute]").forEach((b) => {
           b.onclick = async () => {
             const u = state.usersMap?.[b.dataset.v24Mute];
-            const isMuted = Number(u?.mutedUntil) > Date.now();
-            if (isMuted) {
+            if (Number(u?.mutedUntil) > Date.now()) {
               try { await managerTimeoutUser(b.dataset.v24Mute, 0, "Cleared"); toast("🔊 Timeout cleared.", "success"); renderMgrTab("users"); }
               catch (err) { toast(err?.message || String(err), "error"); }
               return;
             }
-            const mins = prompt("Timeout duration in minutes (e.g. 10, 60, 1440):", "15");
-            if (!mins) return;
-            const reason = prompt("Reason for chat timeout:", "Chat rule violation") || "Chat rule violation";
-            try { await managerTimeoutUser(b.dataset.v24Mute, Number(mins), reason); toast(`🔇 User timed out for ${mins}m.`, "warning"); renderMgrTab("users"); }
+            const mins = prompt("Timeout minutes (e.g. 15, 60):", "15"); if (!mins) return;
+            const reason = prompt("Reason:", "Chat rule violation") || "Chat rule violation";
+            try { await managerTimeoutUser(b.dataset.v24Mute, Number(mins), reason); toast(`🔇 Timed out for ${mins}m.`, "warning"); renderMgrTab("users"); }
             catch (err) { toast(err?.message || String(err), "error"); }
           };
         });
         body.querySelectorAll("[data-v24-banreq]").forEach((b) => {
           b.onclick = async () => {
-            const targetUid = b.dataset.v24Banreq;
-            const u = state.usersMap?.[targetUid];
-            if (!u) return;
+            const targetUid = b.dataset.v24Banreq, u = state.usersMap?.[targetUid]; if (!u) return;
             const unban = Boolean(u.banned);
             const reason = prompt(unban ? `Reason to UNBAN ${u.displayName || u.username}:` : `Reason for SYSTEM BAN on ${u.displayName || u.username}:`);
-            if (!reason || !reason.trim()) return;
-
+            if (!reason?.trim()) return;
             if (isAdmin()) {
               await updateDoc(doc(db, "users", targetUid), { banned: !unban, banReason: unban ? "" : reason.trim() });
               u.banned = !unban;
               await logStaffAction(unban ? "system_unban" : "system_ban", u.displayName || u.username, reason.trim());
-              toast(unban ? "✅ User unbanned." : "⛔ User system-banned.", "success");
-              renderMgrTab("users");
+              toast(unban ? "✅ User unbanned." : "⛔ User system-banned.", "success"); renderMgrTab("users");
             } else {
-              await submitApprovalRequest({
-                type: unban ? "system_unban" : "system_ban",
-                targetUid,
-                targetName: u.displayName || u.username || targetUid,
-                reason: reason.trim()
-              });
-              toast(`⚖️ ${unban ? "Unban" : "System Ban"} request submitted for Platform Admin approval!`, "success");
-              renderMgrTab("approvals");
+              await submitApprovalRequest({ type: unban ? "system_unban" : "system_ban", targetUid, targetName: u.displayName || u.username || targetUid, reason: reason.trim() });
+              toast(`⚖️ ${unban ? "Unban" : "System Ban"} submitted for Admin approval!`, "success"); renderMgrTab("approvals");
             }
           };
         });
@@ -41756,170 +42532,84 @@ const allSrv = await api.serverVars.all();`
       }
 
       if (tab === "approvals") {
-        const list = isAdmin() ? STORE.requests : STORE.requests.filter((r) => r.requestedByUid === uid());
+        const list = isAdmin() ? STORE.requests : STORE.requests.filter((r) => r.requestedByUid === uid() || r.type === "scam_report");
         const typeLabels = {
-          system_ban: "⛔ System Ban",
-          system_unban: "✅ System Unban",
-          coin_adjust: "🪙 Coin Adjustment",
-          vip_change: "👑 VIP Change",
-          announcement_draft: "📢 Global Announcement"
+          system_ban: "⛔ System Ban", system_unban: "✅ System Unban", coin_adjust: "🪙 Coin Adjustment",
+          vip_change: "👑 VIP Change", announcement_draft: "📢 Announcement", scam_report: "🚨 Gift Card Scam Report"
         };
-        body.innerHTML = `
-          <div class="space-y-2" style="max-height:390px;overflow-y:auto;">
-            ${list.length ? list.map((r) => `
-              <div class="v24-box space-y-1.5" style="border-left:3px solid ${r.status === "pending" ? "#f59e0b" : r.status === "approved" ? "#22c55e" : "#ef4444"};">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <strong>${typeLabels[r.type] || esc(r.type)} → ${esc(r.targetName)}</strong>
-                  <span class="v24-oc-tag ${r.status === "pending" ? "warn" : r.status === "approved" ? "ok" : "err"}">${esc(r.status.toUpperCase())}</span>
-                </div>
-                <div class="t-2">Reason: ${esc(r.reason)}</div>
-                <div class="t-3" style="font-size:10.5px;">Requested by <strong>${esc(r.requestedByName)}</strong> • ${esc(fmtTime(r.createdAtMs))}${r.reviewedByName ? ` • Reviewed by ${esc(r.reviewedByName)}${r.reviewNote ? ` (“${esc(r.reviewNote)}”)` : ""}` : ""}</div>
-                ${isAdmin() && r.status === "pending" ? `
-                  <div style="display:flex;gap:6px;padding-top:4px;">
-                    <button type="button" class="v24-btn v24-btn-sm v24-btn-green" data-v24-app="${esc(r.id)}">✅ Approve &amp; Execute</button>
-                    <button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-rej="${esc(r.id)}">❌ Reject</button>
-                  </div>` : ""}
-              </div>`).join("") : `<div class="v24-box t-3 text-center py-6">No approval requests yet.</div>`}
-          </div>`;
+        body.innerHTML = `<div class="space-y-2" style="max-height:390px;overflow-y:auto;">
+          ${list.length ? list.map((r) => `
+            <div class="v24-box space-y-1.5" style="border-left:3px solid ${r.type === "scam_report" ? "#ef4444" : r.status === "pending" ? "#f59e0b" : r.status === "approved" ? "#22c55e" : "#ef4444"};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong>${typeLabels[r.type] || esc(r.type)} → ${esc(r.targetName)}</strong>
+                <span class="v24-oc-tag ${r.status === "pending" ? "warn" : r.status === "approved" ? "ok" : "err"}">${esc(r.status.toUpperCase())}</span>
+              </div>
+              <div class="t-2">${esc(r.reason)}</div>
+              <div class="t-3" style="font-size:10.5px;">By <strong>${esc(r.requestedByName)}</strong> • ${esc(fmtTime(r.createdAtMs))}${r.reviewedByName ? ` • Reviewed by ${esc(r.reviewedByName)}` : ""}</div>
+              ${isAdmin() && r.status === "pending" ? `<div style="display:flex;gap:6px;padding-top:4px;">
+                <button type="button" class="v24-btn v24-btn-sm v24-btn-green" data-v24-app="${esc(r.id)}">✅ ${r.type === "scam_report" ? "Mark Resolved" : "Approve & Execute"}</button>
+                <button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-rej="${esc(r.id)}">❌ Reject</button>
+              </div>` : ""}
+            </div>`).join("") : `<div class="v24-box t-3 text-center py-6">No requests or scam reports yet.</div>`}
+        </div>`;
 
         body.querySelectorAll("[data-v24-app]").forEach((b) => {
           b.onclick = async () => {
-            try {
-              await resolveApprovalRequest(b.dataset.v24App, true, "Approved by Admin");
-              toast("✅ Request approved and executed!", "success");
-              renderMgrTab("approvals");
-            } catch (err) { toast(err?.message || String(err), "error"); }
+            try { await resolveApprovalRequest(b.dataset.v24App, true, "Approved by Admin"); toast("✅ Approved & executed!", "success"); renderMgrTab("approvals"); }
+            catch (err) { toast(err?.message || String(err), "error"); }
           };
         });
         body.querySelectorAll("[data-v24-rej]").forEach((b) => {
           b.onclick = async () => {
-            const note = prompt("Optional rejection reason:", "Insufficient evidence") || "";
-            try {
-              await resolveApprovalRequest(b.dataset.v24Rej, false, note);
-              toast("❌ Request rejected.", "info");
-              renderMgrTab("approvals");
-            } catch (err) { toast(err?.message || String(err), "error"); }
-          };
-        });
-        return;
-      }
-
-      if (tab === "content") {
-        const posts = (state?.posts || []).slice(0, 15);
-        const videos = (state?.videos || []).slice(0, 10);
-        body.innerHTML = `
-          <div class="space-y-3" style="max-height:390px;overflow-y:auto;">
-            <div class="v24-box space-y-2">
-              <div style="font-weight:800;">📝 Recent Feed Posts (${posts.length})</div>
-              ${posts.map((p) => `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--bg-1);border-radius:8px;">
-                  <div style="min-width:0;flex:1;" class="truncate"><strong>${esc(p.authorName || "User")}:</strong> ${esc(p.text || p.caption || "[Media Post]")}</div>
-                  <button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-delpost="${esc(p.id)}">🗑 Remove</button>
-                </div>`).join("") || `<div class="t-3">No posts to moderate.</div>`}
-            </div>
-            <div class="v24-box space-y-2">
-              <div style="font-weight:800;">🎬 Recent Watch Videos (${videos.length})</div>
-              ${videos.map((v) => `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--bg-1);border-radius:8px;">
-                  <div style="min-width:0;flex:1;" class="truncate"><strong>${esc(v.title || "Untitled")}</strong> by ${esc(v.authorName || "Creator")}</div>
-                  <button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-delvid="${esc(v.id)}">🗑 Remove</button>
-                </div>`).join("") || `<div class="t-3">No videos to moderate.</div>`}
-            </div>
-          </div>`;
-
-        body.querySelectorAll("[data-v24-delpost]").forEach((b) => {
-          b.onclick = async () => {
-            if (!confirm("Remove this post for violating guidelines?")) return;
-            try {
-              await deleteDoc(doc(db, "posts", b.dataset.v24Delpost));
-              await logStaffAction("remove_post", b.dataset.v24Delpost, "Removed feed post");
-              toast("🗑 Post removed.", "success");
-              renderMgrTab("content");
-            } catch (err) { toast("Could not remove post (check Firestore rules): " + (err?.message || err), "error"); }
-          };
-        });
-        body.querySelectorAll("[data-v24-delvid]").forEach((b) => {
-          b.onclick = async () => {
-            if (!confirm("Remove this video for violating guidelines?")) return;
-            try {
-              await deleteDoc(doc(db, "videos", b.dataset.v24Delvid));
-              await logStaffAction("remove_video", b.dataset.v24Delvid, "Removed watch video");
-              toast("🗑 Video removed.", "success");
-              renderMgrTab("content");
-            } catch (err) { toast("Could not remove video (check Firestore rules): " + (err?.message || err), "error"); }
-          };
-        });
-        return;
-      }
-
-      if (tab === "roster" && isAdmin()) {
-        const managers = allUsers.filter((u) => isManagerUser(u));
-        const nonStaff = allUsers.filter((u) => !u.isAdmin && !isManagerUser(u));
-        body.innerHTML = `
-          <div class="space-y-3">
-            <div class="v24-box space-y-2">
-              <div style="font-weight:800;">⚙️ Manager Safety Caps</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">
-                <div>
-                  <label class="block t-3 mb-1">Max Direct Coin Grant</label>
-                  <input id="v24-cap-grant" type="number" min="100" value="${Number(STORE.mgrCfg.maxCoinGrant)||25000}" class="input-field w-full px-2.5 py-1.5 text-xs" />
-                </div>
-                <div>
-                  <label class="block t-3 mb-1">Max Promo OmniCard</label>
-                  <input id="v24-cap-promo" type="number" min="100" value="${Number(STORE.mgrCfg.maxPromoCard)||5000}" class="input-field w-full px-2.5 py-1.5 text-xs" />
-                </div>
-                <button type="button" id="v24-cap-save" class="v24-btn v24-btn-teal">Save Caps</button>
-              </div>
-            </div>
-            <div class="v24-box space-y-2">
-              <div style="font-weight:800;">🛡️ Active Platform Managers (${managers.length})</div>
-              ${managers.map((u) => `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--bg-1);border-radius:8px;">
-                  <span><strong>${esc(u.displayName || u.username)}</strong> <span class="t-3">@${esc(u.username || "")}</span></span>
-                  <button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-demote="${esc(u.uid)}">Revoke Manager</button>
-                </div>`).join("") || `<div class="t-3">No managers appointed yet.</div>`}
-            </div>
-            <div class="v24-box space-y-2">
-              <div style="font-weight:800;">➕ Appoint New Manager</div>
-              <div style="display:flex;gap:6px;">
-                <select id="v24-prom-sel" class="input-field flex-1 px-2.5 py-1.5 text-xs">
-                  ${nonStaff.map((u) => `<option value="${esc(u.uid)}">${esc(u.displayName || u.username)} (@${esc(u.username || "user")})</option>`).join("")}
-                </select>
-                <button type="button" id="v24-prom-btn" class="v24-btn v24-btn-teal">Appoint Manager</button>
-              </div>
-            </div>
-          </div>`;
-
-        document.getElementById("v24-cap-save").onclick = () => {
-          STORE.mgrCfg.maxCoinGrant = Math.max(100, Number(document.getElementById("v24-cap-grant").value) || 25000);
-          STORE.mgrCfg.maxPromoCard = Math.max(100, Number(document.getElementById("v24-cap-promo").value) || 5000);
-          saveLS(LS.MGR_CFG, STORE.mgrCfg);
-          toast("⚙️ Manager caps updated!", "success");
-        };
-        document.getElementById("v24-prom-btn").onclick = async () => {
-          const target = document.getElementById("v24-prom-sel")?.value;
-          if (!target) return;
-          try { await adminSetManagerRole(target, true); toast("🛡️ Appointed Platform Manager!", "success"); renderMgrTab("roster"); }
-          catch (err) { toast(err?.message || String(err), "error"); }
-        };
-        body.querySelectorAll("[data-v24-demote]").forEach((b) => {
-          b.onclick = async () => {
-            try { await adminSetManagerRole(b.dataset.v24Demote, false); toast("Manager role revoked.", "info"); renderMgrTab("roster"); }
+            const note = prompt("Rejection note:", "Dismissed") || "";
+            try { await resolveApprovalRequest(b.dataset.v24Rej, false, note); toast("❌ Rejected.", "info"); renderMgrTab("approvals"); }
             catch (err) { toast(err?.message || String(err), "error"); }
           };
         });
         return;
       }
 
-      // Tab: Audit Log
-      body.innerHTML = `
-        <div class="v24-box space-y-1.5" style="max-height:390px;overflow-y:auto;">
-          ${STORE.audit.length ? STORE.audit.map((a) => `
-            <div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px;">
-              <div><strong>${esc(a.actorName)}</strong> <span class="t-3">(${esc(a.actorRole)})</span> → <code>${esc(a.action)}</code> on <strong>${esc(a.targetName)}</strong></div>
-              <div class="t-2">${esc(a.details)} <span class="t-3">• ${esc(fmtTime(a.createdAtMs))}</span></div>
-            </div>`).join("") : `<div class="t-3 text-center py-5">No staff audit events logged yet.</div>`}
+      if (tab === "content") {
+        const posts = (state?.posts || []).slice(0, 15), videos = (state?.videos || []).slice(0, 10);
+        body.innerHTML = `<div class="space-y-3" style="max-height:390px;overflow-y:auto;">
+          <div class="v24-box space-y-2"><div style="font-weight:800;">📝 Recent Feed Posts (${posts.length})</div>
+            ${posts.map((p) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--bg-1);border-radius:8px;"><div style="min-width:0;flex:1;" class="truncate"><strong>${esc(p.authorName || "User")}:</strong> ${esc(p.text || p.caption || "[Media]")}</div><button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-delpost="${esc(p.id)}">🗑</button></div>`).join("") || `<div class="t-3">None.</div>`}
+          </div>
+          <div class="v24-box space-y-2"><div style="font-weight:800;">🎬 Recent Watch Videos (${videos.length})</div>
+            ${videos.map((v) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--bg-1);border-radius:8px;"><div style="min-width:0;flex:1;" class="truncate"><strong>${esc(v.title || "Untitled")}</strong></div><button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-delvid="${esc(v.id)}">🗑</button></div>`).join("") || `<div class="t-3">None.</div>`}
+          </div>
         </div>`;
+        body.querySelectorAll("[data-v24-delpost]").forEach((b) => { b.onclick = async () => { if (!confirm("Remove post?")) return; try { await deleteDoc(doc(db, "posts", b.dataset.v24Delpost)); await logStaffAction("remove_post", b.dataset.v24Delpost, "Removed"); toast("🗑 Post removed.", "success"); renderMgrTab("content"); } catch (e) { toast(e.message, "error"); } }; });
+        body.querySelectorAll("[data-v24-delvid]").forEach((b) => { b.onclick = async () => { if (!confirm("Remove video?")) return; try { await deleteDoc(doc(db, "videos", b.dataset.v24Delvid)); await logStaffAction("remove_video", b.dataset.v24Delvid, "Removed"); toast("🗑 Video removed.", "success"); renderMgrTab("content"); } catch (e) { toast(e.message, "error"); } }; });
+        return;
+      }
+
+      if (tab === "roster" && isAdmin()) {
+        const managers = allUsers.filter((u) => isManagerUser(u)), nonStaff = allUsers.filter((u) => !u.isAdmin && !isManagerUser(u));
+        body.innerHTML = `<div class="space-y-3">
+          <div class="v24-box space-y-2"><div style="font-weight:800;">⚙️ Manager Caps</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;">
+              <div><label class="block t-3 mb-1">Max Direct Coin Grant</label><input id="v24-cap-grant" type="number" min="100" value="${Number(STORE.mgrCfg.maxCoinGrant)||25000}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div>
+              <div><label class="block t-3 mb-1">Max Promo Card</label><input id="v24-cap-promo" type="number" min="100" value="${Number(STORE.mgrCfg.maxPromoCard)||5000}" class="input-field w-full px-2.5 py-1.5 text-xs" /></div>
+              <button type="button" id="v24-cap-save" class="v24-btn v24-btn-teal">Save</button>
+            </div>
+          </div>
+          <div class="v24-box space-y-2"><div style="font-weight:800;">🛡️ Active Platform Managers (${managers.length})</div>
+            ${managers.map((u) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--bg-1);border-radius:8px;"><span><strong>${esc(u.displayName || u.username)}</strong> <span class="t-3">@${esc(u.username || "")}</span></span><button type="button" class="v24-btn v24-btn-sm v24-btn-danger" data-v24-demote="${esc(u.uid)}">Revoke</button></div>`).join("") || `<div class="t-3">No managers appointed.</div>`}
+          </div>
+          <div class="v24-box space-y-2"><div style="font-weight:800;">➕ Appoint Manager</div>
+            <div style="display:flex;gap:6px;"><select id="v24-prom-sel" class="input-field flex-1 px-2.5 py-1.5 text-xs">${nonStaff.map((u) => `<option value="${esc(u.uid)}">${esc(u.displayName || u.username)} (@${esc(u.username || "user")})</option>`).join("")}</select><button type="button" id="v24-prom-btn" class="v24-btn v24-btn-teal">Appoint</button></div>
+          </div>
+        </div>`;
+        document.getElementById("v24-cap-save").onclick = () => { STORE.mgrCfg.maxCoinGrant = Math.max(100, Number(document.getElementById("v24-cap-grant").value) || 25000); STORE.mgrCfg.maxPromoCard = Math.max(100, Number(document.getElementById("v24-cap-promo").value) || 5000); saveLS(LS.MGR_CFG, STORE.mgrCfg); toast("⚙️ Caps saved!", "success"); };
+        document.getElementById("v24-prom-btn").onclick = async () => { const t = document.getElementById("v24-prom-sel")?.value; if (!t) return; try { await adminSetManagerRole(t, true); toast("🛡️ Manager appointed!", "success"); renderMgrTab("roster"); } catch (e) { toast(e.message, "error"); } };
+        body.querySelectorAll("[data-v24-demote]").forEach((b) => { b.onclick = async () => { try { await adminSetManagerRole(b.dataset.v24Demote, false); toast("Manager revoked.", "info"); renderMgrTab("roster"); } catch (e) { toast(e.message, "error"); } }; });
+        return;
+      }
+
+      body.innerHTML = `<div class="v24-box space-y-1.5" style="max-height:390px;overflow-y:auto;">
+        ${STORE.audit.length ? STORE.audit.map((a) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px;"><div><strong>${esc(a.actorName)}</strong> <span class="t-3">(${esc(a.actorRole)})</span> → <code>${esc(a.action)}</code> on <strong>${esc(a.targetName)}</strong></div><div class="t-2">${esc(a.details)} <span class="t-3">• ${esc(fmtTime(a.createdAtMs))}</span></div></div>`).join("") : `<div class="t-3 text-center py-5">No audit events yet.</div>`}
+      </div>`;
     }
 
     document.querySelectorAll("#v24-mgr-tabs .v24-tab").forEach((b) => { b.onclick = () => renderMgrTab(b.dataset.mtab); });
@@ -41927,30 +42617,27 @@ const allSrv = await api.serverVars.all();`
   }
 
   /* =========================================================================
-     MODULE 6: REAL-TIME FIRESTORE LISTENERS, UI HYDRATION & TIMEOUT GUARD
+     MODULE 6: REAL-TIME SYNC, HYDRATION & PRE-SEND SCAM VALIDATION
   ========================================================================= */
   function startV24Listeners() {
     if (!uid()) return;
-    if (FLAGS.approvals && !V24.unsubRequests) {
+    if (FLAGS.manager && !V24.unsubRequests) {
       try {
         V24.unsubRequests = onSnapshot(collection(db, "managerRequests"), (snap) => {
           const list = [];
           snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
           list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-          STORE.requests = list;
-          saveLS(LS.REQUESTS, list);
-          updateManagerHeaderButton();
+          STORE.requests = list; saveLS(LS.REQUESTS, list); updateManagerHeaderButton();
         }, () => {});
       } catch {}
     }
-    if (FLAGS.approvals && !V24.unsubAudit) {
+    if (FLAGS.manager && !V24.unsubAudit) {
       try {
         V24.unsubAudit = onSnapshot(collection(db, "staffAuditLogs"), (snap) => {
           const list = [];
           snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
           list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-          STORE.audit = list.slice(0, 120);
-          saveLS(LS.AUDIT, STORE.audit);
+          STORE.audit = list.slice(0, 120); saveLS(LS.AUDIT, STORE.audit);
         }, () => {});
       } catch {}
     }
@@ -41973,26 +42660,24 @@ const allSrv = await api.serverVars.all();`
     btn.classList.toggle("hidden", !show);
     if (show) {
       const pending = STORE.requests.filter((r) => r.status === "pending").length;
-      btn.title = isAdmin() ? "Managers & Admin Approval Queue (/approvals)" : "Platform Manager Workspace (/manager)";
+      btn.title = isAdmin() ? "Staff & Admin Approval Queue (/approvals)" : "Platform Manager Workspace (/manager)";
       btn.innerHTML = `<span>🛡️ ${isAdmin() ? "Staff" : "Manager"}</span>${pending > 0 ? `<span class="v24-pending-dot">${pending}</span>` : ""}`;
     }
   }
 
   function enhanceComposerAndBadges() {
-    // 1. Composer 🪙 OmniCard button
     const form = document.getElementById("chat-compose-form");
     const inp = document.getElementById("chat-input");
     if (FLAGS.omnicard && form && inp && !form.querySelector(".v24-comp-btn")) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "v24-comp-btn";
-      btn.title = "Generate or Redeem OmniCard Gift Cards (/omnicard)";
+      btn.title = "Buy, Redeem or Print OmniCards (/omnicard)";
       btn.textContent = "🪙";
       btn.onclick = () => openOmniCardModal("generate");
       inp.parentElement?.insertBefore(btn, inp);
     }
 
-    // 2. Render 🛡️ MGR badge next to Managers in chat
     if (FLAGS.manager && state?.usersMap) {
       document.querySelectorAll(".msg-row[data-msg-id], .msg-row[id]").forEach((row) => {
         if (row.dataset.v24MgrBadged) return;
@@ -42028,17 +42713,22 @@ const allSrv = await api.serverVars.all();`
       const found = parseOmniCardsFromText(text);
       if (!found.length) return;
 
-      const sig = found.map((f) => `${f.code}:${STORE.cards[f.code]?.status || "a"}:${hasMeRedeemed(f.code) ? 1 : 0}`).join("|");
+      const senderName = m.senderName || state?.usersMap?.[m.authorId || m.senderId]?.displayName || "User";
+      const isFromOther = (m.authorId || m.senderId) && (m.authorId || m.senderId) !== uid();
+
+      const sig = found.map((f) => {
+        const cached = V24.verifyCache.get(f.code);
+        return `${f.code}:${cached ? (cached.found ? cached.card?.status : "NO") : "CHK"}:${hasMeRedeemed(f.code) ? 1 : 0}`;
+      }).join("|");
+
       if (row.dataset.v24OcSig === sig && row.querySelector(".v24-oc-mount")) return;
       row.dataset.v24OcSig = sig;
 
-      // Remove V23's static omnihub card if present for the same code so there is no duplicate card
       found.forEach((f) => {
         row.querySelectorAll(`.v22-gc-card[data-v23-gccode="${f.code}"]`).forEach((old) => old.remove());
       });
       row.querySelectorAll(".v24-oc-mount").forEach((old) => old.remove());
 
-      // Hide raw [V24:OC:...] tag from visible message text
       row.querySelectorAll("div, p, span").forEach((node) => {
         if (node.childNodes.length === 1 && node.firstChild.nodeType === 3 && node.firstChild.nodeValue.includes("[V24:OC:")) {
           node.firstChild.nodeValue = node.firstChild.nodeValue.replace(/\s*\[V24:OC:[^\]]+\]/g, "").trim();
@@ -42048,13 +42738,35 @@ const allSrv = await api.serverVars.all();`
       const host = row.querySelector(".min-w-0.flex-1") || row;
       const mount = document.createElement("div");
       mount.className = "v24-oc-mount";
-      mount.innerHTML = found.map((f) => renderOmniCardHtml(f.code, STORE.cards[f.code] || f.hint)).join("");
+      mount.innerHTML = found.map((f) => renderOmniCardHtml(f.code, V24.verifyCache.get(f.code), text, f.hint, senderName)).join("");
       host.appendChild(mount);
+
+      // Trigger authoritative cloud verification for any uncached codes
+      found.forEach((f) => {
+        const cached = V24.verifyCache.get(f.code);
+        if (!cached) {
+          verifyOmniCardLive(f.code, false).then((liveRes) => {
+            const sec = evaluateCardSecurity(f.code, liveRes, text, f.hint);
+            if (sec.isScam && isFromOther && !V24.alertedScams.has(mid + ":" + f.code)) {
+              V24.alertedScams.add(mid + ":" + f.code);
+              toast(`🚨 SCAM ALERT: ${senderName} sent an unverified or tampered OmniCard (${f.code})!`, "error");
+            }
+            delete row.dataset.v24OcSig;
+            scheduleV24Sync();
+          });
+        } else {
+          const sec = evaluateCardSecurity(f.code, cached, text, f.hint);
+          if (sec.isScam && isFromOther && !V24.alertedScams.has(mid + ":" + f.code)) {
+            V24.alertedScams.add(mid + ":" + f.code);
+            toast(`🚨 SCAM ALERT: ${senderName} sent an unverified or tampered OmniCard (${f.code})!`, "error");
+          }
+        }
+      });
     });
   }
 
   /* =========================================================================
-     GLOBAL EVENT HANDLERS (CHAT COMMANDS, CARD CLICKS, TIMEOUT ENFORCEMENT)
+     GLOBAL CLICK, SLASH COMMAND & PRE-SEND SCAM CHECK HANDLERS
   ========================================================================= */
   document.addEventListener("click", async (ev) => {
     const maskBtn = ev.target?.closest?.("[data-v24-oc-mask]");
@@ -42066,24 +42778,38 @@ const allSrv = await api.serverVars.all();`
     }
 
     const cpBtn = ev.target?.closest?.("[data-v24-oc-copy]");
-    if (cpBtn) {
-      ev.preventDefault();
-      copyStr(cpBtn.dataset.v24OcCopy, "📋 OmniCard code copied!");
-      return;
-    }
+    if (cpBtn) { ev.preventDefault(); copyStr(cpBtn.dataset.v24OcCopy, "📋 OmniCard code copied!"); return; }
 
     const chkBtn = ev.target?.closest?.("[data-v24-oc-check]");
     if (chkBtn) {
       ev.preventDefault();
       const code = chkBtn.dataset.v24OcCheck;
-      const card = await fetchCardRecord(code);
-      if (!card) toast("No live cloud record found (local preview only).", "info");
-      else {
-        toast(`🔍 ${code}: 🪙 ${Number(card.amount).toLocaleString()} • Status: ${card.status.toUpperCase()}`, "info");
-        const row = chkBtn.closest(".msg-row");
-        if (row) delete row.dataset.v24OcSig;
-        hydrateChatOmniCards();
-      }
+      const live = await verifyOmniCardLive(code, true);
+      const sec = evaluateCardSecurity(code, live);
+      toast(`${sec.label}${sec.detail ? " — " + sec.detail : ""}`, sec.isScam ? "error" : sec.state === "verified_active" ? "success" : "warning");
+      const row = chkBtn.closest(".msg-row");
+      if (row) delete row.dataset.v24OcSig;
+      hydrateChatOmniCards();
+      return;
+    }
+
+    const repBtn = ev.target?.closest?.("[data-v24-oc-report]");
+    if (repBtn) {
+      ev.preventDefault();
+      const code = repBtn.dataset.v24OcReport;
+      const sender = repBtn.dataset.v24OcSender || "Unknown";
+      const reason = repBtn.dataset.v24OcReason || "Suspicious OmniCard";
+      try {
+        await submitApprovalRequest({
+          type: "scam_report",
+          targetName: `${sender} (${code})`,
+          reason: `Reported by ${myName()} — ${reason}`,
+          payload: { code, sender }
+        });
+        toast("🚩 Scam report submitted to Platform Managers & Admins!", "success");
+        repBtn.disabled = true;
+        repBtn.textContent = "✓ Reported";
+      } catch (err) { toast("Report logged locally: " + (err?.message || ""), "warning"); }
       return;
     }
 
@@ -42092,10 +42818,8 @@ const allSrv = await api.serverVars.all();`
       ev.preventDefault();
       redBtn.disabled = true;
       const code = redBtn.dataset.v24OcRedeem;
-      let hint = null;
-      try { hint = JSON.parse(decodeURIComponent(redBtn.dataset.v24OcHint || "")); } catch {}
       try {
-        const res = await redeemOmniCard(code, hint);
+        const res = await redeemOmniCard(code);
         toast(`🎉 Claimed +${Number(res.amount).toLocaleString()} OmniCoins from ${code}!`, "success");
       } catch (err) {
         toast(err?.message || String(err), "error");
@@ -42104,46 +42828,112 @@ const allSrv = await api.serverVars.all();`
     }
   });
 
-  // Intercept /omnicard, /gencard, /redeem, /manager, /approvals & enforce Manager timeouts
+  // Intercept chat submit: Timeout guard, V24 slash commands, and PRE-SEND OmniCard Scam Check!
   window.addEventListener("submit", async (ev) => {
     if (!ev.target || ev.target.id !== "chat-compose-form") return;
 
-    // Enforce active moderator timeout for non-staff users
     const mutedUntil = Number(state?.profile?.mutedUntil) || 0;
     if (!isStaff() && mutedUntil > Date.now()) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
+      ev.preventDefault(); ev.stopImmediatePropagation();
       const minsLeft = Math.max(1, Math.ceil((mutedUntil - Date.now()) / 60000));
       toast(`🔇 You are timed out for ${minsLeft} more minute(s).`, "error");
       return;
     }
 
+    const form = ev.target;
     const input = document.getElementById("chat-input");
     const raw = (input?.value || "").trim();
-    if (!raw.startsWith("/")) return;
-    const sp = raw.indexOf(" ");
-    const cmd = (sp === -1 ? raw.slice(1) : raw.slice(1, sp)).toLowerCase();
-    const args = sp === -1 ? "" : raw.slice(sp + 1).trim();
+    if (!raw) return;
 
-    if (["omnicard", "gencard", "omnicards"].includes(cmd) && FLAGS.omnicard) {
-      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
-      openOmniCardModal("generate");
-    } else if (cmd === "redeem" && FLAGS.omnicard) {
-      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
-      if (args) {
-        try {
-          const res = await redeemOmniCard(args);
-          toast(`🎉 Redeemed +${Number(res.amount).toLocaleString()} OmniCoins!`, "success");
-        } catch (err) { toast(err?.message || String(err), "error"); }
-      } else {
-        openOmniCardModal("redeem");
+    // 1. Slash commands
+    if (raw.startsWith("/")) {
+      const sp = raw.indexOf(" ");
+      const cmd = (sp === -1 ? raw.slice(1) : raw.slice(1, sp)).toLowerCase();
+      const args = sp === -1 ? "" : raw.slice(sp + 1).trim();
+
+      if (["omnicard", "gencard", "omnicards"].includes(cmd) && FLAGS.omnicard) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+        openOmniCardModal("generate"); return;
       }
-    } else if (cmd === "manager" && FLAGS.manager) {
-      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
-      openManagerWorkspaceModal("users");
-    } else if (cmd === "approvals" && FLAGS.approvals) {
-      ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
-      openManagerWorkspaceModal("approvals");
+      if (["printcard", "printcards"].includes(cmd) && FLAGS.omnicard) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+        openPrintStudioModal(); return;
+      }
+      if (cmd === "redeem" && FLAGS.omnicard) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+        if (args) {
+          try { const res = await redeemOmniCard(args); toast(`🎉 Redeemed +${Number(res.amount).toLocaleString()} OmniCoins!`, "success"); }
+          catch (err) { toast(err?.message || String(err), "error"); }
+        } else openOmniCardModal("redeem");
+        return;
+      }
+      if (cmd === "moretools" && FLAGS.moretools) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+        openMoreToolsHubModal(); return;
+      }
+      if (cmd === "manager" && FLAGS.manager) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+        openManagerWorkspaceModal("users"); return;
+      }
+      if (cmd === "approvals" && FLAGS.manager) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); input.value = "";
+        openManagerWorkspaceModal("approvals"); return;
+      }
+    }
+
+    // 2. PRE-SEND OMNICARD VALIDATION & SCAM CHECK
+    if (FLAGS.chatcard && FLAGS.omnicard && /\bOMNI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/i.test(raw)) {
+      if (input.dataset.v24BypassCheck === "1") {
+        delete input.dataset.v24BypassCheck;
+        return;
+      }
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      const found = parseOmniCardsFromText(raw);
+      toast("🔍 Verifying OmniCard authenticity before sending...", "info");
+      const checks = await Promise.all(found.map(async (f) => {
+        const live = await verifyOmniCardLive(f.code, true);
+        const sec = evaluateCardSecurity(f.code, live, raw, f.hint);
+        return { code: f.code, live, sec };
+      }));
+
+      const issues = checks.filter((x) => x.sec.isScam || x.sec.warnSpent);
+      if (!issues.length) {
+        toast(`✅ Verified ${checks.length} active OmniCard(s) — sending!`, "success");
+        input.dataset.v24BypassCheck = "1";
+        if (typeof form.requestSubmit === "function") form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        return;
+      }
+
+      // Show prominent Pre-Send Scam / Invalid Card Alert modal
+      openModal("🚨 OmniCard Verification Alert (Scam Protection)", `
+        <div class="space-y-3 text-xs">
+          <div class="v24-scam-banner" style="margin:0;">
+            <strong>Hold on! One or more OmniCards in your message failed verification:</strong>
+          </div>
+          <div class="space-y-2">
+            ${issues.map((x) => `
+              <div class="v24-box" style="border-left:3px solid #ef4444;">
+                <div style="font-family:monospace;font-weight:800;color:#fca5a5;">${esc(x.code)} — ${esc(x.sec.label)}</div>
+                <div class="t-2 mt-0.5">${esc(x.sec.detail || "This code is not an active verified OmniCard.")}</div>
+              </div>`).join("")}
+          </div>
+          <div class="t-3">Sending fake, tampered, or already-spent gift cards triggers a <strong>Scam Alert</strong> for everyone in this chat and can be reported to staff.</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+            <button type="button" id="v24-ps-cancel" class="v24-btn v24-btn-green">✕ Cancel Send (Safe)</button>
+            <button type="button" id="v24-ps-force" class="v24-btn v24-btn-danger">Send Anyway (Flagged)</button>
+          </div>
+        </div>`, "max-w-md");
+
+      document.getElementById("v24-ps-cancel").onclick = () => closeModal();
+      document.getElementById("v24-ps-force").onclick = () => {
+        closeModal();
+        input.dataset.v24BypassCheck = "1";
+        if (typeof form.requestSubmit === "function") form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      };
     }
   }, true);
 
@@ -42156,6 +42946,7 @@ const allSrv = await api.serverVars.all();`
       V24.isSyncing = true;
       try {
         if (uid()) startV24Listeners();
+        fixAndRenameMoreToolsUI();
         updateManagerHeaderButton();
         enhanceComposerAndBadges();
         hydrateChatOmniCards();
@@ -42167,20 +42958,24 @@ const allSrv = await api.serverVars.all();`
 
   const v24Mo = new MutationObserver((muts) => {
     if (V24.isSyncing) return;
-    if (muts.every((m) => m.target?.closest?.(".v24-oc-mount,#v24-manager-hdr-btn"))) return;
+    if (muts.every((m) => m.target?.closest?.(".v24-oc-mount,#v24-manager-hdr-btn,#v24-print-stage"))) return;
     scheduleV24Sync();
   });
   ["main-view", "main-header-actions"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) v24Mo.observe(el, { childList: true, subtree: id === "main-view" });
   });
+  v24Mo.observe(document.body, { childList: true, subtree: false });
 
-  setTimeout(scheduleV24Sync, 650);
-  setInterval(updateManagerHeaderButton, 3500);
+  setTimeout(scheduleV24Sync, 600);
+  setInterval(() => { fixAndRenameMoreToolsUI(); updateManagerHeaderButton(); }, 2500);
 
   window.OmniHubV24 = {
+    openMoreToolsHubModal,
     openOmniCardModal,
+    openPrintStudioModal,
     generateOmniCards,
+    verifyOmniCardLive,
     redeemOmniCard,
     refundOmniCard,
     openManagerWorkspaceModal,
@@ -42189,12 +42984,9 @@ const allSrv = await api.serverVars.all();`
     isManager: isMeManager,
     isStaff
   };
-  console.log("[OmniHub V24] Ready — OmniCard Generator & Platform Manager Role loaded.");
+  console.log("[OmniHub V24.2] Ready — OmniCard Print Studio, Scam Shield, More Tools Hub & Manager Role loaded.");
 })();
 /* OMNIHUB_V24_OMNICARD_MANAGER_END */
-
-
-
 
 </script>
 
