@@ -7040,6 +7040,271 @@ html[data-v22-rp-closed="1"][data-v18-rp-drawer="1"] #right-panel {
 }
   </style>
   <!-- OMNIHUB_V24_CSS_END -->
+
+  <!-- OMNIHUB_V25_AIRPRINT_QR_CSS_START -->
+  <script id="omnihub-v25-flags">window.__OMNIHUB_V25_FLAGS__ = {"airprint":true,"qr":true,"export":true,"scanner":true};</script>
+  <style id="omnihub-v25-airprint-qr-css">
+/* =========================================================================
+   OMNIHUB V25 — AIRPRINT PRO, REAL SCANNABLE QR CODES & GIFT CARD STUDIO
+   100% Additive Layer • Defeats V16/V17/V18 Print Locks • Zero Deletions
+========================================================================= */
+
+/* 1. V25 PRINT STAGE SCREEN OVERLAY (Visible only while printing / previewing) */
+#v25-print-stage {
+  display: none;
+}
+
+html[data-v25-printing="1"] #v25-print-stage {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483640 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  background: #0f172a !important;
+  color: #0f172a !important;
+  padding: 68px 12px 32px !important;
+}
+
+#v25-print-screen-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483645;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) 14px 10px;
+  background: rgba(11, 12, 14, 0.96);
+  border-bottom: 1px solid #334155;
+  color: #f8fafc;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12.5px;
+  backdrop-filter: blur(10px);
+}
+
+#v25-print-screen-bar button {
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #f8fafc;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#v25-print-screen-bar button.v25-bar-gold {
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  border-color: transparent;
+  color: #111317;
+}
+#v25-print-screen-bar button.v25-bar-teal {
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+  border-color: transparent;
+  color: #042f2e;
+}
+
+.v25-print-page {
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #0f172a;
+  margin: 0 auto 16px;
+  padding: 6mm;
+  border-radius: 6px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color-adjust: exact !important;
+}
+
+.v25-p-grid {
+  display: grid;
+  gap: 4mm;
+  justify-content: center;
+  align-content: start;
+}
+
+.v25-p-card {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 3.4mm;
+  padding: 3mm 3.4mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+  color-adjust: exact !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.v25-p-card.cut-guide {
+  outline: 0.35mm dashed #64748b;
+  outline-offset: 1.1mm;
+}
+.v25-p-card.pc-gold { background: linear-gradient(135deg,#2b1d06,#784c08 50%,#b47409 85%,#3a2607); color:#fff; border:0.45mm solid #facc15; }
+.v25-p-card.pc-obsidian { background: linear-gradient(135deg,#090b10,#1f2638 55%,#334155); color:#fff; border:0.45mm solid #94a3b8; }
+.v25-p-card.pc-cyber { background: linear-gradient(135deg,#0b102c,#31166b 50%,#0e4a6d); color:#fff; border:0.45mm solid #38bdf8; }
+.v25-p-card.pc-emerald { background: linear-gradient(135deg,#052216,#0d5236 55%,#15803d); color:#fff; border:0.45mm solid #4ade80; }
+.v25-p-card.pc-diamond { background: linear-gradient(135deg,#10203a,#254b82 50%,#3b82f6); color:#fff; border:0.45mm solid #bae6fd; }
+.v25-p-card.pc-crimson { background: linear-gradient(135deg,#2b0711,#7f1d1d 52%,#b91c1c 88%,#3b0a12); color:#fff; border:0.45mm solid #fda4af; }
+.v25-p-card.pc-light { background: #ffffff !important; color: #0f172a !important; border: 0.5mm solid #0f172a !important; }
+
+/* High-Contrast White Quiet-Zone QR Badge (Guarantees Instant iPhone/Android Scan) */
+.v25-qr-badge {
+  background: #ffffff !important;
+  border-radius: 2mm;
+  padding: 1.1mm;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  border: 0.25mm solid rgba(15, 23, 42, 0.18);
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+.v25-qr-badge svg {
+  display: block;
+  shape-rendering: crispEdges;
+}
+.v25-qr-cap {
+  font-size: 1.55mm;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #0f172a !important;
+  text-transform: uppercase;
+  margin-top: 0.5mm;
+  line-height: 1;
+}
+
+.v25-scratch-box {
+  margin-top: 1mm;
+  padding: 0.9mm 1.8mm;
+  border-radius: 1.4mm;
+  border: 0.3mm dashed rgba(255, 255, 255, 0.45);
+  background: repeating-linear-gradient(45deg, rgba(148,163,184,0.22), rgba(148,163,184,0.22) 2px, rgba(15,23,42,0.18) 2px, rgba(15,23,42,0.18) 4px);
+  font-size: 1.75mm;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.pc-light .v25-scratch-box {
+  border-color: #64748b;
+  color: #334155;
+}
+
+/* 2. NUCLEAR @MEDIA PRINT OVERRIDE — DEFEATS V16/V17/V18 100dvh & OVERFLOW:HIDDEN LOCKS */
+@media print {
+  html[data-v25-printing="1"],
+  html[data-v18-active="1"][data-v25-printing="1"],
+  html[data-v19-uifix="1"][data-v25-printing="1"],
+  html[data-v25-printing="1"] body,
+  html[data-v18-active="1"][data-v25-printing="1"] body,
+  html[data-v19-uifix="1"][data-v25-printing="1"] body {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  html[data-v25-printing="1"] body > *:not(#v25-print-stage) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  html[data-v25-printing="1"] #v25-print-stage {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  html[data-v25-printing="1"] #v25-print-screen-bar {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  html[data-v25-printing="1"] .v25-print-page {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  html[data-v25-printing="1"] .v25-print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}
+
+/* 3. V25 PRINT STUDIO UI & IN-CHAT QR POPUP */
+.v25-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+}
+.v25-airprint-tip {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(20, 184, 166, 0.42);
+  color: #99f6e4;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.v25-qr-modal-box {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 16px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.v25-scanner-video {
+  width: 100%;
+  max-height: 280px;
+  border-radius: 12px;
+  background: #000;
+  object-fit: cover;
+  border: 2px solid rgba(20, 184, 166, 0.65);
+}
+.v25-chat-qr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+  </style>
+  <!-- OMNIHUB_V25_AIRPRINT_QR_CSS_END -->
 </head>
 <body class="select-none">
 
@@ -42988,6 +43253,1793 @@ const allSrv = await api.serverVars.all();`
 })();
 /* OMNIHUB_V24_OMNICARD_MANAGER_END */
 
+
+
+/* OMNIHUB_V25_AIRPRINT_QR_MODULE_START */
+/* ============================================================================
+   OMNIHUB_V25_AIRPRINT_QR_MODULE
+   1. Genuine ISO/IEC 18004 QR Code Generator (Pure JS, Versions 1–10, EC L/M/Q/H)
+   2. iOS / iPadOS AirPrint Pro Engine (Fixes V18 100dvh Print Lock + Safari Timing)
+   3. Dedicated AirPrint Tab + Multi-Page Client-Side PDF + 300-DPI QR PNG + iOS Share
+   4. Deep-Link ?redeem= Auto-Redeem Handler + Camera/Photo QR Scanner + Chat QR Buttons
+   Strictly ADD-ONLY — Zero deletions to original index.html
+============================================================================ */
+(function __omniHubV25AirPrintAndQR() {
+  if (window.__OMNIHUB_V25_LOADED__) return;
+  window.__OMNIHUB_V25_LOADED__ = true;
+
+  const FLAGS = window.__OMNIHUB_V25_FLAGS__ || {
+    airprint: true,
+    qr: true,
+    export: true,
+    scanner: true
+  };
+
+  const LS_V24_CARDS = "omnihub_v24_omnicards_v1";
+  const LS_V25_CFG = "omnihub_v25_print_prefs_v1";
+  const SS_PENDING_REDEEM = "omnihub_v25_pending_redeem_code";
+
+  const esc = (s) => typeof escapeHtml === "function"
+    ? escapeHtml(String(s ?? ""))
+    : String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V25]", t, m);
+  const safeParse = (s, fb) => { try { return JSON.parse(s); } catch { return fb; } };
+  const uid = () => state?.user?.uid || auth?.currentUser?.uid || "";
+  const myName = () => state?.profile?.displayName || state?.profile?.username || state?.user?.email?.split("@")[0] || "User";
+  const isIOS = () => /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isStandalonePWA = () => window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator?.standalone === true;
+
+  /* ==========================================================================
+     PART 1: GENUINE ISO/IEC 18004 QR CODE ENCODER (PURE JS, ZERO DEPENDENCIES)
+     Supports Byte Mode UTF-8, Versions 1–10 (21x21 to 57x57), EC L/M/Q/H
+  ========================================================================== */
+  const QR = (function createIsoQrEngine() {
+    // GF(256) with primitive polynomial 0x11d (x^8 + x^4 + x^3 + x^2 + 1)
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    }
+
+    function gfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    }
+
+    const GEN_CACHE = {};
+    function rsGenerator(deg) {
+      if (GEN_CACHE[deg]) return GEN_CACHE[deg];
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const factor = EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], factor);
+        }
+        poly = next;
+      }
+      return (GEN_CACHE[deg] = poly);
+    }
+
+    function rsRemainder(data, ecLen) {
+      const gen = rsGenerator(ecLen);
+      const out = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ out[0];
+        for (let j = 0; j < ecLen - 1; j++) out[j] = out[j + 1];
+        out[ecLen - 1] = 0;
+        if (factor !== 0) {
+          for (let j = 0; j < ecLen; j++) {
+            out[j] ^= gfMul(gen[j + 1], factor);
+          }
+        }
+      }
+      return out;
+    }
+
+    // [totalDataCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data]
+    const SPEC = {
+      L: [
+        null,
+        [19, 7, 1, 19, 0, 0],
+        [34, 10, 1, 34, 0, 0],
+        [55, 15, 1, 55, 0, 0],
+        [80, 20, 1, 80, 0, 0],
+        [108, 26, 1, 108, 0, 0],
+        [136, 18, 2, 68, 0, 0],
+        [156, 20, 2, 78, 0, 0],
+        [194, 24, 2, 97, 0, 0],
+        [232, 30, 2, 116, 0, 0],
+        [274, 18, 2, 68, 2, 69]
+      ],
+      M: [
+        null,
+        [16, 10, 1, 16, 0, 0],
+        [28, 16, 1, 28, 0, 0],
+        [44, 26, 1, 44, 0, 0],
+        [64, 18, 2, 32, 0, 0],
+        [86, 24, 2, 43, 0, 0],
+        [108, 16, 4, 27, 0, 0],
+        [124, 18, 4, 31, 0, 0],
+        [154, 22, 2, 38, 2, 39],
+        [182, 22, 3, 36, 2, 37],
+        [216, 26, 4, 43, 1, 44]
+      ],
+      Q: [
+        null,
+        [13, 13, 1, 13, 0, 0],
+        [22, 22, 1, 22, 0, 0],
+        [34, 18, 2, 17, 0, 0],
+        [48, 26, 2, 24, 0, 0],
+        [62, 18, 2, 15, 2, 16],
+        [76, 24, 4, 19, 0, 0],
+        [88, 18, 2, 14, 4, 15],
+        [110, 22, 4, 18, 2, 19],
+        [132, 20, 4, 16, 4, 17],
+        [154, 24, 6, 19, 2, 20]
+      ],
+      H: [
+        null,
+        [9, 17, 1, 9, 0, 0],
+        [16, 28, 1, 16, 0, 0],
+        [26, 22, 2, 13, 0, 0],
+        [36, 16, 4, 9, 0, 0],
+        [46, 22, 2, 11, 2, 12],
+        [60, 28, 4, 15, 0, 0],
+        [66, 26, 4, 13, 1, 14],
+        [86, 26, 4, 14, 2, 15],
+        [100, 24, 4, 12, 4, 13],
+        [122, 28, 6, 15, 2, 16]
+      ]
+    };
+
+    const EC_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+    const ALIGN_POS = [
+      null,
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50]
+    ];
+
+    function utf8Bytes(str) {
+      if (typeof TextEncoder !== "undefined") return Array.from(new TextEncoder().encode(str));
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+      return out;
+    }
+
+    function pickVersionAndLevel(byteLen, prefLevel) {
+      const order = prefLevel === "H" ? ["H", "Q", "M", "L"]
+        : prefLevel === "Q" ? ["Q", "M", "L"]
+        : prefLevel === "L" ? ["L"]
+        : ["M", "L"];
+      for (const lv of order) {
+        const tbl = SPEC[lv];
+        for (let v = 1; v <= 10; v++) {
+          const capBytes = tbl[v][0];
+          const countBits = v <= 9 ? 8 : 16;
+          const neededBits = 4 + countBits + byteLen * 8;
+          if (neededBits <= capBytes * 8) return { ver: v, level: lv, spec: tbl[v] };
+        }
+      }
+      return { ver: 10, level: "L", spec: SPEC.L[10] };
+    }
+
+    function encodeCodewords(bytes, ver, spec) {
+      const [totalData, ecPerBlock, g1Count, g1Data, g2Count, g2Data] = spec;
+      const countBits = ver <= 9 ? 8 : 16;
+      const maxPayload = Math.floor((totalData * 8 - 4 - countBits) / 8);
+      const dataBytes = bytes.slice(0, maxPayload);
+
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+
+      pushBits(0b0100, 4); // Byte mode
+      pushBits(dataBytes.length, countBits);
+      for (let i = 0; i < dataBytes.length; i++) pushBits(dataBytes[i], 8);
+
+      const maxBits = totalData * 8;
+      const term = Math.min(4, maxBits - bits.length);
+      for (let i = 0; i < term; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const codewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0;
+        for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        codewords.push(b);
+      }
+      const pads = [0xec, 0x11];
+      let pi = 0;
+      while (codewords.length < totalData) {
+        codewords.push(pads[pi & 1]);
+        pi++;
+      }
+
+      // Split into RS blocks & interleave
+      const dataBlocks = [];
+      const ecBlocks = [];
+      let offset = 0;
+      for (let i = 0; i < g1Count; i++) {
+        const blk = codewords.slice(offset, offset + g1Data);
+        offset += g1Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsRemainder(blk, ecPerBlock));
+      }
+      for (let i = 0; i < g2Count; i++) {
+        const blk = codewords.slice(offset, offset + g2Data);
+        offset += g2Data;
+        dataBlocks.push(blk);
+        ecBlocks.push(rsRemainder(blk, ecPerBlock));
+      }
+
+      const finalBytes = [];
+      const maxBlockData = Math.max(g1Data, g2Data);
+      for (let i = 0; i < maxBlockData; i++) {
+        for (let b = 0; b < dataBlocks.length; b++) {
+          if (i < dataBlocks[b].length) finalBytes.push(dataBlocks[b][i]);
+        }
+      }
+      for (let i = 0; i < ecPerBlock; i++) {
+        for (let b = 0; b < ecBlocks.length; b++) {
+          finalBytes.push(ecBlocks[b][i]);
+        }
+      }
+      return finalBytes;
+    }
+
+    function placeFormatInfo(mat, size, level, mask) {
+      const ec = EC_BITS[level];
+      let d = ((ec << 3) | mask) << 10;
+      for (let i = 4; i >= 0; i--) {
+        if (d & (1 << (i + 10))) d ^= (0x537 << i);
+      }
+      const bits = ((((ec << 3) | mask) << 10) | d) ^ 0x5412;
+
+      for (let i = 0; i <= 5; i++) mat[8][i] = (bits >> (14 - i)) & 1;
+      mat[8][7] = (bits >> 8) & 1;
+      mat[8][8] = (bits >> 7) & 1;
+      mat[7][8] = (bits >> 6) & 1;
+      for (let i = 0; i <= 5; i++) mat[5 - i][8] = (bits >> (5 - i)) & 1;
+
+      for (let i = 0; i <= 6; i++) mat[size - 1 - i][8] = (bits >> (14 - i)) & 1;
+      mat[size - 8][8] = 1; // Dark module
+      for (let i = 0; i <= 7; i++) mat[8][size - 8 + i] = (bits >> (7 - i)) & 1;
+    }
+
+    function placeVersionInfo(mat, isFunc, size, ver) {
+      if (ver < 7) return;
+      let d = ver << 12;
+      for (let i = 5; i >= 0; i--) {
+        if (d & (1 << (i + 12))) d ^= (0x1f25 << i);
+      }
+      const bits = (ver << 12) | d;
+      for (let i = 0; i < 18; i++) {
+        const bit = (bits >> i) & 1;
+        const a = Math.floor(i / 3);
+        const b = (i % 3) + size - 11;
+        mat[a][b] = bit; isFunc[a][b] = 1;
+        mat[b][a] = bit; isFunc[b][a] = 1;
+      }
+    }
+
+    function maskCond(mask, r, c) {
+      switch (mask) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+        case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        default: return false;
+      }
+    }
+
+    function penaltyScore(mat, size) {
+      let score = 0;
+      // N1: adjacent same-color modules
+      for (let r = 0; r < size; r++) {
+        let run = 1;
+        for (let c = 1; c < size; c++) {
+          if (mat[r][c] === mat[r][c - 1]) run++;
+          else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+        }
+        if (run >= 5) score += 3 + (run - 5);
+      }
+      for (let c = 0; c < size; c++) {
+        let run = 1;
+        for (let r = 1; r < size; r++) {
+          if (mat[r][c] === mat[r - 1][c]) run++;
+          else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+        }
+        if (run >= 5) score += 3 + (run - 5);
+      }
+      // N2: 2x2 blocks
+      for (let r = 0; r < size - 1; r++) {
+        for (let c = 0; c < size - 1; c++) {
+          const v = mat[r][c];
+          if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) score += 3;
+        }
+      }
+      // N4: dark/light balance
+      let dark = 0;
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mat[r][c]) dark++;
+      const pct = (dark * 100) / (size * size);
+      score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+      return score;
+    }
+
+    function encode(text, prefLevel = "M") {
+      const bytes = utf8Bytes(String(text || ""));
+      const { ver, level, spec } = pickVersionAndLevel(bytes.length, prefLevel);
+      const size = ver * 4 + 17;
+      const codewords = encodeCodewords(bytes, ver, spec);
+
+      const base = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+      const setFn = (r, c, val) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          base[r][c] = val ? 1 : 0;
+          isFunc[r][c] = 1;
+        }
+      };
+
+      // Finder patterns + separators
+      const drawFinder = (tr, tc) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const r = tr + dr, c = tc + dc;
+            if (r < 0 || r >= size || c < 0 || c >= size) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setFn(r, c, inOuter && (onBorder || inCenter) ? 1 : 0);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        setFn(6, i, (i & 1) === 0 ? 1 : 0);
+        setFn(i, 6, (i & 1) === 0 ? 1 : 0);
+      }
+
+      // Alignment patterns
+      const pos = ALIGN_POS[ver] || [];
+      for (let i = 0; i < pos.length; i++) {
+        for (let j = 0; j < pos.length; j++) {
+          const ar = pos[i], ac = pos[j];
+          if ((ar < 9 && ac < 9) || (ar < 9 && ac > size - 9) || (ar > size - 9 && ac < 9)) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const dist = Math.max(Math.abs(dr), Math.abs(dc));
+              setFn(ar + dr, ac + dc, dist === 2 || dist === 0 ? 1 : 0);
+            }
+          }
+        }
+      }
+
+      // Reserve format info cells
+      for (let i = 0; i <= 8; i++) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+      for (let i = 0; i <= 7; i++) { isFunc[8][size - 1 - i] = 1; isFunc[size - 1 - i][8] = 1; }
+      isFunc[size - 8][8] = 1;
+      base[size - 8][8] = 1;
+
+      // Version info (V7+)
+      placeVersionInfo(base, isFunc, size, ver);
+
+      // Place data bits in zigzag
+      let bitIdx = 0;
+      const totalBits = codewords.length * 8;
+      let upward = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        for (let step = 0; step < size; step++) {
+          const r = upward ? (size - 1 - step) : step;
+          for (let k = 0; k < 2; k++) {
+            const c = col - k;
+            if (isFunc[r][c]) continue;
+            let bit = 0;
+            if (bitIdx < totalBits) {
+              bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+              bitIdx++;
+            }
+            base[r][c] = bit;
+          }
+        }
+        upward = !upward;
+      }
+
+      // Try all 8 masks and pick lowest penalty
+      let bestMask = 0;
+      let bestScore = Infinity;
+      let bestMat = null;
+      for (let m = 0; m < 8; m++) {
+        const cand = base.map((row) => new Uint8Array(row));
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunc[r][c] && maskCond(m, r, c)) cand[r][c] ^= 1;
+          }
+        }
+        placeFormatInfo(cand, size, level, m);
+        const sc = penaltyScore(cand, size);
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestMask = m;
+          bestMat = cand;
+        }
+      }
+
+      return { version: ver, level, mask: bestMask, size, modules: bestMat };
+    }
+
+    function toSvg(text, opts = {}) {
+      const qr = encode(text, opts.ec || "M");
+      const quiet = opts.quiet ?? 2;
+      const total = qr.size + quiet * 2;
+      const px = opts.sizePx || 120;
+      const fg = opts.fg || "#000000";
+      const bg = opts.bg || "#ffffff";
+      let d = "";
+      for (let r = 0; r < qr.size; r++) {
+        const row = qr.modules[r];
+        for (let c = 0; c < qr.size; c++) {
+          if (row[c]) d += `M${c + quiet},${r + quiet}h1v1h-1z`;
+        }
+      }
+      const styleAttr = opts.cssSize ? `width:${opts.cssSize};height:${opts.cssSize};` : "";
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}" shape-rendering="crispEdges" style="display:block;${styleAttr}"><rect width="${total}" height="${total}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`;
+    }
+
+    function drawOnCanvas(ctx, text, x, y, boxPx, ec = "M") {
+      const qr = encode(text, ec);
+      const quiet = 2;
+      const total = qr.size + quiet * 2;
+      const cell = boxPx / total;
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, boxPx, boxPx);
+      ctx.fillStyle = "#000000";
+      for (let r = 0; r < qr.size; r++) {
+        const row = qr.modules[r];
+        for (let c = 0; c < qr.size; c++) {
+          if (row[c]) {
+            const rx = Math.floor(x + (c + quiet) * cell);
+            const ry = Math.floor(y + (r + quiet) * cell);
+            const rw = Math.ceil(x + (c + quiet + 1) * cell) - rx;
+            const rh = Math.ceil(y + (r + quiet + 1) * cell) - ry;
+            ctx.fillRect(rx, ry, rw, rh);
+          }
+        }
+      }
+      ctx.restore();
+      return qr;
+    }
+
+    return { encode, toSvg, drawOnCanvas };
+  })();
+
+  /* ==========================================================================
+     PART 2: QR PAYLOAD BUILDER + CARD COLLECTION + PAPER / CARD PRESETS
+  ========================================================================== */
+  const PAPER_SIZES = {
+    a4: { label: "A4 (210 × 297 mm)", w: 210, h: 297, css: "A4" },
+    letter: { label: "US Letter (8.5 × 11 in)", w: 215.9, h: 279.4, css: "letter" },
+    a5: { label: "A5 (148 × 210 mm)", w: 148, h: 210, css: "A5" },
+    photo4x6: { label: "4×6 in Photo Sheet (AirPrint Photo)", w: 101.6, h: 152.4, css: "4in 6in" },
+    receipt80: { label: "Thermal Receipt (80 mm)", w: 80, h: 220, css: "80mm auto" }
+  };
+
+  const CARD_SIZES = {
+    cr80: { label: "Standard Gift / Credit Card (85.6 × 54 mm)", w: 85.6, h: 54 },
+    business: { label: "Business Card (90 × 50 mm)", w: 90, h: 50 },
+    large: { label: "Large Presentation Voucher (120 × 70 mm)", w: 120, h: 70 },
+    mini: { label: "Mini Party Token (65 × 40 mm)", w: 65, h: 40 },
+    receipt: { label: "Receipt Slip (72 × 46 mm)", w: 72, h: 46 },
+    custom: { label: "Custom Size (mm)", w: 85.6, h: 54 }
+  };
+
+  function getSavedPrintPrefs() {
+    const defBase = (location.protocol === "http:" || location.protocol === "https:")
+      ? (location.origin + location.pathname)
+      : "";
+    return Object.assign({
+      paper: "a4",
+      orient: "portrait",
+      csize: "cr80",
+      cardW: 85.6,
+      cardH: 54,
+      perPage: "4",
+      cutMarks: true,
+      inkSaver: false,
+      showQr: true,
+      qrMode: defBase ? "url" : "code", // "url" | "slash" | "code"
+      qrEc: "M",
+      qrSize: "md", // "sm" | "md" | "lg"
+      baseUrl: defBase,
+      showInstr: true,
+      showHeader: true,
+      scratchBox: false,
+      duplexBacks: false,
+      brandTitle: "OMNICARD GIFT CARD"
+    }, safeParse(localStorage.getItem(LS_V25_CFG) || "{}", {}));
+  }
+
+  function savePrintPrefs(cfg) {
+    try { localStorage.setItem(LS_V25_CFG, JSON.stringify(cfg)); } catch {}
+  }
+
+  function buildQrPayload(code, cfg = null) {
+    const clean = String(code || "").trim().toUpperCase();
+    const prefs = cfg || getSavedPrintPrefs();
+    if (prefs.qrMode === "code") return clean;
+    if (prefs.qrMode === "slash") return `/redeem ${clean}`;
+    const base = String(prefs.baseUrl || "").trim() || ((location.protocol === "http:" || location.protocol === "https:") ? (location.origin + location.pathname) : "");
+    if (!base) return clean;
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}redeem=${encodeURIComponent(clean)}`;
+  }
+
+  function collectAllUserCards(includeUsed = false) {
+    const me = uid();
+    const merged = new Map();
+    const lsV24 = safeParse(localStorage.getItem(LS_V24_CARDS) || "{}", {});
+    Object.values(lsV24).forEach((c) => { if (c?.code) merged.set(c.code, c); });
+    const profV24 = state?.profile?.v24IssuedCards || {};
+    Object.values(profV24).forEach((c) => { if (c?.code) merged.set(c.code, c); });
+    const profV23 = state?.profile?.v23GiftCards || {};
+    Object.values(profV23).forEach((c) => { if (c?.code && !merged.has(c.code)) merged.set(c.code, c); });
+
+    return Array.from(merged.values())
+      .filter((c) => (!me || !c.makerUid || c.makerUid === me) && (includeUsed || !c.status || c.status === "active"))
+      .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  }
+
+  function computePrintLayout(cards, cfg) {
+    const paper = PAPER_SIZES[cfg.paper] || PAPER_SIZES.a4;
+    const pageW = cfg.orient === "landscape" ? Math.max(paper.w, paper.h) : Math.min(paper.w, paper.h);
+    const pageH = cfg.orient === "landscape" ? Math.min(paper.w, paper.h) : Math.max(paper.w, paper.h);
+    const usableW = Math.max(40, pageW - 14);
+    const usableH = Math.max(40, pageH - 18);
+    const gap = 4;
+
+    const maxCols = Math.max(1, Math.floor((usableW + gap) / (cfg.cardW + gap)));
+    const maxRows = Math.max(1, Math.floor((usableH + gap) / (cfg.cardH + gap)));
+
+    let perPage = cfg.perPage === "auto" ? Math.max(1, maxCols * maxRows) : Math.max(1, Number(cfg.perPage) || 4);
+    let cols = Math.min(maxCols, perPage);
+    if (perPage === 1) cols = 1;
+    else if (perPage === 2) cols = Math.min(maxCols, cfg.orient === "landscape" ? 2 : 1);
+    else if (perPage === 4) cols = Math.min(maxCols, 2);
+    else if (perPage === 6) cols = Math.min(maxCols, cfg.orient === "landscape" ? 3 : 2);
+    else if (perPage === 8) cols = Math.min(maxCols, cfg.orient === "landscape" ? 4 : 2);
+    else if (perPage === 9) cols = Math.min(maxCols, 3);
+    else if (perPage === 10) cols = Math.min(maxCols, cfg.orient === "landscape" ? 5 : 2);
+    else if (perPage === 12) cols = Math.min(maxCols, cfg.orient === "landscape" ? 4 : 3);
+    cols = Math.max(1, cols);
+
+    const pages = [];
+    for (let i = 0; i < cards.length; i += perPage) {
+      pages.push(cards.slice(i, i + perPage));
+    }
+    return { paper, pageW, pageH, cols, perPage, pages };
+  }
+
+  /* ==========================================================================
+     PART 3: PRINTABLE GIFT CARD HTML + DUPLEX BACKS WITH REAL SCANNABLE QR
+  ========================================================================== */
+  function getQrMmSize(cfg) {
+    const minSide = Math.min(cfg.cardW, cfg.cardH);
+    const ratio = cfg.qrSize === "lg" ? 0.44 : cfg.qrSize === "sm" ? 0.30 : 0.36;
+    return Math.max(13, Math.min(28, Number((minSide * ratio).toFixed(1))));
+  }
+
+  function buildPrintableCardHtml(c, cfg) {
+    const light = cfg.inkSaver;
+    const themeCls = light ? "pc-light" : `pc-${esc(c.theme || "gold")}`;
+    const cutCls = cfg.cutMarks ? "cut-guide" : "";
+    const amtColor = light ? "#0f172a" : "#fef08a";
+    const subColor = light ? "#475569" : "rgba(255,255,255,0.86)";
+    const codeBg = light ? "#f1f5f9" : "rgba(0,0,0,0.42)";
+    const codeBorder = light ? "#94a3b8" : "rgba(255,255,255,0.28)";
+    const qrMm = getQrMmSize(cfg);
+    const payload = buildQrPayload(c.code, cfg);
+    const qrSvg = cfg.showQr
+      ? `<div class="v25-qr-badge">${QR.toSvg(payload, { ec: cfg.qrEc || "M", quiet: 2, cssSize: qrMm + "mm", sizePx: 140 })}<div class="v25-qr-cap">SCAN TO REDEEM</div></div>`
+      : "";
+
+    return `<div class="v25-p-card ${themeCls} ${cutCls}" style="width:${cfg.cardW}mm;height:${cfg.cardH}mm;">` +
+      `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;">` +
+        `<div style="min-width:0;flex:1;">` +
+          `<div style="font-size:3mm;font-weight:900;letter-spacing:.03em;line-height:1.15;">🪙 ${esc(cfg.brandTitle || "OMNICARD GIFT CARD")}</div>` +
+          `<div style="font-size:2mm;color:${subColor};margin-top:0.5mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">From ${esc(c.makerName || "OmniHub")}${c.recipientName ? ` • For ${esc(c.recipientName)}` : ""}${c.serial ? ` • ${esc(c.serial)}` : ""}</div>` +
+        `</div>` +
+        `<div style="font-size:4.5mm;font-weight:900;color:${amtColor};white-space:nowrap;line-height:1;">${Number(c.amount || 0).toLocaleString()} 🪙</div>` +
+      `</div>` +
+      (c.note ? `<div style="font-size:2.05mm;font-style:italic;color:${subColor};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0.6mm 0;">“${esc(c.note)}”</div>` : "") +
+      `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:2.4mm;margin-top:auto;">` +
+        `<div style="flex:1;min-width:0;">` +
+          `<div style="padding:1.3mm 1.8mm;border-radius:1.7mm;background:${codeBg};border:0.3mm solid ${codeBorder};font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.65mm;font-weight:900;letter-spacing:.05em;text-align:center;word-break:break-all;">${esc(c.code)}</div>` +
+          (cfg.scratchBox ? `<div class="v25-scratch-box">PROTECTED GIFT CODE • VERIFIED</div>` : "") +
+          (cfg.showInstr ? `<div style="font-size:1.75mm;color:${subColor};margin-top:1mm;line-height:1.25;">Scan QR or type <strong>/redeem ${esc(c.code)}</strong>${c.expiresAtMs ? ` • Exp ${new Date(c.expiresAtMs).toLocaleDateString()}` : ""}</div>` : "") +
+        `</div>` +
+        qrSvg +
+      `</div>` +
+    `</div>`;
+  }
+
+  function buildPrintableBackCardHtml(c, cfg) {
+    const light = cfg.inkSaver;
+    const themeCls = light ? "pc-light" : `pc-${esc(c.theme || "gold")}`;
+    const cutCls = cfg.cutMarks ? "cut-guide" : "";
+    const subColor = light ? "#475569" : "rgba(255,255,255,0.82)";
+    const qrMm = Math.max(15, Math.min(24, Number((Math.min(cfg.cardW, cfg.cardH) * 0.36).toFixed(1))));
+    const payload = buildQrPayload(c.code, cfg);
+    return `<div class="v25-p-card ${themeCls} ${cutCls}" style="width:${cfg.cardW}mm;height:${cfg.cardH}mm;align-items:center;justify-content:center;text-align:center;gap:2mm;">` +
+      `<div style="font-size:3.2mm;font-weight:900;letter-spacing:.08em;">🪙 ${esc(cfg.brandTitle || "OMNICARD GIFT CARD")}</div>` +
+      (cfg.showQr ? `<div class="v25-qr-badge">${QR.toSvg(payload, { ec: cfg.qrEc || "M", quiet: 2, cssSize: qrMm + "mm", sizePx: 140 })}</div>` : "") +
+      `<div style="font-size:1.9mm;color:${subColor};max-width:90%;line-height:1.35;">Scan QR code with your phone camera to instantly verify &amp; claim <strong>${Number(c.amount || 0).toLocaleString()} OmniCoins</strong> in OmniHub.</div>` +
+      `<div style="font-size:1.75mm;opacity:.75;font-family:monospace;">${esc(c.serial || c.code)}</div>` +
+    `</div>`;
+  }
+
+  function buildAllPagesHtml(cards, cfg, layout) {
+    const out = [];
+    layout.pages.forEach((pageCards, pi) => {
+      out.push(`
+        <div class="v25-print-page" style="max-width:${layout.pageW}mm;">
+          ${cfg.showHeader ? `<div style="display:flex;justify-content:space-between;font-size:2.6mm;color:#475569;margin-bottom:3mm;border-bottom:0.25mm solid #cbd5e1;padding-bottom:1.2mm;">
+            <strong>🪙 OmniHub Verified Gift Cards (${cards.length} total) — FRONT</strong>
+            <span>Page ${pi + 1}/${layout.pages.length} • ${cfg.cardW}×${cfg.cardH}mm • Real QR (${cfg.qrEc})</span>
+          </div>` : ""}
+          <div class="v25-p-grid" style="grid-template-columns:repeat(${layout.cols}, ${cfg.cardW}mm);">
+            ${pageCards.map((c) => buildPrintableCardHtml(c, cfg)).join("")}
+          </div>
+        </div>
+      `);
+
+      if (cfg.duplexBacks) {
+        // Mirror columns row-by-row for flip-on-long-edge duplex AirPrint alignment
+        const mirrored = [];
+        for (let r = 0; r < pageCards.length; r += layout.cols) {
+          const rowSlice = pageCards.slice(r, r + layout.cols);
+          while (rowSlice.length < layout.cols) rowSlice.push(null);
+          rowSlice.reverse().forEach((item) => mirrored.push(item));
+        }
+        out.push(`
+          <div class="v25-print-page" style="max-width:${layout.pageW}mm;">
+            ${cfg.showHeader ? `<div style="display:flex;justify-content:space-between;font-size:2.6mm;color:#475569;margin-bottom:3mm;border-bottom:0.25mm solid #cbd5e1;padding-bottom:1.2mm;">
+              <strong>🪙 OmniHub Verified Gift Cards — BACK (Duplex Mirrored)</strong>
+              <span>Back of Page ${pi + 1} • Flip on Long Edge</span>
+            </div>` : ""}
+            <div class="v25-p-grid" style="grid-template-columns:repeat(${layout.cols}, ${cfg.cardW}mm);">
+              ${mirrored.map((c) => c ? buildPrintableBackCardHtml(c, cfg) : `<div style="width:${cfg.cardW}mm;height:${cfg.cardH}mm;"></div>`).join("")}
+            </div>
+          </div>
+        `);
+      }
+    });
+    return out.join("");
+  }
+
+  /* ==========================================================================
+     PART 4: ROCK-SOLID AIRPRINT ENGINE (NATIVE + DEDICATED TAB + MULTI-PAGE PDF + PNG)
+  ========================================================================== */
+  function buildStandalonePrintDoc(cards, cfg, autoPrint = false) {
+    const layout = computePrintLayout(cards, cfg);
+    const pagesHtml = buildAllPagesHtml(cards, cfg, layout);
+    const closeScript = "<" + "/script>";
+    const autoJs = autoPrint
+      ? `<script>window.addEventListener("load",function(){setTimeout(function(){try{window.print();}catch(e){}},260);});${closeScript}`
+      : "";
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+      `<title>OmniHub AirPrint Gift Cards (${cards.length})</title><style>` +
+      `@page{size:${layout.paper.css} ${cfg.orient};margin:4mm;}` +
+      `*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;}` +
+      `body{margin:0;padding:12px;background:#0f172a;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}` +
+      `.bar{position:sticky;top:8px;z-index:20;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:0 auto 14px;padding:10px 14px;max-width:740px;background:rgba(15,23,42,.95);border:1px solid #334155;border-radius:12px;color:#f8fafc;font-size:12.5px;}` +
+      `.bar button{padding:9px 16px;border:none;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#eab308);color:#111;font-weight:800;font-size:13px;cursor:pointer;}` +
+      `.bar button.sec{background:#1e293b;color:#f8fafc;border:1px solid #475569;}` +
+      `.v25-print-page{background:#fff;color:#0f172a;padding:6mm;margin:0 auto 16px;border-radius:6px;page-break-after:always;break-after:page;}` +
+      `.v25-print-page:last-child{page-break-after:auto;break-after:auto;}` +
+      `.v25-p-grid{display:grid;gap:4mm;justify-content:center;align-content:start;}` +
+      `.v25-p-card{position:relative;border-radius:3.4mm;padding:3mm 3.4mm;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}` +
+      `.v25-p-card.cut-guide{outline:.35mm dashed #64748b;outline-offset:1.1mm;}` +
+      `.pc-gold{background:linear-gradient(135deg,#2b1d06,#784c08 50%,#b47409 85%,#3a2607);color:#fff;border:.45mm solid #facc15;}` +
+      `.pc-obsidian{background:linear-gradient(135deg,#090b10,#1f2638 55%,#334155);color:#fff;border:.45mm solid #94a3b8;}` +
+      `.pc-cyber{background:linear-gradient(135deg,#0b102c,#31166b 50%,#0e4a6d);color:#fff;border:.45mm solid #38bdf8;}` +
+      `.pc-emerald{background:linear-gradient(135deg,#052216,#0d5236 55%,#15803d);color:#fff;border:.45mm solid #4ade80;}` +
+      `.pc-diamond{background:linear-gradient(135deg,#10203a,#254b82 50%,#3b82f6);color:#fff;border:.45mm solid #bae6fd;}` +
+      `.pc-crimson{background:linear-gradient(135deg,#2b0711,#7f1d1d 52%,#b91c1c 88%,#3b0a12);color:#fff;border:.45mm solid #fda4af;}` +
+      `.pc-light{background:#fff!important;color:#0f172a!important;border:.5mm solid #0f172a!important;}` +
+      `.v25-qr-badge{background:#fff!important;border-radius:2mm;padding:1.1mm;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;border:.25mm solid rgba(15,23,42,.18);}` +
+      `.v25-qr-cap{font-size:1.55mm;font-weight:800;letter-spacing:.06em;color:#0f172a!important;margin-top:.5mm;line-height:1;}` +
+      `.v25-scratch-box{margin-top:1mm;padding:.9mm 1.8mm;border-radius:1.4mm;border:.3mm dashed rgba(255,255,255,.45);font-size:1.75mm;text-align:center;font-weight:700;}` +
+      `@media print{body{background:#fff;padding:0;}.bar{display:none!important;}.v25-print-page{margin:0;padding:4mm;border-radius:0;max-width:none!important;box-shadow:none;}}` +
+      `</style></head><body>` +
+      `<div class="bar"><button onclick="window.print()">🖨️ AirPrint / Print Now</button><button class="sec" onclick="window.close()">✕ Close Tab</button><span style="opacity:.8;">Tip on iPhone/iPad: If button is blocked, tap Safari Share ⬆️ → Print (AirPrint)</span></div>` +
+      pagesHtml + autoJs + `</body></html>`;
+  }
+
+  function exitPrintStage() {
+    document.documentElement.removeAttribute("data-v25-printing");
+    const stage = document.getElementById("v25-print-stage");
+    if (stage) stage.innerHTML = "";
+  }
+
+  function triggerAirPrintPro(cards, cfg) {
+    if (!cards.length) return toast("Select at least 1 gift card to print.", "warning");
+    savePrintPrefs(cfg);
+    const layout = computePrintLayout(cards, cfg);
+
+    // Inject @page size + orientation dynamically
+    let pageStyle = document.getElementById("v25-dynamic-page-css");
+    if (!pageStyle) {
+      pageStyle = document.createElement("style");
+      pageStyle.id = "v25-dynamic-page-css";
+      document.head.appendChild(pageStyle);
+    }
+    pageStyle.textContent = `@page { size: ${layout.paper.css} ${cfg.orient}; margin: 4mm; }`;
+
+    // Build dedicated full-screen AirPrint stage directly under <body>
+    let stage = document.getElementById("v25-print-stage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "v25-print-stage";
+      document.body.appendChild(stage);
+    }
+
+    const pagesHtml = buildAllPagesHtml(cards, cfg, layout);
+    stage.innerHTML = `
+      <div id="v25-print-screen-bar">
+        <div>
+          <strong>🖨️ AirPrint Sheet Ready</strong>
+          <span style="opacity:.78;margin-left:6px;">${cards.length} card(s) • ${layout.pages.length}${cfg.duplexBacks ? "×2" : ""} page(s) • Real Scannable QR</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" id="v25-bar-print" class="v25-bar-gold">🖨️ AirPrint Now</button>
+          <button type="button" id="v25-bar-pdf" class="v25-bar-teal">📑 PDF / iOS Share</button>
+          <button type="button" id="v25-bar-tab">📱 AirPrint Tab</button>
+          <button type="button" id="v25-bar-close">✕ Return to OmniHub</button>
+        </div>
+      </div>
+      ${pagesHtml}
+    `;
+
+    // Activate high-specificity print mode BEFORE window.print() & force synchronous reflow
+    document.documentElement.setAttribute("data-v25-printing", "1");
+    void stage.offsetHeight;
+
+    document.getElementById("v25-bar-close").onclick = exitPrintStage;
+    document.getElementById("v25-bar-print").onclick = () => {
+      try { window.print(); } catch { toast("Use PDF / iOS Share or AirPrint Tab.", "warning"); }
+    };
+    document.getElementById("v25-bar-pdf").onclick = () => exportMultiPagePdf(cards, cfg, true);
+    document.getElementById("v25-bar-tab").onclick = () => openDedicatedAirPrintTab(cards, cfg);
+
+    // On desktop browsers, automatically return on afterprint; on iOS keep the bar so AirPrint never gets clipped early!
+    if (!isIOS()) {
+      const onAfter = () => {
+        window.removeEventListener("afterprint", onAfter);
+        exitPrintStage();
+      };
+      window.addEventListener("afterprint", onAfter);
+    }
+
+    // Invoke window.print() synchronously inside the user gesture so iOS/iPadOS Safari AirPrint opens immediately!
+    try {
+      window.print();
+      if (isIOS() && isStandalonePWA()) {
+        toast("📱 In iOS Home Screen PWA mode, tap 'PDF / iOS Share' → Print if AirPrint sheet didn't appear.", "info");
+      }
+    } catch {
+      toast("Native print blocked — tap 'PDF / iOS Share' or 'AirPrint Tab' on the top bar!", "warning");
+    }
+  }
+
+  function openDedicatedAirPrintTab(cards, cfg) {
+    if (!cards.length) return toast("Select at least 1 gift card first.", "warning");
+    savePrintPrefs(cfg);
+    const html = buildStandalonePrintDoc(cards, cfg, true);
+    const w = window.open("", "_blank");
+    if (w) {
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+      toast("📱 Opened Dedicated AirPrint Tab! Tap AirPrint or Safari Share → Print.", "success");
+    } else {
+      // Popup blocked fallback: open Blob URL or download
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.download = `omnicards-airprint-${cards.length}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast("📄 Popup blocked — saved AirPrint HTML sheet. Open it in Safari to AirPrint!", "info");
+    }
+  }
+
+  /* Render a single page to a crisp High-DPI Canvas WITH REAL SCANNABLE QR CODES */
+  function renderPageToCanvas(pageCards, cfg, layout, pageIdx, totalPages, dpi = 220) {
+    const pxPerMm = dpi / 25.4;
+    const pageWpx = Math.round(layout.pageW * pxPerMm);
+    const pageHpx = Math.round(layout.pageH * pxPerMm);
+    const cw = Math.round(cfg.cardW * pxPerMm);
+    const ch = Math.round(cfg.cardH * pxPerMm);
+    const gap = Math.round(4 * pxPerMm);
+    const marginX = Math.max(Math.round(6 * pxPerMm), Math.floor((pageWpx - (layout.cols * cw + (layout.cols - 1) * gap)) / 2));
+    const headerH = cfg.showHeader ? Math.round(10 * pxPerMm) : Math.round(6 * pxPerMm);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = pageWpx;
+    canvas.height = pageHpx;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pageWpx, pageHpx);
+
+    if (cfg.showHeader) {
+      ctx.fillStyle = "#475569";
+      ctx.font = `bold ${Math.round(2.7 * pxPerMm)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(`OmniHub Verified Gift Cards • Page ${pageIdx + 1} of ${totalPages}`, marginX, Math.round(7.5 * pxPerMm));
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = Math.max(1, Math.round(0.25 * pxPerMm));
+      ctx.beginPath();
+      ctx.moveTo(marginX, Math.round(9 * pxPerMm));
+      ctx.lineTo(pageWpx - marginX, Math.round(9 * pxPerMm));
+      ctx.stroke();
+    }
+
+    const palettes = {
+      gold: ["#2b1d06", "#b47409", "#facc15"],
+      obsidian: ["#090b10", "#334155", "#94a3b8"],
+      cyber: ["#0b102c", "#0e4a6d", "#38bdf8"],
+      emerald: ["#052216", "#15803d", "#4ade80"],
+      diamond: ["#10203a", "#3b82f6", "#bae6fd"],
+      crimson: ["#2b0711", "#b91c1c", "#fda4af"]
+    };
+
+    const drawRoundRect = (x, y, w, h, r) => {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+      else ctx.rect(x, y, w, h);
+    };
+
+    pageCards.forEach((c, idx) => {
+      const col = idx % layout.cols;
+      const row = Math.floor(idx / layout.cols);
+      const x = marginX + col * (cw + gap);
+      const y = headerH + Math.round(3 * pxPerMm) + row * (ch + gap);
+      const rad = Math.round(3.4 * pxPerMm);
+
+      if (cfg.cutMarks) {
+        ctx.save();
+        ctx.strokeStyle = "#64748b";
+        ctx.setLineDash([Math.round(1.4 * pxPerMm), Math.round(1.1 * pxPerMm)]);
+        ctx.lineWidth = Math.max(1, Math.round(0.3 * pxPerMm));
+        const off = Math.round(1 * pxPerMm);
+        ctx.strokeRect(x - off, y - off, cw + off * 2, ch + off * 2);
+        ctx.restore();
+      }
+
+      const [c1, c2, brd] = palettes[c.theme] || palettes.gold;
+      if (cfg.inkSaver) {
+        ctx.fillStyle = "#ffffff";
+      } else {
+        const g = ctx.createLinearGradient(x, y, x + cw, y + ch);
+        g.addColorStop(0, c1);
+        g.addColorStop(1, c2);
+        ctx.fillStyle = g;
+      }
+      drawRoundRect(x, y, cw, ch, rad);
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, Math.round(0.45 * pxPerMm));
+      ctx.strokeStyle = cfg.inkSaver ? "#0f172a" : brd;
+      ctx.stroke();
+
+      const pad = Math.round(3.4 * pxPerMm);
+      // Title & Amount
+      ctx.fillStyle = cfg.inkSaver ? "#0f172a" : "#ffffff";
+      ctx.font = `900 ${Math.round(3 * pxPerMm)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText((cfg.brandTitle || "OMNICARD GIFT CARD").slice(0, 26), x + pad, y + pad + Math.round(2.4 * pxPerMm));
+
+      ctx.fillStyle = cfg.inkSaver ? "#0f172a" : "#fef08a";
+      ctx.font = `900 ${Math.round(4.4 * pxPerMm)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = "right";
+      ctx.fillText(`${Number(c.amount || 0).toLocaleString()} Coins`, x + cw - pad, y + pad + Math.round(3 * pxPerMm));
+      ctx.textAlign = "left";
+
+      // Subtitle & Note
+      ctx.fillStyle = cfg.inkSaver ? "#475569" : "rgba(255,255,255,0.85)";
+      ctx.font = `${Math.round(2.05 * pxPerMm)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(`From ${c.makerName || "OmniHub"}${c.recipientName ? " • For " + c.recipientName : ""}`, x + pad, y + pad + Math.round(6.2 * pxPerMm));
+      if (c.note) {
+        ctx.font = `italic ${Math.round(2.05 * pxPerMm)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.fillText(`"${String(c.note).slice(0, 42)}"`, x + pad, y + pad + Math.round(9.8 * pxPerMm));
+      }
+
+      // Real Scannable QR Code on bottom-right with white quiet-zone badge
+      let qrReservedW = 0;
+      if (cfg.showQr) {
+        const qrMm = getQrMmSize(cfg);
+        const qrPx = Math.round(qrMm * pxPerMm);
+        const badgePad = Math.round(1.2 * pxPerMm);
+        const capH = Math.round(2.6 * pxPerMm);
+        const bw = qrPx + badgePad * 2;
+        const bh = qrPx + badgePad * 2 + capH;
+        const bx = x + cw - pad - bw;
+        const by = y + ch - pad - bh;
+
+        ctx.fillStyle = "#ffffff";
+        drawRoundRect(bx, by, bw, bh, Math.round(1.8 * pxPerMm));
+        ctx.fill();
+        ctx.strokeStyle = "rgba(15,23,42,0.22)";
+        ctx.lineWidth = Math.max(1, Math.round(0.25 * pxPerMm));
+        ctx.stroke();
+
+        QR.drawOnCanvas(ctx, buildQrPayload(c.code, cfg), bx + badgePad, by + badgePad, qrPx, cfg.qrEc || "M");
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = `800 ${Math.round(1.55 * pxPerMm)}px -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("SCAN TO REDEEM", bx + bw / 2, by + bh - Math.round(0.8 * pxPerMm));
+        ctx.textAlign = "left";
+        qrReservedW = bw + Math.round(2.6 * pxPerMm);
+      }
+
+      // Code Box & Redeem Instructions on bottom-left
+      const leftW = cw - pad * 2 - qrReservedW;
+      const instrH = cfg.showInstr ? Math.round(4.6 * pxPerMm) : 0;
+      const codeBoxH = Math.round(6.6 * pxPerMm);
+      const codeBoxY = y + ch - pad - instrH - codeBoxH;
+
+      ctx.fillStyle = cfg.inkSaver ? "#f1f5f9" : "rgba(0,0,0,0.44)";
+      drawRoundRect(x + pad, codeBoxY, leftW, codeBoxH, Math.round(1.6 * pxPerMm));
+      ctx.fill();
+      ctx.strokeStyle = cfg.inkSaver ? "#94a3b8" : "rgba(255,255,255,0.28)";
+      ctx.lineWidth = Math.max(1, Math.round(0.3 * pxPerMm));
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.inkSaver ? "#0f172a" : "#ffffff";
+      ctx.font = `bold ${Math.round(2.6 * pxPerMm)}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textAlign = "center";
+      ctx.fillText(c.code, x + pad + leftW / 2, codeBoxY + Math.round(4.3 * pxPerMm));
+      ctx.textAlign = "left";
+
+      if (cfg.showInstr) {
+        ctx.fillStyle = cfg.inkSaver ? "#475569" : "rgba(255,255,255,0.82)";
+        ctx.font = `${Math.round(1.75 * pxPerMm)}px -apple-system, sans-serif`;
+        ctx.fillText(`Scan QR or /redeem ${c.code}`, x + pad, y + ch - pad - Math.round(1.1 * pxPerMm));
+      }
+    });
+
+    return canvas;
+  }
+
+  /* Zero-Dependency Multi-Page PDF 1.4 Builder (Exact mm MediaBox, 220 DPI JPEG Streams) */
+  function buildPdfBlobFromCanvases(canvases, pageWmm, pageHmm) {
+    const Wpt = (pageWmm * 72 / 25.4).toFixed(2);
+    const Hpt = (pageHmm * 72 / 25.4).toFixed(2);
+    const enc = (str) => {
+      const a = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) a[i] = str.charCodeAt(i) & 0xff;
+      return a;
+    };
+    const b64ToBytes = (b64) => {
+      const bin = atob(b64);
+      const a = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return a;
+    };
+
+    const chunks = [];
+    let offset = 0;
+    const push = (bytes) => { chunks.push(bytes); offset += bytes.length; };
+    const pushStr = (s) => push(enc(s));
+
+    pushStr("%PDF-1.4\n");
+    push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+    const objOffsets = [0]; // 1-indexed
+    const kids = [];
+    for (let i = 0; i < canvases.length; i++) kids.push(`${3 + i * 3} 0 R`);
+
+    // Obj 1: Catalog
+    objOffsets.push(offset);
+    pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+    // Obj 2: Pages
+    objOffsets.push(offset);
+    pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${canvases.length} >>\nendobj\n`);
+
+    canvases.forEach((cv, idx) => {
+      const base = 3 + idx * 3;
+      const dataUrl = cv.toDataURL("image/jpeg", 0.94);
+      const jpgBytes = b64ToBytes(dataUrl.split(",")[1]);
+      const streamCmd = `q\n${Wpt} 0 0 ${Hpt} 0 0 cm\n/Im0 Do\nQ\n`;
+
+      // Page object
+      objOffsets.push(offset);
+      pushStr(`${base} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${Wpt} ${Hpt}] /Resources << /XObject << /Im0 ${base + 1} 0 R >> >> /Contents ${base + 2} 0 R >>\nendobj\n`);
+
+      // Image XObject
+      objOffsets.push(offset);
+      pushStr(`${base + 1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+      push(jpgBytes);
+      pushStr("\nendstream\nendobj\n");
+
+      // Content stream
+      objOffsets.push(offset);
+      pushStr(`${base + 2} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+    });
+
+    const xrefOffset = offset;
+    pushStr(`xref\n0 ${objOffsets.length}\n`);
+    pushStr("0000000000 65535 f \n");
+    for (let i = 1; i < objOffsets.length; i++) {
+      pushStr(String(objOffsets[i]).padStart(10, "0") + " 00000 n \n");
+    }
+    pushStr(`trailer\n<< /Size ${objOffsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+    return new Blob(chunks, { type: "application/pdf" });
+  }
+
+  async function shareOrDownloadBlob(blob, filename, mime, preferShare = false) {
+    if (preferShare && navigator.share && navigator.canShare) {
+      try {
+        const file = new File([blob], filename, { type: mime });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: "OmniHub Gift Cards", text: "Print or AirPrint these OmniHub Gift Cards", files: [file] });
+          return true;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return false;
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return true;
+  }
+
+  async function exportMultiPagePdf(cards, cfg, tryIosShare = false) {
+    if (!cards.length) return toast("Select at least 1 gift card first.", "warning");
+    savePrintPrefs(cfg);
+    toast("📑 Generating high-res PDF with real QR codes...", "info");
+    const layout = computePrintLayout(cards, cfg);
+    const canvases = layout.pages.map((pg, idx) => renderPageToCanvas(pg, cfg, layout, idx, layout.pages.length, 210));
+    const pdfBlob = buildPdfBlobFromCanvases(canvases, layout.pageW, layout.pageH);
+    const fname = `omnicards-airprint-${cards.length}.pdf`;
+    await shareOrDownloadBlob(pdfBlob, fname, "application/pdf", tryIosShare && isIOS());
+    toast(`📑 Ready: ${fname} (${layout.pages.length} page PDF with scannable QR codes)!`, "success");
+  }
+
+  async function exportHighResPng(cards, cfg, tryIosShare = false) {
+    if (!cards.length) return toast("Select at least 1 gift card first.", "warning");
+    savePrintPrefs(cfg);
+    const layout = computePrintLayout(cards, cfg);
+    const cv = renderPageToCanvas(layout.pages[0], cfg, layout, 0, layout.pages.length, 240);
+    cv.toBlob(async (blob) => {
+      if (!blob) return;
+      const fname = `omnicards-qr-sheet-${layout.pages[0].length}.png`;
+      await shareOrDownloadBlob(blob, fname, "image/png", tryIosShare && isIOS());
+      toast(`🖼️ Ready: ${fname} (with real scannable QR codes)!`, "success");
+    }, "image/png");
+  }
+
+  /* ==========================================================================
+     PART 5: DEEP-LINK ?redeem= AUTO-REDEEM HANDLER + QR MODAL + CAMERA SCANNER
+  ========================================================================== */
+  function extractOmniCode(raw) {
+    const s = String(raw || "").trim();
+    const m = s.match(/OMNI-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/i);
+    return m ? m[0].toUpperCase() : "";
+  }
+
+  function showCardQrModal(cardOrCode) {
+    const code = typeof cardOrCode === "string" ? cardOrCode : cardOrCode?.code;
+    if (!code) return;
+    const card = typeof cardOrCode === "object" ? cardOrCode : (collectAllUserCards(true).find((x) => x.code === code) || { code });
+    const cfg = getSavedPrintPrefs();
+    const payload = buildQrPayload(code, cfg);
+    const qrSvg = QR.toSvg(payload, { ec: cfg.qrEc || "M", quiet: 3, sizePx: 230, cssSize: "230px" });
+
+    openModal("📱 Scannable OmniCard QR Code", `
+      <div class="space-y-3 text-xs text-center">
+        <div class="v25-qr-modal-box">
+          ${qrSvg}
+          <div style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:900;color:#0f172a;letter-spacing:.06em;">${esc(code)}</div>
+          ${card.amount ? `<div style="font-size:11.5px;font-weight:800;color:#b45309;">🪙 ${Number(card.amount).toLocaleString()} OmniCoins</div>` : ""}
+        </div>
+        <div class="v24-box text-left space-y-1">
+          <div class="t-3" style="font-size:10.5px;">Encoded QR Payload (${cfg.qrMode.toUpperCase()}):</div>
+          <div style="font-family:monospace;font-size:11px;word-break:break-all;color:#93c5fd;">${esc(payload)}</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+          <button type="button" id="v25-qrm-print" class="v24-btn v24-btn-gold">🖨️ AirPrint This Card</button>
+          <button type="button" id="v25-qrm-copy" class="v24-btn">📋 Copy Redeem Link</button>
+          <button type="button" id="v25-qrm-png" class="v24-btn">🖼️ Save QR PNG</button>
+        </div>
+      </div>
+    `, "max-w-sm");
+
+    document.getElementById("v25-qrm-print").onclick = () => {
+      closeModal();
+      openAirPrintStudioPro([card]);
+    };
+    document.getElementById("v25-qrm-copy").onclick = () => {
+      navigator.clipboard?.writeText(payload).catch(() => {});
+      toast("📋 Copied QR redeem link!", "success");
+    };
+    document.getElementById("v25-qrm-png").onclick = () => {
+      const c = document.createElement("canvas");
+      c.width = 480; c.height = 540;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      QR.drawOnCanvas(ctx, payload, 40, 24, 400, cfg.qrEc || "M");
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 24px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(code, 240, 472);
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillStyle = "#b45309";
+      ctx.fillText(card.amount ? `${Number(card.amount).toLocaleString()} OmniCoins Gift Card` : "OmniHub Verified Gift Card", 240, 506);
+      c.toBlob((blob) => blob && shareOrDownloadBlob(blob, `qr-${code}.png`, "image/png", isIOS()), "image/png");
+    };
+  }
+
+  async function openScannedRedeemDialog(code) {
+    const clean = extractOmniCode(code);
+    if (!clean) return;
+    if (!uid()) {
+      try { sessionStorage.setItem(SS_PENDING_REDEEM, clean); } catch {}
+      toast(`🎁 Scanned gift card ${clean}! Sign in to claim it automatically.`, "info");
+      return;
+    }
+    try { sessionStorage.removeItem(SS_PENDING_REDEEM); } catch {}
+
+    let live = null;
+    try {
+      if (window.OmniHubV24?.verifyOmniCardLive) {
+        live = await window.OmniHubV24.verifyOmniCardLive(clean, true);
+      }
+    } catch {}
+    const card = live?.found ? live.card : null;
+    const isActive = card && card.status === "active";
+
+    openModal("🎁 Scanned OmniCard Ready!", `
+      <div class="space-y-3 text-xs">
+        <div class="v24-box space-y-1.5">
+          <div style="font-size:11px;" class="t-3">Scanned Gift Card Code</div>
+          <div style="font-family:monospace;font-size:15px;font-weight:900;color:#fde047;letter-spacing:.06em;">${esc(clean)}</div>
+          ${card
+            ? `<div class="t-2">Value: <strong style="color:#4ade80;">🪙 ${Number(card.amount || 0).toLocaleString()} OmniCoins</strong> • From <strong>${esc(card.makerName || "Member")}</strong></div>
+               <div class="t-3">Status: <strong>${esc(String(card.status || "unknown").toUpperCase())}</strong>${card.note ? ` • “${esc(card.note)}”` : ""}</div>`
+            : `<div style="color:#fca5a5;">⚠️ Could not verify card yet — click Claim to check live on the server.</div>`}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" id="v25-sr-cancel" class="v24-btn">Close</button>
+          <button type="button" id="v25-sr-claim" class="v24-btn v24-btn-gold" ${card && !isActive ? "disabled" : ""}>🪙 ${card && !isActive ? "Already Used / Inactive" : "Claim OmniCoins Now"}</button>
+        </div>
+      </div>
+    `, "max-w-md");
+
+    document.getElementById("v25-sr-cancel").onclick = () => closeModal();
+    document.getElementById("v25-sr-claim").onclick = async () => {
+      closeModal();
+      if (window.OmniHubV24?.redeemOmniCard) {
+        await window.OmniHubV24.redeemOmniCard(clean);
+      } else {
+        toast(`Use /redeem ${clean} in chat to claim.`, "info");
+      }
+    };
+  }
+
+  function checkDeepLinkRedeem() {
+    if (!FLAGS.qr) return;
+    let found = "";
+    try {
+      const qs = new URLSearchParams(location.search);
+      found = extractOmniCode(qs.get("redeem") || qs.get("omnicard") || qs.get("gift") || "");
+      if (!found && location.hash) {
+        found = extractOmniCode(decodeURIComponent(location.hash));
+      }
+      if (found) {
+        sessionStorage.setItem(SS_PENDING_REDEEM, found);
+        // Clean URL parameter gently so reloads don't repeat forever
+        try {
+          const u = new URL(location.href);
+          u.searchParams.delete("redeem");
+          u.searchParams.delete("omnicard");
+          u.searchParams.delete("gift");
+          history.replaceState(null, "", u.pathname + u.search + u.hash);
+        } catch {}
+      } else {
+        found = extractOmniCode(sessionStorage.getItem(SS_PENDING_REDEEM) || "");
+      }
+    } catch {}
+
+    if (found) {
+      if (uid()) {
+        setTimeout(() => openScannedRedeemDialog(found), 700);
+      } else {
+        const waiter = setInterval(() => {
+          if (uid()) {
+            clearInterval(waiter);
+            setTimeout(() => openScannedRedeemDialog(found), 600);
+          }
+        }, 1200);
+      }
+    }
+  }
+
+  function openQrScannerModal() {
+    let stream = null;
+    let rafId = 0;
+    const stopCam = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      stream = null;
+    };
+
+    const hasNativeDetector = typeof window.BarcodeDetector === "function";
+
+    openModal("📷 Scan Gift Card QR Code", `
+      <div class="space-y-3 text-xs">
+        <div class="v25-airprint-tip">
+          Point your camera at any printed or on-screen OmniCard QR code — or upload a screenshot/photo of a QR code!
+          ${isIOS() ? "<br/><strong>iPhone / iPad Tip:</strong> Your built-in Apple Camera app also scans OmniCard QR codes directly and opens OmniHub to redeem!" : ""}
+        </div>
+
+        <div id="v25-scan-cam-wrap" style="display:none;" class="space-y-2">
+          <video id="v25-scan-video" class="v25-scanner-video" autoplay playsinline muted></video>
+          <div id="v25-scan-status" class="t-2 text-center">Scanning for OmniCard QR code...</div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" id="v25-scan-start" class="v24-btn v24-btn-teal">${hasNativeDetector ? "📷 Start Live Camera Scan" : "📷 Open Camera"}</button>
+          <label class="v24-btn" style="cursor:pointer;">
+            🖼️ Scan from Photo
+            <input id="v25-scan-file" type="file" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+
+        <div class="v24-box space-y-1.5">
+          <label class="block t-3">Or paste scanned URL / code:</label>
+          <div style="display:flex;gap:6px;">
+            <input id="v25-scan-manual" class="input-field flex-1 px-2.5 py-1.5 text-xs" placeholder="OMNI-XXXX-XXXX-XXXX or redeem link..." />
+            <button type="button" id="v25-scan-go" class="v24-btn v24-btn-gold">Verify &amp; Claim</button>
+          </div>
+        </div>
+      </div>
+    `, "max-w-md");
+
+    const origClose = window.closeModal;
+    const handleFound = (rawVal) => {
+      const code = extractOmniCode(rawVal);
+      if (!code) {
+        toast("QR scanned, but no OMNI-XXXX-XXXX-XXXX code found inside.", "warning");
+        return false;
+      }
+      stopCam();
+      closeModal();
+      openScannedRedeemDialog(code);
+      return true;
+    };
+
+    document.getElementById("v25-scan-go").onclick = () => {
+      handleFound(document.getElementById("v25-scan-manual").value);
+    };
+
+    document.getElementById("v25-scan-start").onclick = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return toast("Camera access requires HTTPS. Use Apple Camera app or paste code below!", "warning");
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const wrap = document.getElementById("v25-scan-cam-wrap");
+        const vid = document.getElementById("v25-scan-video");
+        wrap.style.display = "block";
+        vid.srcObject = stream;
+        await vid.play();
+
+        if (!hasNativeDetector) {
+          document.getElementById("v25-scan-status").textContent = "Live BarcodeDetector is not enabled in Safari — use your iPhone Camera app directly on the QR code, or paste the code below.";
+          return;
+        }
+        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        const tick = async () => {
+          if (!stream || !document.getElementById("v25-scan-video")) return stopCam();
+          try {
+            const hits = await detector.detect(vid);
+            for (const h of hits) {
+              if (h.rawValue && handleFound(h.rawValue)) return;
+            }
+          } catch {}
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      } catch (err) {
+        toast("Camera permission denied: " + (err?.message || err), "error");
+      }
+    };
+
+    document.getElementById("v25-scan-file").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!hasNativeDetector) {
+        return toast("Photo QR decoding requires BarcodeDetector (Chrome/Edge/Android) or Apple Live Text / Camera.", "warning");
+      }
+      try {
+        const bmp = await createImageBitmap(file);
+        const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+        const hits = await detector.detect(bmp);
+        if (hits.length && hits[0].rawValue) handleFound(hits[0].rawValue);
+        else toast("No QR code detected in that image.", "warning");
+      } catch (err) {
+        toast("Could not decode QR photo: " + (err?.message || err), "error");
+      }
+    };
+
+    // Stop camera cleanly if modal closes
+    const mr = document.getElementById("modal-root");
+    if (mr) {
+      const mo = new MutationObserver(() => {
+        if (!document.getElementById("v25-scan-manual")) {
+          stopCam();
+          mo.disconnect();
+        }
+      });
+      mo.observe(mr, { childList: true, subtree: true });
+    }
+    void origClose;
+  }
+
+  /* ==========================================================================
+     PART 6: UPGRADED V25 AIRPRINT PRO & REAL QR PRINT STUDIO MODAL
+  ========================================================================== */
+  function openAirPrintStudioPro(initialCards = null) {
+    const prefs = getSavedPrintPrefs();
+    let includeUsed = false;
+    let allPool = collectAllUserCards(false);
+    const initial = Array.isArray(initialCards) && initialCards.length ? initialCards : allPool.slice(0, 8);
+    const poolMap = new Map();
+    [...initial, ...allPool].forEach((c) => { if (c?.code) poolMap.set(c.code, c); });
+    const selectedCodes = new Set(initial.map((c) => c.code));
+
+    openModal("🖨️ OmniCard AirPrint Pro & Real QR Studio (V25)", `
+      <div class="space-y-3 text-xs">
+        <div class="v25-airprint-tip">
+          <strong>✅ Real Scannable QR Codes + Fixed iOS / iPadOS AirPrint:</strong>
+          Every card includes an ISO/IEC 18004 QR code on a crisp white quiet-zone badge.
+          Use <strong>🖨️ AirPrint Now</strong>, <strong>📑 Multi-Page PDF</strong> (best for iOS Share → AirPrint), or <strong>📱 AirPrint Tab</strong>.
+        </div>
+
+        <div class="v24-box space-y-2.5">
+          <div class="v25-studio-grid">
+            <div>
+              <label class="block t-3 mb-1">Paper Size</label>
+              <select id="v25-pr-paper" class="input-field w-full px-2 py-1.5 text-xs">
+                ${Object.entries(PAPER_SIZES).map(([k, v]) => `<option value="${k}" ${prefs.paper === k ? "selected" : ""}>${v.label}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Orientation</label>
+              <select id="v25-pr-orient" class="input-field w-full px-2 py-1.5 text-xs">
+                <option value="portrait" ${prefs.orient === "portrait" ? "selected" : ""}>Portrait</option>
+                <option value="landscape" ${prefs.orient === "landscape" ? "selected" : ""}>Landscape</option>
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Card Physical Size</label>
+              <select id="v25-pr-csize" class="input-field w-full px-2 py-1.5 text-xs">
+                ${Object.entries(CARD_SIZES).map(([k, v]) => `<option value="${k}" ${prefs.csize === k ? "selected" : ""}>${v.label}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Cards per Page</label>
+              <select id="v25-pr-per" class="input-field w-full px-2 py-1.5 text-xs">
+                ${[["auto", "✨ Auto-Fit Page"], ["1", "1 Card / Page"], ["2", "2 Cards / Page"], ["4", "4 Cards / Page (2×2)"], ["6", "6 Cards / Page (2×3)"], ["8", "8 Cards / Page (2×4)"], ["9", "9 Cards / Page (3×3)"], ["10", "10 Cards / Page (2×5)"], ["12", "12 Cards / Page (3×4)"]].map(([k, l]) => `<option value="${k}" ${String(prefs.perPage) === k ? "selected" : ""}>${l}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div id="v25-pr-custom-row" style="display:${prefs.csize === "custom" ? "grid" : "none"};grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="block t-3 mb-1">Custom Width (mm)</label><input id="v25-pr-cw" type="number" min="45" max="195" value="${prefs.cardW}" step="0.5" class="input-field w-full px-2 py-1 text-xs" /></div>
+            <div><label class="block t-3 mb-1">Custom Height (mm)</label><input id="v25-pr-ch" type="number" min="32" max="140" value="${prefs.cardH}" step="0.5" class="input-field w-full px-2 py-1 text-xs" /></div>
+          </div>
+
+          <div class="v25-studio-grid">
+            <div>
+              <label class="block t-3 mb-1">QR Code Action</label>
+              <select id="v25-pr-qrmode" class="input-field w-full px-2 py-1.5 text-xs">
+                <option value="url" ${prefs.qrMode === "url" ? "selected" : ""}>🔗 1-Tap Redeem URL</option>
+                <option value="slash" ${prefs.qrMode === "slash" ? "selected" : ""}>⌨️ /redeem Command</option>
+                <option value="code" ${prefs.qrMode === "code" ? "selected" : ""}>🔤 Raw Gift Code Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">QR Size &amp; Resilience</label>
+              <div style="display:flex;gap:4px;">
+                <select id="v25-pr-qrsize" class="input-field flex-1 px-1.5 py-1.5 text-xs">
+                  <option value="sm" ${prefs.qrSize === "sm" ? "selected" : ""}>Compact</option>
+                  <option value="md" ${prefs.qrSize === "md" ? "selected" : ""}>Standard</option>
+                  <option value="lg" ${prefs.qrSize === "lg" ? "selected" : ""}>Large Easy-Scan</option>
+                </select>
+                <select id="v25-pr-qrec" class="input-field w-16 px-1.5 py-1.5 text-xs" title="Error Correction">
+                  <option value="L" ${prefs.qrEc === "L" ? "selected" : ""}>EC-L</option>
+                  <option value="M" ${prefs.qrEc === "M" ? "selected" : ""}>EC-M</option>
+                  <option value="Q" ${prefs.qrEc === "Q" ? "selected" : ""}>EC-Q</option>
+                  <option value="H" ${prefs.qrEc === "H" ? "selected" : ""}>EC-H</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block t-3 mb-1">Card Header Title</label>
+              <input id="v25-pr-brand" class="input-field w-full px-2 py-1.5 text-xs" value="${esc(prefs.brandTitle)}" placeholder="OMNICARD GIFT CARD" />
+            </div>
+            <div id="v25-pr-baseurl-wrap" style="display:${prefs.qrMode === "url" ? "block" : "none"};">
+              <label class="block t-3 mb-1">Hosted OmniHub URL (for QR)</label>
+              <input id="v25-pr-baseurl" class="input-field w-full px-2 py-1.5 text-xs" value="${esc(prefs.baseUrl)}" placeholder="https://your-omnihub.app/" />
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:4px;">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-qr" type="checkbox" ${prefs.showQr ? "checked" : ""} /> 📱 Real QR Code</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-cut" type="checkbox" ${prefs.cutMarks ? "checked" : ""} /> ✂️ Cut Guides</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-ink" type="checkbox" ${prefs.inkSaver ? "checked" : ""} /> 🖨️ Ink-Saver Light</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-instr" type="checkbox" ${prefs.showInstr ? "checked" : ""} /> 📝 Instructions</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-hdr" type="checkbox" ${prefs.showHeader ? "checked" : ""} /> Sheet Header</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-scratch" type="checkbox" ${prefs.scratchBox ? "checked" : ""} /> 🏷️ Scratch Strip</label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input id="v25-pr-duplex" type="checkbox" ${prefs.duplexBacks ? "checked" : ""} /> 🔄 Duplex Card Backs</label>
+          </div>
+        </div>
+
+        <div class="v24-box space-y-2">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <strong>Select OmniCards (<span id="v25-pr-selcount">${selectedCodes.size}</span> / <span id="v25-pr-poolcount">${poolMap.size}</span>)</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <button type="button" id="v25-pr-all" class="v24-btn v24-btn-sm">All</button>
+              <button type="button" id="v25-pr-none" class="v24-btn v24-btn-sm">None</button>
+              <button type="button" id="v25-pr-showused" class="v24-btn v24-btn-sm">Show Used</button>
+              <button type="button" id="v25-pr-scan" class="v24-btn v24-btn-sm v24-btn-teal">📷 Scan QR</button>
+              <button type="button" id="v25-pr-buy" class="v24-btn v24-btn-sm v24-btn-gold">+ Buy More</button>
+            </div>
+          </div>
+          <div id="v25-pr-pool" style="max-height:110px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:8px;flex-wrap:wrap;">
+            <strong>Live Print &amp; Scannable QR Preview</strong>
+            <span id="v25-pr-summary" class="t-3"></span>
+          </div>
+          <div id="v25-pr-preview" class="v24-print-preview-wrap"></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border);">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" id="v25-pr-pdf" class="v24-btn v24-btn-teal">📑 PDF / iOS Share</button>
+            <button type="button" id="v25-pr-tab" class="v24-btn">📱 AirPrint Tab</button>
+            <button type="button" id="v25-pr-png" class="v24-btn">🖼️ QR PNG Sheet</button>
+            <button type="button" id="v25-pr-html" class="v24-btn">📄 HTML</button>
+          </div>
+          <button type="button" id="v25-pr-go" class="v24-btn v24-btn-gold">🖨️ AirPrint / Print Now</button>
+        </div>
+      </div>
+    `, "max-w-3xl");
+
+    const getCfg = () => {
+      const sizeKey = document.getElementById("v25-pr-csize").value;
+      const preset = CARD_SIZES[sizeKey] || CARD_SIZES.cr80;
+      const custom = sizeKey === "custom";
+      return {
+        paper: document.getElementById("v25-pr-paper").value,
+        orient: document.getElementById("v25-pr-orient").value,
+        csize: sizeKey,
+        cardW: custom ? Math.max(45, Number(document.getElementById("v25-pr-cw").value) || 85.6) : preset.w,
+        cardH: custom ? Math.max(32, Number(document.getElementById("v25-pr-ch").value) || 54) : preset.h,
+        perPage: document.getElementById("v25-pr-per").value,
+        cutMarks: document.getElementById("v25-pr-cut").checked,
+        inkSaver: document.getElementById("v25-pr-ink").checked,
+        showQr: document.getElementById("v25-pr-qr").checked,
+        qrMode: document.getElementById("v25-pr-qrmode").value,
+        qrSize: document.getElementById("v25-pr-qrsize").value,
+        qrEc: document.getElementById("v25-pr-qrec").value,
+        baseUrl: document.getElementById("v25-pr-baseurl").value.trim(),
+        brandTitle: document.getElementById("v25-pr-brand").value.trim() || "OMNICARD GIFT CARD",
+        showInstr: document.getElementById("v25-pr-instr").checked,
+        showHeader: document.getElementById("v25-pr-hdr").checked,
+        scratchBox: document.getElementById("v25-pr-scratch").checked,
+        duplexBacks: document.getElementById("v25-pr-duplex").checked
+      };
+    };
+
+    const getPool = () => Array.from(poolMap.values());
+    const getChosen = () => getPool().filter((c) => selectedCodes.has(c.code));
+
+    const renderPoolChips = () => {
+      const pool = getPool();
+      document.getElementById("v25-pr-poolcount").textContent = String(pool.length);
+      const wrap = document.getElementById("v25-pr-pool");
+      if (!pool.length) {
+        wrap.innerHTML = `<div class="t-3">No OmniCards yet. Click <strong>+ Buy More</strong> to mint gift cards first!</div>`;
+        return;
+      }
+      wrap.innerHTML = pool.map((c) => `
+        <label style="display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:7px;background:var(--bg-1);border:1px solid var(--border);cursor:pointer;font-size:10.5px;">
+          <input type="checkbox" data-v25-pick="${esc(c.code)}" ${selectedCodes.has(c.code) ? "checked" : ""} />
+          <span style="color:#fde047;font-weight:800;">${Number(c.amount || 0).toLocaleString()}🪙</span>
+          <span style="font-family:monospace;">${esc(c.code)}</span>
+          ${c.status && c.status !== "active" ? `<span style="color:#f87171;font-size:9.5px;">(${esc(c.status)})</span>` : ""}
+        </label>
+      `).join("");
+      wrap.querySelectorAll("[data-v25-pick]").forEach((cb) => {
+        cb.onchange = () => {
+          if (cb.checked) selectedCodes.add(cb.dataset.v25Pick);
+          else selectedCodes.delete(cb.dataset.v25Pick);
+          refreshPreview();
+        };
+      });
+    };
+
+    const refreshPreview = () => {
+      const cfg = getCfg();
+      savePrintPrefs(cfg);
+      document.getElementById("v25-pr-custom-row").style.display = cfg.csize === "custom" ? "grid" : "none";
+      document.getElementById("v25-pr-baseurl-wrap").style.display = cfg.qrMode === "url" ? "block" : "none";
+      const chosen = getChosen();
+      document.getElementById("v25-pr-selcount").textContent = String(chosen.length);
+      const prev = document.getElementById("v25-pr-preview");
+      const sum = document.getElementById("v25-pr-summary");
+
+      if (!chosen.length) {
+        sum.textContent = "0 cards selected";
+        prev.innerHTML = `<div class="t-3 text-center py-6">Select at least one OmniCard above to preview the AirPrint sheet &amp; QR code.</div>`;
+        return;
+      }
+
+      const layout = computePrintLayout(chosen, cfg);
+      sum.textContent = `${chosen.length} card(s) • ${layout.pages.length}${cfg.duplexBacks ? "×2 (duplex)" : ""} page(s) • ${layout.cols} col(s) (${cfg.cardW}×${cfg.cardH}mm)`;
+
+      const scale = Math.min(0.62, 520 / (layout.pageW * 3.78));
+      prev.innerHTML = layout.pages.slice(0, 2).map((pg, idx) => `
+        <div style="text-align:center;font-size:10px;color:#94a3b8;margin-bottom:4px;">Page ${idx + 1} of ${layout.pages.length} (${pg.length} card${pg.length > 1 ? "s" : ""}) — Point your phone camera to test-scan!</div>
+        <div class="v24-p-sheet-mini" style="width:${Math.round(layout.pageW * 3.78 * scale)}px;overflow:hidden;">
+          <div style="transform:scale(${scale});transform-origin:top left;width:${layout.pageW}mm;">
+            <div class="v25-p-grid" style="grid-template-columns:repeat(${layout.cols}, ${cfg.cardW}mm);">
+              ${pg.map((c) => buildPrintableCardHtml(c, cfg)).join("")}
+            </div>
+          </div>
+        </div>
+      `).join("") + (layout.pages.length > 2 ? `<div class="t-3 text-center">+ ${layout.pages.length - 2} more page(s) included automatically</div>` : "");
+    };
+
+    [
+      "v25-pr-paper", "v25-pr-orient", "v25-pr-csize", "v25-pr-per", "v25-pr-cw", "v25-pr-ch",
+      "v25-pr-qrmode", "v25-pr-qrsize", "v25-pr-qrec", "v25-pr-brand", "v25-pr-baseurl",
+      "v25-pr-qr", "v25-pr-cut", "v25-pr-ink", "v25-pr-instr", "v25-pr-hdr", "v25-pr-scratch", "v25-pr-duplex"
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onchange = el.oninput = refreshPreview;
+    });
+
+    document.getElementById("v25-pr-all").onclick = () => {
+      getPool().forEach((c) => selectedCodes.add(c.code));
+      renderPoolChips(); refreshPreview();
+    };
+    document.getElementById("v25-pr-none").onclick = () => {
+      selectedCodes.clear();
+      renderPoolChips(); refreshPreview();
+    };
+    document.getElementById("v25-pr-showused").onclick = (e) => {
+      includeUsed = !includeUsed;
+      e.target.textContent = includeUsed ? "Active Only" : "Show Used";
+      allPool = collectAllUserCards(includeUsed);
+      poolMap.clear();
+      allPool.forEach((c) => poolMap.set(c.code, c));
+      renderPoolChips(); refreshPreview();
+    };
+    document.getElementById("v25-pr-scan").onclick = () => { closeModal(); openQrScannerModal(); };
+    document.getElementById("v25-pr-buy").onclick = () => { closeModal(); window.OmniHubV24?.openOmniCardModal?.("generate"); };
+
+    document.getElementById("v25-pr-go").onclick = () => triggerAirPrintPro(getChosen(), getCfg());
+    document.getElementById("v25-pr-tab").onclick = () => openDedicatedAirPrintTab(getChosen(), getCfg());
+    document.getElementById("v25-pr-pdf").onclick = () => exportMultiPagePdf(getChosen(), getCfg(), true);
+    document.getElementById("v25-pr-png").onclick = () => exportHighResPng(getChosen(), getCfg(), true);
+    document.getElementById("v25-pr-html").onclick = () => {
+      const chosen = getChosen();
+      if (!chosen.length) return toast("Select at least 1 gift card first.", "warning");
+      const html = buildStandalonePrintDoc(chosen, getCfg(), false);
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      shareOrDownloadBlob(blob, `omnicards-airprint-qr-${chosen.length}.html`, "text/html", false);
+      toast(`📄 Saved standalone AirPrint QR HTML (${chosen.length} cards)!`, "success");
+    };
+
+    renderPoolChips();
+    refreshPreview();
+  }
+
+  /* ==========================================================================
+     PART 7: SEAMLESS V24 INTEGRATION (HOOKS PRINT BUTTONS, CHAT QR, SLASH CMDS)
+  ========================================================================== */
+  function upgradeV24Bindings() {
+    if (window.OmniHubV24 && !window.OmniHubV24.__v25Upgraded) {
+      window.OmniHubV24.__v25OrigPrintStudio = window.OmniHubV24.openPrintStudioModal;
+      window.OmniHubV24.openPrintStudioModal = openAirPrintStudioPro;
+      window.OmniHubV24.__v25Upgraded = true;
+    }
+  }
+
+  // Intercept V24 Print Studio modal & V24 Print buttons cleanly via capture click & MutationObserver
+  document.addEventListener("click", (e) => {
+    const t = e.target?.closest?.("#v24-open-print-hdr, #v24-mc-printall, [data-v24-mprint], [data-v24-mt='mt-print']");
+    if (!t || !FLAGS.airprint) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (t.hasAttribute("data-v24-mprint")) {
+      const code = t.getAttribute("data-v24-mprint");
+      const found = collectAllUserCards(true).find((c) => c.code === code);
+      if (typeof closeModal === "function") closeModal();
+      openAirPrintStudioPro(found ? [found] : null);
+      return;
+    }
+    if (typeof closeModal === "function") closeModal();
+    openAirPrintStudioPro();
+  }, true);
+
+  // Add "📱 QR" and "🖨️ AirPrint" buttons to every in-chat OmniCard + Scan button in OmniCard Studio
+  function enhanceChatCardsAndModals() {
+    if (FLAGS.scanner || FLAGS.qr) {
+      document.querySelectorAll(".v24-omnicard[data-v24-oc-card]").forEach((cardEl) => {
+        if (cardEl.classList.contains("is-scam")) return;
+        const code = cardEl.getAttribute("data-v24-oc-card");
+        const actions = cardEl.querySelector(".v24-oc-actions");
+        if (!code || !actions || actions.querySelector(".v25-chat-qr-btn")) return;
+
+        const qrBtn = document.createElement("button");
+        qrBtn.type = "button";
+        qrBtn.className = "v24-btn v25-chat-qr-btn";
+        qrBtn.innerHTML = "📱 QR";
+        qrBtn.title = "Show Scannable QR Code for this OmniCard";
+        qrBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          showCardQrModal(code);
+        };
+        actions.appendChild(qrBtn);
+
+        const prBtn = document.createElement("button");
+        prBtn.type = "button";
+        prBtn.className = "v24-btn v25-chat-qr-btn";
+        prBtn.innerHTML = "🖨️ Print";
+        prBtn.title = "AirPrint this OmniCard";
+        prBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          const c = collectAllUserCards(true).find((x) => x.code === code) || { code, amount: 0, theme: "gold", makerName: "OmniHub" };
+          openAirPrintStudioPro([c]);
+        };
+        actions.appendChild(prBtn);
+      });
+    }
+
+    // Add Scan QR button next to Print Studio header button inside V24 OmniCard Studio
+    const hdrPrint = document.getElementById("v24-open-print-hdr");
+    if (hdrPrint && FLAGS.scanner && !document.getElementById("v25-open-scan-hdr")) {
+      const sb = document.createElement("button");
+      sb.type = "button";
+      sb.id = "v25-open-scan-hdr";
+      sb.className = "v24-btn v24-btn-sm";
+      sb.innerHTML = "📷 Scan QR";
+      sb.onclick = () => { closeModal(); openQrScannerModal(); };
+      hdrPrint.parentNode.insertBefore(sb, hdrPrint);
+    }
+
+    // If V24's legacy Print Studio modal somehow opened directly, seamlessly upgrade it to V25!
+    if (FLAGS.airprint && document.getElementById("v24-pr-go") && !document.getElementById("v25-pr-go")) {
+      openAirPrintStudioPro();
+    }
+  }
+
+  // Slash commands: /airprint, /printcard, /printcards, /scan, /scanqr
+  window.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (!form || form.id !== "chat-compose-form") return;
+    const inp = document.getElementById("chat-input");
+    if (!inp) return;
+    const raw = inp.value.trim();
+    if (!raw.startsWith("/")) return;
+    const cmd = raw.slice(1).split(/\s+/)[0].toLowerCase();
+    if (["airprint", "printcard", "printcards", "printqr"].includes(cmd) && FLAGS.airprint) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      inp.value = "";
+      openAirPrintStudioPro();
+    } else if (["scan", "scanqr", "qrscan"].includes(cmd) && FLAGS.scanner) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      inp.value = "";
+      openQrScannerModal();
+    }
+  }, true);
+
+  let v25Raf = false;
+  function scheduleV25Sync() {
+    if (v25Raf) return;
+    v25Raf = true;
+    requestAnimationFrame(() => {
+      v25Raf = false;
+      upgradeV24Bindings();
+      enhanceChatCardsAndModals();
+    });
+  }
+
+  const v25Obs = new MutationObserver(scheduleV25Sync);
+  ["main-view", "modal-root"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) v25Obs.observe(el, { childList: true, subtree: true });
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.documentElement.getAttribute("data-v25-printing") === "1") {
+      exitPrintStage();
+    }
+  });
+
+  window.OmniHubV25 = {
+    QR,
+    openAirPrintStudioPro,
+    triggerAirPrintPro,
+    openDedicatedAirPrintTab,
+    exportMultiPagePdf,
+    exportHighResPng,
+    showCardQrModal,
+    openQrScannerModal,
+    buildQrPayload
+  };
+
+  setTimeout(() => {
+    scheduleV25Sync();
+    checkDeepLinkRedeem();
+  }, 500);
+  console.log("[OmniHub V25 AirPrint Pro & Real Scannable QR Gift Card Engine] Ready (add-only).");
+})();
+/* OMNIHUB_V25_AIRPRINT_QR_MODULE_END */
 </script>
 
   <script id="omnihub-module-boot-guard">
