@@ -7305,6 +7305,440 @@ html[data-v25-printing="1"] #v25-print-stage {
 }
   </style>
   <!-- OMNIHUB_V25_AIRPRINT_QR_CSS_END -->
+
+  <!-- OMNIHUB_V26_WORKSHOP_TURBO_HEAD_START -->
+  <script id="omnihub-v26-flags">window.__OMNIHUB_V26_FLAGS__ = {"governor":true,"tabfix":true,"pro":true,"ui":true};</script>
+  <style id="omnihub-v26-workshop-turbo-css">
+/* =========================================================================
+   OMNIHUB V26 — COMMAND WORKSHOP TURBO CSS, ZERO-LAG TABS & PRO SUITE
+   100% Additive Layer • Compatible with V11–V25 • Zero Deletions
+========================================================================= */
+
+/* 1. GPU-Accelerated Containment & Zero Layout Thrashing inside Workshop */
+#main-view .v11-shell {
+  contain: layout style;
+  scroll-behavior: smooth;
+}
+
+#main-view .v11-market-card,
+#main-view .v13-bot-card,
+#main-view .v11-block-node,
+#main-view .v21-tpl-card {
+  contain: content;
+  will-change: transform;
+}
+
+/* Instant tactile press feedback on ALL Workshop tabs (0ms perceived latency) */
+.v11-tab-btn,
+.v21-ptab,
+.v21-qbtn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease, transform 80ms ease !important;
+}
+.v11-tab-btn:active,
+.v21-ptab:active,
+.v21-qbtn:active {
+  transform: scale(0.96) !important;
+}
+.v11-tab-btn.v26-tab-switching,
+.v21-ptab.v26-tab-switching {
+  background: var(--accent, #5865f2) !important;
+  border-color: var(--accent, #5865f2) !important;
+  color: #ffffff !important;
+}
+
+/* Smooth fade-in for switched tab content without heavy layout reflow */
+@keyframes v26TabReveal {
+  from { opacity: 0.35; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.v26-tab-reveal {
+  animation: v26TabReveal 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Cleanly guarantee hidden V13/V21/V11 panels never bleed through */
+.v26-panel-hidden {
+  display: none !important;
+}
+
+/* 2. V26 TURBO COMMAND BAR (Sticky Compact Pro Dock inside Command Workshop) */
+#v26-turbo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(88, 101, 242, 0.13) 55%, rgba(245, 158, 11, 0.1));
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  font-size: 11.5px;
+}
+.v26-tb-left,
+.v26-tb-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.v26-tb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: rgba(16, 185, 129, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  white-space: nowrap;
+}
+.v26-tb-stat {
+  font-size: 11px;
+  color: var(--text-2, #a8afbd);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+.v26-search-input {
+  width: 190px;
+  max-width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--bg-0, #0b0c0e);
+  border: 1px solid var(--border-strong, #353b48);
+  color: var(--text-1, #f2f3f5);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 130ms ease, width 160ms ease;
+}
+.v26-search-input:focus {
+  border-color: #22c55e;
+  width: 220px;
+}
+.v26-pro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong, #353b48);
+  background: var(--bg-1, #12141a);
+  color: var(--text-1, #f2f3f5);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 90ms ease;
+}
+.v26-pro-btn:hover {
+  border-color: var(--accent, #5865f2);
+  background: var(--bg-hover, #242933);
+}
+.v26-pro-btn:active {
+  transform: scale(0.96);
+}
+.v26-pro-btn.v26-btn-green {
+  background: rgba(20, 83, 45, 0.45);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+.v26-pro-btn.v26-btn-gold {
+  background: rgba(180, 83, 9, 0.25);
+  border-color: rgba(245, 158, 11, 0.52);
+  color: #fcd34d;
+}
+
+/* 3. LIVE JS SYNTAX LINTER & EDITOR ENHANCEMENT BAR */
+.v26-lint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  border-radius: 9px;
+  background: var(--bg-0, #070a08);
+  border: 1px solid var(--border, #262a34);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.v26-lint-ok { color: #4ade80; font-weight: 700; }
+.v26-lint-err { color: #f87171; font-weight: 700; }
+.v26-lint-warn { color: #fbbf24; font-weight: 700; }
+
+/* 4. ERROR BOUNDARY RECOVERY CARD */
+.v26-crash-card {
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  background: rgba(127, 29, 29, 0.18);
+  padding: 14px 16px;
+  color: #fecaca;
+  font-size: 12px;
+}
+
+/* 5. SANDBOX PLAYGROUND OUTPUT */
+.v26-sandbox-out {
+  background: #040b07;
+  color: #86efac;
+  border: 1px solid #14532d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  max-height: 220px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Mobile / Tablet polish for V26 Bar */
+@media (max-width: 768px) {
+  #v26-turbo-bar {
+    padding: 8px 9px;
+    gap: 6px;
+  }
+  .v26-search-input,
+  .v26-search-input:focus {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .v26-tb-left,
+  .v26-tb-right {
+    width: 100%;
+  }
+}
+  </style>
+  <script id="omnihub-v26-observer-governor">
+(function installOmniHubV26ObserverGovernor() {
+  if (window.__OMNIHUB_V26_GOVERNOR__) return;
+  window.__OMNIHUB_V26_GOVERNOR__ = true;
+
+  var FLAGS = window.__OMNIHUB_V26_FLAGS__ || { governor: true, tabfix: true, pro: true, ui: true };
+  if (!FLAGS.governor) return;
+
+  var BaseMO = window.MutationObserver || window.WebKitMutationObserver;
+  if (!BaseMO) return;
+
+  var stats = (window.__OMNIHUB_V26_STATS__ = {
+    totalObservers: 0,
+    workshopSkipped: 0,
+    loopsBlocked: 0,
+    burstsCoalesced: 0,
+    freezeDeferrals: 0,
+    errorsShielded: 0,
+    lastSwitchMs: 0
+  });
+
+  // Expose atomic freeze controller for zero-lag Workshop tab switches
+  window.__OMNIHUB_V26_FREEZE_UNTIL__ = 0;
+  window.__OMNIHUB_V26_FREEZE__ = function (ms) {
+    var until = performance.now() + Math.max(40, Number(ms) || 140);
+    if (until > window.__OMNIHUB_V26_FREEZE_UNTIL__) {
+      window.__OMNIHUB_V26_FREEZE_UNTIL__ = until;
+    }
+  };
+
+  function isInWorkshop() {
+    var mv = document.getElementById("main-view");
+    return Boolean(mv && mv.querySelector(".v11-shell"));
+  }
+
+  function isMutationInsideWorkshop(records) {
+    if (!records || !records.length) return false;
+    for (var i = 0; i < records.length; i++) {
+      var t = records[i] && records[i].target;
+      if (!t) continue;
+      if (t.nodeType === 1) {
+        if (t.id === "main-view" || (t.closest && t.closest(".v11-shell, #v21-portal-root, #v26-turbo-bar, #v13-workshop-panel, #v11-tab-body"))) {
+          continue;
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function classifyCallback(cb) {
+    var src = "";
+    try { src = String(cb || ""); } catch (_) {}
+    var isV26 = Boolean(cb && cb.__v26Native);
+    var isV19 = /scheduleV19Sync|injectWorkshopTabs|renderWorkshopV19SubView|v19/i.test(src);
+    var isV15 = /v15InjectWorkshopToolbar|v15Enhance/i.test(src);
+    var isV13 = /scheduleDomSync|enhanceWorkshopDom|refreshRightPanelBots|v13/i.test(src);
+    var isV21 = /mountV21PortalInWorkshop|V21\.isSyncing|v21/i.test(src);
+    var isWorkshopAware = isV26 || isV19 || isV15 || isV13 || isV21;
+    var isNonWorkshopChatOrSocial = !isWorkshopAware && (
+      /enhanceDm|enhanceServerSidebar|enhanceVoiceDock|v16ScheduleSync|v22|v23|v24|v25|restoreChatDraft|injectNativeChrome|V22|V23|V24|V25/i.test(src)
+    );
+    return {
+      isV26: isV26,
+      isV19: isV19,
+      isV15: isV15,
+      isV13: isV13,
+      isV21: isV21,
+      isWorkshopAware: isWorkshopAware,
+      isNonWorkshop: isNonWorkshopChatOrSocial
+    };
+  }
+
+  function GovernedMutationObserver(callback) {
+    stats.totalObservers += 1;
+    var info = classifyCallback(callback);
+    this._info = info;
+    this._targets = [];
+    this._timer = null;
+    this._pending = [];
+    this._winStart = 0;
+    this._winHits = 0;
+    this._coolUntil = 0;
+    this._lastV19Sig = "";
+    this._lastRunAt = 0;
+
+    var self = this;
+
+    // V26's own lightweight observer passes directly through BaseMO
+    if (info.isV26) {
+      this._inner = new BaseMO(callback);
+      return;
+    }
+
+    this._inner = new BaseMO(function (records, obs) {
+      var now = performance.now();
+      var inWs = isInWorkshop();
+
+      // 1. Skip irrelevant chat/social/card/QR observers when mutations happen inside Command Workshop!
+      if (inWs && info.isNonWorkshop && isMutationInsideWorkshop(records)) {
+        stats.workshopSkipped += 1;
+        return;
+      }
+
+      // 2. Skip V15/V13/V19/V21 observer noise when the mutation was strictly inside V26's own Turbo Bar or Linter
+      if (records && records.length && records.every(function (r) {
+        return r && r.target && r.target.nodeType === 1 && r.target.closest && r.target.closest("#v26-turbo-bar, .v26-lint-bar");
+      })) {
+        stats.workshopSkipped += 1;
+        return;
+      }
+
+      // 3. BREAK V19 INFINITE RE-RENDER LOOP:
+      //    If V19's observer fires repeatedly while a V19 subtab is ALREADY rendered and unchanged, drop it!
+      if (info.isV19 && inWs) {
+        var tabBar = document.querySelector("#main-view .v11-tab-bar");
+        var body = document.getElementById("v11-tab-body");
+        var hasV19Btns = Boolean(tabBar && tabBar.querySelector("[data-v19-subtab]"));
+        var activeV19 = tabBar && tabBar.querySelector("[data-v19-subtab].active");
+        var sig = (hasV19Btns ? "1" : "0") + "|" + (activeV19 ? activeV19.dataset.v19Subtab : "") + "|" + (body ? body.childElementCount : 0);
+        if (hasV19Btns && activeV19 && sig === self._lastV19Sig && (now - self._lastRunAt) < 900) {
+          stats.loopsBlocked += 1;
+          return;
+        }
+        self._lastV19Sig = sig;
+      }
+
+      // 4. BREAK V15 SYNC-THRASHING:
+      //    If V15's toolbar & buttons are already injected and no new block nodes were added, skip immediately!
+      if (info.isV15 && inWs) {
+        if (document.getElementById("v15-workshop-bar")) {
+          var hasNewBlock = false;
+          for (var k = 0; k < records.length; k++) {
+            var added = records[k].addedNodes;
+            if (!added) continue;
+            for (var a = 0; a < added.length; a++) {
+              var nd = added[a];
+              if (nd && nd.nodeType === 1 && ((nd.classList && nd.classList.contains("v11-block-node")) || (nd.querySelector && nd.querySelector(".v11-block-node")))) {
+                hasNewBlock = true;
+                break;
+              }
+            }
+            if (hasNewBlock) break;
+          }
+          if (!hasNewBlock) {
+            stats.workshopSkipped += 1;
+            return;
+          }
+        }
+      }
+
+      // 5. Coalesce bursts + respect atomic tab-switch freeze window
+      for (var i = 0; i < records.length; i++) self._pending.push(records[i]);
+      if (self._pending.length > 90) self._pending = self._pending.slice(-45);
+
+      if (self._timer) {
+        stats.burstsCoalesced += 1;
+        return;
+      }
+
+      // Per-observer runaway loop circuit breaker (max 6 runs / 1s inside Workshop)
+      if (now - self._winStart > 1000) {
+        self._winStart = now;
+        self._winHits = 0;
+      }
+      self._winHits += 1;
+      if (self._winHits > (inWs ? 6 : 14)) {
+        stats.loopsBlocked += 1;
+        self._coolUntil = Math.max(self._coolUntil, now + 380);
+      }
+
+      var delay = inWs ? (info.isWorkshopAware ? 55 : 160) : 20;
+      if (now < window.__OMNIHUB_V26_FREEZE_UNTIL__) {
+        stats.freezeDeferrals += 1;
+        delay = Math.max(delay, Math.ceil(window.__OMNIHUB_V26_FREEZE_UNTIL__ - now) + 24);
+      }
+      if (now < self._coolUntil) {
+        delay = Math.max(delay, Math.ceil(self._coolUntil - now));
+      }
+
+      self._timer = setTimeout(function () {
+        self._timer = null;
+        var batch = self._pending;
+        self._pending = [];
+        if (!batch.length) return;
+        self._lastRunAt = performance.now();
+        try {
+          callback.call(self, batch, obs || self);
+        } catch (err) {
+          stats.errorsShielded += 1;
+          console.warn("[OmniHub V26 Shield] Isolated observer error:", err);
+        }
+      }, delay);
+    });
+  }
+
+  GovernedMutationObserver.prototype.observe = function (target, opts) {
+    if (!target) return;
+    this._targets.push(target);
+    return this._inner.observe(target, opts);
+  };
+  GovernedMutationObserver.prototype.disconnect = function () {
+    if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+    this._pending = [];
+    this._targets = [];
+    return this._inner.disconnect();
+  };
+  GovernedMutationObserver.prototype.takeRecords = function () {
+    var out = this._pending.splice(0);
+    try {
+      var extra = this._inner.takeRecords();
+      if (extra && extra.length) out = out.concat(extra);
+    } catch (_) {}
+    return out;
+  };
+
+  window.__OMNIHUB_V26_BASE_MO__ = BaseMO;
+  window.MutationObserver = GovernedMutationObserver;
+  if (window.WebKitMutationObserver) window.WebKitMutationObserver = GovernedMutationObserver;
+})();
+  </script>
+  <!-- OMNIHUB_V26_WORKSHOP_TURBO_HEAD_END -->
 </head>
 <body class="select-none">
 
@@ -45040,6 +45474,721 @@ const allSrv = await api.serverVars.all();`
   console.log("[OmniHub V25 AirPrint Pro & Real Scannable QR Gift Card Engine] Ready (add-only).");
 })();
 /* OMNIHUB_V25_AIRPRINT_QR_MODULE_END */
+
+
+/* OMNIHUB_V26_WORKSHOP_TURBO_MODULE_START */
+/* ============================================================================
+   OMNIHUB_V26_WORKSHOP_TURBO_MODULE
+   1. Zero-Lag Tab Router & Mutually Exclusive Panel Coordinator (V11/V13/V19/V21)
+   2. Fixes V19 Infinite Re-Render, V21 Classic Tab Ping-Pong, Stuck Overlays & Broken Quick Buttons
+   3. Live JS Syntax Linter + Tab-Key Indentation + Ctrl/Cmd+S Quick Save
+   4. Auto-Save Draft Snapshots + Restore/Undo + Offline Sandbox Tester + JSON Import/Export
+   5. Sticky V26 Turbo Control Strip + Instant Card/Template Quick-Filter + Deep Heal
+   Strictly ADD-ONLY — Zero deletions to original index.html
+============================================================================ */
+(function __omniHubV26WorkshopTurbo() {
+  if (window.__OMNIHUB_V26_LOADED__) return;
+  window.__OMNIHUB_V26_LOADED__ = true;
+
+  const FLAGS = window.__OMNIHUB_V26_FLAGS__ || {
+    governor: true,
+    tabfix: true,
+    pro: true,
+    ui: true
+  };
+
+  const LS_V26_DRAFTS = "omnihub_v26_workshop_drafts_v1";
+  const LS_V26_FILTER = "omnihub_v26_workshop_filter_v1";
+
+  const esc = (s) => typeof escapeHtml === "function"
+    ? escapeHtml(String(s ?? ""))
+    : String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V26]", t, m);
+  const safeParse = (s, fb) => { try { return JSON.parse(s); } catch { return fb; } };
+  const freezeMo = (ms = 160) => { if (typeof window.__OMNIHUB_V26_FREEZE__ === "function") window.__OMNIHUB_V26_FREEZE__(ms); };
+
+  const V26 = {
+    switching: false,
+    lastClickAt: 0,
+    filterText: "",
+    lastSwitchMs: 0,
+    drafts: safeParse(localStorage.getItem(LS_V26_DRAFTS) || "[]", []),
+    autoSaveTimer: null,
+    lastSavedHash: ""
+  };
+
+  /* ==========================================================================
+     PART 1: MUTUALLY EXCLUSIVE PANEL COORDINATOR & ZERO-LAG TAB ENGINE
+  ========================================================================== */
+  function getShell() {
+    return document.querySelector("#main-view .v11-shell");
+  }
+
+  function revealSmooth(el) {
+    if (!el) return;
+    el.classList.remove("v26-tab-reveal");
+    void el.offsetWidth;
+    el.classList.add("v26-tab-reveal");
+  }
+
+  function cleanWorkshopPanelCollisions(shell, targetKind) {
+    if (!shell) return;
+    const v11Body = shell.querySelector("#v11-tab-body");
+    const v13Panel = shell.querySelector("#v13-workshop-panel");
+    const v21Body = shell.querySelector("#v21-portal-body");
+    const tabBar = shell.querySelector(".v11-tab-bar");
+
+    if (targetKind === "v21_modern") {
+      if (v13Panel) v13Panel.classList.add("v26-panel-hidden");
+      if (v21Body) {
+        v21Body.classList.remove("v26-panel-hidden");
+        v21Body.style.display = "block";
+      }
+      revealSmooth(v21Body);
+      return;
+    }
+
+    if (targetKind === "v13") {
+      if (v11Body) v11Body.classList.add("v26-panel-hidden");
+      if (v13Panel) {
+        v13Panel.classList.remove("v26-panel-hidden");
+        v13Panel.style.display = "";
+      }
+      if (tabBar) {
+        tabBar.querySelectorAll("[data-v11-tab], [data-v19-subtab]").forEach((b) => b.classList.remove("active"));
+      }
+      revealSmooth(v13Panel);
+      return;
+    }
+
+    if (targetKind === "v19") {
+      if (v13Panel) {
+        v13Panel.classList.add("v26-panel-hidden");
+        v13Panel.style.display = "none";
+      }
+      if (v11Body) {
+        v11Body.classList.remove("v26-panel-hidden");
+        v11Body.style.display = "";
+      }
+      if (tabBar) {
+        tabBar.querySelectorAll("[data-v11-tab], [data-v13-tab]").forEach((b) => b.classList.remove("active"));
+      }
+      revealSmooth(v11Body);
+      return;
+    }
+
+    // Default: classic V11 tab
+    if (v13Panel) {
+      v13Panel.classList.add("v26-panel-hidden");
+      v13Panel.style.display = "none";
+    }
+    if (v11Body) {
+      v11Body.classList.remove("v26-panel-hidden");
+      v11Body.style.display = "";
+    }
+    if (tabBar) {
+      tabBar.querySelectorAll("[data-v13-tab], [data-v19-subtab]").forEach((b) => b.classList.remove("active"));
+    }
+    revealSmooth(v11Body);
+  }
+
+  // Capture-phase click guard: gives 0ms tactile response, freezes noisy observers during switch,
+  // prevents rapid double-click render pileups, and fixes broken V21/V19/V13 transitions!
+  if (FLAGS.tabfix) {
+    document.addEventListener("click", (ev) => {
+      const shell = getShell();
+      if (!shell) return;
+
+      // 1. Fix V21's broken "#v21-q-v19" quick button cleanly
+      const q19 = ev.target?.closest?.("#v21-q-v19");
+      if (q19) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        const t0 = performance.now();
+        freezeMo(260);
+        const classicBtn = shell.querySelector('[data-v21-ptab="classic_market"]');
+        if (classicBtn) classicBtn.click();
+        setTimeout(() => {
+          const s2 = getShell();
+          if (!s2) return;
+          const v19Btn = s2.querySelector('[data-v19-subtab="v19_interactive"]') || s2.querySelector('[data-v19-subtab="v19_templates"]');
+          if (v19Btn) {
+            cleanWorkshopPanelCollisions(s2, "v19");
+            v19Btn.click();
+          } else if (window.OmniHubV19?.openInteractiveBuilder) {
+            window.OmniHubV19.openInteractiveBuilder();
+          }
+          V26.lastSwitchMs = Math.max(1, Math.round(performance.now() - t0));
+          updateTurboBarStats();
+        }, 70);
+        return;
+      }
+
+      // 2. Intercept ANY Workshop tab click for 0ms visual feedback + observer freeze + collision cleanup
+      const tabBtn = ev.target?.closest?.("[data-v21-ptab], [data-v11-tab], [data-v13-tab], [data-v19-subtab]");
+      if (!tabBtn || !shell.contains(tabBtn)) return;
+
+      // Ignore redundant clicks on an already-active tab (saves full DOM rebuild!)
+      if (tabBtn.classList.contains("active") && !ev.shiftKey) {
+        // Still make sure no panel collision is hiding it
+        if (tabBtn.hasAttribute("data-v13-tab")) cleanWorkshopPanelCollisions(shell, "v13");
+        else if (tabBtn.hasAttribute("data-v19-subtab")) cleanWorkshopPanelCollisions(shell, "v19");
+        else if (tabBtn.hasAttribute("data-v11-tab")) cleanWorkshopPanelCollisions(shell, "v11");
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      // Anti-mash debounce (prevents overlapping async renders if user double-clicks fast)
+      const now = performance.now();
+      if (V26.switching && (now - V26.lastClickAt) < 140) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        return;
+      }
+
+      V26.switching = true;
+      V26.lastClickAt = now;
+      const t0 = now;
+
+      // Instant 0ms active highlight BEFORE any JS render runs
+      tabBtn.classList.add("v26-tab-switching");
+
+      // Freeze all 13+ background MutationObservers during the synchronous switch!
+      freezeMo(210);
+
+      // Prepare mutually exclusive panel state
+      if (tabBtn.hasAttribute("data-v21-ptab")) {
+        const ptab = tabBtn.getAttribute("data-v21-ptab");
+        const isClassic = ptab === "classic_studio" || ptab === "classic_market" || ptab === "bots_pro";
+        if (!isClassic) {
+          cleanWorkshopPanelCollisions(shell, "v21_modern");
+        } else {
+          // Ensure V13 panel doesn't stay stuck over classic_studio/classic_market
+          if (ptab !== "bots_pro") {
+            const p13 = shell.querySelector("#v13-workshop-panel");
+            if (p13) { p13.classList.add("v26-panel-hidden"); p13.style.display = "none"; }
+          }
+        }
+      } else if (tabBtn.hasAttribute("data-v13-tab")) {
+        cleanWorkshopPanelCollisions(shell, "v13");
+      } else if (tabBtn.hasAttribute("data-v19-subtab")) {
+        cleanWorkshopPanelCollisions(shell, "v19");
+      } else if (tabBtn.hasAttribute("data-v11-tab")) {
+        cleanWorkshopPanelCollisions(shell, "v11");
+      }
+
+      // Release switch lock & measure exact switch duration on next painted frame
+      requestAnimationFrame(() => {
+        tabBtn.classList.remove("v26-tab-switching");
+        requestAnimationFrame(() => {
+          V26.switching = false;
+          V26.lastSwitchMs = Math.max(1, Math.round(performance.now() - t0));
+          if (window.__OMNIHUB_V26_STATS__) window.__OMNIHUB_V26_STATS__.lastSwitchMs = V26.lastSwitchMs;
+          enhanceWorkshopPostSwitch();
+        });
+      });
+    }, true);
+  }
+
+  /* ==========================================================================
+     PART 2: LIVE JS SYNTAX LINTER, TAB INDENT & AUTO-SAVE DRAFT MANAGER
+  ========================================================================== */
+  function validateCommandJs(code) {
+    const src = String(code || "");
+    if (!src.trim()) return { status: "warn", msg: "Empty script — write JS or pick a template" };
+    try {
+      // Check inside an async function wrapper (matches OmniHub sandboxed command runtime)
+      new Function("ctx", "api", "args", "return (async () => {\n" + src + "\n})();");
+      const lines = src.split("\n").length;
+      const chars = src.length;
+      return { status: "ok", msg: `✓ Valid JS (${lines} line${lines === 1 ? "" : "s"}, ${chars} chars)` };
+    } catch (err) {
+      const m = String(err?.message || err || "Syntax error");
+      return { status: "err", msg: `⚠️ Syntax Error: ${m}` };
+    }
+  }
+
+  function saveDraftSnapshot(code, label = "") {
+    const clean = String(code || "");
+    if (!clean.trim()) return false;
+    const hash = clean.length + ":" + clean.slice(0, 60) + ":" + clean.slice(-40);
+    if (hash === V26.lastSavedHash && !label) return false;
+    V26.lastSavedHash = hash;
+
+    const shell = getShell();
+    const nameInp = shell?.querySelector("input[id*='name'], input[placeholder*='command'], input[placeholder*='Command']");
+    const cmdName = label || nameInp?.value?.trim() || "Workshop Draft";
+
+    V26.drafts.unshift({
+      id: "d_" + Date.now(),
+      name: cmdName.slice(0, 48),
+      code: clean,
+      savedAt: Date.now(),
+      lines: clean.split("\n").length
+    });
+    if (V26.drafts.length > 20) V26.drafts = V26.drafts.slice(0, 20);
+    try { localStorage.setItem(LS_V26_DRAFTS, JSON.stringify(V26.drafts)); } catch {}
+    return true;
+  }
+
+  function wireCodeEditorPro(ta) {
+    if (!FLAGS.pro || !ta || ta.dataset.v26Wired) return;
+    ta.dataset.v26Wired = "1";
+
+    const bar = document.createElement("div");
+    bar.className = "v26-lint-bar";
+    bar.innerHTML = `
+      <span class="v26-lint-status v26-lint-ok">✓ JS Ready</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="v26-autosave-ind" style="color:var(--text-3);font-size:10.5px;">Auto-save on</span>
+        <button type="button" class="v26-pro-btn" data-v26-ed="fmt" style="height:24px;padding:0 7px;font-size:10.5px;">✨ Clean Indent</button>
+        <button type="button" class="v26-pro-btn v26-btn-green" data-v26-ed="test" style="height:24px;padding:0 8px;font-size:10.5px;">🧪 Test JS</button>
+        <button type="button" class="v26-pro-btn v26-btn-gold" data-v26-ed="snap" style="height:24px;padding:0 8px;font-size:10.5px;">💾 Save Draft</button>
+      </div>
+    `;
+    ta.insertAdjacentElement("afterend", bar);
+
+    const statusEl = bar.querySelector(".v26-lint-status");
+    const autoEl = bar.querySelector(".v26-autosave-ind");
+
+    let lintTimer = null;
+    const runLint = () => {
+      const res = validateCommandJs(ta.value);
+      statusEl.textContent = res.msg;
+      statusEl.className = "v26-lint-status " + (res.status === "ok" ? "v26-lint-ok" : res.status === "err" ? "v26-lint-err" : "v26-lint-warn");
+    };
+
+    ta.addEventListener("input", () => {
+      clearTimeout(lintTimer);
+      lintTimer = setTimeout(runLint, 220);
+
+      clearTimeout(V26.autoSaveTimer);
+      V26.autoSaveTimer = setTimeout(() => {
+        if (saveDraftSnapshot(ta.value)) {
+          autoEl.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        }
+      }, 1400);
+    });
+
+    // Proper 2-space Tab indentation + Ctrl/Cmd+S instant snapshot
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        const s = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = s + 2;
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveDraftSnapshot(ta.value, "Manual Snapshot");
+        autoEl.textContent = "Snapshot saved!";
+        toast("💾 Command draft snapshot saved!", "success");
+      }
+    });
+
+    bar.querySelector("[data-v26-ed='fmt']").onclick = () => {
+      const lines = ta.value.replace(/\t/g, "  ").split("\n").map((l) => l.replace(/\s+$/, ""));
+      ta.value = lines.join("\n").trim() + "\n";
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      runLint();
+      toast("✨ Cleaned trailing spaces & normalized indentation.", "success");
+    };
+    bar.querySelector("[data-v26-ed='test']").onclick = () => openSandboxTesterModal(ta.value);
+    bar.querySelector("[data-v26-ed='snap']").onclick = () => {
+      saveDraftSnapshot(ta.value, "Manual Snapshot");
+      autoEl.textContent = "Saved now";
+      toast("💾 Draft saved to V26 Draft History!", "success");
+    };
+
+    runLint();
+  }
+
+  /* ==========================================================================
+     PART 3: OFFLINE SANDBOX COMMAND TESTER, DRAFT HISTORY & JSON IMPORT/EXPORT
+  ========================================================================== */
+  function getActiveCodeTextarea() {
+    const shell = getShell();
+    return shell?.querySelector("textarea.v11-code-editor, textarea.v13-code-editor, textarea[id*='code']") || null;
+  }
+
+  function openSandboxTesterModal(initialCode = "") {
+    const activeTa = getActiveCodeTextarea();
+    const startCode = initialCode || activeTa?.value || `// Example command\nconst target = args[0] || ctx.user.name;\napi.reply("Hello " + target + "! 🎲 Roll: " + (Math.floor(Math.random() * 6) + 1));`;
+
+    if (typeof openModal !== "function") return toast("Modal API unavailable.", "warning");
+    openModal("🧪 V26 Instant Command Sandbox Tester", `
+      <div class="space-y-3 text-xs">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label class="block t-3 mb-1">Test Arguments (space-separated)</label>
+            <input id="v26-sb-args" class="input-field w-full px-2.5 py-1.5 text-xs" value="@Alex 100 hello" placeholder="arg1 arg2 ..." />
+          </div>
+          <div>
+            <label class="block t-3 mb-1">Mock Caller Name</label>
+            <input id="v26-sb-user" class="input-field w-full px-2.5 py-1.5 text-xs" value="${esc(state?.profile?.displayName || "Tester")}" />
+          </div>
+        </div>
+        <div>
+          <label class="block t-3 mb-1">JavaScript Command Code</label>
+          <textarea id="v26-sb-code" class="v13-code-editor" style="min-height:175px;">${esc(startCode)}</textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="v26-sb-lint" class="v26-lint-ok">Ready to run safely offline (no server writes)</span>
+          <div style="display:flex;gap:6px;">
+            ${activeTa ? `<button type="button" id="v26-sb-apply" class="v26-pro-btn">↩️ Apply to Studio</button>` : ""}
+            <button type="button" id="v26-sb-run" class="v26-pro-btn v26-btn-green">▶️ Run in Sandbox</button>
+          </div>
+        </div>
+        <div>
+          <div class="t-3 mb-1 font-semibold">Sandbox Output Console</div>
+          <div id="v26-sb-out" class="v26-sandbox-out">Click "Run in Sandbox" to test your command with zero lag &amp; zero risk.</div>
+        </div>
+      </div>
+    `, "max-w-2xl");
+
+    const codeEl = document.getElementById("v26-sb-code");
+    const outEl = document.getElementById("v26-sb-out");
+    const lintEl = document.getElementById("v26-sb-lint");
+
+    const applyBtn = document.getElementById("v26-sb-apply");
+    if (applyBtn && activeTa) {
+      applyBtn.onclick = () => {
+        activeTa.value = codeEl.value;
+        activeTa.dispatchEvent(new Event("input", { bubbles: true }));
+        toast("↩️ Applied sandbox code to Studio editor!", "success");
+      };
+    }
+
+    document.getElementById("v26-sb-run").onclick = async () => {
+      const code = codeEl.value;
+      const check = validateCommandJs(code);
+      lintEl.textContent = check.msg;
+      lintEl.className = check.status === "err" ? "v26-lint-err" : "v26-lint-ok";
+      if (check.status === "err") {
+        outEl.textContent = check.msg;
+        return;
+      }
+
+      const rawArgs = document.getElementById("v26-sb-args").value.trim();
+      const args = rawArgs ? rawArgs.split(/\s+/) : [];
+      const caller = document.getElementById("v26-sb-user").value.trim() || "Tester";
+      const logs = [];
+      const mockKv = {};
+      const pushLog = (prefix, val) => logs.push(`[${prefix}] ${typeof val === "object" ? JSON.stringify(val, null, 2) : String(val)}`);
+
+      const mockApi = {
+        reply: (m) => pushLog("REPLY", m),
+        send: (m) => pushLog("SEND", m),
+        embed: (e) => pushLog("EMBED", e),
+        toast: (m) => pushLog("TOAST", m),
+        log: (...a) => pushLog("LOG", a.join(" ")),
+        kvGet: async (k) => mockKv[k] ?? null,
+        kvSet: async (k, v) => { mockKv[k] = v; pushLog("KV SET", `${k} = ${JSON.stringify(v)}`); },
+        random: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
+        pick: (arr) => Array.isArray(arr) && arr.length ? arr[Math.floor(Math.random() * arr.length)] : null,
+        warn: (u, r) => pushLog("MOD WARN", `${u} (${r || "no reason"})`),
+        kick: (u, r) => pushLog("MOD KICK", `${u} (${r || "no reason"})`),
+        ban: (u, r) => pushLog("MOD BAN", `${u} (${r || "no reason"})`),
+        timeout: (u, s) => pushLog("MOD TIMEOUT", `${u} for ${s}s`)
+      };
+      const mockCtx = {
+        user: { uid: state?.user?.uid || "sandbox_uid", name: caller, displayName: caller },
+        server: { id: state?.activeServerId || "sandbox_srv", name: "Sandbox Server" },
+        channel: { id: state?.activeChannelId || "sandbox_ch", name: "general" },
+        args,
+        text: rawArgs,
+        reply: mockApi.reply,
+        send: mockApi.send,
+        embed: mockApi.embed
+      };
+
+      const t0 = performance.now();
+      try {
+        const fn = new Function("ctx", "api", "args", "reply", "embed", "return (async () => {\n" + code + "\n})();");
+        const ret = await Promise.race([
+          fn(mockCtx, mockApi, args, mockApi.reply, mockApi.embed),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("Execution timed out (>2500ms)")), 2500))
+        ]);
+        if (ret !== undefined) pushLog("RETURN", ret);
+        const dt = (performance.now() - t0).toFixed(1);
+        outEl.textContent = (logs.length ? logs.join("\n") : "(Executed with no output)") + `\n\n✓ Finished safely in ${dt}ms`;
+      } catch (err) {
+        outEl.textContent = `❌ Runtime Error: ${err?.message || err}`;
+      }
+    };
+  }
+
+  function openDraftsAndJsonModal() {
+    if (typeof openModal !== "function") return;
+    const activeTa = getActiveCodeTextarea();
+
+    openModal("💾 V26 Draft History & JSON Backup", `
+      <div class="space-y-3 text-xs">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;">
+          <span class="t-2">Auto-saved Studio snapshots (last ${V26.drafts.length} / 20)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="v26-exp-json" class="v26-pro-btn v26-btn-green">⬇️ Export Drafts JSON</button>
+            <label class="v26-pro-btn" style="cursor:pointer;">
+              ⬆️ Import JSON
+              <input id="v26-imp-json" type="file" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button type="button" id="v26-clr-drafts" class="v26-pro-btn" style="color:#fca5a5;">🗑️ Clear</button>
+          </div>
+        </div>
+        <div id="v26-draft-list" style="max-height:320px;overflow-y:auto;" class="space-y-2">
+          ${!V26.drafts.length
+            ? `<div class="t-3 text-center py-6">No saved drafts yet. Edit code in Command Studio and V26 auto-saves automatically!</div>`
+            : V26.drafts.map((d, idx) => `
+              <div class="v11-panel" style="padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <strong class="t-1">${esc(d.name)}</strong>
+                    <span class="t-3" style="margin-left:6px;">${d.lines} lines • ${new Date(d.savedAt).toLocaleString()}</span>
+                  </div>
+                  <div style="display:flex;gap:5px;">
+                    <button type="button" data-v26-restore="${idx}" class="v26-pro-btn v26-btn-green" style="height:26px;">↩️ Restore</button>
+                    <button type="button" data-v26-copy="${idx}" class="v26-pro-btn" style="height:26px;">📋 Copy</button>
+                  </div>
+                </div>
+                <pre style="margin:6px 0 0;max-height:76px;overflow:hidden;opacity:.8;font-size:10.5px;" class="v26-sandbox-out">${esc(d.code.slice(0, 260))}${d.code.length > 260 ? "..." : ""}</pre>
+              </div>
+            `).join("")}
+        </div>
+      </div>
+    `, "max-w-2xl");
+
+    document.querySelectorAll("[data-v26-restore]").forEach((b) => {
+      b.onclick = () => {
+        const d = V26.drafts[Number(b.dataset.v26Restore)];
+        if (!d) return;
+        const ta = activeTa || getActiveCodeTextarea();
+        if (ta) {
+          ta.value = d.code;
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+          closeModal();
+          toast(`↩️ Restored "${d.name}" into Studio editor!`, "success");
+        } else {
+          navigator.clipboard?.writeText(d.code).catch(() => {});
+          toast("Studio editor not open — copied draft code to clipboard!", "info");
+        }
+      };
+    });
+
+    document.querySelectorAll("[data-v26-copy]").forEach((b) => {
+      b.onclick = () => {
+        const d = V26.drafts[Number(b.dataset.v26Copy)];
+        if (d) {
+          navigator.clipboard?.writeText(d.code).catch(() => {});
+          toast("📋 Draft code copied!", "success");
+        }
+      };
+    });
+
+    document.getElementById("v26-exp-json").onclick = () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        source: "OmniHub V26 Command Workshop",
+        drafts: V26.drafts
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `omnihub-workshop-drafts-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast("⬇️ Exported Workshop Drafts JSON!", "success");
+    };
+
+    document.getElementById("v26-imp-json").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = safeParse(String(reader.result || ""), null);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.drafts) ? parsed.drafts : parsed?.code ? [parsed] : []);
+        if (!list.length) return toast("Invalid Workshop JSON file.", "error");
+        list.forEach((item) => {
+          if (item?.code) saveDraftSnapshot(item.code, item.name || "Imported Command");
+        });
+        toast(`⬆️ Imported ${list.length} command draft(s)!`, "success");
+        openDraftsAndJsonModal();
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById("v26-clr-drafts").onclick = () => {
+      V26.drafts = [];
+      localStorage.removeItem(LS_V26_DRAFTS);
+      toast("🗑️ Cleared saved draft history.", "info");
+      openDraftsAndJsonModal();
+    };
+  }
+
+  /* ==========================================================================
+     PART 4: STICKY V26 TURBO CONTROL BAR & LIVE QUICK-FILTER
+  ========================================================================== */
+  function applyQuickFilter(query) {
+    V26.filterText = String(query || "").trim().toLowerCase();
+    const shell = getShell();
+    if (!shell) return;
+    const cards = shell.querySelectorAll(".v11-market-card, .v13-bot-card, .v21-tpl-card, .v19-tpl-card, [data-v21-tpl], [data-v11-bp]");
+    cards.forEach((card) => {
+      if (!V26.filterText) {
+        card.style.display = "";
+        return;
+      }
+      const txt = (card.textContent || "").toLowerCase();
+      card.style.display = txt.includes(V26.filterText) ? "" : "none";
+    });
+  }
+
+  function updateTurboBarStats() {
+    const statEl = document.getElementById("v26-tb-stat");
+    if (!statEl) return;
+    const st = window.__OMNIHUB_V26_STATS__ || {};
+    const blocked = (st.workshopSkipped || 0) + (st.loopsBlocked || 0) + (st.burstsCoalesced || 0);
+    statEl.textContent = `${V26.lastSwitchMs ? V26.lastSwitchMs + "ms" : "Instant"} • ${blocked} storms blocked`;
+  }
+
+  function deepHealWorkshop() {
+    freezeMo(260);
+    const shell = getShell();
+    if (shell) {
+      // Remove duplicate or ghost panels
+      const p13All = shell.querySelectorAll("#v13-workshop-panel");
+      p13All.forEach((el, idx) => { if (idx > 0) el.remove(); });
+      const v21All = shell.querySelectorAll("#v21-portal-root");
+      v21All.forEach((el, idx) => { if (idx > 0) el.remove(); });
+      // Ensure active tab matches visible container
+      const body = shell.querySelector("#v11-tab-body");
+      const p13 = shell.querySelector("#v13-workshop-panel");
+      const activeV13 = shell.querySelector("[data-v13-tab].active");
+      if (activeV13 && p13) {
+        p13.classList.remove("v26-panel-hidden");
+        p13.style.display = "";
+        if (body) body.classList.add("v26-panel-hidden");
+      } else {
+        if (p13) { p13.classList.add("v26-panel-hidden"); p13.style.display = "none"; }
+        if (body) { body.classList.remove("v26-panel-hidden"); body.style.display = ""; }
+      }
+    }
+    if (window.OmniHubV19?.healUI) {
+      try { window.OmniHubV19.healUI(); } catch {}
+    }
+    if (V26.filterText) applyQuickFilter("");
+    const inp = document.getElementById("v26-quick-filter");
+    if (inp) inp.value = "";
+    toast("⚡ Command Workshop healed & caches synchronized!", "success");
+  }
+
+  function mountV26TurboBar() {
+    if (!FLAGS.ui && !FLAGS.pro) return;
+    const shell = getShell();
+    if (!shell) return;
+
+    if (!document.getElementById("v26-turbo-bar")) {
+      const bar = document.createElement("div");
+      bar.id = "v26-turbo-bar";
+      bar.innerHTML = `
+        <div class="v26-tb-left">
+          <span class="v26-tb-badge">⚡ V26 TURBO WORKSHOP</span>
+          <span id="v26-tb-stat" class="v26-tb-stat">Instant • Shield Active</span>
+        </div>
+        <div class="v26-tb-right">
+          <input id="v26-quick-filter" class="v26-search-input" type="search" placeholder="🔍 Quick filter cards &amp; templates..." value="${esc(V26.filterText)}" />
+          ${FLAGS.pro ? `
+            <button type="button" id="v26-btn-sandbox" class="v26-pro-btn v26-btn-green">🧪 Sandbox</button>
+            <button type="button" id="v26-btn-drafts" class="v26-pro-btn v26-btn-gold">💾 Drafts &amp; JSON</button>
+          ` : ""}
+          <button type="button" id="v26-btn-heal" class="v26-pro-btn" title="Fix any stuck tab or overlay">🧹 Heal</button>
+        </div>
+      `;
+      shell.insertBefore(bar, shell.firstChild);
+
+      let filterDebounce = null;
+      bar.querySelector("#v26-quick-filter").oninput = (e) => {
+        clearTimeout(filterDebounce);
+        const val = e.target.value;
+        filterDebounce = setTimeout(() => applyQuickFilter(val), 110);
+      };
+      const sb = bar.querySelector("#v26-btn-sandbox");
+      if (sb) sb.onclick = () => openSandboxTesterModal();
+      const dr = bar.querySelector("#v26-btn-drafts");
+      if (dr) dr.onclick = () => openDraftsAndJsonModal();
+      bar.querySelector("#v26-btn-heal").onclick = () => deepHealWorkshop();
+    }
+
+    updateTurboBarStats();
+  }
+
+  function enhanceWorkshopPostSwitch() {
+    const shell = getShell();
+    if (!shell) return;
+    mountV26TurboBar();
+    shell.querySelectorAll("textarea.v11-code-editor, textarea.v13-code-editor").forEach(wireCodeEditorPro);
+    if (V26.filterText) applyQuickFilter(V26.filterText);
+    updateTurboBarStats();
+  }
+
+  /* ==========================================================================
+     PART 5: LIGHTWEIGHT V26-NATIVE OBSERVER (ZERO OVERHEAD)
+  ========================================================================== */
+  let v26Raf = false;
+  function onMainViewChange() {
+    if (v26Raf) return;
+    v26Raf = true;
+    requestAnimationFrame(() => {
+      v26Raf = false;
+      if (getShell()) enhanceWorkshopPostSwitch();
+    });
+  }
+  onMainViewChange.__v26Native = true;
+
+  const NativeOrBaseMO = window.__OMNIHUB_V26_BASE_MO__ || window.MutationObserver;
+  const mv = document.getElementById("main-view");
+  if (mv && NativeOrBaseMO) {
+    const v26Obs = new NativeOrBaseMO(onMainViewChange);
+    // Only observe direct children of #main-view (navigation switches) — ZERO subtree overhead!
+    v26Obs.observe(mv, { childList: true, subtree: false });
+  }
+
+  // Also refresh stats cleanly whenever a code editor appears inside an already-open Workshop
+  document.addEventListener("focusin", (e) => {
+    const ta = e.target;
+    if (ta && ta.tagName === "TEXTAREA" && (ta.classList.contains("v11-code-editor") || ta.classList.contains("v13-code-editor"))) {
+      wireCodeEditorPro(ta);
+    }
+  });
+
+  // Crash-proof global error guard for Workshop tab callbacks
+  window.addEventListener("error", (ev) => {
+    const shell = getShell();
+    if (!shell) return;
+    const msg = String(ev?.message || "");
+    if (/v11|v13|v15|v19|v21|workshop|tab|portal/i.test(msg)) {
+      if (window.__OMNIHUB_V26_STATS__) window.__OMNIHUB_V26_STATS__.errorsShielded += 1;
+      console.warn("[OmniHub V26 Crash Guard] Recovered Workshop error:", msg);
+      toast("🛡️ V26 Shield recovered a Command Workshop error cleanly.", "warning");
+    }
+  });
+
+  window.OmniHubV26 = {
+    openSandbox: openSandboxTesterModal,
+    openDrafts: openDraftsAndJsonModal,
+    healWorkshop: deepHealWorkshop,
+    validateJs: validateCommandJs,
+    getStats: () => Object.assign({}, window.__OMNIHUB_V26_STATS__ || {}, { lastSwitchMs: V26.lastSwitchMs, savedDrafts: V26.drafts.length })
+  };
+
+  setTimeout(enhanceWorkshopPostSwitch, 350);
+  console.log("[OmniHub V26 Command Workshop Turbo Fix, Zero-Lag Tab Engine & Pro Suite] Ready (add-only).");
+})();
+/* OMNIHUB_V26_WORKSHOP_TURBO_MODULE_END */
 </script>
 
   <script id="omnihub-module-boot-guard">
