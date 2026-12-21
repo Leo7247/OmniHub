@@ -6438,21 +6438,48 @@ html[data-v25-printing="1"] #v25-print-stage {
 
   
 
+  
+
   <!-- OMNIHUB_COMMAND_STUDIO_HEAD_START -->
-  <script id="omnihub-studio-flags">window.__OMNIHUB_STUDIO_FLAGS__ = {"signin":true,"studioUnified":true,"studioPro":true,"discord":true,"composer":true};</script>
+  <script id="omnihub-studio-flags">window.__OMNIHUB_STUDIO_FLAGS__ = {"fastboot":true,"signin":true,"workshop":true,"bots":true,"discord":true};</script>
   <style id="omnihub-command-studio-css">
 /* =========================================================================
-   OMNIHUB — REBUILT SIGN-IN SCREEN, WORKING TABS & COMMAND STUDIO PRO CSS
+   OMNIHUB v29 — FAST BOOT, SIGN-IN, REBUILT WORKSHOP & BOT ACCOUNTS PRO
 ========================================================================= */
 
-/* 0. REBUILT MODERN GLASSMORPHIC SIGN-IN SCREEN (#auth-screen) */
+/* 0. INSTANT FAST-LOAD SPLASH (Prevents Auth Flash During Auto Sign-In) */
+#oh-fastboot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 35%, rgba(88,101,242,0.22), #090a0f 65%);
+  color: #f8fafc;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: opacity 220ms ease, visibility 220ms ease;
+}
+#oh-fastboot-splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.oh-fb-logo {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: linear-gradient(135deg, #5865f2, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900; color: #fff;
+  box-shadow: 0 12px 32px rgba(88,101,242,0.45);
+  animation: ohPulseBoot 1.4s ease-in-out infinite;
+}
+@keyframes ohPulseBoot { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.oh-fb-bar { width: 170px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.oh-fb-bar > div { width: 45%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5865f2, #4ade80); animation: ohSlideBoot 1s ease-in-out infinite; }
+@keyframes ohSlideBoot { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+
+/* 1. REBUILT MODERN GLASSMORPHIC SIGN-IN SCREEN */
 html[data-oh-signin="1"] #auth-screen:not(.hidden) {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 9960 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  position: fixed !important; inset: 0 !important; z-index: 9960 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
   padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)) !important;
   overflow-y: auto !important;
   background:
@@ -6461,564 +6488,192 @@ html[data-oh-signin="1"] #auth-screen:not(.hidden) {
     radial-gradient(circle at 75% 18%, rgba(168, 85, 247, 0.22), transparent 38%),
     #090a0f !important;
 }
-html[data-oh-signin="1"] #auth-screen::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
-  -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
-}
 html[data-oh-signin="1"] #auth-screen > .oh-auth-shell {
-  position: relative;
-  z-index: 2;
-  width: min(880px, 100%) !important;
-  max-width: min(880px, 100%) !important;
-  margin: auto !important;
-  display: grid !important;
-  grid-template-columns: 1fr 1.05fr;
-  border-radius: 22px !important;
-  overflow: hidden !important;
-  background: rgba(18, 20, 28, 0.86) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(22px) !important;
-  -webkit-backdrop-filter: blur(22px) !important;
+  position: relative; z-index: 2; width: min(880px, 100%) !important; margin: auto !important;
+  display: grid !important; grid-template-columns: 1fr 1.05fr; border-radius: 22px !important; overflow: hidden !important;
+  background: rgba(18, 20, 28, 0.88) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7) !important; backdrop-filter: blur(22px) !important;
 }
 @media (max-width: 780px) {
-  html[data-oh-signin="1"] #auth-screen > .oh-auth-shell {
-    grid-template-columns: 1fr !important;
-    width: min(440px, 100%) !important;
-  }
-  .oh-auth-hero {
-    display: none !important;
-  }
+  html[data-oh-signin="1"] #auth-screen > .oh-auth-shell { grid-template-columns: 1fr !important; width: min(440px, 100%) !important; }
+  .oh-auth-hero { display: none !important; }
 }
 .oh-auth-hero {
   padding: 36px 32px;
   background: linear-gradient(155deg, rgba(88, 101, 242, 0.24), rgba(15, 17, 24, 0.65) 60%, rgba(35, 165, 90, 0.14));
   border-right: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
 }
-.oh-auth-brand-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.oh-auth-brand-row { display: flex; align-items: center; gap: 12px; }
 .oh-auth-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #5865f2, #8b5cf6);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  font-weight: 800;
-  color: #fff;
-  box-shadow: 0 10px 24px rgba(88, 101, 242, 0.45);
+  width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, #5865f2, #8b5cf6);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #fff;
 }
-.oh-auth-hero h2 {
-  margin: 18px 0 8px;
-  font-size: 26px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #f8fafc;
-}
-.oh-auth-hero p {
-  margin: 0;
-  font-size: 13.5px;
-  color: #a1a7b5;
-  line-height: 1.55;
-}
-.oh-auth-perks {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  margin-top: 20px;
-}
-.oh-auth-perk {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
-  color: #dbdee1;
-}
-.oh-auth-perk span:first-child {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.oh-auth-form-pane {
-  padding: 32px 30px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-@media (max-width: 520px) {
-  .oh-auth-form-pane { padding: 24px 20px; }
-}
-.oh-auth-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 20px;
-}
-.oh-auth-tab {
-  padding: 8px 10px;
-  border-radius: 9px;
-  border: none;
-  background: transparent;
-  color: #949ba4;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 150ms ease;
-}
-.oh-auth-tab.active {
-  background: #5865f2;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(88, 101, 242, 0.4);
-}
-.oh-auth-form-pane input.input-field {
-  background: rgba(9, 10, 15, 0.72) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 11px !important;
-  padding: 11px 13px !important;
-  font-size: 14px !important;
-  color: #f8fafc !important;
-  width: 100%;
-}
-.oh-auth-form-pane input.input-field:focus {
-  border-color: #5865f2 !important;
-  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.25) !important;
-}
-.oh-auth-form-pane button[type="submit"] {
-  width: 100%;
-  padding: 11px 16px !important;
-  border-radius: 11px !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  background: linear-gradient(135deg, #5865f2, #6d5dfc) !important;
-  box-shadow: 0 8px 22px rgba(88, 101, 242, 0.36);
-}
-.oh-pw-meter {
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  margin-top: 6px;
-  overflow: hidden;
-  display: none;
-}
+.oh-auth-hero h2 { margin: 18px 0 8px; font-size: 25px; font-weight: 800; line-height: 1.2; color: #f8fafc; }
+.oh-auth-hero p { margin: 0; font-size: 13.5px; color: #a1a7b5; line-height: 1.55; }
+.oh-auth-perks { display: flex; flex-direction: column; gap: 11px; margin-top: 20px; }
+.oh-auth-perk { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #dbdee1; }
+.oh-auth-perk span:first-child { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.07); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.oh-auth-form-pane { padding: 32px 30px; display: flex; flex-direction: column; justify-content: center; }
+.oh-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px; }
+.oh-auth-tab { padding: 8px 10px; border-radius: 9px; border: none; background: transparent; color: #949ba4; font-size: 13px; font-weight: 700; cursor: pointer; }
+.oh-auth-tab.active { background: #5865f2; color: #fff; }
+.oh-auth-form-pane input.input-field { background: rgba(9,10,15,0.72) !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 11px !important; padding: 11px 13px !important; font-size: 14px !important; color: #f8fafc !important; width: 100%; }
+.oh-auth-form-pane button[type="submit"] { width: 100%; padding: 11px 16px !important; border-radius: 11px !important; font-size: 14px !important; font-weight: 700 !important; background: linear-gradient(135deg, #5865f2, #6d5dfc) !important; }
+.oh-pw-meter { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 6px; overflow: hidden; display: none; }
 .oh-pw-meter.show { display: block; }
-.oh-pw-meter-fill {
-  height: 100%;
-  width: 0%;
-  transition: width 180ms ease, background-color 180ms ease;
-}
+.oh-pw-meter-fill { height: 100%; width: 0%; transition: width 180ms ease, background-color 180ms ease; }
+.oh-fast-remember { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11.5px; color: #949ba4; }
+.oh-fast-remember label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 
-/* 1. SCROLL & VIEWPORT STABILITY */
-html[data-oh-discord="1"] #main-view {
-  flex: 1 1 0% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
-}
-html[data-oh-discord="1"] #main-view:has(#chat-scroll-area) {
-  overflow-y: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-html[data-oh-discord="1"] #chat-scroll-area {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  min-width: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-
-/* 2. DISCORD-STYLE CHANNEL TOP BAR */
-html[data-oh-discord="1"] #app-shell main > header {
-  min-height: 48px !important;
-  padding: max(6px, env(safe-area-inset-top, 0px)) 12px 6px 12px !important;
-  border-bottom: 1px solid var(--border, #262a34) !important;
-  background: var(--bg-2, #313338) !important;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18) !important;
-  flex-wrap: nowrap !important;
-  gap: 8px !important;
-}
-html[data-oh-discord="1"] #main-header-title {
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-}
-html[data-oh-discord="1"] #main-header-subtitle {
-  padding-left: 10px !important;
-  margin-left: 4px !important;
-  border-left: 1px solid var(--border-strong, #3f4147) !important;
-  font-size: 12.5px !important;
-  color: var(--text-3, #949ba4) !important;
-}
-html[data-oh-discord="1"] #v14-shield-hud-btn,
-html[data-oh-discord="1"] #oh-hdr-studio-btn,
-html[data-oh-discord="1"] #v18-mode-btn,
-html[data-oh-discord="1"] #v27-essentials-hdr-btn {
-  display: none !important;
-}
-
+/* 2. DISCORD TOP BAR & "+" COMPOSER */
+html[data-oh-discord="1"] #main-view { flex: 1 1 0% !important; min-width: 0 !important; min-height: 0 !important; overflow-x: hidden !important; overflow-y: auto !important; }
+html[data-oh-discord="1"] #main-view:has(#chat-scroll-area) { overflow-y: hidden !important; display: flex !important; flex-direction: column !important; }
+html[data-oh-discord="1"] #chat-scroll-area { flex: 1 1 0% !important; min-height: 0 !important; overflow-y: auto !important; }
+html[data-oh-discord="1"] #v14-shield-hud-btn, html[data-oh-discord="1"] #oh-hdr-studio-btn, html[data-oh-discord="1"] #v18-mode-btn { display: none !important; }
 .oh-dc-hdr-icon {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 32px !important;
-  height: 32px !important;
-  padding: 0 !important;
-  border-radius: 6px !important;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  color: var(--text-2, #b5bac1) !important;
-  font-size: 16px !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-  transition: background-color 120ms ease, color 120ms ease !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 32px !important; height: 32px !important; border-radius: 6px !important; border: none !important;
+  background: transparent !important; color: var(--text-2, #b5bac1) !important; cursor: pointer !important; flex-shrink: 0 !important;
 }
-.oh-dc-hdr-icon:hover {
-  background: var(--bg-hover, rgba(255, 255, 255, 0.08)) !important;
-  color: var(--text-1, #f2f3f5) !important;
-}
+.oh-dc-hdr-icon:hover { background: var(--bg-hover, rgba(255,255,255,0.08)) !important; color: #fff !important; }
 .oh-dc-hdr-icon svg { width: 18px; height: 18px; display: block; }
-
-/* 3. DISCORD "+" COMPOSER */
-#chat-compose-form.oh-dc-composer {
-  position: relative !important;
-  z-index: 26 !important;
-  flex: 0 0 auto !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  padding: 6px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important;
-  background: transparent !important;
-  border-top: none !important;
-}
-@media (max-width: 640px) {
-  #chat-compose-form.oh-dc-composer {
-    padding: 6px 8px max(8px, env(safe-area-inset-bottom, 0px)) !important;
-    background: var(--bg-2, #171a20) !important;
-    border-top: 1px solid var(--border, #262a34) !important;
-  }
-}
-html[data-oh-kb="1"] #chat-compose-form.oh-dc-composer { padding-bottom: 8px !important; }
-html[data-oh-kb="1"] #v18-mobile-nav { display: none !important; }
-
-.oh-dc-composer-row {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  padding: 5px 8px !important;
-  border-radius: 10px !important;
-  background: var(--bg-3, #383a40) !important;
-  border: 1px solid var(--border, #3b3d44) !important;
-}
-.oh-dc-composer-row:focus-within { border-color: var(--accent, #5865f2) !important; }
-
-.oh-dc-grouped {
-  position: fixed !important;
-  left: -9999px !important;
-  top: -9999px !important;
-  width: 1px !important;
-  height: 1px !important;
-  opacity: 0 !important;
-  overflow: hidden !important;
-  pointer-events: none !important;
-}
-#oh-plus-btn {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  border-radius: 9999px !important;
-  border: none !important;
-  background: var(--text-2, #b5bac1) !important;
-  color: var(--bg-1, #1e1f22) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 19px !important;
-  font-weight: 800 !important;
-  cursor: pointer !important;
-  flex: 0 0 28px !important;
-  transition: transform 160ms ease, background-color 120ms ease !important;
-}
-#oh-plus-btn.open { transform: rotate(45deg) !important; background: var(--accent, #5865f2) !important; color: #fff !important; }
-
-#chat-input.oh-dc-input {
-  flex: 1 1 auto !important;
-  min-width: 110px !important;
-  width: 100% !important;
-  min-height: 34px !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: var(--text-1, #f2f3f5) !important;
-  font-size: 16px !important;
-  padding: 6px 4px !important;
-  outline: none !important;
-}
-@media (min-width: 768px) { #chat-input.oh-dc-input { font-size: 14.5px !important; } }
-
-#oh-inline-emoji-btn {
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 6px !important;
-  border: none !important;
-  background: transparent !important;
-  color: var(--text-2, #b5bac1) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 17px !important;
-  cursor: pointer !important;
-  flex: 0 0 30px !important;
-}
-@media (max-width: 539px) { #oh-inline-emoji-btn { display: none !important; } }
-
-.oh-dc-send-btn {
-  flex: 0 0 auto !important;
-  height: 32px !important;
-  padding: 0 12px !important;
-  border-radius: 8px !important;
-  font-size: 12.5px !important;
-  font-weight: 700 !important;
-  white-space: nowrap !important;
-}
-
-#oh-plus-menu {
-  position: fixed !important;
-  z-index: 9940 !important;
-  width: min(260px, calc(100vw - 20px)) !important;
-  max-height: min(390px, 56dvh) !important;
-  overflow-y: auto !important;
-  background: var(--bg-0, #111214) !important;
-  border: 1px solid var(--border-strong, #383a40) !important;
-  border-radius: 10px !important;
-  padding: 6px !important;
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.68) !important;
-  display: none;
-}
+#chat-compose-form.oh-dc-composer { position: relative !important; z-index: 26 !important; padding: 6px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important; }
+.oh-dc-composer-row { display: flex !important; align-items: center !important; gap: 8px !important; padding: 5px 8px !important; border-radius: 10px !important; background: var(--bg-3, #383a40) !important; border: 1px solid var(--border, #3b3d44) !important; }
+.oh-dc-grouped { position: fixed !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+#oh-plus-btn { width: 28px !important; height: 28px !important; border-radius: 999px !important; border: none !important; background: var(--text-2, #b5bac1) !important; color: #111 !important; font-size: 19px !important; font-weight: 800 !important; cursor: pointer !important; flex: 0 0 28px !important; transition: transform 150ms ease !important; }
+#oh-plus-btn.open { transform: rotate(45deg) !important; background: #5865f2 !important; color: #fff !important; }
+#chat-input.oh-dc-input { flex: 1 1 auto !important; min-width: 100px !important; background: transparent !important; border: none !important; color: var(--text-1, #f2f3f5) !important; font-size: 15px !important; padding: 6px 4px !important; outline: none !important; }
+#oh-plus-menu { position: fixed !important; z-index: 9940 !important; width: min(260px, calc(100vw - 20px)) !important; background: var(--bg-0, #111214) !important; border: 1px solid var(--border-strong, #383a40) !important; border-radius: 10px !important; padding: 6px !important; box-shadow: 0 16px 42px rgba(0,0,0,0.68) !important; display: none; }
 #oh-plus-menu.open { display: block !important; }
-.oh-pm-item {
-  width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-  border-radius: 6px; border: none; background: transparent; color: var(--text-1, #dbdee1);
-  text-align: left; cursor: pointer;
-}
-.oh-pm-item:hover { background: var(--accent, #5865f2); color: #fff; }
-.oh-pm-ico { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
-.oh-pm-txt { min-width: 0; flex: 1; }
-.oh-pm-name { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; }
-.oh-pm-sub { display: block; font-size: 10.5px; color: var(--text-3, #949ba4); line-height: 1.2; }
-.oh-pm-sep { height: 1px; background: var(--border, #2b2d31); margin: 5px 6px; }
+.oh-pm-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; border: none; background: transparent; color: var(--text-1, #dbdee1); text-align: left; cursor: pointer; }
+.oh-pm-item:hover { background: #5865f2; color: #fff; }
 
-/* 4. COMMAND STUDIO PRO — WORKING TABS & ZERO-LAG IDE */
+/* 3. REBUILT COMMAND WORKSHOP PRO & BOT ACCOUNTS PRO */
 html[data-oh-studio="1"] #main-view .v11-shell #v21-portal-root,
-html[data-oh-studio="1"] #main-view .v11-shell #v21-portal-body,
-html[data-oh-studio="1"] #main-view .v11-shell .v21-portal-bar,
 html[data-oh-studio="1"] #main-view .v11-shell > .v11-hero,
-html[data-oh-studio="1"] #main-view .v11-shell #v15-workshop-bar,
 html[data-oh-studio="1"] #main-view .v11-shell .v15-floating-help-bar,
-html[data-oh-studio="1"] #main-view .v11-shell .v19-studio-banner,
-html[data-oh-studio="1"] #main-view .v11-shell #v26-turbo-bar,
-html[data-oh-studio="1"] #main-view .v11-shell #v27-ws-hub,
-html[data-oh-studio="1"] #main-view .v11-shell #oh-classic-hub {
-  display: none !important;
-}
-/* Keep .v11-tab-bar visually collapsed off-screen instead of display:none so native click handlers ALWAYS work! */
-html[data-oh-studio="1"] #main-view .v11-shell > .v11-tab-bar {
-  position: absolute !important;
-  left: -9999px !important;
-  top: -9999px !important;
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-html[data-oh-studio="1"] #main-view > .v11-shell {
-  height: auto !important;
-  min-height: 100% !important;
-  overflow: visible !important;
-  padding: 14px 16px 40px !important;
-  gap: 12px !important;
-}
-html[data-oh-studio="1"] .v11-studio-grid {
-  display: grid !important;
-  grid-template-columns: 252px minmax(0, 1fr) 316px !important;
-  gap: 12px !important;
-  align-items: start !important;
-}
-@media (max-width: 1360px) {
-  html[data-oh-studio="1"] .v11-studio-grid { grid-template-columns: 232px minmax(0, 1fr) !important; }
-  html[data-oh-studio="1"] .v11-studio-grid > :nth-child(3) { grid-column: 1 / -1 !important; }
-}
-@media (max-width: 860px) {
-  html[data-oh-studio="1"] .v11-studio-grid { grid-template-columns: minmax(0, 1fr) !important; }
-}
-html[data-oh-studio-focus="1"] #left-drawer,
-html[data-oh-studio-focus="1"] #right-panel { display: none !important; }
+html[data-oh-studio="1"] #main-view .v11-shell .v19-studio-banner { display: none !important; }
+html[data-oh-studio="1"] #main-view .v11-shell > .v11-tab-bar { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
+html[data-oh-studio="1"] #main-view > .v11-shell { height: auto !important; min-height: 100% !important; overflow: visible !important; padding: 14px 16px 42px !important; gap: 12px !important; }
+html[data-oh-studio-focus="1"] #left-drawer, html[data-oh-studio-focus="1"] #right-panel { display: none !important; }
 
 #oh-studio-hub {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(88, 101, 242, 0.14), var(--bg-1, #1e1f22) 55%, rgba(35, 165, 90, 0.08));
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 0; border-radius: 13px;
+  background: linear-gradient(135deg, rgba(88,101,242,0.16), var(--bg-1, #1e1f22) 55%, rgba(35,165,90,0.1));
   border: 1px solid var(--border-strong, #383a40);
 }
 .oh-sh-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.oh-sh-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.oh-sh-logo {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, #5865f2, #23a55a);
-  color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
-}
-.oh-sh-title { font-size: 15.5px; font-weight: 700; color: var(--text-1, #f2f3f5); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.oh-sh-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(35, 165, 90, 0.18); color: #4ade80; border: 1px solid rgba(35, 165, 90, 0.42); }
-.oh-sh-stat { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--bg-0, #111214); color: var(--text-2, #b5bac1); border: 1px solid var(--border, #2e3035); }
-.oh-sh-desc { font-size: 11.5px; color: var(--text-3, #949ba4); }
+.oh-sh-brand { display: flex; align-items: center; gap: 11px; }
+.oh-sh-logo { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #5865f2, #23a55a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+.oh-sh-title { font-size: 16px; font-weight: 800; color: var(--text-1, #f2f3f5); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.oh-sh-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(35,165,90,0.18); color: #4ade80; border: 1px solid rgba(35,165,90,0.42); }
 .oh-sh-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.oh-sh-search {
-  width: 195px; max-width: 100%; height: 32px; padding: 0 10px; border-radius: 7px;
-  background: var(--bg-0, #111214); border: 1px solid var(--border, #2e3035); color: var(--text-1, #f2f3f5); font-size: 12.5px; outline: none;
-}
-.oh-sh-btn {
-  height: 32px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border, #383a40);
-  background: var(--bg-2, #2b2d31); color: var(--text-2, #dbdee1); font-size: 12px; font-weight: 600;
-  cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-}
-.oh-sh-btn:hover { background: var(--bg-hover, #35373c); color: #fff; border-color: var(--accent, #5865f2); }
-.oh-sh-btn.active { background: rgba(88, 101, 242, 0.24); border-color: var(--accent, #5865f2); color: #fff; }
-.oh-sh-btn.primary { background: var(--accent, #5865f2); border-color: var(--accent, #5865f2); color: #fff; }
-
-.oh-sh-tabs { display: flex; align-items: center; gap: 18px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 4px; overflow-x: auto; scrollbar-width: none; }
+.oh-sh-search { width: 185px; height: 32px; padding: 0 10px; border-radius: 8px; background: var(--bg-0, #111214); border: 1px solid var(--border, #2e3035); color: var(--text-1, #f2f3f5); font-size: 12.5px; outline: none; }
+.oh-sh-btn { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border, #383a40); background: var(--bg-2, #2b2d31); color: var(--text-2, #dbdee1); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.oh-sh-btn:hover { background: var(--bg-hover, #35373c); color: #fff; border-color: #5865f2; }
+.oh-sh-btn.active { background: rgba(88,101,242,0.24); border-color: #5865f2; color: #fff; }
+.oh-sh-btn.primary { background: #5865f2; border-color: #5865f2; color: #fff; }
+.oh-sh-tabs { display: flex; align-items: center; gap: 16px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 4px; overflow-x: auto; scrollbar-width: none; }
 .oh-sh-tabs::-webkit-scrollbar { display: none; }
-.oh-sh-tab {
-  position: relative; padding: 8px 2px 10px; border: none; background: transparent;
-  color: var(--text-2, #b5bac1); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
-}
-.oh-sh-tab:hover { color: var(--text-1, #f2f3f5); }
-.oh-sh-tab.active { color: #ffffff; }
-.oh-sh-tab.active::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
-  border-radius: 2px 2px 0 0; background: var(--accent, #5865f2);
-}
+.oh-sh-tab { position: relative; padding: 8px 2px 10px; border: none; background: transparent; color: var(--text-2, #b5bac1); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
+.oh-sh-tab.active { color: #fff; }
+.oh-sh-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; border-radius: 2px 2px 0 0; background: #5865f2; }
 
-.oh-studio-assist {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 8px 11px; margin-bottom: 10px; border-radius: 9px; background: var(--bg-1, #1e1f22); border: 1px solid var(--border, #2e3035);
-}
-.oh-var-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.oh-var-chip {
-  padding: 2.5px 8px; border-radius: 999px; font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 11px; font-weight: 700; background: rgba(88, 101, 242, 0.14); color: #a5b4fc;
-  border: 1px solid rgba(88, 101, 242, 0.35); cursor: pointer;
-}
-.oh-var-chip:hover { background: #5865f2; color: #fff; }
-.oh-pal-search {
-  width: 100%; height: 31px; padding: 0 9px; margin-bottom: 8px; border-radius: 7px;
-  background: var(--bg-0, #111214); border: 1px solid var(--border, #2e3035); color: var(--text-1, #f2f3f5); font-size: 12px; outline: none;
-}
-.v11-block-node.oh-blk-collapsed > :not(:first-child) { display: none !important; }
-.oh-blk-step {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
-  padding: 0 5px; margin-right: 6px; border-radius: 999px; background: rgba(88, 101, 242, 0.22);
-  color: #a5b4fc; font-size: 10.5px; font-weight: 800; cursor: pointer;
-}
-.oh-lint-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 6px 10px; margin-top: 6px; border-radius: 8px; background: var(--bg-0, #0d1117);
-  border: 1px solid var(--border, #2e3035); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px;
-}
-.oh-lint-ok { color: #4ade80; font-weight: 700; }
-.oh-lint-err { color: #f87171; font-weight: 700; }
-.oh-lint-warn { color: #fbbf24; font-weight: 700; }
-.oh-ed-mini-btn, .oh-ed-select {
-  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border, #383a40);
-  background: var(--bg-2, #2b2d31); color: var(--text-1, #f2f3f5); font-size: 11px; font-weight: 600; cursor: pointer;
-}
 .oh-panel-hidden { display: none !important; }
-.oh-sandbox-out {
-  background: #080d0a; color: #86efac; border: 1px solid #14532d; border-radius: 8px; padding: 10px 12px;
-  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; max-height: 200px; overflow-y: auto; white-space: pre-wrap;
+.oh-studio-assist { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; margin-bottom: 10px; border-radius: 10px; background: var(--bg-1, #1e1f22); border: 1px solid var(--border, #2e3035); }
+.oh-var-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.oh-var-chip { padding: 2.5px 8px; border-radius: 999px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; background: rgba(88,101,242,0.14); color: #a5b4fc; border: 1px solid rgba(88,101,242,0.35); cursor: pointer; }
+.oh-var-chip:hover { background: #5865f2; color: #fff; }
+.oh-pal-search { width: 100%; height: 31px; padding: 0 9px; margin-bottom: 8px; border-radius: 7px; background: var(--bg-0, #111214); border: 1px solid var(--border, #2e3035); color: var(--text-1, #f2f3f5); font-size: 12px; outline: none; }
+.v11-block-node.oh-blk-collapsed > :not(:first-child) { display: none !important; }
+.oh-blk-step { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; margin-right: 6px; border-radius: 999px; background: rgba(88,101,242,0.22); color: #a5b4fc; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+.oh-lint-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; margin-top: 6px; border-radius: 8px; background: var(--bg-0, #0d1117); border: 1px solid var(--border, #2e3035); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
+.oh-lint-ok { color: #4ade80; font-weight: 700; } .oh-lint-err { color: #f87171; font-weight: 700; } .oh-lint-warn { color: #fbbf24; font-weight: 700; }
+.oh-ed-mini-btn, .oh-ed-select { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border, #383a40); background: var(--bg-2, #2b2d31); color: var(--text-1, #f2f3f5); font-size: 11px; font-weight: 600; cursor: pointer; }
+
+/* BOT ACCOUNTS PRO VIEW */
+#oh-bots-pro-view { display: flex; flex-direction: column; gap: 14px; }
+.oh-bot-pro-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(35,165,90,0.16), var(--bg-1, #1e1f22) 55%, rgba(88,101,242,0.14));
+  border: 1px solid rgba(35,165,90,0.38);
 }
-.oh-sandbox-preview {
-  background: var(--bg-2, #2b2d31); border: 1px solid var(--border, #383a40); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+.oh-bot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.oh-bot-card {
+  background: var(--bg-1, #1e1f22); border: 1px solid var(--border, #2e3035); border-radius: 14px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform 140ms ease, border-color 140ms ease;
 }
+.oh-bot-card:hover { transform: translateY(-2px); border-color: #5865f2; }
+.oh-bot-banner { height: 54px; position: relative; }
+.oh-bot-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.oh-bot-av-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -24px; position: relative; z-index: 2; }
+.oh-bot-av {
+  width: 52px; height: 52px; border-radius: 14px; border: 4px solid var(--bg-1, #1e1f22);
+  background: var(--bg-2, #2b2d31); display: flex; align-items: center; justify-content: center;
+  font-size: 24px; overflow: hidden; object-fit: cover;
+}
+.oh-bot-status-pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+.oh-bot-status-online { background: rgba(35,165,90,0.2); color: #4ade80; border: 1px solid rgba(35,165,90,0.45); }
+.oh-bot-status-idle { background: rgba(240,178,50,0.2); color: #fde047; border: 1px solid rgba(240,178,50,0.45); }
+.oh-bot-status-dnd { background: rgba(218,55,60,0.2); color: #fca5a5; border: 1px solid rgba(218,55,60,0.45); }
+.oh-bot-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-3, #949ba4); }
+.oh-bot-chip { padding: 2px 7px; border-radius: 6px; background: var(--bg-0, #111214); border: 1px solid var(--border, #2e3035); font-family: ui-monospace, Menlo, monospace; }
+.oh-bot-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+.oh-sandbox-out { background: #080d0a; color: #86efac; border: 1px solid #14532d; border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
 .oh-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .oh-tpl-card { background: var(--bg-2, #2b2d31); border: 1px solid var(--border, #383a40); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-.oh-launcher-sec { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-3, #949ba4); margin: 14px 0 7px; }
 .oh-launcher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); gap: 8px; }
-.oh-launcher-tile {
-  display: flex; align-items: center; gap: 10px; padding: 10px 11px; border-radius: 8px;
-  border: 1px solid var(--border, #2e3035); background: var(--bg-2, #2b2d31); color: var(--text-1, #f2f3f5); text-align: left; cursor: pointer;
-}
-.oh-launcher-tile:hover { background: var(--bg-hover, #35373c); border-color: var(--accent, #5865f2); }
-.oh-launcher-ico { width: 34px; height: 34px; border-radius: 8px; background: rgba(88, 101, 242, 0.16); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
-.oh-launcher-ttl { display: block; font-size: 12.5px; font-weight: 700; }
-.oh-launcher-sub { display: block; font-size: 10.5px; color: var(--text-3, #949ba4); }
+.oh-launcher-tile { display: flex; align-items: center; gap: 10px; padding: 10px 11px; border-radius: 8px; border: 1px solid var(--border, #2e3035); background: var(--bg-2, #2b2d31); color: var(--text-1, #f2f3f5); text-align: left; cursor: pointer; }
+.oh-launcher-tile:hover { background: var(--bg-hover, #35373c); border-color: #5865f2; }
   </style>
   <script id="omnihub-studio-governor">
-(function installOmniHubStudioGovernor() {
-  if (window.__OMNIHUB_STUDIO_GOV__) return;
+(function installOmniHubV29Head() {
+  if (window.__OMNIHUB_V29_HEAD__) return;
+  window.__OMNIHUB_V29_HEAD__ = true;
   window.__OMNIHUB_STUDIO_GOV__ = true;
   window.__OMNIHUB_UNIFIED_GOV__ = true;
-  window.__OMNIHUB_V14_MO_SHIELD__ = true;
-  window.__OMNIHUB_V26_GOVERNOR__ = true;
-  window.__OMNIHUB_V27_GOVERNOR__ = true;
 
-  var FLAGS = window.__OMNIHUB_STUDIO_FLAGS__ || { studioUnified: true, studioPro: true, signin: true };
+  var FLAGS = window.__OMNIHUB_STUDIO_FLAGS__ || { fastboot: true, signin: true, workshop: true, bots: true, discord: true };
   if (FLAGS.signin) document.documentElement.setAttribute("data-oh-signin", "1");
 
-  if (FLAGS.studioUnified) {
+  // 1. FAST AUTO SIGN-IN SPLASH (Instant zero-flash boot for returning users)
+  if (FLAGS.fastboot) {
+    try {
+      var hadSession = localStorage.getItem("omnihub_fastboot_session") === "1";
+      if (hadSession) {
+        var mountSplash = function () {
+          if (document.getElementById("oh-fastboot-splash") || !document.body) return;
+          var sp = document.createElement("div");
+          sp.id = "oh-fastboot-splash";
+          sp.innerHTML =
+            '<div class="oh-fb-logo">O</div>' +
+            '<div style="font-size:14px;font-weight:700;letter-spacing:-0.01em;">Signing you back in...</div>' +
+            '<div class="oh-fb-bar"><div></div></div>';
+          document.body.appendChild(sp);
+          // Safety auto-dismiss if network is slow
+          setTimeout(function () {
+            var el = document.getElementById("oh-fastboot-splash");
+            if (el) el.classList.add("done");
+          }, 2600);
+        };
+        if (document.body) mountSplash();
+        else document.addEventListener("DOMContentLoaded", mountSplash, { once: true });
+      }
+    } catch (_) {}
+  }
+
+  // 2. LOCK COMPETING STUDIO HIJACK FLAGS OFF
+  if (FLAGS.workshop) {
     if (window.__OMNIHUB_V21_FLAGS__) window.__OMNIHUB_V21_FLAGS__.studio = false;
     if (window.__OMNIHUB_V19_FLAGS__) window.__OMNIHUB_V19_FLAGS__.builder = false;
   }
 
+  // 3. CLICK-SAFE ZERO-LAG OBSERVER GOVERNOR
   var BaseMO = window.__OMNIHUB_BASE_MO__ || window.MutationObserver || window.WebKitMutationObserver;
   if (!BaseMO) return;
-
-  var stats = (window.__OMNIHUB_GOV_STATS__ = {
-    totalObservers: 0, selfMutationsBlocked: 0, studioSkipped: 0,
-    hijacksBlocked: 0, loopsBlocked: 0, burstsCoalesced: 0, errorsShielded: 0
-  });
-  window.__OMNIHUB_V14_SHIELD_STATS__ = stats;
 
   window.__OMNIHUB_GOV_FREEZE_UNTIL__ = 0;
   window.__OMNIHUB_GOV_FREEZE__ = function (ms) {
@@ -7026,10 +6681,9 @@ html[data-oh-studio-focus="1"] #right-panel { display: none !important; }
     if (until > window.__OMNIHUB_GOV_FREEZE_UNTIL__) window.__OMNIHUB_GOV_FREEZE_UNTIL__ = until;
   };
 
-  // Only freeze during actual typing inside inputs/textareas, NEVER on button/tab clicks!
   document.addEventListener("input", function (ev) {
     var t = ev && ev.target;
-    if (t && t.closest && t.closest(".v11-shell")) window.__OMNIHUB_GOV_FREEZE__(300);
+    if (t && t.closest && t.closest(".v11-shell")) window.__OMNIHUB_GOV_FREEZE__(280);
   }, true);
 
   function isInStudio() {
@@ -7037,43 +6691,32 @@ html[data-oh-studio-focus="1"] #right-panel { display: none !important; }
     return Boolean(mv && mv.querySelector(".v11-shell"));
   }
 
-  function classify(cb) {
-    var src = "";
-    try { src = String(cb || ""); } catch (_) {}
-    var isNative = Boolean(cb && (cb.__ohNative || cb.__v27Native || cb.__v26Native));
-    var isPortalHijack = /mountV21PortalInWorkshop|v21-portal|v21Portal/i.test(src);
-    var isTabHijack = /scheduleV19Sync|injectWorkshopTabs|renderWorkshopV19SubView|v19-studio/i.test(src);
-    var isBarHijack = /v15InjectWorkshopToolbar|v15Enhance/i.test(src);
-    return { isNative: isNative, isPortalHijack: isPortalHijack, isTabHijack: isTabHijack, isBarHijack: isBarHijack };
-  }
-
   function StudioZeroLagObserver(callback) {
-    stats.totalObservers += 1;
-    var info = classify(callback);
+    var src = "";
+    try { src = String(callback || ""); } catch (_) {}
+    var isNative = Boolean(callback && (callback.__ohNative || callback.__v27Native || callback.__v26Native));
+    var isHijack = /mountV21PortalInWorkshop|v21-portal|scheduleV19Sync|injectWorkshopTabs|v15InjectWorkshopToolbar/i.test(src);
     this._timer = null;
     this._pending = [];
     this._running = false;
     var self = this;
 
-    if (info.isNative) {
+    if (isNative) {
       this._inner = new BaseMO(callback);
       return;
     }
 
     this._inner = new BaseMO(function (records, obs) {
-      if (self._running) { stats.selfMutationsBlocked += 1; return; }
+      if (self._running) return;
       var inSt = isInStudio();
-      if (FLAGS.studioUnified && inSt && (info.isPortalHijack || info.isTabHijack || info.isBarHijack)) {
-        stats.hijacksBlocked += 1;
-        return;
-      }
+      if (FLAGS.workshop && inSt && isHijack) return;
 
       for (var i = 0; i < records.length; i++) self._pending.push(records[i]);
       if (self._pending.length > 80) self._pending = self._pending.slice(-36);
-      if (self._timer) { stats.burstsCoalesced += 1; return; }
+      if (self._timer) return;
 
       var now = performance.now();
-      var delay = inSt ? 60 : 16;
+      var delay = inSt ? 55 : 16;
       if (now < window.__OMNIHUB_GOV_FREEZE_UNTIL__) {
         delay = Math.max(delay, Math.ceil(window.__OMNIHUB_GOV_FREEZE_UNTIL__ - now) + 20);
       }
@@ -7084,12 +6727,8 @@ html[data-oh-studio-focus="1"] #right-panel { display: none !important; }
         self._pending = [];
         if (!batch.length) return;
         self._running = true;
-        try {
-          callback.call(self, batch, obs || self);
-        } catch (err) {
-          stats.errorsShielded += 1;
-          console.warn("[OmniHub Shield]", err);
-        } finally {
+        try { callback.call(self, batch, obs || self); } catch (err) { console.warn("[OmniHub Shield]", err); }
+        finally {
           try { self._inner.takeRecords(); } catch (_) {}
           self._running = false;
         }
@@ -7097,18 +6736,9 @@ html[data-oh-studio-focus="1"] #right-panel { display: none !important; }
     });
   }
 
-  StudioZeroLagObserver.prototype.observe = function (target, opts) {
-    if (!target) return;
-    return this._inner.observe(target, opts);
-  };
-  StudioZeroLagObserver.prototype.disconnect = function () {
-    if (this._timer) { clearTimeout(this._timer); this._timer = null; }
-    this._pending = [];
-    return this._inner.disconnect();
-  };
-  StudioZeroLagObserver.prototype.takeRecords = function () {
-    return this._pending.splice(0);
-  };
+  StudioZeroLagObserver.prototype.observe = function (target, opts) { if (target) return this._inner.observe(target, opts); };
+  StudioZeroLagObserver.prototype.disconnect = function () { if (this._timer) { clearTimeout(this._timer); this._timer = null; } this._pending = []; return this._inner.disconnect(); };
+  StudioZeroLagObserver.prototype.takeRecords = function () { return this._pending.splice(0); };
 
   window.__OMNIHUB_BASE_MO__ = BaseMO;
   window.MutationObserver = StudioZeroLagObserver;
@@ -44868,54 +44498,80 @@ const allSrv = await api.serverVars.all();`
 
 
 
+
+
+
 /* OMNIHUB_COMMAND_STUDIO_MODULE_START */
 /* ============================================================================
-   OMNIHUB ULTIMATE SUITE — REBUILT SIGN-IN, WORKING TABS & STUDIO PRO
+   OMNIHUB v29 — FAST AUTO SIGN-IN, BOT ACCOUNTS PRO & REBUILT COMMAND WORKSHOP
 ============================================================================ */
-(function __omniHubUltimateSuite() {
-  if (window.__OMNIHUB_STUDIO_SUITE_LOADED__) return;
+(function __omniHubV29Suite() {
+  if (window.__OMNIHUB_V29_SUITE_LOADED__) return;
+  window.__OMNIHUB_V29_SUITE_LOADED__ = true;
   window.__OMNIHUB_STUDIO_SUITE_LOADED__ = true;
-  window.__OMNIHUB_DISCORD_SUITE_LOADED__ = true;
 
-  const FLAGS = window.__OMNIHUB_STUDIO_FLAGS__ || {
-    signin: true, studioUnified: true, studioPro: true, discord: true, composer: true
-  };
-
+  const FLAGS = window.__OMNIHUB_STUDIO_FLAGS__ || { fastboot: true, signin: true, workshop: true, bots: true, discord: true };
   if (FLAGS.signin) document.documentElement.setAttribute("data-oh-signin", "1");
-  if (FLAGS.discord || FLAGS.composer) document.documentElement.setAttribute("data-oh-discord", "1");
-  if (FLAGS.studioUnified) {
-    document.documentElement.setAttribute("data-oh-studio", "1");
-    if (window.__OMNIHUB_V21_FLAGS__) window.__OMNIHUB_V21_FLAGS__.studio = false;
-    if (window.__OMNIHUB_V19_FLAGS__) window.__OMNIHUB_V19_FLAGS__.builder = false;
-  }
+  if (FLAGS.discord) document.documentElement.setAttribute("data-oh-discord", "1");
+  if (FLAGS.workshop) document.documentElement.setAttribute("data-oh-studio", "1");
 
-  const LS_DRAFTS = "omnihub_studio_drafts_v1";
+  const LS_DRAFTS = "omnihub_studio_drafts_v2";
+  const LS_BOTS = "omnihub_bots_pro_v29";
+  const LS_EMAIL = "omnihub_remember_email";
   const esc = (s) => typeof escapeHtml === "function"
     ? escapeHtml(String(s ?? ""))
     : String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[OmniHub]", t, m);
   const safeParse = (s, fb) => { try { return JSON.parse(s); } catch { return fb; } };
-  const getState = () => (typeof state !== "undefined" ? state : null);
+  const getUid = () => (typeof auth !== "undefined" && auth?.currentUser?.uid) || (typeof state !== "undefined" && state?.user?.uid) || "local_user";
+  const getAppId = () => (typeof __app_id !== "undefined" && __app_id) || "omnihub";
 
   const APP = {
     menuOpen: false,
     menuItems: [],
-    emojiOrigEl: null,
     activeTab: "studio",
-    filterText: "",
-    paletteFilter: "",
     blocksCollapsed: false,
     focusMode: false,
     lastFocusedField: null,
     drafts: safeParse(localStorage.getItem(LS_DRAFTS) || "[]", []),
-    autoSaveTimer: null,
-    lastSavedHash: "",
-    composerObs: null,
-    tabBodyObs: null
+    bots: safeParse(localStorage.getItem(LS_BOTS) || "[]", []),
+    botsSynced: false,
+    autoSaveTimer: null
   };
 
   /* ==========================================================================
-     0. REBUILT SIGN-IN / SIGN-UP SCREEN (PRESERVES ALL ORIGINAL AUTH HANDLERS)
+     0. FAST AUTO SIGN-IN & SESSION TRACKER
+  ========================================================================== */
+  function dismissFastSplash() {
+    const sp = document.getElementById("oh-fastboot-splash");
+    if (sp && !sp.classList.contains("done")) {
+      sp.classList.add("done");
+      setTimeout(() => sp.remove(), 260);
+    }
+  }
+
+  function monitorAuthFastBoot() {
+    if (!FLAGS.fastboot) return;
+    const check = () => {
+      const appShell = document.getElementById("app-shell");
+      const authScreen = document.getElementById("auth-screen");
+      const signedIn = appShell && !appShell.classList.contains("hidden");
+      const onAuth = authScreen && !authScreen.classList.contains("hidden");
+      if (signedIn) {
+        try { localStorage.setItem("omnihub_fastboot_session", "1"); } catch {}
+        dismissFastSplash();
+      } else if (onAuth) {
+        try { localStorage.removeItem("omnihub_fastboot_session"); } catch {}
+        dismissFastSplash();
+      }
+    };
+    const iv = setInterval(check, 120);
+    setTimeout(() => { clearInterval(iv); dismissFastSplash(); }, 5000);
+    check();
+  }
+
+  /* ==========================================================================
+     1. MODERN SIGN-IN SCREEN + REMEMBER EMAIL
   ========================================================================== */
   function upgradeSignInScreen() {
     if (!FLAGS.signin) return;
@@ -44923,7 +44579,6 @@ const allSrv = await api.serverVars.all();`
     if (!screen || screen.dataset.ohRebuilt === "1") return;
     const existingCard = screen.firstElementChild;
     if (!existingCard) return;
-
     screen.dataset.ohRebuilt = "1";
 
     const shell = document.createElement("div");
@@ -44936,28 +44591,25 @@ const allSrv = await api.serverVars.all();`
         <div class="oh-auth-brand-row">
           <div class="oh-auth-logo">O</div>
           <div>
-            <div style="font-size:17px;font-weight:800;color:#fff;letter-spacing:-0.01em;">OmniHub</div>
-            <div style="font-size:11px;color:#a5b4fc;font-weight:600;">Next-Gen Community Platform</div>
+            <div style="font-size:17px;font-weight:800;color:#fff;">OmniHub</div>
+            <div style="font-size:11px;color:#a5b4fc;font-weight:600;">Fast Community &amp; Bot Platform</div>
           </div>
         </div>
-        <h2>Your servers, bots &amp; friends in one fast workspace.</h2>
-        <p>Sign in to jump back into your channels, voice stages, custom slash commands, and OmniCards.</p>
+        <h2>Your servers, bots &amp; commands in one fast workspace.</h2>
+        <p>Auto sign-in keeps you connected across sessions with instant workspace loading.</p>
         <div class="oh-auth-perks">
-          <div class="oh-auth-perk"><span>⚡</span><span>Zero-lag chat, voice rooms &amp; live threads</span></div>
-          <div class="oh-auth-perk"><span>🤖</span><span>Visual &amp; JavaScript Command Studio Pro</span></div>
-          <div class="oh-auth-perk"><span>🎨</span><span>15 themes, profile rings &amp; custom nameplates</span></div>
+          <div class="oh-auth-perk"><span>⚡</span><span>Fast-boot auto sign-in &amp; zero-lag chat</span></div>
+          <div class="oh-auth-perk"><span>🤖</span><span>Bot Accounts Pro &amp; Command Workshop</span></div>
+          <div class="oh-auth-perk"><span>🎨</span><span>15 themes, OmniCards &amp; custom cosmetics</span></div>
         </div>
       </div>
-      <div style="font-size:11px;color:#80848e;display:flex;justify-content:space-between;align-items:center;">
-        <span>Encrypted Firebase Auth</span>
-        <span>All-Device PWA Ready</span>
+      <div style="font-size:11px;color:#80848e;display:flex;justify-content:space-between;">
+        <span>Encrypted Firebase Auth</span><span>PWA Ready</span>
       </div>
     `;
 
     const formPane = document.createElement("div");
     formPane.className = "oh-auth-form-pane";
-
-    // Segmented Sign In / Create Account tabs synced with existing #auth-toggle-btn
     const modeTabs = document.createElement("div");
     modeTabs.className = "oh-auth-tabs";
     modeTabs.innerHTML = `
@@ -44965,287 +44617,301 @@ const allSrv = await api.serverVars.all();`
       <button type="button" class="oh-auth-tab" data-oh-auth-mode="signup">Create Account</button>
     `;
     formPane.appendChild(modeTabs);
-
-    // Move existing form & elements cleanly into formPane so all listeners remain 100% intact
-    while (existingCard.firstChild) {
-      formPane.appendChild(existingCard.firstChild);
-    }
+    while (existingCard.firstChild) formPane.appendChild(existingCard.firstChild);
 
     shell.appendChild(hero);
     shell.appendChild(formPane);
     screen.innerHTML = "";
     screen.appendChild(shell);
 
-    const toggleBtn = document.getElementById("auth-toggle-btn");
+    const emailInput = document.getElementById("auth-email");
     const pwInput = document.getElementById("auth-password");
     const submitBtn = document.getElementById("auth-submit-btn");
+    const toggleBtn = document.getElementById("auth-toggle-btn");
 
-    // Password strength meter
+    // Autofill remembered email
+    if (emailInput) {
+      const saved = localStorage.getItem(LS_EMAIL);
+      if (saved && !emailInput.value) emailInput.value = saved;
+      const remRow = document.createElement("div");
+      remRow.className = "oh-fast-remember";
+      remRow.innerHTML = `<label><input type="checkbox" id="oh-rem-email" checked /> Remember email for fast sign-in</label>`;
+      (pwInput?.closest(".oh-pw-wrap") || pwInput || emailInput).insertAdjacentElement("afterend", remRow);
+      submitBtn?.closest("form")?.addEventListener("submit", () => {
+        const chk = document.getElementById("oh-rem-email");
+        if (chk?.checked && emailInput.value.trim()) localStorage.setItem(LS_EMAIL, emailInput.value.trim());
+        else localStorage.removeItem(LS_EMAIL);
+      });
+    }
+
     if (pwInput && !document.getElementById("oh-pw-meter")) {
       const meter = document.createElement("div");
       meter.id = "oh-pw-meter";
       meter.className = "oh-pw-meter";
       meter.innerHTML = `<div class="oh-pw-meter-fill" id="oh-pw-meter-fill"></div>`;
       (pwInput.closest(".oh-pw-wrap") || pwInput).insertAdjacentElement("afterend", meter);
-
       pwInput.addEventListener("input", () => {
         const v = pwInput.value || "";
         const fill = document.getElementById("oh-pw-meter-fill");
         if (!fill) return;
-        let score = 0;
-        if (v.length >= 6) score += 25;
-        if (v.length >= 10) score += 25;
-        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score += 25;
-        if (/[0-9!@#$%^&*]/.test(v)) score += 25;
-        fill.style.width = score + "%";
-        fill.style.backgroundColor = score <= 25 ? "#da373c" : score <= 50 ? "#f0b232" : score <= 75 ? "#38bdf8" : "#23a55a";
+        let s = 0;
+        if (v.length >= 6) s += 25;
+        if (v.length >= 10) s += 25;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s += 25;
+        if (/[0-9!@#$%^&*]/.test(v)) s += 25;
+        fill.style.width = s + "%";
+        fill.style.backgroundColor = s <= 25 ? "#da373c" : s <= 50 ? "#f0b232" : s <= 75 ? "#38bdf8" : "#23a55a";
       });
     }
 
-    function syncAuthTabs() {
+    const syncAuthTabs = () => {
       const isSignUp = /create|sign\s*up|register/i.test(submitBtn?.textContent || "");
-      modeTabs.querySelectorAll(".oh-auth-tab").forEach((b) => {
-        b.classList.toggle("active", (b.dataset.ohAuthMode === "signup") === isSignUp);
-      });
-      const meter = document.getElementById("oh-pw-meter");
-      if (meter) meter.classList.toggle("show", isSignUp);
-    }
-
+      modeTabs.querySelectorAll(".oh-auth-tab").forEach((b) => b.classList.toggle("active", (b.dataset.ohAuthMode === "signup") === isSignUp));
+      document.getElementById("oh-pw-meter")?.classList.toggle("show", isSignUp);
+    };
     modeTabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".oh-auth-tab");
       if (!btn) return;
       const wantSignUp = btn.dataset.ohAuthMode === "signup";
       const isSignUp = /create|sign\s*up|register/i.test(submitBtn?.textContent || "");
-      if (wantSignUp !== isSignUp && toggleBtn) {
-        toggleBtn.click();
-      }
+      if (wantSignUp !== isSignUp && toggleBtn) toggleBtn.click();
       setTimeout(syncAuthTabs, 30);
     });
-
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => setTimeout(syncAuthTabs, 30));
-    }
+    toggleBtn?.addEventListener("click", () => setTimeout(syncAuthTabs, 30));
     syncAuthTabs();
   }
 
   /* ==========================================================================
-     1. KEYBOARD VIEWPORT TRACKER
+     2. BOT ACCOUNTS PRO (FIRESTORE SYNC + FULL CUSTOMIZATION + LIVE PREVIEW)
   ========================================================================== */
-  function syncKeyboardState() {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const isKbOpen = (window.innerHeight - vv.height) > 125;
-    document.documentElement.setAttribute("data-oh-kb", isKbOpen ? "1" : "0");
-    document.documentElement.setAttribute("data-v18-kb", isKbOpen ? "1" : "0");
-    if (APP.menuOpen) positionPlusMenu();
-  }
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", syncKeyboardState);
-    window.visualViewport.addEventListener("scroll", syncKeyboardState);
+  function saveBotsLocal() {
+    try { localStorage.setItem(LS_BOTS, JSON.stringify(APP.bots)); } catch {}
   }
 
-  /* ==========================================================================
-     2. DISCORD HEADER & APPS LAUNCHER
-  ========================================================================== */
-  function syncDiscordHeader() {
-    if (!FLAGS.discord) return;
-    const header = document.querySelector("#app-shell main > header");
-    const rightWrap = header?.querySelector(":scope > div:last-child");
-    if (!rightWrap) return;
-
-    if (!document.getElementById("oh-hdr-search-btn")) {
-      const sBtn = document.createElement("button");
-      sBtn.type = "button";
-      sBtn.id = "oh-hdr-search-btn";
-      sBtn.className = "oh-dc-hdr-icon";
-      sBtn.title = "Quick Switcher (Ctrl+K)";
-      sBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
-      sBtn.onclick = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
-      rightWrap.insertBefore(sBtn, rightWrap.firstChild);
-    }
-
-    if (!document.getElementById("oh-hdr-apps-btn")) {
-      const aBtn = document.createElement("button");
-      aBtn.type = "button";
-      aBtn.id = "oh-hdr-apps-btn";
-      aBtn.className = "oh-dc-hdr-icon";
-      aBtn.title = "Apps & Tools";
-      aBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`;
-      aBtn.onclick = () => openAppLauncherModal();
-      rightWrap.appendChild(aBtn);
+  async function syncBotsFromFirestore() {
+    if (APP.botsSynced || typeof db === "undefined" || typeof collection !== "function" || typeof getDocs !== "function") return;
+    APP.botsSynced = true;
+    try {
+      const snap = await getDocs(collection(db, "artifacts", getAppId(), "public", "data", "botAccounts"));
+      const remote = [];
+      snap.forEach((d) => remote.push({ id: d.id, ...d.data() }));
+      if (remote.length) {
+        const map = new Map(APP.bots.map((b) => [b.id, b]));
+        remote.forEach((b) => map.set(b.id, b));
+        APP.bots = Array.from(map.values());
+        saveBotsLocal();
+        if (APP.activeTab === "bots") renderBotsProView();
+      }
+    } catch (e) {
+      console.warn("[BotAccountsPro] Firestore read fallback to local:", e?.message || e);
     }
   }
 
-  /* ==========================================================================
-     3. DISCORD "+" COMPOSER
-  ========================================================================== */
-  function ensurePlusMenu() {
-    let menu = document.getElementById("oh-plus-menu");
-    if (!menu) {
-      menu = document.createElement("div");
-      menu.id = "oh-plus-menu";
-      document.body.appendChild(menu);
+  async function persistBotToFirestore(bot) {
+    saveBotsLocal();
+    if (typeof db === "undefined" || typeof doc !== "function" || typeof setDoc !== "function") return;
+    try {
+      await setDoc(doc(db, "artifacts", getAppId(), "public", "data", "botAccounts", bot.id), {
+        ...bot,
+        ownerId: bot.ownerId || getUid(),
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (e) {
+      console.warn("[BotAccountsPro] Firestore write skipped:", e?.message || e);
     }
-    return menu;
   }
 
-  function closePlusMenu() {
-    APP.menuOpen = false;
-    document.getElementById("oh-plus-menu")?.classList.remove("open");
-    document.getElementById("oh-plus-btn")?.classList.remove("open");
+  async function removeBotFromFirestore(botId) {
+    APP.bots = APP.bots.filter((b) => b.id !== botId);
+    saveBotsLocal();
+    if (typeof db === "undefined" || typeof doc !== "function" || typeof deleteDoc !== "function") return;
+    try {
+      await deleteDoc(doc(db, "artifacts", getAppId(), "public", "data", "botAccounts", botId));
+    } catch (e) {
+      console.warn("[BotAccountsPro] Firestore delete skipped:", e?.message || e);
+    }
   }
 
-  function positionPlusMenu() {
-    const menu = document.getElementById("oh-plus-menu");
-    const btn = document.getElementById("oh-plus-btn");
-    const form = document.getElementById("chat-compose-form");
-    if (!menu || !form) return;
-    const rect = (btn || form).getBoundingClientRect();
-    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-    menu.style.left = Math.max(10, Math.min(rect.left, vw - Math.min(260, vw - 20) - 10)) + "px";
-    menu.style.bottom = Math.max(12, window.innerHeight - form.getBoundingClientRect().top + 8) + "px";
-    menu.style.top = "auto";
+  function openBotEditorModal(existingBot = null) {
+    if (typeof openModal !== "function") return;
+    const b = existingBot || {
+      id: "bot_" + Date.now(),
+      name: "",
+      avatar: "🤖",
+      bio: "Helpful OmniHub automation bot.",
+      prefix: "!",
+      status: "online",
+      color: "#5865f2",
+      badge: "BOT",
+      commands: ["/help", "/ping"],
+      ownerId: getUid(),
+      token: "OMNI." + Math.random().toString(36).slice(2, 10).toUpperCase() + "." + Date.now().toString(36).toUpperCase()
+    };
+
+    openModal(existingBot ? `Edit Bot — ${esc(b.name)}` : "Create New Bot Account", `
+      <div class="space-y-3 text-xs">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="block t-2 mb-1 font-semibold">Bot Name</label>
+            <input id="oh-be-name" class="input-field w-full px-3 py-2" placeholder="e.g. OmniGuard" value="${esc(b.name)}" />
+          </div>
+          <div>
+            <label class="block t-2 mb-1 font-semibold">Avatar (Emoji or Image URL)</label>
+            <input id="oh-be-av" class="input-field w-full px-3 py-2" placeholder="🤖 or https://..." value="${esc(b.avatar)}" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+          <div>
+            <label class="block t-2 mb-1 font-semibold">Prefix</label>
+            <input id="oh-be-prefix" class="input-field w-full px-3 py-2" value="${esc(b.prefix || "!")}" maxlength="4" />
+          </div>
+          <div>
+            <label class="block t-2 mb-1 font-semibold">Status</label>
+            <select id="oh-be-status" class="input-field w-full px-3 py-2">
+              <option value="online" ${b.status === "online" ? "selected" : ""}>🟢 Online</option>
+              <option value="idle" ${b.status === "idle" ? "selected" : ""}>🟡 Idle</option>
+              <option value="dnd" ${b.status === "dnd" ? "selected" : ""}>🔴 Do Not Disturb</option>
+            </select>
+          </div>
+          <div>
+            <label class="block t-2 mb-1 font-semibold">Accent Color</label>
+            <input id="oh-be-color" type="color" class="input-field w-full" style="height:36px;padding:2px;" value="${esc(b.color || "#5865f2")}" />
+          </div>
+        </div>
+        <div>
+          <label class="block t-2 mb-1 font-semibold">Bio / Description</label>
+          <input id="oh-be-bio" class="input-field w-full px-3 py-2" value="${esc(b.bio || "")}" />
+        </div>
+        <div>
+          <label class="block t-2 mb-1 font-semibold">Bound Commands (comma-separated)</label>
+          <input id="oh-be-cmds" class="input-field w-full px-3 py-2" value="${esc((b.commands || []).join(", "))}" placeholder="/help, /welcome, /rank" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+          <button type="button" class="btn-ghost px-3 py-1.5" onclick="closeModal?.()">Cancel</button>
+          <button type="button" id="oh-be-save" class="btn-accent px-4 py-1.5 font-bold">Save Bot Account</button>
+        </div>
+      </div>
+    `, "max-w-xl");
+
+    document.getElementById("oh-be-save").onclick = async () => {
+      const name = document.getElementById("oh-be-name").value.trim();
+      if (!name) { toast("Please enter a bot name.", "error"); return; }
+      const updated = {
+        ...b,
+        name,
+        avatar: document.getElementById("oh-be-av").value.trim() || "🤖",
+        prefix: document.getElementById("oh-be-prefix").value.trim() || "!",
+        status: document.getElementById("oh-be-status").value,
+        color: document.getElementById("oh-be-color").value || "#5865f2",
+        bio: document.getElementById("oh-be-bio").value.trim(),
+        commands: document.getElementById("oh-be-cmds").value.split(",").map((x) => x.trim()).filter(Boolean)
+      };
+      const idx = APP.bots.findIndex((x) => x.id === updated.id);
+      if (idx >= 0) APP.bots[idx] = updated;
+      else APP.bots.unshift(updated);
+      await persistBotToFirestore(updated);
+      closeModal?.();
+      renderBotsProView();
+      toast(`Bot "${updated.name}" saved!`, "success");
+    };
   }
 
-  function isSendButton(el) {
-    if (!el || el.tagName !== "BUTTON") return false;
-    if ((el.getAttribute("type") || "").toLowerCase() === "submit") return true;
-    const sig = ((el.id || "") + " " + (el.title || "") + " " + (el.textContent || "")).toLowerCase();
-    return /\bsend\b|submit-chat|chat-send/.test(sig);
-  }
+  function renderBotsProView() {
+    const shell = getShell();
+    if (!shell) return;
+    syncBotsFromFirestore();
 
-  function describeControl(el) {
-    const sig = ((el.id || "") + " " + (el.className || "") + " " + (el.title || "") + " " + (el.textContent || "")).toLowerCase();
-    if ((el.querySelector && el.querySelector('input[type="file"]')) || /upload|attach|file|media|clip/.test(sig))
-      return { key: "upload", icon: "📎", name: "Upload a File", sub: "Photo, video or document", priority: 1 };
-    if (/poll|vote|📊/.test(sig))
-      return { key: "poll", icon: "📊", name: "Create Poll", sub: "Start a channel vote", priority: 2 };
-    if (/slash|command/.test(sig) || (el.textContent || "").trim() === "/")
-      return { key: "slash", icon: "⚡", name: "Apps & Commands", sub: "Browse / slash commands", priority: 3 };
-    if (/emoji|smiley|😀|😊/.test(sig))
-      return { key: "emoji", icon: "😊", name: "Emoji Picker", sub: "Insert emojis", priority: 4, isEmoji: true };
-    if (/omnicard|💳/.test(sig))
-      return { key: "omnicard", icon: "💳", name: "Send OmniCard", sub: "Create, print or redeem", priority: 5 };
-    if (/giftcard|🎟|🎫/.test(sig))
-      return { key: "giftcard", icon: "🎟️", name: "Send Gift Card", sub: "Share a redeemable code", priority: 6 };
-    return { key: "act_" + (el.id || Math.random()), icon: "✨", name: (el.title || el.textContent || "Action").trim().slice(0, 22), sub: "Message tool", priority: 20 };
-  }
+    let wrap = shell.querySelector("#oh-bots-pro-view");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "oh-bots-pro-view";
+      shell.appendChild(wrap);
+    }
 
-  function triggerControl(el) {
-    if (!el) return;
-    const f = el.tagName === "INPUT" && el.type === "file" ? el : el.querySelector?.('input[type="file"]');
-    if (f) { f.click(); return; }
-    if (el.tagName === "LABEL" && el.htmlFor) { document.getElementById(el.htmlFor)?.click(); return; }
-    el.click();
-  }
+    const myUid = getUid();
+    const cardsHtml = !APP.bots.length
+      ? `<div class="v11-panel text-center py-8 t-3">No Bot Accounts yet. Click <strong>+ New Bot Account</strong> to build your first bot!</div>`
+      : `<div class="oh-bot-grid">${APP.bots.map((b) => {
+          const isImg = /^https?:\/\/|^data:image\//i.test(b.avatar || "");
+          const avHtml = isImg
+            ? `<img class="oh-bot-av" src="${esc(b.avatar)}" alt="${esc(b.name)}" />`
+            : `<div class="oh-bot-av">${esc(b.avatar || "🤖")}</div>`;
+          const isOwner = !b.ownerId || b.ownerId === myUid;
+          return `
+            <div class="oh-bot-card">
+              <div class="oh-bot-banner" style="background:linear-gradient(135deg,${esc(b.color || "#5865f2")},#111317);"></div>
+              <div class="oh-bot-body">
+                <div class="oh-bot-av-row">
+                  ${avHtml}
+                  <span class="oh-bot-status-pill oh-bot-status-${esc(b.status || "online")}">${esc(b.status || "online")}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong style="font-size:15px;color:var(--text-1);">${esc(b.name)}</strong>
+                  <span class="v13-bot-badge">${esc(b.badge || "BOT")}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-2);min-height:32px;">${esc(b.bio || "Custom OmniHub Bot")}</div>
+                <div class="oh-bot-meta">
+                  <span class="oh-bot-chip">Prefix: ${esc(b.prefix || "!")}</span>
+                  <span class="oh-bot-chip">${(b.commands || []).length} cmds</span>
+                </div>
+                <div class="oh-bot-actions">
+                  <button type="button" class="oh-sh-btn primary" data-oh-bot-test="${esc(b.id)}">▶ Test</button>
+                  <button type="button" class="oh-sh-btn" data-oh-bot-token="${esc(b.id)}">🔑 Token</button>
+                  ${isOwner ? `<button type="button" class="oh-sh-btn" data-oh-bot-edit="${esc(b.id)}">✏️ Edit</button>` : ""}
+                  ${isOwner ? `<button type="button" class="oh-sh-btn" style="color:#f87171;" data-oh-bot-del="${esc(b.id)}">🗑️</button>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`;
 
-  function renderPlusMenu() {
-    const menu = ensurePlusMenu();
-    const seen = new Set();
-    const items = [];
-    APP.menuItems.forEach((e) => {
-      if (!e.el || !document.body.contains(e.el) || seen.has(e.meta.key)) return;
-      seen.add(e.meta.key);
-      items.push(e);
+    wrap.innerHTML = `
+      <div class="oh-bot-pro-bar">
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--text-1);">🤖 Bot Accounts Pro <span class="oh-sh-badge">${APP.bots.length} Active</span></div>
+          <div style="font-size:12px;color:var(--text-2);">Create custom bots with avatars, prefixes, live statuses, command bindings &amp; Firestore sync.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="oh-sh-btn" id="oh-bot-legacy-btn">Legacy Bots</button>
+          <button type="button" class="oh-sh-btn primary" id="oh-bot-new-btn">+ New Bot Account</button>
+        </div>
+      </div>
+      ${cardsHtml}
+    `;
+
+    wrap.querySelector("#oh-bot-new-btn").onclick = () => openBotEditorModal(null);
+    wrap.querySelector("#oh-bot-legacy-btn").onclick = () => {
+      const bBtn = shell.querySelector('[data-v13-tab="bots"]') || shell.querySelector("[data-v13-tab]");
+      if (bBtn) bBtn.click();
+      showStudioPane(shell, "v13");
+    };
+    wrap.querySelectorAll("[data-oh-bot-edit]").forEach((btn) => {
+      btn.onclick = () => openBotEditorModal(APP.bots.find((x) => x.id === btn.dataset.ohBotEdit));
     });
-    if (!seen.has("slash")) {
-      items.push({
-        meta: { key: "slash", icon: "⚡", name: "Apps & Commands", sub: "Browse / slash commands", priority: 3 },
-        customAction: () => {
-          const inp = document.getElementById("chat-input");
-          if (inp) { inp.focus(); if (!inp.value.startsWith("/")) { inp.value = "/" + inp.value; inp.dispatchEvent(new Event("input", { bubbles: true })); } }
-        }
-      });
-    }
-    items.sort((a, b) => (a.meta.priority || 50) - (b.meta.priority || 50));
-    menu.innerHTML = items.map((it, idx) => `
-      <button type="button" class="oh-pm-item" data-oh-pm="${idx}">
-        <span class="oh-pm-ico">${it.meta.icon}</span>
-        <span class="oh-pm-txt"><span class="oh-pm-name">${esc(it.meta.name)}</span><span class="oh-pm-sub">${esc(it.meta.sub)}</span></span>
-      </button>
-    `).join("") + `<div class="oh-pm-sep"></div><button type="button" class="oh-pm-item" data-oh-pm="launcher"><span class="oh-pm-ico">🧩</span><span class="oh-pm-txt"><span class="oh-pm-name">Apps &amp; Tools</span><span class="oh-pm-sub">Command Studio, Bots &amp; Settings</span></span></button>`;
-
-    menu.querySelectorAll("[data-oh-pm]").forEach((btn) => {
-      btn.onclick = (ev) => {
-        ev.preventDefault(); ev.stopPropagation();
-        const k = btn.dataset.ohPm;
-        closePlusMenu();
-        if (k === "launcher") { openAppLauncherModal(); return; }
-        const item = items[Number(k)];
-        if (item?.customAction) item.customAction();
-        else if (item?.el) triggerControl(item.el);
+    wrap.querySelectorAll("[data-oh-bot-del]").forEach((btn) => {
+      btn.onclick = async () => {
+        if (!confirm("Delete this bot account?")) return;
+        await removeBotFromFirestore(btn.dataset.ohBotDel);
+        renderBotsProView();
+        toast("Bot deleted.", "info");
+      };
+    });
+    wrap.querySelectorAll("[data-oh-bot-token]").forEach((btn) => {
+      btn.onclick = () => {
+        const bot = APP.bots.find((x) => x.id === btn.dataset.ohBotToken);
+        if (bot?.token) { navigator.clipboard?.writeText(bot.token); toast("Bot token copied to clipboard!", "success"); }
+      };
+    });
+    wrap.querySelectorAll("[data-oh-bot-test]").forEach((btn) => {
+      btn.onclick = () => {
+        const bot = APP.bots.find((x) => x.id === btn.dataset.ohBotTest);
+        openSandboxModal(`api.embed({\n  title: "${(bot?.name || "Bot").replace(/"/g, '\\"')} Online",\n  description: "${(bot?.bio || "Ready!").replace(/"/g, '\\"')}",\n  color: "${bot?.color || "#5865f2"}",\n  footer: "Prefix: ${bot?.prefix || "!"}"\n});`);
       };
     });
   }
 
-  function enhanceComposer() {
-    if (!FLAGS.composer) return;
-    const form = document.getElementById("chat-compose-form");
-    const input = document.getElementById("chat-input");
-    if (!form || !input) return;
-
-    form.classList.add("oh-dc-composer");
-    input.classList.add("oh-dc-input");
-    const row = (input.parentElement && input.parentElement !== form) ? input.parentElement : form;
-    row.classList.add("oh-dc-composer-row");
-
-    let plusBtn = document.getElementById("oh-plus-btn");
-    if (!plusBtn || !row.contains(plusBtn)) {
-      if (plusBtn) plusBtn.remove();
-      plusBtn = document.createElement("button");
-      plusBtn.type = "button";
-      plusBtn.id = "oh-plus-btn";
-      plusBtn.textContent = "+";
-      plusBtn.onclick = (e) => {
-        e.preventDefault(); e.stopPropagation();
-        if (APP.menuOpen) { closePlusMenu(); return; }
-        absorbComposerControls(form, row, input);
-        renderPlusMenu();
-        APP.menuOpen = true;
-        plusBtn.classList.add("open");
-        ensurePlusMenu().classList.add("open");
-        positionPlusMenu();
-      };
-      row.insertBefore(plusBtn, row.firstChild);
-    }
-
-    absorbComposerControls(form, row, input);
-
-    let inlineEmoji = document.getElementById("oh-inline-emoji-btn");
-    if (APP.emojiOrigEl && (!inlineEmoji || !row.contains(inlineEmoji))) {
-      if (inlineEmoji) inlineEmoji.remove();
-      inlineEmoji = document.createElement("button");
-      inlineEmoji.type = "button";
-      inlineEmoji.id = "oh-inline-emoji-btn";
-      inlineEmoji.textContent = "😊";
-      inlineEmoji.onclick = (e) => { e.preventDefault(); e.stopPropagation(); triggerControl(APP.emojiOrigEl); };
-      const sendEl = row.querySelector(".oh-dc-send-btn");
-      if (sendEl) row.insertBefore(inlineEmoji, sendEl);
-      else row.appendChild(inlineEmoji);
-    }
-  }
-
-  function absorbComposerControls(form, row, input) {
-    const collected = [];
-    APP.emojiOrigEl = null;
-    row.querySelectorAll("button, label").forEach((el) => {
-      if (el.id === "oh-plus-btn" || el.id === "oh-inline-emoji-btn" || el.contains(input)) return;
-      if (el.closest("#oh-plus-menu, .v9-emoji-popover, .v10-ac-popover, #v21-slash-drawer, #v23-gc-picker")) return;
-      if (isSendButton(el)) { el.classList.add("oh-dc-send-btn"); el.classList.remove("oh-dc-grouped"); return; }
-      const meta = describeControl(el);
-      if (meta.isEmoji) APP.emojiOrigEl = el;
-      el.classList.add("oh-dc-grouped");
-      collected.push({ el, meta });
-    });
-    APP.menuItems = collected;
-  }
-
-  document.addEventListener("click", (e) => {
-    if (APP.menuOpen && !e.target?.closest?.("#oh-plus-menu, #oh-plus-btn")) closePlusMenu();
-  });
-
   /* ==========================================================================
-     4. WORKING COMMAND STUDIO TABS & PRO IDE ENGINE
+     3. REBUILT COMMAND WORKSHOP PRO
   ========================================================================== */
   const getShell = () => document.querySelector("#main-view .v11-shell");
 
@@ -45254,23 +44920,25 @@ const allSrv = await api.serverVars.all();`
     { id: "market", label: "🛒 Marketplace", v11: "market" },
     { id: "installed", label: "✅ Installed", v11: "installed" },
     { id: "my", label: "📦 My Commands", v11: "my" },
-    { id: "bots", label: "🤖 Bot Accounts", v13: "bots" },
+    { id: "bots", label: "🤖 Bot Accounts Pro", custom: "bots" },
     { id: "docs", label: "📖 Docs & Variables", v11: "docs" }
   ];
 
   const QUICK_VARS = ["{user}", "{user.id}", "{args}", "{arg1}", "{arg2}", "{channel}", "{server}", "{random:1:100}", "{date}", "{time}"];
 
   const CODE_SNIPPETS = {
-    embed: `api.embed({\n  title: "✨ Command Result",\n  description: "Triggered by **" + ctx.user.name + "**",\n  color: "#5865f2",\n  footer: "Command Studio"\n});`,
+    embed: `api.embed({\n  title: "✨ Command Result",\n  description: "Triggered by **" + ctx.user.name + "**",\n  color: "#5865f2",\n  footer: "Command Workshop Pro"\n});`,
     reply: `const target = args[0] || ctx.user.name;\napi.reply("👋 Hey " + target + "!");`,
-    counter: `const key = "count_" + ctx.server.id;\nconst next = (Number(await api.kvGet(key)) || 0) + 1;\nawait api.kvSet(key, next);\napi.reply("🔢 Counter: **" + next + "**");`,
-    rng: `const answers = ["Yes!", "Most likely.", "Ask again later.", "No way!"];\napi.reply("🎱 " + api.pick(answers));`
+    counter: `const key = "count_" + ctx.server.id;\nconst next = (Number(await api.kvGet(key)) || 0) + 1;\nawait api.kvSet(key, next);\napi.reply("🔢 Server Counter: **" + next + "**");`,
+    rng: `const answers = ["Yes!", "Most likely.", "Ask again later.", "No way!"];\napi.reply("🎱 " + api.pick(answers));`,
+    poll: `api.embed({\n  title: "📊 Quick Poll",\n  description: (args.join(" ") || "Should we ship this update?") + "\\n\\n👍 Yes  •  👎 No",\n  color: "#23a55a"\n});`
   };
 
   const STARTER_TEMPLATES = [
     { icon: "👋", name: "Welcome Embed", desc: "Rich Discord-style greeting card.", code: CODE_SNIPPETS.embed },
     { icon: "🎱", name: "Magic 8-Ball", desc: "Answers any question randomly.", code: CODE_SNIPPETS.rng },
-    { icon: "🔢", name: "Server Counter", desc: "Persistent KV storage counter.", code: CODE_SNIPPETS.counter },
+    { icon: "🔢", name: "Server Counter", desc: "Persistent Firestore KV counter.", code: CODE_SNIPPETS.counter },
+    { icon: "📊", name: "Quick Poll", desc: "Instant embed poll from arguments.", code: CODE_SNIPPETS.poll },
     { icon: "💬", name: "Smart Greeting", desc: "Quick reply with argument fallback.", code: CODE_SNIPPETS.reply }
   ];
 
@@ -45278,20 +44946,12 @@ const allSrv = await api.serverVars.all();`
     if (!shell) return;
     const v11Body = shell.querySelector("#v11-tab-body");
     const v13Panel = shell.querySelector("#v13-workshop-panel");
-    if (mode === "v13" && v13Panel) {
-      if (v11Body) { v11Body.classList.add("oh-panel-hidden"); v11Body.style.display = "none"; }
-      v13Panel.classList.remove("oh-panel-hidden");
-      v13Panel.style.display = "block";
-    } else {
-      if (v13Panel) { v13Panel.classList.add("oh-panel-hidden"); v13Panel.style.display = "none"; }
-      if (v11Body) { v11Body.classList.remove("oh-panel-hidden"); v11Body.style.display = "block"; }
-    }
-  }
-
-  function clickNativeTabButton(btn) {
-    if (!btn) return false;
-    btn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
-    return true;
+    const botsPro = shell.querySelector("#oh-bots-pro-view");
+    [v11Body, v13Panel, botsPro].forEach((el) => {
+      if (el) { el.classList.add("oh-panel-hidden"); el.style.display = "none"; }
+    });
+    const target = mode === "bots" ? botsPro : mode === "v13" ? v13Panel : v11Body;
+    if (target) { target.classList.remove("oh-panel-hidden"); target.style.display = mode === "bots" ? "flex" : "block"; }
   }
 
   function switchStudioTab(tabId) {
@@ -45300,18 +44960,12 @@ const allSrv = await api.serverVars.all();`
     const tab = STUDIO_TABS.find((t) => t.id === tabId) || STUDIO_TABS[0];
     APP.activeTab = tab.id;
 
-    if (tab.v13) {
-      const bBtn = shell.querySelector('[data-v13-tab="bots"]') || shell.querySelector("[data-v13-tab]");
-      if (bBtn) {
-        clickNativeTabButton(bBtn);
-        setTimeout(() => { showStudioPane(getShell(), "v13"); enhanceStudioBody(getShell()); }, 40);
-      } else {
-        showStudioPane(shell, "v13");
-        toast("Bot Accounts panel loaded.", "info");
-      }
+    if (tab.custom === "bots" && FLAGS.bots) {
+      renderBotsProView();
+      showStudioPane(shell, "bots");
     } else {
       const v11Btn = shell.querySelector(`[data-v11-tab="${tab.v11}"]`);
-      clickNativeTabButton(v11Btn);
+      v11Btn?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
       setTimeout(() => {
         const s = getShell();
         if (!s) return;
@@ -45319,7 +44973,6 @@ const allSrv = await api.serverVars.all();`
         enhanceStudioBody(s);
       }, 40);
     }
-
     updateStudioHubState();
   }
 
@@ -45328,16 +44981,13 @@ const allSrv = await api.serverVars.all();`
     if (!hub) return;
     hub.querySelectorAll("[data-oh-stab]").forEach((b) => b.classList.toggle("active", b.dataset.ohStab === APP.activeTab));
     const fBtn = hub.querySelector("#oh-sh-focus");
-    if (fBtn) {
-      fBtn.classList.toggle("active", APP.focusMode);
-      fBtn.textContent = APP.focusMode ? "↙ Exit Focus" : "⛶ Focus";
-    }
+    if (fBtn) { fBtn.classList.toggle("active", APP.focusMode); fBtn.textContent = APP.focusMode ? "↙ Exit Focus" : "⛶ Focus"; }
   }
 
   function insertAtCursor(field, text) {
     if (!field || !document.body.contains(field)) {
       navigator.clipboard?.writeText(text).catch(() => {});
-      toast(`Copied ${text} — click any field to paste`, "info");
+      toast(`Copied ${text}`, "info");
       return;
     }
     field.focus();
@@ -45352,8 +45002,27 @@ const allSrv = await api.serverVars.all();`
     return getShell()?.querySelector("#v11-tab-body textarea.v11-code-editor, textarea.v11-code-editor, textarea.v13-code-editor") || null;
   }
 
+  function validateJs(code) {
+    const src = String(code || "");
+    if (!src.trim()) return { status: "warn", msg: "Empty script" };
+    try {
+      new Function("ctx", "api", "args", "reply", "embed", "return (async () => {\n" + src + "\n})();");
+      return { status: "ok", msg: `✓ Valid JS (${src.split("\n").length} lines)` };
+    } catch (err) {
+      return { status: "err", msg: `Syntax Error: ${err?.message || err}` };
+    }
+  }
+
+  function saveDraft(code, label = "") {
+    const clean = String(code || "");
+    if (!clean.trim()) return;
+    APP.drafts.unshift({ id: "d_" + Date.now(), name: label || "Custom Command", code: clean, lines: clean.split("\n").length });
+    APP.drafts = APP.drafts.slice(0, 30);
+    try { localStorage.setItem(LS_DRAFTS, JSON.stringify(APP.drafts)); } catch {}
+  }
+
   function enhanceStudioBody(shell) {
-    if (!shell || !FLAGS.studioPro) return;
+    if (!shell || !FLAGS.workshop) return;
     const v11Body = shell.querySelector("#v11-tab-body");
     if (!v11Body) return;
 
@@ -45363,10 +45032,13 @@ const allSrv = await api.serverVars.all();`
       assist.className = "oh-studio-assist";
       assist.innerHTML = `
         <div class="oh-var-strip">
-          <span style="font-size:11px;font-weight:700;color:var(--text-3);margin-right:3px;">Insert Var:</span>
+          <span style="font-size:11px;font-weight:700;color:var(--text-3);margin-right:3px;">Vars:</span>
           ${QUICK_VARS.map((v) => `<button type="button" class="oh-var-chip" data-oh-var="${esc(v)}">${esc(v)}</button>`).join("")}
         </div>
-        <button type="button" class="oh-ed-mini-btn" id="oh-toggle-collapse">${APP.blocksCollapsed ? "Expand Blocks" : "Collapse Blocks"}</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="oh-ed-mini-btn" id="oh-export-json">⬇ Export JSON</button>
+          <button type="button" class="oh-ed-mini-btn" id="oh-toggle-collapse">${APP.blocksCollapsed ? "Expand Blocks" : "Collapse Blocks"}</button>
+        </div>
       `;
       studioGrid.parentElement.insertBefore(assist, studioGrid);
       assist.querySelectorAll("[data-oh-var]").forEach((btn) => {
@@ -45377,6 +45049,15 @@ const allSrv = await api.serverVars.all();`
         APP.blocksCollapsed = !APP.blocksCollapsed;
         v11Body.querySelectorAll(".v11-block-node").forEach((n) => n.classList.toggle("oh-blk-collapsed", APP.blocksCollapsed));
         assist.querySelector("#oh-toggle-collapse").textContent = APP.blocksCollapsed ? "Expand Blocks" : "Collapse Blocks";
+      };
+      assist.querySelector("#oh-export-json").onclick = () => {
+        const ta = getActiveCodeTextarea();
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), code: ta?.value || "", bots: APP.bots }, null, 2);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+        a.download = "omnihub-workshop-backup.json";
+        a.click();
+        toast("Workshop JSON exported!", "success");
       };
     }
 
@@ -45407,30 +45088,6 @@ const allSrv = await api.serverVars.all();`
       }
     });
 
-    wireEditorsInShell(shell);
-  }
-
-  function validateJs(code) {
-    const src = String(code || "");
-    if (!src.trim()) return { status: "warn", msg: "Empty script" };
-    try {
-      new Function("ctx", "api", "args", "reply", "embed", "return (async () => {\n" + src + "\n})();");
-      return { status: "ok", msg: `✓ Valid JS (${src.split("\n").length} lines)` };
-    } catch (err) {
-      return { status: "err", msg: `Syntax Error: ${err?.message || err}` };
-    }
-  }
-
-  function saveDraft(code, label = "") {
-    const clean = String(code || "");
-    if (!clean.trim()) return false;
-    APP.drafts.unshift({ id: "d_" + Date.now(), name: label || "Custom Command", code: clean, lines: clean.split("\n").length });
-    APP.drafts = APP.drafts.slice(0, 30);
-    try { localStorage.setItem(LS_DRAFTS, JSON.stringify(APP.drafts)); } catch {}
-    return true;
-  }
-
-  function wireEditorsInShell(shell) {
     shell.querySelectorAll("textarea.v11-code-editor, textarea.v13-code-editor").forEach((ta) => {
       if (ta.dataset.ohWired) return;
       ta.dataset.ohWired = "1";
@@ -45443,6 +45100,7 @@ const allSrv = await api.serverVars.all();`
             <option value="">+ Snippet...</option>
             <option value="reply">Smart Reply</option>
             <option value="embed">Rich Embed</option>
+            <option value="poll">Quick Poll</option>
             <option value="rng">Magic 8-Ball</option>
             <option value="counter">KV Counter</option>
           </select>
@@ -45473,7 +45131,7 @@ const allSrv = await api.serverVars.all();`
   }
 
   function renderStudioHub() {
-    if (!FLAGS.studioUnified && !FLAGS.studioPro) return;
+    if (!FLAGS.workshop) return;
     const shell = getShell();
     if (!shell) return;
 
@@ -45486,12 +45144,12 @@ const allSrv = await api.serverVars.all();`
           <div class="oh-sh-brand">
             <span class="oh-sh-logo">⚡</span>
             <div>
-              <div class="oh-sh-title"><span>Command Studio</span><span class="oh-sh-badge">Pro</span></div>
-              <div class="oh-sh-desc">Visual Blocks, JavaScript IDE &amp; Marketplace</div>
+              <div class="oh-sh-title"><span>Command Workshop</span><span class="oh-sh-badge">Pro v29</span></div>
+              <div style="font-size:11.5px;color:var(--text-3);">Visual Blocks, JavaScript IDE, Bot Accounts &amp; Marketplace</div>
             </div>
           </div>
           <div class="oh-sh-tools">
-            <input id="oh-sh-search" class="oh-sh-search" type="search" placeholder="Search studio..." value="${esc(APP.filterText)}" />
+            <input id="oh-sh-search" class="oh-sh-search" type="search" placeholder="Search workshop..." />
             <button type="button" class="oh-sh-btn primary" id="oh-sh-templates">✨ Templates</button>
             <button type="button" class="oh-sh-btn" id="oh-sh-sandbox">🧪 Sandbox</button>
             <button type="button" class="oh-sh-btn" id="oh-sh-drafts">💾 Drafts</button>
@@ -45504,7 +45162,6 @@ const allSrv = await api.serverVars.all();`
       `;
       shell.insertBefore(hub, shell.firstChild);
 
-      // Delegated click handler guarantees EVERY tab and button works reliably
       hub.addEventListener("click", (e) => {
         const tabBtn = e.target.closest("[data-oh-stab]");
         if (tabBtn) { switchStudioTab(tabBtn.dataset.ohStab); return; }
@@ -45520,7 +45177,7 @@ const allSrv = await api.serverVars.all();`
 
       hub.querySelector("#oh-sh-search").oninput = (e) => {
         const q = e.target.value.trim().toLowerCase();
-        shell.querySelectorAll(".v11-market-card, .v13-bot-card, .v11-block-palette-btn").forEach((el) => {
+        shell.querySelectorAll(".v11-market-card, .oh-bot-card, .v11-block-palette-btn").forEach((el) => {
           el.style.display = (!q || (el.textContent || "").toLowerCase().includes(q)) ? "" : "none";
         });
       };
@@ -45559,12 +45216,12 @@ const allSrv = await api.serverVars.all();`
 
   function openSandboxModal(initialCode = "") {
     if (typeof openModal !== "function") return;
-    const ta = getActiveCodeTextarea();
-    const startCode = initialCode || ta?.value?.trim() || CODE_SNIPPETS.embed;
+    const startCode = initialCode || getActiveCodeTextarea()?.value?.trim() || CODE_SNIPPETS.embed;
     openModal("Command Sandbox", `
       <div class="space-y-3 text-xs">
         <textarea id="oh-sb-code" class="v13-code-editor" style="min-height:150px;">${esc(startCode)}</textarea>
-        <div style="display:flex;justify-content:flex-end;gap:6px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <input id="oh-sb-args" class="input-field px-2.5 py-1.5" style="flex:1;" placeholder="Test args (e.g. hello world)" />
           <button type="button" id="oh-sb-run" class="btn-accent px-3 py-1.5 font-semibold">▶ Run Test</button>
         </div>
         <div id="oh-sb-out" class="oh-sandbox-out">Click "Run Test" to preview output safely offline.</div>
@@ -45572,17 +45229,20 @@ const allSrv = await api.serverVars.all();`
     `, "max-w-2xl");
     document.getElementById("oh-sb-run").onclick = async () => {
       const code = document.getElementById("oh-sb-code").value;
+      const args = (document.getElementById("oh-sb-args").value || "").trim().split(/\s+/).filter(Boolean);
       const out = document.getElementById("oh-sb-out");
       const logs = [];
+      const mem = {};
       const api = {
         reply: (m) => logs.push("[REPLY] " + m),
         embed: (e) => logs.push("[EMBED] " + JSON.stringify(e, null, 2)),
         pick: (a) => a[Math.floor(Math.random() * a.length)],
-        kvGet: async () => 0, kvSet: async () => {}
+        kvGet: async (k) => mem[k] ?? 0,
+        kvSet: async (k, v) => { mem[k] = v; logs.push(`[KV SET] ${k} = ${v}`); }
       };
-      const ctx = { user: { name: "Tester" }, server: { id: "srv", name: "Sandbox" }, channel: { name: "general" } };
+      const ctx = { user: { name: "Tester", id: getUid() }, server: { id: "srv_test", name: "Sandbox" }, channel: { name: "general" } };
       try {
-        await new Function("ctx", "api", "args", "return (async () => {\n" + code + "\n})();")(ctx, api, []);
+        await new Function("ctx", "api", "args", "return (async () => {\n" + code + "\n})();")(ctx, api, args);
         out.textContent = logs.join("\n") || "(Completed with no output)";
       } catch (err) {
         out.textContent = "Error: " + (err?.message || err);
@@ -45606,34 +45266,49 @@ const allSrv = await api.serverVars.all();`
       b.onclick = () => {
         const d = APP.drafts[Number(b.dataset.ohRestore)];
         const ta = getActiveCodeTextarea();
-        if (d && ta) { ta.value = d.code; ta.dispatchEvent(new Event("input", { bubbles: true })); closeModal?.(); toast("Restored!", "success"); }
+        if (d && ta) { ta.value = d.code; ta.dispatchEvent(new Event("input", { bubbles: true })); closeModal?.(); toast("Draft restored!", "success"); }
       };
     });
   }
 
+  /* ==========================================================================
+     4. DISCORD HEADER & APPS LAUNCHER
+  ========================================================================== */
   function openAppLauncherModal() {
     if (typeof openModal !== "function") return;
     const items = [
-      { ico: "⚡", ttl: "Command Studio", sub: "Blocks, JS & Market", run: () => { closeModal?.(); (document.querySelector('[data-nav="workshop"], [data-view="workshop"]')?.click() || window.OmniHubV11?.openWorkshop?.()); } },
-      { ico: "🤖", ttl: "Bot Control Center", sub: "Auto-mod & games", run: () => { closeModal?.(); window.OmniHubV23?.openBotCenter?.(); } },
+      { ico: "⚡", ttl: "Command Workshop", sub: "Blocks, JS & Market", run: () => { closeModal?.(); (document.querySelector('[data-nav="workshop"], [data-view="workshop"]')?.click() || window.OmniHubV11?.openWorkshop?.()); } },
+      { ico: "🤖", ttl: "Bot Accounts Pro", sub: "Create & manage bots", run: () => { closeModal?.(); (document.querySelector('[data-nav="workshop"], [data-view="workshop"]')?.click() || window.OmniHubV11?.openWorkshop?.()); setTimeout(() => switchStudioTab("bots"), 120); } },
       { ico: "💳", ttl: "OmniCard", sub: "Create & redeem", run: () => { closeModal?.(); window.OmniHubV24?.openOmniCardStudio?.(); } },
-      { ico: "✨", ttl: "Starter Templates", sub: "1-click commands", run: () => openTemplatesModal() },
-      { ico: "🧪", ttl: "Command Sandbox", sub: "Test scripts offline", run: () => openSandboxModal() },
-      { ico: "🎨", ttl: "Settings", sub: "Themes & account", run: () => { closeModal?.(); document.querySelector("#open-settings-btn, [data-open-settings]")?.click(); } }
+      { ico: "🧪", ttl: "Command Sandbox", sub: "Test scripts offline", run: () => openSandboxModal() }
     ];
     openModal("Apps & Tools", `
       <div class="oh-launcher-grid text-xs">
         ${items.map((it, i) => `
           <button type="button" class="oh-launcher-tile" data-oh-launch="${i}">
-            <span class="oh-launcher-ico">${it.ico}</span>
-            <div><span class="oh-launcher-ttl">${esc(it.ttl)}</span><span class="oh-launcher-sub">${esc(it.sub)}</span></div>
+            <span style="font-size:18px;">${it.ico}</span>
+            <div><div style="font-weight:700;">${esc(it.ttl)}</div><div class="t-3" style="font-size:10.5px;">${esc(it.sub)}</div></div>
           </button>
         `).join("")}
       </div>
     `, "max-w-2xl");
-    document.querySelectorAll("[data-oh-launch]").forEach((b) => {
-      b.onclick = () => items[Number(b.dataset.ohLaunch)]?.run();
-    });
+    document.querySelectorAll("[data-oh-launch]").forEach((b) => { b.onclick = () => items[Number(b.dataset.ohLaunch)]?.run(); });
+  }
+
+  function syncDiscordHeader() {
+    if (!FLAGS.discord) return;
+    const rightWrap = document.querySelector("#app-shell main > header > div:last-child");
+    if (!rightWrap) return;
+    if (!document.getElementById("oh-hdr-apps-btn")) {
+      const aBtn = document.createElement("button");
+      aBtn.type = "button";
+      aBtn.id = "oh-hdr-apps-btn";
+      aBtn.className = "oh-dc-hdr-icon";
+      aBtn.title = "Apps & Tools";
+      aBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`;
+      aBtn.onclick = () => openAppLauncherModal();
+      rightWrap.appendChild(aBtn);
+    }
   }
 
   /* ==========================================================================
@@ -45647,7 +45322,6 @@ const allSrv = await api.serverVars.all();`
       rafPending = false;
       upgradeSignInScreen();
       syncDiscordHeader();
-      enhanceComposer();
       renderStudioHub();
     });
   }
@@ -45661,14 +45335,13 @@ const allSrv = await api.serverVars.all();`
 
   document.addEventListener("focusin", (e) => {
     const t = e.target;
-    if (t?.closest?.(".v11-shell") && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) {
-      APP.lastFocusedField = t;
-    }
+    if (t?.closest?.(".v11-shell") && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) APP.lastFocusedField = t;
   });
 
-  window.OmniHubSuite = { openAppLauncher: openAppLauncherModal, openTemplates: openTemplatesModal, openSandbox: openSandboxModal, openDrafts: openDraftsModal, switchStudioTab };
-  setTimeout(syncAll, 120);
-  setTimeout(syncAll, 600);
+  window.OmniHubSuite = { openAppLauncher: openAppLauncherModal, openTemplates: openTemplatesModal, openSandbox: openSandboxModal, openDrafts: openDraftsModal, openBotEditor: openBotEditorModal, switchStudioTab };
+  monitorAuthFastBoot();
+  setTimeout(syncAll, 80);
+  setTimeout(syncAll, 450);
 })();
 /* OMNIHUB_COMMAND_STUDIO_MODULE_END */
 </script>
