@@ -6434,11 +6434,13 @@ html[data-v25-printing="1"] #v25-print-stage {
 
   
 
-  <!-- OMNIHUB_CLASSIC_STUDIO_HEAD_START -->
-  <script id="omnihub-classic-flags">window.__OMNIHUB_CLASSIC_FLAGS__ = {"classicOnly":true,"classicPro":true,"discord":true,"composer":true,"scrub":true};</script>
-  <style id="omnihub-classic-studio-css">
+  
+
+  <!-- OMNIHUB_COMMAND_STUDIO_HEAD_START -->
+  <script id="omnihub-studio-flags">window.__OMNIHUB_STUDIO_FLAGS__ = {"studioUnified":true,"studioPro":true,"discord":true,"composer":true,"scrub":true};</script>
+  <style id="omnihub-command-studio-css">
 /* =========================================================================
-   OMNIHUB — CLASSIC COMMAND BUILDER ONLY (ZERO-LAG PRO) & DISCORD UI CSS
+   OMNIHUB — COMMAND STUDIO PRO (ZERO-LAG) & DISCORD UI CSS
 ========================================================================= */
 
 /* 1. SCROLL & VIEWPORT STABILITY */
@@ -6754,28 +6756,29 @@ html[data-oh-kb="1"] #v18-mobile-nav { display: none !important; }
 .oh-pm-sep { height: 1px; background: var(--border, #2b2d31); margin: 5px 6px; }
 
 /* =========================================================================
-   5. CLASSIC COMMAND BUILDER ONLY — ZERO-LAG & PRO UPGRADE STYLES
+   5. COMMAND STUDIO PRO — ZERO-LAG & MODERN IDE STYLES
 ========================================================================= */
 
-/* Completely suppress competing V21 Portal & stacked legacy banners inside Classic Studio */
-html[data-oh-classic-only="1"] #main-view .v11-shell #v21-portal-root,
-html[data-oh-classic-only="1"] #main-view .v11-shell #v21-portal-body,
-html[data-oh-classic-only="1"] #main-view .v11-shell .v21-portal-bar,
-html[data-oh-classic-only="1"] #main-view .v11-shell > .v11-hero,
-html[data-oh-classic-only="1"] #main-view .v11-shell #v15-workshop-bar,
-html[data-oh-classic-only="1"] #main-view .v11-shell .v15-floating-help-bar,
-html[data-oh-classic-only="1"] #main-view .v11-shell .v19-studio-banner,
-html[data-oh-classic-only="1"] #main-view .v11-shell #v26-turbo-bar,
-html[data-oh-classic-only="1"] #main-view .v11-shell #v27-ws-hub,
-html[data-oh-classic-only="1"] #main-view .v11-shell > .v11-tab-bar,
-html[data-oh-classic-only="1"] #main-view .v11-shell [data-v19-subtab] {
+/* Suppress competing overlays & stacked banners inside Command Studio */
+html[data-oh-studio="1"] #main-view .v11-shell #v21-portal-root,
+html[data-oh-studio="1"] #main-view .v11-shell #v21-portal-body,
+html[data-oh-studio="1"] #main-view .v11-shell .v21-portal-bar,
+html[data-oh-studio="1"] #main-view .v11-shell > .v11-hero,
+html[data-oh-studio="1"] #main-view .v11-shell #v15-workshop-bar,
+html[data-oh-studio="1"] #main-view .v11-shell .v15-floating-help-bar,
+html[data-oh-studio="1"] #main-view .v11-shell .v19-studio-banner,
+html[data-oh-studio="1"] #main-view .v11-shell #v26-turbo-bar,
+html[data-oh-studio="1"] #main-view .v11-shell #v27-ws-hub,
+html[data-oh-studio="1"] #main-view .v11-shell #oh-classic-hub,
+html[data-oh-studio="1"] #main-view .v11-shell > .v11-tab-bar,
+html[data-oh-studio="1"] #main-view .v11-shell [data-v19-subtab] {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
-/* Single smooth scroll container & GPU-friendly layout containment (Zero-Lag Core) */
-html[data-oh-classic-only="1"] #main-view > .v11-shell {
+/* Single smooth scroll container & GPU-friendly layout containment */
+html[data-oh-studio="1"] #main-view > .v11-shell {
   height: auto !important;
   min-height: 100% !important;
   overflow: visible !important;
@@ -6783,50 +6786,50 @@ html[data-oh-classic-only="1"] #main-view > .v11-shell {
   gap: 12px !important;
 }
 @media (max-width: 640px) {
-  html[data-oh-classic-only="1"] #main-view > .v11-shell {
+  html[data-oh-studio="1"] #main-view > .v11-shell {
     padding: 10px 10px 36px !important;
   }
 }
 
 /* Layout containment eliminates full-page reflow lag when typing inside blocks */
-html[data-oh-classic-only="1"] .v11-panel,
-html[data-oh-classic-only="1"] .v11-block-node,
-html[data-oh-classic-only="1"] .v11-market-card,
-html[data-oh-classic-only="1"] .v13-bot-card {
+html[data-oh-studio="1"] .v11-panel,
+html[data-oh-studio="1"] .v11-block-node,
+html[data-oh-studio="1"] .v11-market-card,
+html[data-oh-studio="1"] .v13-bot-card {
   contain: layout style !important;
 }
-html[data-oh-classic-only="1"] .v11-market-card:hover,
-html[data-oh-classic-only="1"] .v13-bot-card:hover,
-html[data-oh-classic-only="1"] .v11-block-palette-btn:hover {
+html[data-oh-studio="1"] .v11-market-card:hover,
+html[data-oh-studio="1"] .v13-bot-card:hover,
+html[data-oh-studio="1"] .v11-block-palette-btn:hover {
   transform: none !important;
   box-shadow: none !important;
 }
 
-/* Balanced, non-crushing Classic 3-column Studio Grid */
-html[data-oh-classic-only="1"] .v11-studio-grid {
+/* Balanced, non-crushing 3-column Studio Grid */
+html[data-oh-studio="1"] .v11-studio-grid {
   display: grid !important;
-  grid-template-columns: 248px minmax(0, 1fr) 310px !important;
+  grid-template-columns: 252px minmax(0, 1fr) 316px !important;
   gap: 12px !important;
   align-items: start !important;
 }
 @media (max-width: 1360px) {
-  html[data-oh-classic-only="1"] .v11-studio-grid {
-    grid-template-columns: 230px minmax(0, 1fr) !important;
+  html[data-oh-studio="1"] .v11-studio-grid {
+    grid-template-columns: 232px minmax(0, 1fr) !important;
   }
-  html[data-oh-classic-only="1"] .v11-studio-grid > :nth-child(3) {
+  html[data-oh-studio="1"] .v11-studio-grid > :nth-child(3) {
     grid-column: 1 / -1 !important;
   }
 }
 @media (max-width: 860px) {
-  html[data-oh-classic-only="1"] .v11-studio-grid {
+  html[data-oh-studio="1"] .v11-studio-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 
-/* Sticky Block Palette & Inspector on wide desktops for effortless scrolling */
+/* Sticky Block Palette & Inspector on wide desktops */
 @media (min-width: 1361px) {
-  html[data-oh-classic-only="1"] .v11-studio-grid > :nth-child(1),
-  html[data-oh-classic-only="1"] .v11-studio-grid > :nth-child(3) {
+  html[data-oh-studio="1"] .v11-studio-grid > :nth-child(1),
+  html[data-oh-studio="1"] .v11-studio-grid > :nth-child(3) {
     position: sticky !important;
     top: 10px !important;
     max-height: calc(100dvh - 110px) !important;
@@ -6834,49 +6837,50 @@ html[data-oh-classic-only="1"] .v11-studio-grid {
   }
 }
 
-/* Focus Mode (Fullscreen Classic Studio) */
+/* Focus Mode (Fullscreen Studio) */
 html[data-oh-studio-focus="1"] #left-drawer,
 html[data-oh-studio-focus="1"] #right-panel {
   display: none !important;
 }
 
-/* Crisp Classic Studio Hub Header */
-#oh-classic-hub {
+/* Modern Command Studio Hub Header */
+#oh-studio-hub {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 13px 15px 0;
-  border-radius: 10px;
-  background: var(--bg-1, #1e1f22);
-  border: 1px solid var(--border, #2e3035);
+  padding: 14px 16px 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(88, 101, 242, 0.14), var(--bg-1, #1e1f22) 55%, rgba(35, 165, 90, 0.08));
+  border: 1px solid var(--border-strong, #383a40);
 }
-.oh-ch-top {
+.oh-sh-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.oh-ch-brand {
+.oh-sh-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
 }
-.oh-ch-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+.oh-sh-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: linear-gradient(135deg, #5865f2, #23a55a);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: 18px;
   flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(88, 101, 242, 0.35);
 }
-.oh-ch-title {
-  font-size: 15px;
+.oh-sh-title {
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--text-1, #f2f3f5);
   display: flex;
@@ -6884,21 +6888,30 @@ html[data-oh-studio-focus="1"] #right-panel {
   gap: 7px;
   flex-wrap: wrap;
 }
-.oh-ch-badge {
+.oh-sh-badge {
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: rgba(35, 165, 90, 0.18);
   color: #4ade80;
   border: 1px solid rgba(35, 165, 90, 0.42);
 }
-.oh-ch-desc { font-size: 11.5px; color: var(--text-3, #949ba4); }
-.oh-ch-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.oh-ch-search {
-  width: 205px;
+.oh-sh-stat {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-0, #111214);
+  color: var(--text-2, #b5bac1);
+  border: 1px solid var(--border, #2e3035);
+}
+.oh-sh-desc { font-size: 11.5px; color: var(--text-3, #949ba4); }
+.oh-sh-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.oh-sh-search {
+  width: 195px;
   max-width: 100%;
   height: 32px;
   padding: 0 10px;
@@ -6909,12 +6922,12 @@ html[data-oh-studio-focus="1"] #right-panel {
   font-size: 12.5px;
   outline: none;
 }
-.oh-ch-search:focus { border-color: var(--accent, #5865f2); }
+.oh-sh-search:focus { border-color: var(--accent, #5865f2); }
 @media (max-width: 640px) {
-  .oh-ch-tools { width: 100%; }
-  .oh-ch-search { flex: 1 1 auto; width: auto; }
+  .oh-sh-tools { width: 100%; }
+  .oh-sh-search { flex: 1 1 auto; width: auto; }
 }
-.oh-ch-btn {
+.oh-sh-btn {
   height: 32px;
   padding: 0 10px;
   border-radius: 7px;
@@ -6929,22 +6942,24 @@ html[data-oh-studio-focus="1"] #right-panel {
   gap: 5px;
   white-space: nowrap;
 }
-.oh-ch-btn:hover { background: var(--bg-hover, #35373c); color: var(--text-1, #fff); border-color: var(--accent, #5865f2); }
-.oh-ch-btn.active { background: rgba(88, 101, 242, 0.24); border-color: var(--accent, #5865f2); color: #fff; }
+.oh-sh-btn:hover { background: var(--bg-hover, #35373c); color: var(--text-1, #fff); border-color: var(--accent, #5865f2); }
+.oh-sh-btn.active { background: rgba(88, 101, 242, 0.24); border-color: var(--accent, #5865f2); color: #fff; }
+.oh-sh-btn.primary { background: var(--accent, #5865f2); border-color: var(--accent, #5865f2); color: #fff; }
+.oh-sh-btn.primary:hover { filter: brightness(1.1); }
 
-/* Discord Underline Primary Tabs for Classic Builder */
-.oh-ch-tabs {
+/* Primary Navigation Tabs */
+.oh-sh-tabs {
   display: flex;
   align-items: center;
   gap: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   padding-top: 4px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
-.oh-ch-tabs::-webkit-scrollbar { display: none; }
-.oh-ch-tab {
+.oh-sh-tabs::-webkit-scrollbar { display: none; }
+.oh-sh-tab {
   position: relative;
   padding: 8px 2px 10px;
   border: none;
@@ -6956,9 +6971,9 @@ html[data-oh-studio-focus="1"] #right-panel {
   white-space: nowrap;
   flex: 0 0 auto;
 }
-.oh-ch-tab:hover { color: var(--text-1, #f2f3f5); }
-.oh-ch-tab.active { color: var(--text-1, #ffffff); }
-.oh-ch-tab.active::after {
+.oh-sh-tab:hover { color: var(--text-1, #f2f3f5); }
+.oh-sh-tab.active { color: var(--text-1, #ffffff); }
+.oh-sh-tab.active::after {
   content: "";
   position: absolute;
   left: 0;
@@ -6969,8 +6984,8 @@ html[data-oh-studio-focus="1"] #right-panel {
   background: var(--accent, #5865f2);
 }
 
-/* Classic Pro Assistant Bar (Variables, Collapse/Expand, Snippets) */
-.oh-classic-assist {
+/* Studio Assistant Bar (Variables, Collapse/Expand, Quick Actions) */
+.oh-studio-assist {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7001,7 +7016,7 @@ html[data-oh-studio-focus="1"] #right-panel {
 }
 .oh-var-chip:hover { background: #5865f2; color: #ffffff; }
 
-/* Block Palette Search & Collapsible Classic Block Nodes */
+/* Block Palette Search & Collapsible Block Nodes */
 .oh-pal-search {
   width: 100%;
   height: 31px;
@@ -7041,7 +7056,7 @@ html[data-oh-studio-focus="1"] #right-panel {
   font-weight: 800;
 }
 
-/* Classic Code Editor Linter & Snippets Bar */
+/* Code Editor Linter & Snippets Bar */
 .oh-lint-bar {
   display: flex;
   flex-wrap: wrap;
@@ -7108,6 +7123,24 @@ html[data-oh-studio-focus="1"] #right-panel {
   gap: 8px;
 }
 
+/* Template Gallery Cards */
+.oh-tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.oh-tpl-card {
+  background: var(--bg-2, #2b2d31);
+  border: 1px solid var(--border, #383a40);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.oh-tpl-card:hover { border-color: var(--accent, #5865f2); }
+
 /* 6. DISCORD APP LAUNCHER MODAL */
 .oh-launcher-sec {
   font-size: 11px;
@@ -7150,19 +7183,18 @@ html[data-oh-studio-focus="1"] #right-panel {
 .oh-launcher-ttl { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 .oh-launcher-sub { display: block; font-size: 10.5px; color: var(--text-3, #949ba4); line-height: 1.25; }
   </style>
-  <script id="omnihub-classic-governor">
-(function installOmniHubClassicGovernor() {
-  if (window.__OMNIHUB_CLASSIC_GOV__) return;
-  window.__OMNIHUB_CLASSIC_GOV__ = true;
+  <script id="omnihub-studio-governor">
+(function installOmniHubStudioGovernor() {
+  if (window.__OMNIHUB_STUDIO_GOV__) return;
+  window.__OMNIHUB_STUDIO_GOV__ = true;
   window.__OMNIHUB_UNIFIED_GOV__ = true;
   window.__OMNIHUB_V14_MO_SHIELD__ = true;
   window.__OMNIHUB_V26_GOVERNOR__ = true;
   window.__OMNIHUB_V27_GOVERNOR__ = true;
 
-  var FLAGS = window.__OMNIHUB_CLASSIC_FLAGS__ || { classicOnly: true, classicPro: true };
+  var FLAGS = window.__OMNIHUB_STUDIO_FLAGS__ || { studioUnified: true, studioPro: true };
 
-  // Enforce Classic Builder ONLY by turning off competing studio flags before modules run
-  if (FLAGS.classicOnly) {
+  if (FLAGS.studioUnified) {
     if (window.__OMNIHUB_V21_FLAGS__) window.__OMNIHUB_V21_FLAGS__.studio = false;
     if (window.__OMNIHUB_V19_FLAGS__) window.__OMNIHUB_V19_FLAGS__.builder = false;
   }
@@ -7191,7 +7223,7 @@ html[data-oh-studio-focus="1"] #right-panel {
   window.__OMNIHUB_V26_FREEZE__ = window.__OMNIHUB_GOV_FREEZE__;
   window.__OMNIHUB_V27_FREEZE__ = window.__OMNIHUB_GOV_FREEZE__;
 
-  // Keystroke & Input Zero-Lag Shield inside Classic Builder
+  // Keystroke & Input Zero-Lag Shield inside Command Studio
   function freezeOnStudioEdit(ev) {
     var t = ev && ev.target;
     if (!t || !t.closest) return;
@@ -7238,25 +7270,25 @@ html[data-oh-studio-focus="1"] #right-panel {
     var src = "";
     try { src = String(cb || ""); } catch (_) {}
     var isNative = Boolean(cb && (cb.__ohNative || cb.__v27Native || cb.__v26Native));
-    var isV21Portal = /mountV21PortalInWorkshop|v21-portal|v21Portal/i.test(src);
-    var isV19Workshop = /scheduleV19Sync|injectWorkshopTabs|renderWorkshopV19SubView|v19-studio/i.test(src);
-    var isV15Workshop = /v15InjectWorkshopToolbar|v15Enhance/i.test(src);
-    var isV13Workshop = /enhanceWorkshopDom|v13-workshop-panel|v13-code-toolbar/i.test(src);
-    var isStudio = isNative || isV13Workshop || /scheduleDomSync|v11-shell|v11-tab-body/i.test(src);
-    var isNonStudio = !isStudio && !isV21Portal && !isV19Workshop && !isV15Workshop &&
+    var isPortalHijack = /mountV21PortalInWorkshop|v21-portal|v21Portal/i.test(src);
+    var isTabHijack = /scheduleV19Sync|injectWorkshopTabs|renderWorkshopV19SubView|v19-studio/i.test(src);
+    var isBarHijack = /v15InjectWorkshopToolbar|v15Enhance/i.test(src);
+    var isBotEnhance = /enhanceWorkshopDom|v13-workshop-panel|v13-code-toolbar/i.test(src);
+    var isStudio = isNative || isBotEnhance || /scheduleDomSync|v11-shell|v11-tab-body/i.test(src);
+    var isNonStudio = !isStudio && !isPortalHijack && !isTabHijack && !isBarHijack &&
       /enhanceDm|enhanceServerSidebar|enhanceVoiceDock|v16|v22|v23|v24|v25|restoreChatDraft|injectNativeChrome/i.test(src);
     return {
       isNative: isNative,
-      isV21Portal: isV21Portal,
-      isV19Workshop: isV19Workshop,
-      isV15Workshop: isV15Workshop,
-      isV13Workshop: isV13Workshop,
+      isPortalHijack: isPortalHijack,
+      isTabHijack: isTabHijack,
+      isBarHijack: isBarHijack,
+      isBotEnhance: isBotEnhance,
       isStudio: isStudio,
       isNonStudio: isNonStudio
     };
   }
 
-  function ClassicZeroLagObserver(callback) {
+  function StudioZeroLagObserver(callback) {
     stats.totalObservers += 1;
     var info = classify(callback);
     this._targets = [];
@@ -7280,28 +7312,24 @@ html[data-oh-studio-focus="1"] #right-panel {
         return;
       }
 
-      // Never react to our own Classic Pro UI elements
-      if (isStrictlyInside(records, "#oh-classic-hub, .oh-classic-assist, .oh-lint-bar, #oh-plus-menu")) {
+      if (isStrictlyInside(records, "#oh-studio-hub, .oh-studio-assist, .oh-lint-bar, #oh-plus-menu")) {
         stats.studioSkipped += 1;
         return;
       }
 
       var inSt = isInStudio();
 
-      // Classic Builder ONLY: Block V21 portal & V19/V15 workshop DOM hijacks completely!
-      if (FLAGS.classicOnly && inSt && (info.isV21Portal || info.isV19Workshop || info.isV15Workshop)) {
+      if (FLAGS.studioUnified && inSt && (info.isPortalHijack || info.isTabHijack || info.isBarHijack)) {
         stats.hijacksBlocked += 1;
         return;
       }
 
-      // Skip chat/DM/sidebar observers when mutations are strictly inside Classic Studio
       if (inSt && info.isNonStudio && isStrictlyInside(records, ".v11-shell, #v11-tab-body, #v13-workshop-panel")) {
         stats.studioSkipped += 1;
         return;
       }
 
-      // Throttle V13 workshop enhancer heavily so it can't cause typing lag
-      if (inSt && info.isV13Workshop) {
+      if (inSt && info.isBotEnhance) {
         if (performance.now() - self._lastRun < 600) {
           stats.loopsBlocked += 1;
           return;
@@ -7348,7 +7376,6 @@ html[data-oh-studio-focus="1"] #right-panel {
         self._pending = [];
         if (!batch.length) return;
 
-        // If user started typing again inside Classic Studio, defer cleanly
         var now2 = performance.now();
         if (inSt && now2 < window.__OMNIHUB_GOV_FREEZE_UNTIL__) {
           stats.burstsCoalesced += 1;
@@ -7361,7 +7388,7 @@ html[data-oh-studio-focus="1"] #right-panel {
           callback.call(self, batch, obs || self);
         } catch (err) {
           stats.errorsShielded += 1;
-          console.warn("[OmniHub Classic Shield] Isolated observer error:", err);
+          console.warn("[OmniHub Studio Shield] Isolated observer error:", err);
         } finally {
           try { self._inner.takeRecords(); } catch (_) {}
           self._running = false;
@@ -7370,18 +7397,18 @@ html[data-oh-studio-focus="1"] #right-panel {
     });
   }
 
-  ClassicZeroLagObserver.prototype.observe = function (target, opts) {
+  StudioZeroLagObserver.prototype.observe = function (target, opts) {
     if (!target) return;
     this._targets.push(target);
     return this._inner.observe(target, opts);
   };
-  ClassicZeroLagObserver.prototype.disconnect = function () {
+  StudioZeroLagObserver.prototype.disconnect = function () {
     if (this._timer) { clearTimeout(this._timer); this._timer = null; }
     this._pending = [];
     this._targets = [];
     return this._inner.disconnect();
   };
-  ClassicZeroLagObserver.prototype.takeRecords = function () {
+  StudioZeroLagObserver.prototype.takeRecords = function () {
     var out = this._pending.splice(0);
     try {
       var extra = this._inner.takeRecords();
@@ -7393,11 +7420,11 @@ html[data-oh-studio-focus="1"] #right-panel {
   window.__OMNIHUB_BASE_MO__ = BaseMO;
   window.__OMNIHUB_V26_BASE_MO__ = BaseMO;
   window.__OMNIHUB_V27_BASE_MO__ = BaseMO;
-  window.MutationObserver = ClassicZeroLagObserver;
-  if (window.WebKitMutationObserver) window.WebKitMutationObserver = ClassicZeroLagObserver;
+  window.MutationObserver = StudioZeroLagObserver;
+  if (window.WebKitMutationObserver) window.WebKitMutationObserver = StudioZeroLagObserver;
 })();
   </script>
-  <!-- OMNIHUB_CLASSIC_STUDIO_HEAD_END -->
+  <!-- OMNIHUB_COMMAND_STUDIO_HEAD_END -->
 </head>
 <body class="select-none">
 
@@ -45144,34 +45171,38 @@ const allSrv = await api.serverVars.all();`
 
 
 
-/* OMNIHUB_CLASSIC_STUDIO_MODULE_START */
+
+
+
+/* OMNIHUB_COMMAND_STUDIO_MODULE_START */
 /* ============================================================================
-   OMNIHUB CLASSIC COMMAND BUILDER PRO + DISCORD APP SUITE
-   Classic Builder ONLY • Zero-Lag Engine • Scroll/Focus Bugfix • Visual Sandbox
+   OMNIHUB COMMAND STUDIO PRO + DISCORD APP SUITE
+   Zero-Lag Engine • Starter Templates • Scroll/Focus Guard • Visual Sandbox
 ============================================================================ */
-(function __omniHubClassicStudioSuite() {
-  if (window.__OMNIHUB_CLASSIC_SUITE_LOADED__) return;
-  window.__OMNIHUB_CLASSIC_SUITE_LOADED__ = true;
+(function __omniHubCommandStudioSuite() {
+  if (window.__OMNIHUB_STUDIO_SUITE_LOADED__) return;
+  window.__OMNIHUB_STUDIO_SUITE_LOADED__ = true;
   window.__OMNIHUB_DISCORD_SUITE_LOADED__ = true;
   window.__OMNIHUB_V26_LOADED__ = true;
   window.__OMNIHUB_V27_LOADED__ = true;
 
-  const FLAGS = window.__OMNIHUB_CLASSIC_FLAGS__ || {
-    classicOnly: true,
-    classicPro: true,
+  const FLAGS = window.__OMNIHUB_STUDIO_FLAGS__ || {
+    studioUnified: true,
+    studioPro: true,
     discord: true,
     composer: true,
     scrub: true
   };
 
   if (FLAGS.discord || FLAGS.composer) document.documentElement.setAttribute("data-oh-discord", "1");
-  if (FLAGS.classicOnly) {
-    document.documentElement.setAttribute("data-oh-classic-only", "1");
+  if (FLAGS.studioUnified) {
+    document.documentElement.setAttribute("data-oh-studio", "1");
     if (window.__OMNIHUB_V21_FLAGS__) window.__OMNIHUB_V21_FLAGS__.studio = false;
     if (window.__OMNIHUB_V19_FLAGS__) window.__OMNIHUB_V19_FLAGS__.builder = false;
   }
 
-  const LS_DRAFTS = "omnihub_v26_workshop_drafts_v1";
+  const LS_DRAFTS = "omnihub_studio_drafts_v1";
+  const LEGACY_DRAFTS = "omnihub_v26_workshop_drafts_v1";
   const esc = (s) => typeof escapeHtml === "function"
     ? escapeHtml(String(s ?? ""))
     : String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -45179,6 +45210,8 @@ const allSrv = await api.serverVars.all();`
   const safeParse = (s, fb) => { try { return JSON.parse(s); } catch { return fb; } };
   const freezeMo = (ms = 240) => { if (typeof window.__OMNIHUB_GOV_FREEZE__ === "function") window.__OMNIHUB_GOV_FREEZE__(ms); };
   const getState = () => (typeof state !== "undefined" ? state : null);
+
+  const initialDrafts = safeParse(localStorage.getItem(LS_DRAFTS) || localStorage.getItem(LEGACY_DRAFTS) || "[]", []);
 
   const APP = {
     menuOpen: false,
@@ -45191,7 +45224,7 @@ const allSrv = await api.serverVars.all();`
     focusMode: false,
     lastFocusedField: null,
     savedScrollTop: 0,
-    drafts: safeParse(localStorage.getItem(LS_DRAFTS) || "[]", []),
+    drafts: Array.isArray(initialDrafts) ? initialDrafts : [],
     autoSaveTimer: null,
     lastSavedHash: "",
     composerObs: null,
@@ -45342,7 +45375,7 @@ const allSrv = await api.serverVars.all();`
     if (/bot|🤖/.test(sig)) {
       return { key: "bot", icon: "🤖", name: "Server Bots", sub: "Games & automations", priority: 8 };
     }
-    const cleanName = cleanLegacyText(title || txt.replace(/[^\w\s/+&-]/g, "").trim() || "Action").slice(0, 24);
+    const cleanName = cleanModernText(title || txt.replace(/[^\w\s/+&-]/g, "").trim() || "Action").slice(0, 24);
     const em = txt.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
     return {
       key: "act_" + (id || cleanName.toLowerCase().replace(/\W+/g, "_")),
@@ -45422,7 +45455,7 @@ const allSrv = await api.serverVars.all();`
         <span class="oh-pm-ico">🧩</span>
         <span class="oh-pm-txt">
           <span class="oh-pm-name">Apps &amp; Tools</span>
-          <span class="oh-pm-sub">Classic Builder, Bots &amp; Settings</span>
+          <span class="oh-pm-sub">Command Studio, Bots &amp; Settings</span>
         </span>
       </button>
     `;
@@ -45565,14 +45598,14 @@ const allSrv = await api.serverVars.all();`
   });
 
   /* ==========================================================================
-     4. CLASSIC COMMAND BUILDER ONLY — ZERO-LAG & PRO ENHANCEMENT ENGINE
+     4. COMMAND STUDIO PRO — ZERO-LAG & MODERN IDE ENGINE
   ========================================================================== */
   function getShell() {
     return document.querySelector("#main-view .v11-shell");
   }
 
-  const CLASSIC_TABS = [
-    { id: "studio", label: "⚡ Classic Builder", v11: "studio" },
+  const STUDIO_TABS = [
+    { id: "studio", label: "⚡ Command Studio", v11: "studio" },
     { id: "market", label: "🛒 Marketplace", v11: "market" },
     { id: "installed", label: "✅ Installed", v11: "installed" },
     { id: "my", label: "📦 My Commands", v11: "my" },
@@ -45586,25 +45619,34 @@ const allSrv = await api.serverVars.all();`
   ];
 
   const CODE_SNIPPETS = {
-    embed: `// Rich Discord-style Embed\napi.embed({\n  title: "✨ Command Result",\n  description: "Triggered by **" + ctx.user.name + "** with: " + (ctx.text || "no args"),\n  color: "#5865f2",\n  fields: [\n    { name: "Channel", value: "#" + ctx.channel.name },\n    { name: "Roll", value: String(api.random(1, 100)) }\n  ],\n  footer: "Classic Command Studio"\n});`,
+    embed: `// Rich Discord-style Embed\napi.embed({\n  title: "✨ Command Result",\n  description: "Triggered by **" + ctx.user.name + "** with: " + (ctx.text || "no args"),\n  color: "#5865f2",\n  fields: [\n    { name: "Channel", value: "#" + ctx.channel.name },\n    { name: "Roll", value: String(api.random(1, 100)) }\n  ],\n  footer: "Command Studio"\n});`,
     reply: `// Quick Smart Reply\nconst target = args[0] || ctx.user.name;\napi.reply("👋 Hey " + target + "! Welcome to **" + ctx.server.name + "**.");`,
     counter: `// Persistent Server Counter (KV Storage)\nconst key = "count_" + ctx.server.id;\nconst next = (Number(await api.kvGet(key)) || 0) + 1;\nawait api.kvSet(key, next);\napi.reply("🔢 Counter is now **" + next + "**!");`,
     rng: `// 8-Ball / Random Picker\nconst answers = ["Yes, definitely!", "Most likely.", "Ask again later.", "Not a chance.", "100% confirmed!"];\napi.embed({\n  title: "🎱 Magic 8-Ball",\n  description: "**Question:** " + (ctx.text || "Will today be awesome?") + "\\n**Answer:** " + api.pick(answers),\n  color: "#a855f7"\n});`,
-    cooldown: `// Simple Per-User Cooldown (10s)\nconst cdKey = "cd_" + ctx.user.uid;\nconst last = Number(await api.kvGet(cdKey)) || 0;\nif (Date.now() - last < 10000) {\n  return api.reply("⏳ Slow down! Wait a few seconds before running again.");\n}\nawait api.kvSet(cdKey, Date.now());\napi.reply("✅ Cooldown passed! Action executed.");`
+    cooldown: `// Per-User Cooldown Guard (10s)\nconst cdKey = "cd_" + ctx.user.uid;\nconst last = Number(await api.kvGet(cdKey)) || 0;\nif (Date.now() - last < 10000) {\n  return api.reply("⏳ Slow down! Wait a few seconds before running again.");\n}\nawait api.kvSet(cdKey, Date.now());\napi.reply("✅ Cooldown passed! Action executed.");`,
+    modwarn: `// Moderation Warning Card\nconst member = args[0] || "@Member";\nconst reason = args.slice(1).join(" ") || "Please follow server rules.";\napi.embed({\n  title: "🛡️ Official Warning",\n  description: "**Member:** " + member + "\\n**Reason:** " + reason,\n  color: "#da373c",\n  footer: "Issued by " + ctx.user.name\n});`
   };
 
+  const STARTER_TEMPLATES = [
+    { id: "welcome", icon: "👋", name: "Welcome Card", desc: "Greets new or mentioned members with a rich embed.", code: CODE_SNIPPETS.embed },
+    { id: "rng", icon: "🎱", name: "Magic 8-Ball", desc: "Answers any question with a random response.", code: CODE_SNIPPETS.rng },
+    { id: "counter", icon: "🔢", name: "Server Counter", desc: "Tracks a persistent number using KV storage.", code: CODE_SNIPPETS.counter },
+    { id: "cooldown", icon: "⏳", name: "Cooldown Guard", desc: "Prevents spam with a 10-second per-user timer.", code: CODE_SNIPPETS.cooldown },
+    { id: "modwarn", icon: "🛡️", name: "Moderation Warning", desc: "Posts a clean warning card with reason and issuer.", code: CODE_SNIPPETS.modwarn },
+    { id: "reply", icon: "💬", name: "Smart Greeting", desc: "Lightweight one-liner reply with argument fallback.", code: CODE_SNIPPETS.reply }
+  ];
+
   function purgeCompetingPortals(shell) {
-    if (!FLAGS.classicOnly || !shell) return;
-    shell.querySelectorAll("#v21-portal-root, #v21-portal-body, .v21-portal-bar, .v19-studio-banner, #v15-workshop-bar, #v26-turbo-bar, #v27-ws-hub").forEach((el) => {
+    if (!FLAGS.studioUnified || !shell) return;
+    shell.querySelectorAll("#v21-portal-root, #v21-portal-body, .v21-portal-bar, .v19-studio-banner, #v15-workshop-bar, #v26-turbo-bar, #v27-ws-hub, #oh-classic-hub").forEach((el) => {
       el.remove();
     });
-    // Deduplicate V13 bot panels & toolbars if legacy observers created copies
     shell.querySelectorAll("#v13-workshop-panel").forEach((el, idx) => { if (idx > 0) el.remove(); });
     shell.querySelectorAll(".v13-code-toolbar").forEach((el, idx) => { if (idx > 0) el.remove(); });
     shell.querySelectorAll(".v13-studio-bot-bar").forEach((el, idx) => { if (idx > 0) el.remove(); });
   }
 
-  function showClassicPane(shell, mode) {
+  function showStudioPane(shell, mode) {
     if (!shell) return;
     const v11Body = shell.querySelector("#v11-tab-body");
     const v13Panel = shell.querySelector("#v13-workshop-panel");
@@ -45630,10 +45672,10 @@ const allSrv = await api.serverVars.all();`
     }
   }
 
-  function switchClassicTab(tabId) {
+  function switchStudioTab(tabId) {
     const shell = getShell();
     if (!shell) return;
-    const tab = CLASSIC_TABS.find((t) => t.id === tabId) || CLASSIC_TABS[0];
+    const tab = STUDIO_TABS.find((t) => t.id === tabId) || STUDIO_TABS[0];
     APP.activeTab = tab.id;
     freezeMo(280);
     purgeCompetingPortals(shell);
@@ -45646,8 +45688,8 @@ const allSrv = await api.serverVars.all();`
           const s = getShell();
           if (!s) return;
           purgeCompetingPortals(s);
-          showClassicPane(s, "v13");
-          enhanceClassicBody(s);
+          showStudioPane(s, "v13");
+          enhanceStudioBody(s);
         }, 45);
       } else {
         toast("Bot Accounts panel not available in this view.", "info");
@@ -45659,28 +45701,36 @@ const allSrv = await api.serverVars.all();`
         const s = getShell();
         if (!s) return;
         purgeCompetingPortals(s);
-        showClassicPane(s, "v11");
-        enhanceClassicBody(s);
+        showStudioPane(s, "v11");
+        enhanceStudioBody(s);
       }, 45);
     }
 
-    updateClassicHubActiveState();
+    updateStudioHubState();
   }
 
-  function updateClassicHubActiveState() {
-    const hub = document.getElementById("oh-classic-hub");
+  function updateStudioHubState() {
+    const hub = document.getElementById("oh-studio-hub");
     if (!hub) return;
-    hub.querySelectorAll("[data-oh-ctab]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.ohCtab === APP.activeTab);
+    hub.querySelectorAll("[data-oh-stab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.ohStab === APP.activeTab);
     });
-    const fBtn = hub.querySelector("#oh-ch-focus");
+    const fBtn = hub.querySelector("#oh-sh-focus");
     if (fBtn) {
       fBtn.classList.toggle("active", APP.focusMode);
       fBtn.textContent = APP.focusMode ? "↙ Exit Focus" : "⛶ Focus";
     }
+    const statEl = hub.querySelector("#oh-sh-live-stat");
+    if (statEl) {
+      const shell = getShell();
+      const blocks = shell ? shell.querySelectorAll("#v11-tab-body .v11-block-node").length : 0;
+      const ta = getActiveCodeTextarea();
+      const lines = ta && ta.value.trim() ? ta.value.split("\n").length : 0;
+      statEl.textContent = blocks > 0 ? `${blocks} block${blocks === 1 ? "" : "s"}` : lines > 0 ? `${lines} JS lines` : "Ready";
+    }
   }
 
-  function applyGlobalClassicFilter(q) {
+  function applyGlobalStudioFilter(q) {
     APP.filterText = String(q || "").trim().toLowerCase();
     const shell = getShell();
     if (!shell) return;
@@ -45706,18 +45756,18 @@ const allSrv = await api.serverVars.all();`
     field.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  function enhanceClassicBody(shell) {
-    if (!shell || !FLAGS.classicPro) return;
+  function enhanceStudioBody(shell) {
+    if (!shell || !FLAGS.studioPro) return;
     purgeCompetingPortals(shell);
 
     const v11Body = shell.querySelector("#v11-tab-body");
     if (!v11Body) return;
 
-    // 1. Add Classic Pro Assistant Bar inside Studio tab (Variable Chips + Collapse/Expand)
+    // 1. Add Studio Pro Assistant Bar (Variable Chips + Collapse/Expand + Templates)
     const studioGrid = v11Body.querySelector(".v11-studio-grid");
-    if (studioGrid && !v11Body.querySelector(".oh-classic-assist")) {
+    if (studioGrid && !v11Body.querySelector(".oh-studio-assist")) {
       const assist = document.createElement("div");
-      assist.className = "oh-classic-assist";
+      assist.className = "oh-studio-assist";
       assist.innerHTML = `
         <div class="oh-var-strip">
           <span style="font-size:11px;font-weight:700;color:var(--text-3);margin-right:3px;">Insert Var:</span>
@@ -45752,7 +45802,7 @@ const allSrv = await api.serverVars.all();`
       };
     }
 
-    // 2. Add Instant Search Box to the Classic Block Palette (Column 1)
+    // 2. Add Instant Search Box to the Block Palette (Column 1)
     if (studioGrid) {
       const paletteCol = studioGrid.children[0];
       if (paletteCol && paletteCol.querySelector(".v11-block-palette-btn") && !paletteCol.querySelector(".oh-pal-search")) {
@@ -45777,7 +45827,7 @@ const allSrv = await api.serverVars.all();`
       }
     }
 
-    // 3. Step Numbers & Collapse State on Classic Block Nodes + Prevent Enter-Jump Bug
+    // 3. Step Numbers & Collapse State on Block Nodes + Prevent Enter-Jump Bug
     const blockNodes = v11Body.querySelectorAll(".v11-block-node");
     blockNodes.forEach((node, idx) => {
       if (APP.blocksCollapsed) node.classList.add("oh-blk-collapsed");
@@ -45802,16 +45852,17 @@ const allSrv = await api.serverVars.all();`
       });
     });
 
-    // 4. Wire Classic Code Editors (Linter, Snippets, Format, Tab, Auto-Save)
+    // 4. Wire Code Editors (Linter, Snippets, Format, Tab, Auto-Save)
     wireEditorsInShell(shell);
 
     // 5. Scrub old version labels inside Studio
     scrubLegacyLabels(shell);
-    if (APP.filterText) applyGlobalClassicFilter(APP.filterText);
+    updateStudioHubState();
+    if (APP.filterText) applyGlobalStudioFilter(APP.filterText);
   }
 
-  function renderClassicHub() {
-    if (!FLAGS.classicOnly && !FLAGS.classicPro) return;
+  function renderStudioHub() {
+    if (!FLAGS.studioUnified && !FLAGS.studioPro) return;
     const shell = getShell();
     if (!shell) {
       APP.studioInitialized = false;
@@ -45824,32 +45875,34 @@ const allSrv = await api.serverVars.all();`
 
     purgeCompetingPortals(shell);
 
-    let hub = document.getElementById("oh-classic-hub");
+    let hub = document.getElementById("oh-studio-hub");
     if (!hub || !shell.contains(hub)) {
       hub = document.createElement("div");
-      hub.id = "oh-classic-hub";
+      hub.id = "oh-studio-hub";
       hub.innerHTML = `
-        <div class="oh-ch-top">
-          <div class="oh-ch-brand">
-            <span class="oh-ch-logo">⚡</span>
+        <div class="oh-sh-top">
+          <div class="oh-sh-brand">
+            <span class="oh-sh-logo">⚡</span>
             <div>
-              <div class="oh-ch-title">
-                <span>Classic Command Builder</span>
-                <span class="oh-ch-badge">Zero-Lag Pro</span>
+              <div class="oh-sh-title">
+                <span>Command Studio</span>
+                <span class="oh-sh-badge">Zero-Lag Pro</span>
+                <span class="oh-sh-stat" id="oh-sh-live-stat">Ready</span>
               </div>
-              <div class="oh-ch-desc">Visual Blocks &amp; JavaScript Studio — fast, clean, and reliable</div>
+              <div class="oh-sh-desc">Visual Blocks &amp; JavaScript IDE — fast, clean, and reliable</div>
             </div>
           </div>
-          <div class="oh-ch-tools">
-            <input id="oh-ch-search" class="oh-ch-search" type="search" placeholder="Search blocks, market, bots..." value="${esc(APP.filterText)}" />
-            <button type="button" class="oh-ch-btn" id="oh-ch-sandbox">🧪 Sandbox</button>
-            <button type="button" class="oh-ch-btn" id="oh-ch-drafts">💾 Drafts</button>
-            <button type="button" class="oh-ch-btn" id="oh-ch-focus">⛶ Focus</button>
+          <div class="oh-sh-tools">
+            <input id="oh-sh-search" class="oh-sh-search" type="search" placeholder="Search blocks, market, bots..." value="${esc(APP.filterText)}" />
+            <button type="button" class="oh-sh-btn primary" id="oh-sh-templates">✨ Templates</button>
+            <button type="button" class="oh-sh-btn" id="oh-sh-sandbox">🧪 Sandbox</button>
+            <button type="button" class="oh-sh-btn" id="oh-sh-drafts">💾 Drafts</button>
+            <button type="button" class="oh-sh-btn" id="oh-sh-focus">⛶ Focus</button>
           </div>
         </div>
-        <div class="oh-ch-tabs" role="tablist">
-          ${CLASSIC_TABS.map((t) => `
-            <button type="button" role="tab" class="oh-ch-tab ${t.id === APP.activeTab ? "active" : ""}" data-oh-ctab="${t.id}">
+        <div class="oh-sh-tabs" role="tablist">
+          ${STUDIO_TABS.map((t) => `
+            <button type="button" role="tab" class="oh-sh-tab ${t.id === APP.activeTab ? "active" : ""}" data-oh-stab="${t.id}">
               ${esc(t.label)}
             </button>
           `).join("")}
@@ -45857,29 +45910,28 @@ const allSrv = await api.serverVars.all();`
       `;
       shell.insertBefore(hub, shell.firstChild);
 
-      hub.querySelector("#oh-ch-sandbox").onclick = () => openSandboxModal();
-      hub.querySelector("#oh-ch-drafts").onclick = () => openDraftsModal();
-      hub.querySelector("#oh-ch-focus").onclick = () => {
+      hub.querySelector("#oh-sh-templates").onclick = () => openTemplatesModal();
+      hub.querySelector("#oh-sh-sandbox").onclick = () => openSandboxModal();
+      hub.querySelector("#oh-sh-drafts").onclick = () => openDraftsModal();
+      hub.querySelector("#oh-sh-focus").onclick = () => {
         APP.focusMode = !APP.focusMode;
         document.documentElement.setAttribute("data-oh-studio-focus", APP.focusMode ? "1" : "0");
-        updateClassicHubActiveState();
+        updateStudioHubState();
       };
 
-      hub.querySelectorAll("[data-oh-ctab]").forEach((btn) => {
-        btn.onclick = () => switchClassicTab(btn.dataset.ohCtab);
+      hub.querySelectorAll("[data-oh-stab]").forEach((btn) => {
+        btn.onclick = () => switchStudioTab(btn.dataset.ohStab);
       });
 
-      const sInp = hub.querySelector("#oh-ch-search");
+      const sInp = hub.querySelector("#oh-sh-search");
       let fTimer = null;
       sInp.oninput = (e) => {
         clearTimeout(fTimer);
         const val = e.target.value;
-        fTimer = setTimeout(() => applyGlobalClassicFilter(val), 90);
+        fTimer = setTimeout(() => applyGlobalStudioFilter(val), 90);
       };
     }
 
-    // Observe #v11-tab-body ONCE with a lightweight native observer so block adds/re-renders
-    // automatically restore scroll position and re-apply Pro enhancements without any lag
     const v11Body = shell.querySelector("#v11-tab-body");
     if (v11Body && !APP.tabBodyObs) {
       const BaseMO = window.__OMNIHUB_BASE_MO__ || window.MutationObserver;
@@ -45890,8 +45942,7 @@ const allSrv = await api.serverVars.all();`
           enhTimer = setTimeout(() => {
             const s = getShell();
             if (!s) return;
-            enhanceClassicBody(s);
-            // Restore scroll position after block button clicks so page doesn't jump to top
+            enhanceStudioBody(s);
             if (APP.savedScrollTop > 0) {
               const mv = document.getElementById("main-view");
               if (mv) mv.scrollTop = APP.savedScrollTop;
@@ -45905,7 +45956,6 @@ const allSrv = await api.serverVars.all();`
       }
     }
 
-    // Preserve scroll position when clicking Classic block action buttons (Add / Move / Remove)
     if (!shell.dataset.ohScrollGuard) {
       shell.dataset.ohScrollGuard = "1";
       shell.addEventListener("pointerdown", (e) => {
@@ -45923,27 +45973,26 @@ const allSrv = await api.serverVars.all();`
         const s = getShell();
         if (!s) return;
         purgeCompetingPortals(s);
-        showClassicPane(s, APP.activeTab === "bots" ? "v13" : "v11");
-        // If classic body is empty on initial open, force-click Classic Studio tab
+        showStudioPane(s, APP.activeTab === "bots" ? "v13" : "v11");
         const bodyEl = s.querySelector("#v11-tab-body");
         if (APP.activeTab !== "bots" && bodyEl && bodyEl.children.length === 0) {
           const stBtn = s.querySelector('[data-v11-tab="studio"]');
           if (stBtn) stBtn.click();
         }
-        enhanceClassicBody(s);
-        updateClassicHubActiveState();
+        enhanceStudioBody(s);
+        updateStudioHubState();
       }, 60);
     } else {
-      enhanceClassicBody(shell);
+      enhanceStudioBody(shell);
     }
   }
 
   /* ==========================================================================
-     5. LIVE JS SYNTAX CHECKER, SNIPPETS, AUTO-DRAFTS & VISUAL SANDBOX
+     5. TEMPLATES, LIVE JS LINTER, SNIPPETS, AUTO-DRAFTS & VISUAL SANDBOX
   ========================================================================== */
   function validateJs(code) {
     const src = String(code || "");
-    if (!src.trim()) return { status: "warn", msg: "Empty script — write JS or pick a snippet" };
+    if (!src.trim()) return { status: "warn", msg: "Empty script — write JS or pick a template" };
     try {
       new Function("ctx", "api", "args", "reply", "embed", "return (async () => {\n" + src + "\n})();");
       const lines = src.split("\n").length;
@@ -45962,7 +46011,7 @@ const allSrv = await api.serverVars.all();`
 
     const shell = getShell();
     const nameInp = shell?.querySelector("input[id*='name'], input[placeholder*='command'], input[placeholder*='Command']");
-    const cmdName = label || nameInp?.value?.trim() || "Classic Command";
+    const cmdName = label || nameInp?.value?.trim() || "Custom Command";
 
     APP.drafts.unshift({
       id: "d_" + Date.now(),
@@ -45986,7 +46035,7 @@ const allSrv = await api.serverVars.all();`
     if (!shell) return "";
     const nodes = Array.from(shell.querySelectorAll("#v11-tab-body .v11-block-node"));
     if (!nodes.length) return "";
-    const lines = ["// Auto-preview generated from Classic Blocks"];
+    const lines = ["// Auto-preview generated from Visual Blocks"];
     nodes.forEach((node, i) => {
       const vals = Array.from(node.querySelectorAll("input, textarea, select"))
         .map((el) => (el.value || "").trim())
@@ -45999,13 +46048,62 @@ const allSrv = await api.serverVars.all();`
     return lines.join("\n");
   }
 
+  function openTemplatesModal() {
+    if (typeof openModal !== "function") return toast("Modal API unavailable.", "warning");
+    openModal("Starter Templates", `
+      <div class="space-y-3 text-xs">
+        <div class="t-2">Pick a ready-made command template to load into the Code Editor or test in the Sandbox.</div>
+        <div class="oh-tpl-grid">
+          ${STARTER_TEMPLATES.map((t, idx) => `
+            <div class="oh-tpl-card">
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--text-1);display:flex;align-items:center;gap:6px;">
+                  <span>${t.icon}</span><span>${esc(t.name)}</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-3);margin-top:4px;">${esc(t.desc)}</div>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:4px;">
+                <button type="button" class="btn-accent px-2.5 py-1 text-[11px] font-semibold" data-oh-tpl-use="${idx}">Load</button>
+                <button type="button" class="btn-ghost px-2.5 py-1 border b-strong text-[11px]" data-oh-tpl-test="${idx}">▶ Test</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `, "max-w-2xl");
+
+    document.querySelectorAll("[data-oh-tpl-use]").forEach((btn) => {
+      btn.onclick = () => {
+        const tpl = STARTER_TEMPLATES[Number(btn.dataset.ohTplUse)];
+        if (!tpl) return;
+        const ta = getActiveCodeTextarea();
+        if (ta) {
+          ta.value = tpl.code + "\n";
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+          if (typeof closeModal === "function") closeModal();
+          toast(`Loaded "${tpl.name}" into editor!`, "success");
+        } else {
+          navigator.clipboard?.writeText(tpl.code).catch(() => {});
+          if (typeof closeModal === "function") closeModal();
+          toast(`Copied "${tpl.name}" — switch to Code mode to paste!`, "info");
+        }
+      };
+    });
+
+    document.querySelectorAll("[data-oh-tpl-test]").forEach((btn) => {
+      btn.onclick = () => {
+        const tpl = STARTER_TEMPLATES[Number(btn.dataset.ohTplTest)];
+        if (tpl) openSandboxModal(tpl.code);
+      };
+    });
+  }
+
   function wireEditorsInShell(shell) {
     if (!shell) return;
     shell.querySelectorAll("textarea.v11-code-editor, textarea.v13-code-editor").forEach((ta) => {
       if (ta.dataset.ohWired) return;
       ta.dataset.ohWired = "1";
 
-      // Remove any stray duplicate lint bar next to this textarea
       if (ta.nextElementSibling?.classList.contains("oh-lint-bar")) {
         ta.nextElementSibling.remove();
       }
@@ -46023,8 +46121,9 @@ const allSrv = await api.serverVars.all();`
             <option value="rng">Magic 8-Ball</option>
             <option value="counter">KV Counter</option>
             <option value="cooldown">User Cooldown</option>
+            <option value="modwarn">Mod Warning</option>
           </select>
-          <button type="button" class="oh-ed-mini-btn" data-oh-ed="theme" title="Toggle Dark Green / Pitch Black">🎨</button>
+          <button type="button" class="oh-ed-mini-btn" data-oh-ed="theme" title="Toggle Dark Emerald / Pitch Black">🎨</button>
           <button type="button" class="oh-ed-mini-btn" data-oh-ed="fmt">Format</button>
           <button type="button" class="oh-ed-mini-btn" data-oh-ed="test">▶ Test</button>
           <button type="button" class="oh-ed-mini-btn" data-oh-ed="snap">💾 Save</button>
@@ -46040,6 +46139,7 @@ const allSrv = await api.serverVars.all();`
         const res = validateJs(ta.value);
         statusEl.textContent = res.msg;
         statusEl.className = "oh-lint-status " + (res.status === "ok" ? "oh-lint-ok" : res.status === "err" ? "oh-lint-err" : "oh-lint-warn");
+        updateStudioHubState();
       };
 
       ta.addEventListener("input", () => {
@@ -46118,7 +46218,7 @@ const allSrv = await api.serverVars.all();`
     const fallbackCode = compileBlocksFallback() || CODE_SNIPPETS.embed;
     const startCode = initialCode || (activeTa?.value?.trim() ? activeTa.value : fallbackCode);
 
-    openModal("Classic Command Sandbox", `
+    openModal("Command Sandbox", `
       <div class="space-y-3 text-xs">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
@@ -46136,7 +46236,7 @@ const allSrv = await api.serverVars.all();`
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span id="oh-sb-lint" class="oh-lint-ok">Offline test mode (no database writes)</span>
           <div style="display:flex;gap:6px;">
-            ${activeTa ? `<button type="button" id="oh-sb-apply" class="btn-ghost px-3 py-1.5 border b-strong">Apply to Classic Editor</button>` : ""}
+            ${activeTa ? `<button type="button" id="oh-sb-apply" class="btn-ghost px-3 py-1.5 border b-strong">Apply to Editor</button>` : ""}
             <button type="button" id="oh-sb-run" class="btn-accent px-3 py-1.5 font-semibold">▶ Run Test</button>
           </div>
         </div>
@@ -46155,7 +46255,7 @@ const allSrv = await api.serverVars.all();`
       applyBtn.onclick = () => {
         activeTa.value = codeEl.value;
         activeTa.dispatchEvent(new Event("input", { bubbles: true }));
-        toast("Code applied to Classic Editor!", "success");
+        toast("Code applied to Studio Editor!", "success");
       };
     }
 
@@ -46252,7 +46352,7 @@ const allSrv = await api.serverVars.all();`
         </div>
         <div style="max-height:310px;overflow-y:auto;" class="space-y-2">
           ${!APP.drafts.length
-            ? `<div class="t-3 text-center py-6">No drafts saved yet. Edits in Classic Command Builder auto-save here.</div>`
+            ? `<div class="t-3 text-center py-6">No drafts saved yet. Edits in Command Studio auto-save here.</div>`
             : APP.drafts.map((d, idx) => `
               <div class="v11-panel" style="padding:10px 12px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -46295,7 +46395,7 @@ const allSrv = await api.serverVars.all();`
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), drafts: APP.drafts }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = `omnihub-classic-drafts-${Date.now()}.json`;
+      a.href = url; a.download = `omnihub-studio-drafts-${Date.now()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     };
@@ -46316,6 +46416,7 @@ const allSrv = await api.serverVars.all();`
     document.getElementById("oh-clr-drafts").onclick = () => {
       APP.drafts = [];
       localStorage.removeItem(LS_DRAFTS);
+      localStorage.removeItem(LEGACY_DRAFTS);
       openDraftsModal();
     };
   }
@@ -46325,8 +46426,8 @@ const allSrv = await api.serverVars.all();`
     const shell = getShell();
     if (shell) {
       purgeCompetingPortals(shell);
-      showClassicPane(shell, APP.activeTab === "bots" ? "v13" : "v11");
-      enhanceClassicBody(shell);
+      showStudioPane(shell, APP.activeTab === "bots" ? "v13" : "v11");
+      enhanceStudioBody(shell);
     }
     enhanceComposer();
     syncDiscordHeader();
@@ -46361,10 +46462,11 @@ const allSrv = await api.serverVars.all();`
         ]
       },
       {
-        title: "Classic Command Builder & Bots",
+        title: "Command Studio & Bots",
         items: [
-          { ico: "⚡", ttl: "Classic Builder", sub: "Blocks, JS & Marketplace", run: () => runTool('[data-nav="workshop"], [data-view="workshop"]', window.OmniHubV11?.openWorkshop) },
+          { ico: "⚡", ttl: "Command Studio", sub: "Blocks, JS & Marketplace", run: () => runTool('[data-nav="workshop"], [data-view="workshop"]', window.OmniHubV11?.openWorkshop) },
           { ico: "🤖", ttl: "Bot Control Center", sub: "Auto-mod, XP & games", run: () => runTool(".v23-srv-bot-btn", window.OmniHubV23?.openBotCenter) },
+          { ico: "✨", ttl: "Starter Templates", sub: "1-click ready commands", run: () => openTemplatesModal() },
           { ico: "🧪", ttl: "Command Sandbox", sub: "Test scripts offline", run: () => openSandboxModal() },
           { ico: "💾", ttl: "Saved Drafts", sub: "Snapshots & JSON backup", run: () => openDraftsModal() }
         ]
@@ -46410,23 +46512,26 @@ const allSrv = await api.serverVars.all();`
   }
 
   /* ==========================================================================
-     7. CLEAN UI COPY SCRUBBER
+     7. CLEAN MODERN UI COPY SCRUBBER (REMOVES "CLASSIC", "LEGACY", VERSIONS)
   ========================================================================== */
   const VERSION_RE = /\b(?:omni\s*hub\s+)?v(?:1[0-9]|2[0-9]|[4-9])(?:\.\d+)?\b/gi;
   const CLEAN_MAP = [
-    [/\bclassic\s+v\d+\s+studio\b/gi, "Classic Builder"],
+    [/\bclassic\s+command\s+builder\b/gi, "Command Studio"],
+    [/\bclassic\s+builder\b/gi, "Command Studio"],
+    [/\bclassic\s+v\d+\s+studio\b/gi, "Command Studio"],
     [/\bclassic\s+v\d+\s+market\b/gi, "Marketplace"],
-    [/\bv\d+\s+portal\b/gi, "Classic Builder"],
-    [/\bv\d+\s+studio\b/gi, "Classic Builder"],
+    [/\bv\d+\s+portal\b/gi, "Command Studio"],
+    [/\bv\d+\s+studio\b/gi, "Command Studio"],
     [/\bv\d+\s+bots?\b/gi, "Bot Accounts"],
-    [/\bessential\s+command\s+workshop\b/gi, "Classic Builder"],
-    [/\bcommand\s+workshop\b/gi, "Classic Builder"],
+    [/\bessential\s+command\s+workshop\b/gi, "Command Studio"],
+    [/\bcommand\s+workshop\b/gi, "Command Studio"],
     [/\ball\s+features\s+unified\b/gi, ""],
-    [/\blegacy\b/gi, "Classic"],
+    [/\bclassic\b/gi, ""],
+    [/\blegacy\b/gi, ""],
     [/\brestored\b/gi, ""]
   ];
 
-  function cleanLegacyText(str) {
+  function cleanModernText(str) {
     if (!str) return str;
     let out = str;
     for (const [re, rep] of CLEAN_MAP) out = out.replace(re, rep);
@@ -46441,23 +46546,23 @@ const allSrv = await api.serverVars.all();`
       "button, h1, h2, h3, h4, .v11-tab-btn, .v11-pill, .v19-mini-pill, .v21-srv-cmd-btn, .v22-srv-invite-btn, .v23-srv-bot-btn, #modal-root [id*='title'], #sidebar-content button, #sidebar-content span"
     );
     targets.forEach((el) => {
-      if (el.closest("#chat-scroll-area, .msg-row, textarea, pre, code, .v11-code-editor, .v13-code-editor, #oh-classic-hub")) return;
+      if (el.closest("#chat-scroll-area, .msg-row, textarea, pre, code, .v11-code-editor, .v13-code-editor, #oh-studio-hub")) return;
       el.childNodes.forEach((node) => {
         if (node.nodeType !== 3) return;
         const orig = node.textContent || "";
-        if (!/(?:\bv(?:[4-9]|1\d|2\d)\b|legacy|restored|workshop)/i.test(orig)) return;
-        const cleaned = cleanLegacyText(orig);
+        if (!/(?:\bv(?:[4-9]|1\d|2\d)\b|classic|legacy|restored|workshop)/i.test(orig)) return;
+        const cleaned = cleanModernText(orig);
         if (cleaned && cleaned !== orig) node.textContent = cleaned;
       });
-      if (el.title && /(?:\bv(?:[4-9]|1\d|2\d)\b|legacy|restored)/i.test(el.title)) {
-        el.title = cleanLegacyText(el.title);
+      if (el.title && /(?:\bv(?:[4-9]|1\d|2\d)\b|classic|legacy|restored)/i.test(el.title)) {
+        el.title = cleanModernText(el.title);
       }
     });
 
     const srvCmd = root.querySelector(".v21-srv-cmd-btn");
     if (srvCmd && !srvCmd.dataset.ohRenamed) {
       srvCmd.dataset.ohRenamed = "1";
-      srvCmd.innerHTML = `<span>⚡ Classic Command Builder</span><span>›</span>`;
+      srvCmd.innerHTML = `<span>⚡ Command Studio</span><span>›</span>`;
     }
     const srvInv = root.querySelector(".v22-srv-invite-btn");
     if (srvInv && !srvInv.dataset.ohRenamed) {
@@ -46482,7 +46587,7 @@ const allSrv = await api.serverVars.all();`
       rafPending = false;
       syncDiscordHeader();
       enhanceComposer();
-      renderClassicHub();
+      renderStudioHub();
       scrubLegacyLabels(document.getElementById("left-drawer"));
       scrubLegacyLabels(document.getElementById("modal-root"));
     });
@@ -46519,20 +46624,21 @@ const allSrv = await api.serverVars.all();`
 
   window.OmniHubSuite = {
     openAppLauncher: openAppLauncherModal,
+    openTemplates: openTemplatesModal,
     openSandbox: openSandboxModal,
     openDrafts: openDraftsModal,
     refreshUI: refreshInterface,
     refreshComposer: enhanceComposer,
-    switchClassicTab
+    switchStudioTab
   };
   window.OmniHubV27 = window.OmniHubSuite;
   window.OmniHubV26 = window.OmniHubSuite;
 
   setTimeout(syncAll, 220);
   setTimeout(syncAll, 800);
-  console.log("[OmniHub Classic Builder Pro Suite] Ready.");
+  console.log("[OmniHub Command Studio Pro Suite] Ready.");
 })();
-/* OMNIHUB_CLASSIC_STUDIO_MODULE_END */
+/* OMNIHUB_COMMAND_STUDIO_MODULE_END */
 </script>
 
   <script id="omnihub-module-boot-guard">
