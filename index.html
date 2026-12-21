@@ -6430,16 +6430,17 @@ html[data-v25-printing="1"] #v25-print-stage {
 
   
 
-  <!-- OMNIHUB_V27_HEAD_START -->
-  <script id="omnihub-v27-flags">window.__OMNIHUB_V27_FLAGS__ = {"composer":true,"essentials":true,"governor":true};</script>
-  <style id="omnihub-v27-unified-css">
+  
+
+  <!-- OMNIHUB_DISCORD_SUITE_HEAD_START -->
+  <script id="omnihub-discord-flags">window.__OMNIHUB_DISCORD_FLAGS__ = {"studio":true,"discord":true,"composer":true,"scrub":true};</script>
+  <style id="omnihub-discord-suite-css">
 /* =========================================================================
-   OMNIHUB V27 — DISCORD "+" COMPOSER, UNIFIED ESSENTIALS & ANTI-CORRUPTION
-   Clean Single Source of Truth • iPhone 7 Plus / iOS / iPadOS / Desktop
+   OMNIHUB — DISCORD-GRADE UNIFIED UI, STUDIO & COMPOSER STYLESHEET
 ========================================================================= */
 
-/* 1. SCROLL, VIEWPORT & HEADER STABILITY (ZERO DOUBLE-SCROLL OR CLIPPING) */
-html[data-v27-active="1"] #main-view {
+/* 1. SCROLL & VIEWPORT STABILITY */
+html[data-oh-discord="1"] #main-view {
   flex: 1 1 0% !important;
   min-width: 0 !important;
   min-height: 0 !important;
@@ -6448,12 +6449,12 @@ html[data-v27-active="1"] #main-view {
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior-y: contain !important;
 }
-html[data-v27-active="1"] #main-view:has(#chat-scroll-area) {
+html[data-oh-discord="1"] #main-view:has(#chat-scroll-area) {
   overflow-y: hidden !important;
   display: flex !important;
   flex-direction: column !important;
 }
-html[data-v27-active="1"] #chat-scroll-area {
+html[data-oh-discord="1"] #chat-scroll-area {
   flex: 1 1 0% !important;
   min-height: 0 !important;
   min-width: 0 !important;
@@ -6462,83 +6463,185 @@ html[data-v27-active="1"] #chat-scroll-area {
   -webkit-overflow-scrolling: touch !important;
 }
 
-/* Keep Header Crisp on Small Screens (iPhone 7 Plus / SE) */
-html[data-v27-active="1"] #app-shell main > header {
-  min-height: 50px !important;
+/* 2. DISCORD-STYLE CHANNEL TOP BAR (CRISP ICON-FIRST TOOLBAR) */
+html[data-oh-discord="1"] #app-shell main > header {
+  min-height: 48px !important;
+  padding: max(6px, env(safe-area-inset-top, 0px)) 12px 6px 12px !important;
+  border-bottom: 1px solid var(--border, #262a34) !important;
+  background: var(--bg-2, #313338) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18) !important;
   flex-wrap: nowrap !important;
-  gap: 6px !important;
+  gap: 8px !important;
 }
-#v27-essentials-hdr-btn {
+html[data-oh-discord="1"] #main-header-title {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+html[data-oh-discord="1"] #main-header-subtitle {
+  padding-left: 10px !important;
+  margin-left: 4px !important;
+  border-left: 1px solid var(--border-strong, #3f4147) !important;
+  font-size: 12.5px !important;
+  color: var(--text-3, #949ba4) !important;
+}
+
+/* Hide noisy legacy header pills (relocated cleanly into App Launcher / Settings) */
+html[data-oh-discord="1"] #v14-shield-hud-btn,
+html[data-oh-discord="1"] #oh-hdr-studio-btn,
+html[data-oh-discord="1"] #v18-mode-btn,
+html[data-oh-discord="1"] #v27-essentials-hdr-btn {
+  display: none !important;
+}
+
+/* Clean Discord Icon Buttons in Header */
+.oh-dc-hdr-icon {
+  position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
+  width: 32px !important;
   height: 32px !important;
-  padding: 0 10px !important;
-  border-radius: 10px !important;
-  border: 1px solid rgba(88, 101, 242, 0.5) !important;
-  background: linear-gradient(135deg, rgba(88, 101, 242, 0.2), rgba(35, 165, 90, 0.16)) !important;
-  color: var(--text-1, #f2f3f5) !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-2, #b5bac1) !important;
+  font-size: 16px !important;
   cursor: pointer !important;
-  white-space: nowrap !important;
   flex-shrink: 0 !important;
-  transition: transform 110ms ease, filter 130ms ease !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
 }
-#v27-essentials-hdr-btn:hover { filter: brightness(1.15); }
-#v27-essentials-hdr-btn:active { transform: scale(0.96); }
-@media (max-width: 520px) {
-  #v27-essentials-hdr-btn .v27-hdr-lbl { display: none !important; }
-  #v27-essentials-hdr-btn { width: 34px !important; padding: 0 !important; }
-  #v14-shield-hud-btn,
-  #oh-hdr-studio-btn { display: none !important; }
+.oh-dc-hdr-icon:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08)) !important;
+  color: var(--text-1, #f2f3f5) !important;
+}
+.oh-dc-hdr-icon.active {
+  background: rgba(88, 101, 242, 0.2) !important;
+  color: var(--text-1, #ffffff) !important;
+}
+.oh-dc-hdr-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
-/* =========================================================================
-   2. DISCORD-STYLE "+" COMPOSER & SMALL-SCREEN TYPING BOX RESCUE
-   Guarantees visible, wide, tappable typing box on 320px-430px phones!
-========================================================================= */
-#chat-compose-form.v27-composer-active {
+/* Restyle existing header controls to match Discord icon aesthetics */
+html[data-oh-discord="1"] #toggle-right-panel-btn,
+html[data-oh-discord="1"] #v10-mentions-hdr-btn {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-2, #b5bac1) !important;
+}
+html[data-oh-discord="1"] #toggle-right-panel-btn:hover,
+html[data-oh-discord="1"] #v10-mentions-hdr-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08)) !important;
+  color: var(--text-1, #f2f3f5) !important;
+}
+html[data-oh-discord="1"] #v24-manager-hdr-btn,
+html[data-oh-discord="1"] #header-admin-btn {
+  height: 30px !important;
+  padding: 0 9px !important;
+  border-radius: 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+
+/* 3. DISCORD SIDEBAR & SERVER RAIL POLISH */
+html[data-oh-discord="1"] #sidebar-content .nav-item {
+  border-radius: 6px !important;
+  margin-bottom: 1px !important;
+  font-weight: 500 !important;
+}
+html[data-oh-discord="1"] .v21-srv-cmd-btn,
+html[data-oh-discord="1"] .v22-srv-invite-btn,
+html[data-oh-discord="1"] .v23-srv-bot-btn {
+  background: var(--bg-2, #2b2d31) !important;
+  border: 1px solid var(--border, #383a40) !important;
+  border-radius: 6px !important;
+  padding: 6px 9px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--text-2, #b5bac1) !important;
+}
+html[data-oh-discord="1"] .v21-srv-cmd-btn:hover,
+html[data-oh-discord="1"] .v22-srv-invite-btn:hover,
+html[data-oh-discord="1"] .v23-srv-bot-btn:hover {
+  background: var(--bg-hover, #35373c) !important;
+  color: var(--text-1, #f2f3f5) !important;
+  border-color: var(--border-strong, #4e5058) !important;
+  filter: none !important;
+}
+
+/* Discord-style Message Row Polish */
+html[data-oh-discord="1"] .msg-row {
+  border-radius: 0 !important;
+}
+html[data-oh-discord="1"] .msg-toolbar {
+  border-radius: 8px !important;
+  background: var(--bg-1, #2b2d31) !important;
+  border: 1px solid var(--border, #383a40) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* 4. AUTHENTIC DISCORD "+" COMPOSER & SMALL-SCREEN TYPING BOX */
+#chat-compose-form.oh-dc-composer {
   position: relative !important;
   z-index: 26 !important;
   flex: 0 0 auto !important;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px)) !important;
-  background: var(--bg-2, #171a20) !important;
-  border-top: 1px solid var(--border, #262a34) !important;
+  padding: 6px 14px max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  background: transparent !important;
+  border-top: none !important;
 }
-html[data-v27-kb="1"] #chat-compose-form.v27-composer-active {
+@media (max-width: 640px) {
+  #chat-compose-form.oh-dc-composer {
+    padding: 6px 8px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--bg-2, #171a20) !important;
+    border-top: 1px solid var(--border, #262a34) !important;
+  }
+}
+html[data-oh-kb="1"] #chat-compose-form.oh-dc-composer {
   padding-bottom: 8px !important;
 }
-html[data-v27-kb="1"] #v18-mobile-nav {
+html[data-oh-kb="1"] #v18-mobile-nav {
   display: none !important;
 }
 
-.v27-composer-row {
+.oh-dc-composer-row {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  gap: 7px !important;
+  gap: 8px !important;
   width: 100% !important;
   min-width: 0 !important;
   max-width: 100% !important;
-  padding: 5px 6px !important;
-  border-radius: 22px !important;
-  background: var(--bg-1, #111317) !important;
-  border: 1px solid var(--border-strong, #353b48) !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+  padding: 5px 8px !important;
+  border-radius: 10px !important;
+  background: var(--bg-3, #383a40) !important;
+  border: 1px solid var(--border, #3b3d44) !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease !important;
 }
-.v27-composer-row:focus-within {
+@media (max-width: 640px) {
+  .oh-dc-composer-row {
+    border-radius: 22px !important;
+    padding: 4px 6px !important;
+    gap: 5px !important;
+  }
+}
+.oh-dc-composer-row:focus-within {
   border-color: var(--accent, #5865f2) !important;
-  box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.22) !important;
 }
 
-/* Visually hide grouped original buttons offscreen (NOT display:none so iOS Safari file inputs still trigger!) */
-.v27-grouped-orig {
+/* Keep grouped controls offscreen (NOT display:none so iOS Safari file inputs work cleanly) */
+.oh-dc-grouped {
   position: fixed !important;
   left: -9999px !important;
   top: -9999px !important;
@@ -6551,46 +6654,50 @@ html[data-v27-kb="1"] #v18-mobile-nav {
   padding: 0 !important;
 }
 
-/* Discord-like Circular "+" Action Button */
-#v27-plus-btn {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
+#oh-plus-btn {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
   border-radius: 9999px !important;
-  border: 1px solid var(--border-strong, #3b4152) !important;
-  background: var(--bg-3, #232732) !important;
-  color: var(--text-1, #f2f3f5) !important;
+  border: none !important;
+  background: var(--text-2, #b5bac1) !important;
+  color: var(--bg-1, #1e1f22) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 20px !important;
-  font-weight: 700 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
   line-height: 1 !important;
   cursor: pointer !important;
-  flex: 0 0 34px !important;
+  flex: 0 0 28px !important;
   padding: 0 !important;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 120ms ease, color 120ms ease !important;
 }
-#v27-plus-btn:hover {
-  background: var(--accent, #5865f2) !important;
-  border-color: var(--accent, #5865f2) !important;
-  color: #ffffff !important;
+@media (max-width: 640px) {
+  #oh-plus-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    flex: 0 0 32px !important;
+  }
 }
-#v27-plus-btn.open {
+#oh-plus-btn:hover {
+  background: var(--text-1, #ffffff) !important;
+}
+#oh-plus-btn.open {
   transform: rotate(45deg) !important;
   background: var(--accent, #5865f2) !important;
-  border-color: var(--accent, #5865f2) !important;
   color: #ffffff !important;
 }
 
-/* Typing Box: ALWAYS Wide, Visible, Readable & Anti-Zoom on Small Phones */
-#chat-input.v27-chat-input,
-.v27-composer-row input[type="text"],
-.v27-composer-row input:not([type="file"]):not([type="hidden"]),
-.v27-composer-row textarea {
+#chat-input.oh-dc-input,
+.oh-dc-composer-row input[type="text"],
+.oh-dc-composer-row input:not([type="file"]):not([type="hidden"]),
+.oh-dc-composer-row textarea {
   flex: 1 1 auto !important;
-  min-width: 120px !important;
+  min-width: 110px !important;
   width: 100% !important;
   max-width: 100% !important;
   min-height: 34px !important;
@@ -6600,271 +6707,294 @@ html[data-v27-kb="1"] #v18-mobile-nav {
   color: var(--text-1, #f2f3f5) !important;
   font-size: 16px !important;
   line-height: 1.35 !important;
-  padding: 6px 6px !important;
+  padding: 6px 4px !important;
   outline: none !important;
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
 }
 @media (min-width: 768px) {
-  #chat-input.v27-chat-input {
+  #chat-input.oh-dc-input {
     font-size: 14.5px !important;
   }
 }
 
-/* Compact Send Button on the Right */
-.v27-send-btn {
-  flex: 0 0 auto !important;
-  height: 34px !important;
-  min-width: 38px !important;
-  padding: 0 13px !important;
-  border-radius: 9999px !important;
+/* Inline Desktop Quick Icons inside Composer (Emoji / Apps) */
+#oh-inline-emoji-btn {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 6px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-2, #b5bac1) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 13px !important;
+  font-size: 17px !important;
+  cursor: pointer !important;
+  flex: 0 0 30px !important;
+  transition: transform 110ms ease, color 120ms ease !important;
+}
+#oh-inline-emoji-btn:hover { color: var(--text-1, #fff) !important; transform: scale(1.1); }
+@media (max-width: 539px) {
+  #oh-inline-emoji-btn { display: none !important; }
+}
+
+.oh-dc-send-btn {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  min-width: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12.5px !important;
   font-weight: 700 !important;
   white-space: nowrap !important;
 }
-@media (max-width: 460px) {
-  .v27-composer-row { gap: 5px !important; padding: 4px 5px !important; }
-  .v27-send-btn { padding: 0 11px !important; font-size: 12.5px !important; }
+@media (max-width: 640px) {
+  .oh-dc-send-btn {
+    border-radius: 9999px !important;
+    padding: 0 11px !important;
+  }
 }
 
-/* Floating Discord "+" Expandable Action Tray (Body-Anchored, Never Clipped!) */
-#v27-plus-tray {
+/* Discord-Style Vertical "+" Action Menu */
+#oh-plus-menu {
   position: fixed !important;
-  z-index: 9935 !important;
-  width: min(370px, calc(100vw - 20px)) !important;
-  max-height: min(360px, 52dvh) !important;
+  z-index: 9940 !important;
+  width: min(260px, calc(100vw - 20px)) !important;
+  max-height: min(390px, 56dvh) !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
-  background: var(--bg-1, #141720) !important;
-  border: 1px solid var(--border-strong, #383f52) !important;
-  border-radius: 16px !important;
-  padding: 10px !important;
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.72) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
+  background: var(--bg-0, #111214) !important;
+  border: 1px solid var(--border-strong, #383a40) !important;
+  border-radius: 10px !important;
+  padding: 6px !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.68) !important;
   display: none;
-  animation: v27TrayPop 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ohPopUp 130ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-#v27-plus-tray.open { display: block !important; }
-@keyframes v27TrayPop {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+#oh-plus-menu.open { display: block !important; }
+@keyframes ohPopUp {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-.v27-tray-hdr {
+.oh-pm-item {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 2px 4px 8px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--border, #262a34);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3, #8890a4);
-}
-.v27-tray-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
-.v27-tray-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 11px;
-  border: 1px solid var(--border, #2a2f3b);
-  background: var(--bg-2, #1b1f29);
-  color: var(--text-1, #f2f3f5);
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-1, #dbdee1);
   text-align: left;
   cursor: pointer;
-  min-width: 0;
-  transition: background-color 120ms ease, border-color 120ms ease, transform 90ms ease;
+  transition: background-color 100ms ease, color 100ms ease;
 }
-.v27-tray-item:hover,
-.v27-tray-item:active {
-  background: rgba(88, 101, 242, 0.2);
-  border-color: rgba(88, 101, 242, 0.6);
-  transform: translateY(-1px);
+.oh-pm-item:hover {
+  background: var(--accent, #5865f2);
+  color: #ffffff;
 }
-.v27-tray-ico {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(88, 101, 242, 0.16);
-  display: flex;
+.oh-pm-item:hover .oh-pm-sub { color: rgba(255, 255, 255, 0.82); }
+.oh-pm-ico {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 16px;
   flex-shrink: 0;
 }
-.v27-tray-txt { min-width: 0; flex: 1; }
-.v27-tray-name {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.v27-tray-sub {
-  display: block;
-  font-size: 10px;
-  color: var(--text-3, #8c94a8);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.oh-pm-txt { min-width: 0; flex: 1; }
+.oh-pm-name { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.oh-pm-sub { display: block; font-size: 10.5px; color: var(--text-3, #949ba4); line-height: 1.2; }
+.oh-pm-sep { height: 1px; background: var(--border, #2b2d31); margin: 5px 6px; }
 
-/* =========================================================================
-   3. UNIFIED ESSENTIAL WORKSHOP (MERGES V11/V13/V15/V19/V21/V26 INTO 1 BAR)
-========================================================================= */
-#main-view .v11-shell.v27-unified-ws > .v11-hero,
-#main-view .v11-shell.v27-unified-ws #v15-workshop-bar,
-#main-view .v11-shell.v27-unified-ws .v19-studio-banner,
-#main-view .v11-shell.v27-unified-ws #v26-turbo-bar,
-#main-view .v11-shell.v27-unified-ws .v21-portal-bar,
-#main-view .v11-shell.v27-unified-ws > .v11-tab-bar {
+/* 5. FIXED COMMAND STUDIO — DISCORD DEVELOPER PORTAL & APP DIRECTORY */
+#main-view .v11-shell.oh-studio-clean > .v11-hero,
+#main-view .v11-shell.oh-studio-clean #v15-workshop-bar,
+#main-view .v11-shell.oh-studio-clean .v19-studio-banner,
+#main-view .v11-shell.oh-studio-clean #v26-turbo-bar,
+#main-view .v11-shell.oh-studio-clean #v27-ws-hub,
+#main-view .v11-shell.oh-studio-clean .v21-portal-bar,
+#main-view .v11-shell.oh-studio-clean > .v11-tab-bar {
   display: none !important;
 }
 
-#v27-ws-hub {
+#oh-studio-hub {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(88, 101, 242, 0.16), var(--bg-1, #141720) 56%, rgba(35, 165, 90, 0.12));
-  border: 1px solid var(--border-strong, #353b48);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  gap: 10px;
+  padding: 14px 16px 0;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--bg-1, #1e1f22);
+  border: 1px solid var(--border, #2e3035);
 }
-.v27-ws-top {
+.oh-st-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
-.v27-ws-title {
+.oh-st-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--text-1, #f2f3f5);
+  gap: 10px;
+  min-width: 0;
 }
-.v27-ws-badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(35, 165, 90, 0.18);
-  color: #4ade80;
-  border: 1px solid rgba(35, 165, 90, 0.42);
-}
-.v27-ws-pillars {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-@media (max-width: 720px) {
-  .v27-ws-pillars {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  .v27-ws-pillars::-webkit-scrollbar { display: none; }
-}
-.v27-pillar-btn {
+.oh-st-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent, #5865f2);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border, #2e3340);
-  background: var(--bg-2, #1b1f29);
-  color: var(--text-2, #a8afbd);
-  font-size: 12px;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.oh-st-title {
+  font-size: 15px;
   font-weight: 700;
+  color: var(--text-1, #f2f3f5);
+  line-height: 1.2;
+}
+.oh-st-desc {
+  font-size: 11.5px;
+  color: var(--text-3, #949ba4);
+}
+.oh-st-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.oh-st-search {
+  width: 210px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--bg-0, #111214);
+  border: 1px solid var(--border, #2e3035);
+  color: var(--text-1, #f2f3f5);
+  font-size: 12.5px;
+  outline: none;
+}
+.oh-st-search:focus { border-color: var(--accent, #5865f2); }
+@media (max-width: 640px) {
+  .oh-st-tools { width: 100%; }
+  .oh-st-search { flex: 1 1 auto; width: auto; }
+}
+
+.oh-st-qbtn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #383a40);
+  background: var(--bg-2, #2b2d31);
+  color: var(--text-2, #dbdee1);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.oh-st-qbtn:hover {
+  background: var(--bg-hover, #35373c);
+  color: var(--text-1, #ffffff);
+}
+
+/* Discord Underline Primary Tabs */
+.oh-st-tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--border, #2e3035);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.oh-st-tabs::-webkit-scrollbar { display: none; }
+.oh-st-tab {
+  position: relative;
+  padding: 8px 2px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-2, #b5bac1);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   flex: 0 0 auto;
-  transition: all 120ms ease;
+  transition: color 120ms ease;
 }
-.v27-pillar-btn:hover { color: var(--text-1); border-color: var(--accent, #5865f2); }
-.v27-pillar-btn.active {
+.oh-st-tab:hover { color: var(--text-1, #f2f3f5); }
+.oh-st-tab.active {
+  color: var(--text-1, #ffffff);
+}
+.oh-st-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
   background: var(--accent, #5865f2);
-  border-color: var(--accent, #5865f2);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(88, 101, 242, 0.34);
 }
-.v27-ws-subrow {
+
+/* Secondary View Pills inside Active Studio Tab */
+.oh-st-subbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 7px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 8px;
+  padding: 2px 0 12px;
 }
-.v27-subpills {
+.oh-st-subs {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  align-items: center;
+  gap: 6px;
 }
-.v27-subpill {
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border, #2e3340);
-  background: var(--bg-0, #0b0c0e);
-  color: var(--text-2, #a8afbd);
-  font-size: 11px;
-  font-weight: 700;
+.oh-st-sub {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--bg-2, #2b2d31);
+  color: var(--text-2, #b5bac1);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   transition: all 120ms ease;
 }
-.v27-subpill:hover,
-.v27-subpill.active {
+.oh-st-sub:hover { color: var(--text-1); background: var(--bg-hover, #35373c); }
+.oh-st-sub.active {
   background: rgba(88, 101, 242, 0.22);
-  border-color: #5865f2;
+  border-color: rgba(88, 101, 242, 0.55);
   color: #ffffff;
 }
-.v27-ws-search {
-  width: 210px;
-  max-width: 100%;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 9px;
-  background: var(--bg-0, #0b0c0e);
-  border: 1px solid var(--border-strong, #353b48);
-  color: var(--text-1, #f2f3f5);
-  font-size: 12px;
-  outline: none;
-}
-.v27-ws-search:focus { border-color: #22c55e; }
-@media (max-width: 640px) {
-  .v27-ws-search { width: 100%; }
-}
 
-/* Panel mutual exclusion & smooth reveal */
-.v27-panel-hidden { display: none !important; }
-@keyframes v27Reveal {
-  from { opacity: 0.4; transform: translateY(3px); }
+.oh-panel-hidden { display: none !important; }
+@keyframes ohFadeSlide {
+  from { opacity: 0.45; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.v27-reveal { animation: v27Reveal 130ms cubic-bezier(0.22, 1, 0.36, 1); }
+.oh-reveal { animation: ohFadeSlide 120ms ease-out; }
 
-/* Live JS Linter + Sandbox Styles */
-.v27-lint-bar {
+/* Code Editor Live Linter Bar */
+.oh-lint-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -6872,20 +7002,20 @@ html[data-v27-kb="1"] #v18-mobile-nav {
   gap: 6px;
   padding: 6px 10px;
   margin-top: 6px;
-  border-radius: 9px;
-  background: var(--bg-0, #070a08);
-  border: 1px solid var(--border, #262a34);
+  border-radius: 8px;
+  background: var(--bg-0, #0d1117);
+  border: 1px solid var(--border, #2e3035);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
 }
-.v27-lint-ok { color: #4ade80; font-weight: 700; }
-.v27-lint-err { color: #f87171; font-weight: 700; }
-.v27-lint-warn { color: #fbbf24; font-weight: 700; }
-.v27-sandbox-out {
-  background: #040b07;
+.oh-lint-ok { color: #4ade80; font-weight: 700; }
+.oh-lint-err { color: #f87171; font-weight: 700; }
+.oh-lint-warn { color: #fbbf24; font-weight: 700; }
+.oh-sandbox-out {
+  background: #080d0a;
   color: #86efac;
   border: 1px solid #14532d;
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 10px 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11.5px;
@@ -6895,82 +7025,89 @@ html[data-v27-kb="1"] #v18-mobile-nav {
   word-break: break-word;
 }
 
-/* Unified Essential App Hub Modal Grid */
-.v27-hub-section {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+/* 6. DISCORD APP LAUNCHER MODAL */
+.oh-launcher-sec {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-3, #8890a4);
-  margin: 12px 0 6px;
+  color: var(--text-3, #949ba4);
+  margin: 14px 0 7px;
 }
-.v27-hub-section:first-child { margin-top: 0; }
-.v27-hub-grid {
+.oh-launcher-sec:first-child { margin-top: 0; }
+.oh-launcher-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
   gap: 8px;
 }
-.v27-hub-tile {
+.oh-launcher-tile {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 11px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border, #2a2f3b);
-  background: var(--bg-0, #0e1015);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #2e3035);
+  background: var(--bg-2, #2b2d31);
   color: var(--text-1, #f2f3f5);
   text-align: left;
   cursor: pointer;
-  transition: border-color 130ms ease, background-color 130ms ease, transform 100ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
-.v27-hub-tile:hover {
+.oh-launcher-tile:hover {
+  background: var(--bg-hover, #35373c);
   border-color: var(--accent, #5865f2);
-  background: rgba(88, 101, 242, 0.14);
-  transform: translateY(-1px);
 }
-.v27-hub-tile .ico { font-size: 19px; line-height: 1; }
-.v27-hub-tile .ttl { font-size: 12px; font-weight: 800; }
-.v27-hub-tile .sub { font-size: 10px; color: var(--text-3, #8c94a8); line-height: 1.3; }
+.oh-launcher-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(88, 101, 242, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.oh-launcher-ttl { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.oh-launcher-sub { display: block; font-size: 10.5px; color: var(--text-3, #949ba4); line-height: 1.25; }
   </style>
-  <script id="omnihub-v27-observer-governor">
-(function installOmniHubV27UnifiedGovernor() {
-  if (window.__OMNIHUB_V27_GOVERNOR__) return;
-  window.__OMNIHUB_V27_GOVERNOR__ = true;
+  <script id="omnihub-unified-governor">
+(function installOmniHubUnifiedGovernor() {
+  if (window.__OMNIHUB_UNIFIED_GOV__) return;
+  window.__OMNIHUB_UNIFIED_GOV__ = true;
   window.__OMNIHUB_V14_MO_SHIELD__ = true;
   window.__OMNIHUB_V26_GOVERNOR__ = true;
+  window.__OMNIHUB_V27_GOVERNOR__ = true;
 
-  var FLAGS = window.__OMNIHUB_V27_FLAGS__ || { governor: true };
-  if (!FLAGS.governor) return;
-
-  var BaseMO = window.__OMNIHUB_V27_BASE_MO__ || window.MutationObserver || window.WebKitMutationObserver;
+  var BaseMO = window.__OMNIHUB_BASE_MO__ || window.MutationObserver || window.WebKitMutationObserver;
   if (!BaseMO) return;
 
-  var stats = (window.__OMNIHUB_V27_STATS__ = {
+  var stats = (window.__OMNIHUB_GOV_STATS__ = {
     totalObservers: 0,
     selfMutationsBlocked: 0,
-    workshopSkipped: 0,
+    studioSkipped: 0,
     loopsBlocked: 0,
     burstsCoalesced: 0,
-    errorsShielded: 0,
-    lastSwitchMs: 0
+    errorsShielded: 0
   });
   window.__OMNIHUB_V14_SHIELD_STATS__ = stats;
   window.__OMNIHUB_V26_STATS__ = stats;
+  window.__OMNIHUB_V27_STATS__ = stats;
 
-  window.__OMNIHUB_V27_FREEZE_UNTIL__ = 0;
-  window.__OMNIHUB_V27_FREEZE__ = function (ms) {
+  window.__OMNIHUB_GOV_FREEZE_UNTIL__ = 0;
+  window.__OMNIHUB_GOV_FREEZE__ = function (ms) {
     var until = performance.now() + Math.max(40, Number(ms) || 150);
-    if (until > window.__OMNIHUB_V27_FREEZE_UNTIL__) window.__OMNIHUB_V27_FREEZE_UNTIL__ = until;
+    if (until > window.__OMNIHUB_GOV_FREEZE_UNTIL__) window.__OMNIHUB_GOV_FREEZE_UNTIL__ = until;
   };
-  window.__OMNIHUB_V26_FREEZE__ = window.__OMNIHUB_V27_FREEZE__;
+  window.__OMNIHUB_V26_FREEZE__ = window.__OMNIHUB_GOV_FREEZE__;
+  window.__OMNIHUB_V27_FREEZE__ = window.__OMNIHUB_GOV_FREEZE__;
 
-  function isInWorkshop() {
+  function isInStudio() {
     var mv = document.getElementById("main-view");
     return Boolean(mv && mv.querySelector(".v11-shell"));
   }
 
-  function isOnlyV13BotSection(records) {
+  function isOnlyBotSection(records) {
     if (!records || !records.length) return false;
     var saw = false;
     for (var i = 0; i < records.length; i++) {
@@ -6999,18 +7136,17 @@ html[data-v27-kb="1"] #v18-mobile-nav {
   function classify(cb) {
     var src = "";
     try { src = String(cb || ""); } catch (_) {}
-    var isV27 = Boolean(cb && (cb.__v27Native || cb.__v26Native));
+    var isNative = Boolean(cb && (cb.__ohNative || cb.__v27Native || cb.__v26Native));
     var isV19 = /scheduleV19Sync|injectWorkshopTabs|renderWorkshopV19SubView|v19/i.test(src);
     var isV15 = /v15InjectWorkshopToolbar|v15Enhance/i.test(src);
-    var isWorkshop = isV27 || isV19 || isV15 || /scheduleDomSync|enhanceWorkshopDom|mountV21PortalInWorkshop|v13|v21/i.test(src);
-    var isNonWs = !isWorkshop && /enhanceDm|enhanceServerSidebar|enhanceVoiceDock|v16|v22|v23|v24|v25|restoreChatDraft|injectNativeChrome/i.test(src);
-    return { isV27: isV27, isV19: isV19, isV15: isV15, isWorkshop: isWorkshop, isNonWs: isNonWs };
+    var isStudio = isNative || isV19 || isV15 || /scheduleDomSync|enhanceWorkshopDom|mountV21PortalInWorkshop|v13|v21/i.test(src);
+    var isNonStudio = !isStudio && /enhanceDm|enhanceServerSidebar|enhanceVoiceDock|v16|v22|v23|v24|v25|restoreChatDraft|injectNativeChrome/i.test(src);
+    return { isNative: isNative, isV19: isV19, isV15: isV15, isStudio: isStudio, isNonStudio: isNonStudio };
   }
 
-  function UnifiedMutationObserver(callback) {
+  function UnifiedObserver(callback) {
     stats.totalObservers += 1;
     var info = classify(callback);
-    this._info = info;
     this._targets = [];
     this._timer = null;
     this._pending = [];
@@ -7022,7 +7158,7 @@ html[data-v27-kb="1"] #v18-mobile-nav {
     this._lastRun = 0;
 
     var self = this;
-    if (info.isV27) {
+    if (info.isNative) {
       this._inner = new BaseMO(callback);
       return;
     }
@@ -7033,30 +7169,27 @@ html[data-v27-kb="1"] #v18-mobile-nav {
         return;
       }
 
-      // Skip mutations caused strictly inside V27's own UI widgets
-      if (isStrictlyInside(records, "#v27-ws-hub, #v27-plus-tray, .v27-lint-bar")) {
-        stats.workshopSkipped += 1;
+      if (isStrictlyInside(records, "#oh-studio-hub, #oh-plus-menu, .oh-lint-bar")) {
+        stats.studioSkipped += 1;
         return;
       }
 
-      // V14 #right-panel bot loop fix
       for (var tIdx = 0; tIdx < self._targets.length; tIdx++) {
-        if (self._targets[tIdx] && self._targets[tIdx].id === "right-panel" && isOnlyV13BotSection(records)) {
+        if (self._targets[tIdx] && self._targets[tIdx].id === "right-panel" && isOnlyBotSection(records)) {
           stats.selfMutationsBlocked += 1;
           return;
         }
       }
 
       var now = performance.now();
-      var inWs = isInWorkshop();
+      var inSt = isInStudio();
 
-      if (inWs && info.isNonWs && isStrictlyInside(records, ".v11-shell, #v21-portal-root, #v13-workshop-panel, #v11-tab-body")) {
-        stats.workshopSkipped += 1;
+      if (inSt && info.isNonStudio && isStrictlyInside(records, ".v11-shell, #v21-portal-root, #v13-workshop-panel, #v11-tab-body")) {
+        stats.studioSkipped += 1;
         return;
       }
 
-      // V19 infinite re-render breaker
-      if (info.isV19 && inWs) {
+      if (info.isV19 && inSt) {
         var tb = document.querySelector("#main-view .v11-tab-bar");
         var bd = document.getElementById("v11-tab-body");
         var act = tb && tb.querySelector("[data-v19-subtab].active");
@@ -7068,9 +7201,8 @@ html[data-v27-kb="1"] #v18-mobile-nav {
         self._lastSig = sig;
       }
 
-      // V15 toolbar thrash guard
-      if (info.isV15 && inWs && document.getElementById("v15-workshop-bar")) {
-        stats.workshopSkipped += 1;
+      if (info.isV15 && inSt && document.getElementById("v15-workshop-bar")) {
+        stats.studioSkipped += 1;
         return;
       }
 
@@ -7087,14 +7219,14 @@ html[data-v27-kb="1"] #v18-mobile-nav {
         self._winHits = 0;
       }
       self._winHits += 1;
-      if (self._winHits > (inWs ? 6 : 16)) {
+      if (self._winHits > (inSt ? 6 : 16)) {
         stats.loopsBlocked += 1;
         self._coolUntil = Math.max(self._coolUntil, now + 340);
       }
 
-      var delay = inWs ? (info.isWorkshop ? 50 : 150) : 18;
-      if (now < window.__OMNIHUB_V27_FREEZE_UNTIL__) {
-        delay = Math.max(delay, Math.ceil(window.__OMNIHUB_V27_FREEZE_UNTIL__ - now) + 20);
+      var delay = inSt ? (info.isStudio ? 45 : 140) : 18;
+      if (now < window.__OMNIHUB_GOV_FREEZE_UNTIL__) {
+        delay = Math.max(delay, Math.ceil(window.__OMNIHUB_GOV_FREEZE_UNTIL__ - now) + 20);
       }
       if (now < self._coolUntil) {
         delay = Math.max(delay, Math.ceil(self._coolUntil - now));
@@ -7111,7 +7243,7 @@ html[data-v27-kb="1"] #v18-mobile-nav {
           callback.call(self, batch, obs || self);
         } catch (err) {
           stats.errorsShielded += 1;
-          console.warn("[OmniHub V27 Shield] Isolated observer error:", err);
+          console.warn("[OmniHub Shield] Isolated observer error:", err);
         } finally {
           try { self._inner.takeRecords(); } catch (_) {}
           self._running = false;
@@ -7120,18 +7252,18 @@ html[data-v27-kb="1"] #v18-mobile-nav {
     });
   }
 
-  UnifiedMutationObserver.prototype.observe = function (target, opts) {
+  UnifiedObserver.prototype.observe = function (target, opts) {
     if (!target) return;
     this._targets.push(target);
     return this._inner.observe(target, opts);
   };
-  UnifiedMutationObserver.prototype.disconnect = function () {
+  UnifiedObserver.prototype.disconnect = function () {
     if (this._timer) { clearTimeout(this._timer); this._timer = null; }
     this._pending = [];
     this._targets = [];
     return this._inner.disconnect();
   };
-  UnifiedMutationObserver.prototype.takeRecords = function () {
+  UnifiedObserver.prototype.takeRecords = function () {
     var out = this._pending.splice(0);
     try {
       var extra = this._inner.takeRecords();
@@ -7140,13 +7272,14 @@ html[data-v27-kb="1"] #v18-mobile-nav {
     return out;
   };
 
-  window.__OMNIHUB_V27_BASE_MO__ = BaseMO;
+  window.__OMNIHUB_BASE_MO__ = BaseMO;
   window.__OMNIHUB_V26_BASE_MO__ = BaseMO;
-  window.MutationObserver = UnifiedMutationObserver;
-  if (window.WebKitMutationObserver) window.WebKitMutationObserver = UnifiedMutationObserver;
+  window.__OMNIHUB_V27_BASE_MO__ = BaseMO;
+  window.MutationObserver = UnifiedObserver;
+  if (window.WebKitMutationObserver) window.WebKitMutationObserver = UnifiedObserver;
 })();
   </script>
-  <!-- OMNIHUB_V27_HEAD_END -->
+  <!-- OMNIHUB_DISCORD_SUITE_HEAD_END -->
 </head>
 <body class="select-none">
 
@@ -44887,196 +45020,235 @@ const allSrv = await api.serverVars.all();`
 
 
 
-/* OMNIHUB_V27_MODULE_START */
+
+
+
+/* OMNIHUB_DISCORD_SUITE_MODULE_START */
 /* ============================================================================
-   OMNIHUB_V27_UNIFIED_ESSENTIALS_AND_MOBILE_COMPOSER
-   1. Discord-Style "+" Expandable Composer Tray (iPhone 7 Plus / Small-Screen Fix)
-   2. Unified Essential Workshop (Merges V11/V13/V15/V19/V21/V26 into 4 Pillars)
-   3. Unified Essential App Hub (Consolidates All Recovered Old + New Tools)
-   4. Built-in Live JS Linter, Auto-Save Drafts, Offline Sandbox & JSON Backup
-   5. 100% Aligned with Provided Firestore Rules (Member / Manager / Admin)
+   OMNIHUB DISCORD SUITE — STUDIO FIX, HEADER REORG, "+" COMPOSER & COPY CLEANER
 ============================================================================ */
-(function __omniHubV27Engine() {
-  if (window.__OMNIHUB_V27_LOADED__) return;
-  window.__OMNIHUB_V27_LOADED__ = true;
+(function __omniHubDiscordSuite() {
+  if (window.__OMNIHUB_DISCORD_SUITE_LOADED__) return;
+  window.__OMNIHUB_DISCORD_SUITE_LOADED__ = true;
   window.__OMNIHUB_V26_LOADED__ = true;
+  window.__OMNIHUB_V27_LOADED__ = true;
 
-  document.documentElement.setAttribute("data-v27-active", "1");
+  document.documentElement.setAttribute("data-oh-discord", "1");
 
-  const FLAGS = window.__OMNIHUB_V27_FLAGS__ || {
+  const FLAGS = window.__OMNIHUB_DISCORD_FLAGS__ || {
+    studio: true,
+    discord: true,
     composer: true,
-    essentials: true,
-    governor: true
+    scrub: true
   };
 
-  const LS_V27_DRAFTS = "omnihub_v26_workshop_drafts_v1";
+  const LS_DRAFTS = "omnihub_v26_workshop_drafts_v1";
   const esc = (s) => typeof escapeHtml === "function"
     ? escapeHtml(String(s ?? ""))
     : String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[V27]", t, m);
+  const toast = (m, t = "info") => typeof showToast === "function" ? showToast(m, t) : console.log("[OmniHub]", t, m);
   const safeParse = (s, fb) => { try { return JSON.parse(s); } catch { return fb; } };
-  const freezeMo = (ms = 170) => { if (typeof window.__OMNIHUB_V27_FREEZE__ === "function") window.__OMNIHUB_V27_FREEZE__(ms); };
+  const freezeMo = (ms = 170) => { if (typeof window.__OMNIHUB_GOV_FREEZE__ === "function") window.__OMNIHUB_GOV_FREEZE__(ms); };
 
-  const V27 = {
-    trayOpen: false,
-    trayItems: [],
-    activePillar: "studio",
-    activeSub: "main",
+  const APP = {
+    menuOpen: false,
+    menuItems: [],
+    emojiOrigEl: null,
+    activeTab: "studio",
+    activeSub: "visual",
     filterText: "",
-    lastSwitchMs: 0,
-    drafts: safeParse(localStorage.getItem(LS_V27_DRAFTS) || "[]", []),
+    drafts: safeParse(localStorage.getItem(LS_DRAFTS) || "[]", []),
     autoSaveTimer: null,
     lastSavedHash: "",
-    composerObs: null
+    composerObs: null,
+    studioInitialized: false
   };
 
   /* ==========================================================================
-     PART 1: iOS / iPhone 7 Plus VIRTUAL KEYBOARD VIEWPORT TRACKER
+     1. KEYBOARD VIEWPORT TRACKER (PHONES & TABLETS)
   ========================================================================== */
   function syncKeyboardState() {
     const vv = window.visualViewport;
     if (!vv) return;
     const isKbOpen = (window.innerHeight - vv.height) > 125;
-    document.documentElement.setAttribute("data-v27-kb", isKbOpen ? "1" : "0");
+    document.documentElement.setAttribute("data-oh-kb", isKbOpen ? "1" : "0");
     document.documentElement.setAttribute("data-v18-kb", isKbOpen ? "1" : "0");
-    if (V27.trayOpen) positionPlusTray();
+    if (APP.menuOpen) positionPlusMenu();
   }
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", syncKeyboardState);
     window.visualViewport.addEventListener("scroll", syncKeyboardState);
   }
-  window.addEventListener("resize", () => { if (V27.trayOpen) positionPlusTray(); });
+  window.addEventListener("resize", () => { if (APP.menuOpen) positionPlusMenu(); });
 
   /* ==========================================================================
-     PART 2: DISCORD-STYLE "+" COMPOSER & SMALL-SCREEN TYPING BOX RESCUE
+     2. DISCORD HEADER REORGANIZATION & BUTTON RENAMING
   ========================================================================== */
-  function ensurePlusTray() {
-    let tray = document.getElementById("v27-plus-tray");
-    if (!tray) {
-      tray = document.createElement("div");
-      tray.id = "v27-plus-tray";
-      tray.setAttribute("role", "menu");
-      document.body.appendChild(tray);
+  function syncDiscordHeader() {
+    if (!FLAGS.discord) return;
+    const header = document.querySelector("#app-shell main > header");
+    const rightWrap = header?.querySelector(":scope > div:last-child");
+    if (!rightWrap) return;
+
+    // Quick Switcher / Search icon button (Ctrl+K)
+    if (!document.getElementById("oh-hdr-search-btn")) {
+      const sBtn = document.createElement("button");
+      sBtn.type = "button";
+      sBtn.id = "oh-hdr-search-btn";
+      sBtn.className = "oh-dc-hdr-icon";
+      sBtn.title = "Quick Switcher (Ctrl+K)";
+      sBtn.setAttribute("aria-label", "Quick Switcher");
+      sBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+      sBtn.onclick = () => {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+      };
+      rightWrap.insertBefore(sBtn, rightWrap.firstChild);
     }
-    return tray;
+
+    // Apps & Tools Launcher icon button (replaces Essentials / More Tools clutter)
+    if (!document.getElementById("oh-hdr-apps-btn")) {
+      const aBtn = document.createElement("button");
+      aBtn.type = "button";
+      aBtn.id = "oh-hdr-apps-btn";
+      aBtn.className = "oh-dc-hdr-icon";
+      aBtn.title = "Apps & Tools";
+      aBtn.setAttribute("aria-label", "Apps and Tools");
+      aBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`;
+      aBtn.onclick = () => openAppLauncherModal();
+      rightWrap.appendChild(aBtn);
+    }
+
+    // Clean tooltips on existing header buttons
+    const mentionsBtn = document.getElementById("v10-mentions-hdr-btn");
+    if (mentionsBtn) mentionsBtn.title = "Inbox & Mentions";
+    const rpBtn = document.getElementById("toggle-right-panel-btn");
+    if (rpBtn) rpBtn.title = "Toggle Member List";
+    const mgrBtn = document.getElementById("v24-manager-hdr-btn");
+    if (mgrBtn) {
+      mgrBtn.title = "Staff Desk";
+      mgrBtn.childNodes.forEach((n) => {
+        if (n.nodeType === 3 && /manager/i.test(n.textContent)) n.textContent = " Staff";
+      });
+    }
   }
 
-  function closePlusTray() {
-    V27.trayOpen = false;
-    const tray = document.getElementById("v27-plus-tray");
-    if (tray) tray.classList.remove("open");
-    const btn = document.getElementById("v27-plus-btn");
+  /* ==========================================================================
+     3. AUTHENTIC DISCORD "+" COMPOSER
+  ========================================================================== */
+  function ensurePlusMenu() {
+    let menu = document.getElementById("oh-plus-menu");
+    if (!menu) {
+      menu = document.createElement("div");
+      menu.id = "oh-plus-menu";
+      menu.setAttribute("role", "menu");
+      document.body.appendChild(menu);
+    }
+    return menu;
+  }
+
+  function closePlusMenu() {
+    APP.menuOpen = false;
+    const menu = document.getElementById("oh-plus-menu");
+    if (menu) menu.classList.remove("open");
+    const btn = document.getElementById("oh-plus-btn");
     if (btn) {
       btn.classList.remove("open");
       btn.setAttribute("aria-expanded", "false");
     }
   }
 
-  function positionPlusTray() {
-    const tray = document.getElementById("v27-plus-tray");
+  function positionPlusMenu() {
+    const menu = document.getElementById("oh-plus-menu");
+    const btn = document.getElementById("oh-plus-btn");
     const form = document.getElementById("chat-compose-form");
-    if (!tray || !form) return;
-    const rect = form.getBoundingClientRect();
+    if (!menu || !form) return;
+    const rect = (btn || form).getBoundingClientRect();
     const vv = window.visualViewport;
     const vw = vv ? vv.width : window.innerWidth;
-    const left = Math.max(10, Math.min(rect.left + 6, vw - Math.min(370, vw - 20) - 10));
-    const bottomGap = Math.max(12, window.innerHeight - rect.top + 8);
-    tray.style.left = left + "px";
-    tray.style.bottom = bottomGap + "px";
-    tray.style.top = "auto";
+    const left = Math.max(10, Math.min(rect.left, vw - Math.min(260, vw - 20) - 10));
+    const bottomGap = Math.max(12, window.innerHeight - form.getBoundingClientRect().top + 8);
+    menu.style.left = left + "px";
+    menu.style.bottom = bottomGap + "px";
+    menu.style.top = "auto";
   }
 
   function isSendButton(el) {
     if (!el || el.tagName !== "BUTTON") return false;
-    const type = (el.getAttribute("type") || "").toLowerCase();
-    if (type === "submit") return true;
+    if ((el.getAttribute("type") || "").toLowerCase() === "submit") return true;
     const sig = ((el.id || "") + " " + (el.title || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.textContent || "")).toLowerCase();
-    if (/\bsend\b|submit-chat|chat-send/.test(sig)) return true;
-    return false;
+    return /\bsend\b|submit-chat|chat-send/.test(sig);
   }
 
-  function describeComposerAction(el) {
+  function describeControl(el) {
     const id = (el.id || "").toLowerCase();
     const cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
     const title = (el.getAttribute("title") || el.getAttribute("aria-label") || "").trim();
     const txt = (el.textContent || "").trim();
     const sig = (id + " " + cls + " " + title + " " + txt).toLowerCase();
 
-    if (el.querySelector && el.querySelector('input[type="file"]')) {
-      return { key: "upload", icon: "📎", name: "Upload Media", sub: "Photo, video or file", priority: 1 };
-    }
-    if (/upload|attach|file|media|image|clip|paperclip/.test(sig)) {
-      return { key: "upload", icon: "📎", name: "Upload Media", sub: "Photo, video or file", priority: 1 };
-    }
-    if (/v21-slash|slash|command/.test(sig) || txt === "/") {
-      return { key: "slash", icon: "⚡", name: "Slash Commands", sub: "Run / commands & bots", priority: 2 };
-    }
-    if (/emoji|smiley|😀|😊|☺/.test(sig)) {
-      return { key: "emoji", icon: "😊", name: "Emoji Picker", sub: "Insert reactions & emojis", priority: 3 };
-    }
-    if (/v24-comp|omnicard|omni card|💳/.test(sig)) {
-      return { key: "omnicard", icon: "💳", name: "OmniCard", sub: "Create, print or redeem", priority: 4 };
-    }
-    if (/v23-comp|giftcard|gift card|🎟|🎫/.test(sig)) {
-      return { key: "giftcard", icon: "🎟️", name: "Gift Card Code", sub: "38+ platforms & picker", priority: 5 };
-    }
-    if (/gift|coin|🎁|💎/.test(sig)) {
-      return { key: "gift", icon: "🎁", name: "Send Gift", sub: "Gift coins or items", priority: 6 };
+    if ((el.querySelector && el.querySelector('input[type="file"]')) || /upload|attach|file|media|image|clip|paperclip/.test(sig)) {
+      return { key: "upload", icon: "📎", name: "Upload a File", sub: "Photo, video or document", priority: 1 };
     }
     if (/poll|vote|📊/.test(sig)) {
-      return { key: "poll", icon: "📊", name: "Create Poll", sub: "Interactive channel vote", priority: 7 };
+      return { key: "poll", icon: "📊", name: "Create Poll", sub: "Start a channel vote", priority: 2 };
+    }
+    if (/v21-slash|slash|command/.test(sig) || txt === "/") {
+      return { key: "slash", icon: "⚡", name: "Use Apps & Commands", sub: "Browse / slash commands", priority: 3 };
+    }
+    if (/emoji|smiley|😀|😊|☺/.test(sig)) {
+      return { key: "emoji", icon: "😊", name: "Emoji Picker", sub: "Insert emojis", priority: 4, isEmoji: true };
+    }
+    if (/v24-comp|omnicard|omni card|💳/.test(sig)) {
+      return { key: "omnicard", icon: "💳", name: "Send OmniCard", sub: "Create, print or redeem", priority: 5 };
+    }
+    if (/v23-comp|giftcard|gift card|🎟|🎫/.test(sig)) {
+      return { key: "giftcard", icon: "🎟️", name: "Send Gift Card", sub: "Share a redeemable code", priority: 6 };
+    }
+    if (/gift|coin|🎁|💎/.test(sig)) {
+      return { key: "gift", icon: "🎁", name: "Send a Gift", sub: "Gift coins or perks", priority: 7 };
     }
     if (/bot|🤖/.test(sig)) {
-      return { key: "bot", icon: "🤖", name: "Bot Hub", sub: "Games & server bots", priority: 8 };
+      return { key: "bot", icon: "🤖", name: "Server Bots", sub: "Games & automations", priority: 8 };
     }
-    if (/snippet|template|note|📝/.test(sig)) {
-      return { key: "snippet", icon: "📝", name: "Quick Snippets", sub: "Saved text shortcuts", priority: 9 };
-    }
-    const cleanLabel = title || txt.replace(/[^\w\s/+&-]/g, "").trim() || "Action";
-    const emojiMatch = txt.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    const cleanName = cleanLegacyText(title || txt.replace(/[^\w\s/+&-]/g, "").trim() || "Action").slice(0, 24);
+    const em = txt.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
     return {
-      key: "btn_" + (id || cleanLabel.toLowerCase().replace(/\W+/g, "_")),
-      icon: emojiMatch ? emojiMatch[0] : "✨",
-      name: cleanLabel.slice(0, 22),
-      sub: "Chat tool",
+      key: "act_" + (id || cleanName.toLowerCase().replace(/\W+/g, "_")),
+      icon: em ? em[0] : "✨",
+      name: cleanName || "Action",
+      sub: "Message tool",
       priority: 20
     };
   }
 
-  function triggerOriginalControl(el) {
+  function triggerControl(el) {
     if (!el) return;
-    // CRITICAL iOS Safari fix: synchronously click file input inside trusted click gesture!
     const fileInp = el.tagName === "INPUT" && el.type === "file"
       ? el
       : (el.querySelector ? el.querySelector('input[type="file"]') : null);
-    if (fileInp) {
-      fileInp.click();
-      return;
-    }
+    if (fileInp) { fileInp.click(); return; }
     if (el.tagName === "LABEL" && el.htmlFor) {
-      const target = document.getElementById(el.htmlFor);
-      if (target) { target.click(); return; }
+      const t = document.getElementById(el.htmlFor);
+      if (t) { t.click(); return; }
     }
     el.click();
   }
 
-  function renderPlusTray() {
-    const tray = ensurePlusTray();
+  function renderPlusMenu() {
+    const menu = ensurePlusMenu();
     const seen = new Set();
     const items = [];
 
-    V27.trayItems.forEach((entry) => {
+    APP.menuItems.forEach((entry) => {
       if (!entry.el || !document.body.contains(entry.el)) return;
-      const dedupKey = entry.meta.key;
-      if (seen.has(dedupKey)) return;
-      seen.add(dedupKey);
+      if (seen.has(entry.meta.key)) return;
+      seen.add(entry.meta.key);
       items.push(entry);
     });
 
-    // Always include core Essential shortcuts if not already represented by a grouped button
     if (!seen.has("slash")) {
       items.push({
-        meta: { key: "slash", icon: "⚡", name: "Slash Commands", sub: "Type / to browse", priority: 2 },
+        meta: { key: "slash", icon: "⚡", name: "Use Apps & Commands", sub: "Browse / slash commands", priority: 3 },
         customAction: () => {
           const inp = document.getElementById("chat-input");
           if (inp) {
@@ -45091,428 +45263,534 @@ const allSrv = await api.serverVars.all();`
     }
     if (!seen.has("omnicard") && window.OmniHubV24?.openOmniCardStudio) {
       items.push({
-        meta: { key: "omnicard", icon: "💳", name: "OmniCard Studio", sub: "Issue, redeem & print", priority: 4 },
+        meta: { key: "omnicard", icon: "💳", name: "Send OmniCard", sub: "Issue, redeem & print", priority: 5 },
         customAction: () => window.OmniHubV24.openOmniCardStudio()
       });
     }
     if (!seen.has("qr") && window.OmniHubV25?.openScanner) {
       items.push({
-        meta: { key: "qr", icon: "📷", name: "Scan QR Card", sub: "Redeem via camera", priority: 10 },
+        meta: { key: "qr", icon: "📷", name: "Scan QR Card", sub: "Redeem with camera", priority: 9 },
         customAction: () => window.OmniHubV25.openScanner()
       });
     }
-    items.push({
-      meta: { key: "essentials_hub", icon: "✨", name: "All Essentials", sub: "Themes, Bots & Tools", priority: 99 },
-      customAction: () => openEssentialsHubModal()
-    });
 
     items.sort((a, b) => (a.meta.priority || 50) - (b.meta.priority || 50));
 
-    tray.innerHTML = `
-      <div class="v27-tray-hdr">
-        <span>➕ Message Actions</span>
-        <span style="font-weight:600;opacity:.75;">Tap to use</span>
-      </div>
-      <div class="v27-tray-grid">
-        ${items.map((it, idx) => `
-          <button type="button" class="v27-tray-item" data-v27-tray-idx="${idx}">
-            <span class="v27-tray-ico">${it.meta.icon}</span>
-            <span class="v27-tray-txt">
-              <span class="v27-tray-name">${esc(it.meta.name)}</span>
-              <span class="v27-tray-sub">${esc(it.meta.sub)}</span>
-            </span>
-          </button>
-        `).join("")}
-      </div>
+    menu.innerHTML = items.map((it, idx) => `
+      <button type="button" class="oh-pm-item" data-oh-pm="${idx}">
+        <span class="oh-pm-ico">${it.meta.icon}</span>
+        <span class="oh-pm-txt">
+          <span class="oh-pm-name">${esc(it.meta.name)}</span>
+          <span class="oh-pm-sub">${esc(it.meta.sub)}</span>
+        </span>
+      </button>
+    `).join("") + `
+      <div class="oh-pm-sep"></div>
+      <button type="button" class="oh-pm-item" data-oh-pm="launcher">
+        <span class="oh-pm-ico">🧩</span>
+        <span class="oh-pm-txt">
+          <span class="oh-pm-name">Apps &amp; Tools</span>
+          <span class="oh-pm-sub">Studio, Bots, Themes &amp; more</span>
+        </span>
+      </button>
     `;
 
-    tray.querySelectorAll("[data-v27-tray-idx]").forEach((btn) => {
+    menu.querySelectorAll("[data-oh-pm]").forEach((btn) => {
       btn.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        const item = items[Number(btn.dataset.v27TrayIdx)];
-        closePlusTray();
+        const key = btn.dataset.ohPm;
+        closePlusMenu();
+        if (key === "launcher") { openAppLauncherModal(); return; }
+        const item = items[Number(key)];
         if (!item) return;
         if (item.customAction) item.customAction();
-        else if (item.el) triggerOriginalControl(item.el);
+        else if (item.el) triggerControl(item.el);
       });
     });
   }
 
-  function enhanceChatComposer() {
+  function enhanceComposer() {
     if (!FLAGS.composer) return;
     const form = document.getElementById("chat-compose-form");
     const input = document.getElementById("chat-input");
     if (!form || !input) return;
 
-    form.classList.add("v27-composer-active");
-    input.classList.add("v27-chat-input");
+    form.classList.add("oh-dc-composer");
+    input.classList.add("oh-dc-input");
 
-    // Find the immediate flex row holding #chat-input
     let row = input.parentElement;
     if (!row || row === form) row = form;
-    row.classList.add("v27-composer-row");
+    row.classList.add("oh-dc-composer-row");
 
-    // Ensure "+" button exists at the left of the row
-    let plusBtn = document.getElementById("v27-plus-btn");
+    // Remove legacy V27 plus button if still lingering
+    const oldPlus = document.getElementById("v27-plus-btn");
+    if (oldPlus) oldPlus.remove();
+
+    let plusBtn = document.getElementById("oh-plus-btn");
     if (!plusBtn || !row.contains(plusBtn)) {
       if (plusBtn) plusBtn.remove();
       plusBtn = document.createElement("button");
       plusBtn.type = "button";
-      plusBtn.id = "v27-plus-btn";
-      plusBtn.title = "Message Actions (Upload, Gift, Slash, Emoji, Cards...)";
-      plusBtn.setAttribute("aria-label", "Message Actions");
+      plusBtn.id = "oh-plus-btn";
+      plusBtn.title = "Add attachment, poll, or app";
+      plusBtn.setAttribute("aria-label", "Add attachment or app");
       plusBtn.setAttribute("aria-expanded", "false");
       plusBtn.textContent = "+";
       plusBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (V27.trayOpen) {
-          closePlusTray();
+        if (APP.menuOpen) {
+          closePlusMenu();
         } else {
-          absorbComposerButtons(form, row, input);
-          renderPlusTray();
-          V27.trayOpen = true;
+          absorbComposerControls(form, row, input);
+          renderPlusMenu();
+          APP.menuOpen = true;
           plusBtn.classList.add("open");
           plusBtn.setAttribute("aria-expanded", "true");
-          const tray = ensurePlusTray();
-          tray.classList.add("open");
-          positionPlusTray();
+          const menu = ensurePlusMenu();
+          menu.classList.add("open");
+          positionPlusMenu();
         }
       });
       row.insertBefore(plusBtn, row.firstChild);
     }
 
-    absorbComposerButtons(form, row, input);
+    absorbComposerControls(form, row, input);
 
-    // Watch #chat-compose-form lightly so any dynamically added V9/V16/V21/V23/V24 button gets grouped cleanly
-    if (V27.composerObs) {
-      try { V27.composerObs.disconnect(); } catch {}
+    // Inline Emoji quick button on wider screens (just like Discord)
+    let inlineEmoji = document.getElementById("oh-inline-emoji-btn");
+    if (APP.emojiOrigEl && (!inlineEmoji || !row.contains(inlineEmoji))) {
+      if (inlineEmoji) inlineEmoji.remove();
+      inlineEmoji = document.createElement("button");
+      inlineEmoji.type = "button";
+      inlineEmoji.id = "oh-inline-emoji-btn";
+      inlineEmoji.title = "Emoji";
+      inlineEmoji.textContent = "😊";
+      inlineEmoji.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (APP.emojiOrigEl) triggerControl(APP.emojiOrigEl);
+      };
+      const sendEl = row.querySelector(".oh-dc-send-btn");
+      if (sendEl) row.insertBefore(inlineEmoji, sendEl);
+      else row.appendChild(inlineEmoji);
     }
-    const BaseMO = window.__OMNIHUB_V27_BASE_MO__ || window.MutationObserver;
+
+    if (APP.composerObs) {
+      try { APP.composerObs.disconnect(); } catch {}
+    }
+    const BaseMO = window.__OMNIHUB_BASE_MO__ || window.MutationObserver;
     if (BaseMO) {
       const cb = () => {
-        absorbComposerButtons(form, row, input);
-        if (V27.trayOpen) renderPlusTray();
+        absorbComposerControls(form, row, input);
+        if (APP.menuOpen) renderPlusMenu();
       };
-      cb.__v27Native = true;
-      V27.composerObs = new BaseMO(cb);
-      V27.composerObs.observe(row, { childList: true, subtree: true });
+      cb.__ohNative = true;
+      APP.composerObs = new BaseMO(cb);
+      APP.composerObs.observe(row, { childList: true, subtree: true });
     }
   }
 
-  function absorbComposerButtons(form, row, input) {
+  function absorbComposerControls(form, row, input) {
     const collected = [];
-    // Collect direct buttons/labels in the composer input row (and any nested icon groups next to #chat-input)
-    const candidates = row.querySelectorAll("button, label");
-    candidates.forEach((el) => {
-      if (el.id === "v27-plus-btn") return;
-      if (el.closest("#v27-plus-tray, .v9-emoji-popover, .v10-ac-popover, #v21-slash-drawer, #v23-gc-picker, #v23-cmd-picker")) return;
+    APP.emojiOrigEl = null;
+
+    row.querySelectorAll("button, label").forEach((el) => {
+      if (el.id === "oh-plus-btn" || el.id === "oh-inline-emoji-btn") return;
+      if (el.closest("#oh-plus-menu, .v9-emoji-popover, .v10-ac-popover, #v21-slash-drawer, #v23-gc-picker, #v23-cmd-picker")) return;
       if (el.contains(input)) return;
 
       if (isSendButton(el)) {
-        el.classList.add("v27-send-btn");
-        el.classList.remove("v27-grouped-orig");
+        el.classList.add("oh-dc-send-btn");
+        el.classList.remove("oh-dc-grouped");
         return;
       }
-
-      // Skip hidden cancel buttons inside reply/preview bars
       if (el.closest("[id*='reply'], [id*='preview'], .oh-inline-upload-bar")) return;
 
-      el.classList.add("v27-grouped-orig");
-      collected.push({ el, meta: describeComposerAction(el) });
+      const meta = describeControl(el);
+      if (meta.isEmoji) APP.emojiOrigEl = el;
+      el.classList.add("oh-dc-grouped");
+      collected.push({ el, meta });
     });
 
-    // Also catch stray buttons directly inside #chat-compose-form (if a plugin appended outside the row)
     Array.from(form.children).forEach((child) => {
       if (child === row || child.contains(input)) return;
       if (child.matches("button.v21-slash-btn, button.v23-comp-btn, button.v24-comp-btn")) {
-        child.classList.add("v27-grouped-orig");
-        collected.push({ el: child, meta: describeComposerAction(child) });
+        child.classList.add("oh-dc-grouped");
+        collected.push({ el: child, meta: describeControl(child) });
       }
     });
 
-    V27.trayItems = collected;
+    APP.menuItems = collected;
   }
 
-  // Close "+" tray when clicking outside or pressing Escape
   document.addEventListener("click", (e) => {
-    if (!V27.trayOpen) return;
-    if (e.target?.closest?.("#v27-plus-tray, #v27-plus-btn")) return;
-    closePlusTray();
+    if (!APP.menuOpen) return;
+    if (e.target?.closest?.("#oh-plus-menu, #oh-plus-btn")) return;
+    closePlusMenu();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && V27.trayOpen) closePlusTray();
+    if (e.key === "Escape" && APP.menuOpen) closePlusMenu();
   });
 
   /* ==========================================================================
-     PART 3: UNIFIED ESSENTIAL WORKSHOP (NO SEPARATED LEGACY/OLD TABS!)
-     Combines V11 + V13 + V15 + V19 + V21 + V26 into 4 Essential Pillars
+     4. FIXED COMMAND STUDIO — DISCORD DEVELOPER PORTAL & APP DIRECTORY
+     Guaranteed Non-Blank Panel Switching + Clean Tabs + Linter + Sandbox
   ========================================================================== */
   function getShell() {
     return document.querySelector("#main-view .v11-shell");
   }
 
-  function revealEl(el) {
-    if (!el) return;
-    el.classList.remove("v27-reveal");
-    void el.offsetWidth;
-    el.classList.add("v27-reveal");
+  function hasVisibleContent(el) {
+    if (!el) return false;
+    return el.children.length > 0 || (el.textContent || "").trim().length > 20;
   }
 
-  function showOnlyPanel(shell, kind) {
+  function revealPanelSafely(shell, preferredKind) {
     if (!shell) return;
-    const v11Body = shell.querySelector("#v11-tab-body");
-    const v13Panel = shell.querySelector("#v13-workshop-panel");
-    const v21Body = shell.querySelector("#v21-portal-body");
+    const panels = {
+      v21: shell.querySelector("#v21-portal-body"),
+      v13: shell.querySelector("#v13-workshop-panel"),
+      v11: shell.querySelector("#v11-tab-body")
+    };
 
-    [v11Body, v13Panel, v21Body].forEach((p) => {
-      if (p) {
-        p.classList.add("v27-panel-hidden");
+    // Determine best non-empty target so the screen NEVER goes blank
+    let chosenKey = preferredKind;
+    if (!hasVisibleContent(panels[chosenKey])) {
+      if (hasVisibleContent(panels.v21)) chosenKey = "v21";
+      else if (hasVisibleContent(panels.v11)) chosenKey = "v11";
+      else if (hasVisibleContent(panels.v13)) chosenKey = "v13";
+    }
+
+    Object.keys(panels).forEach((k) => {
+      const p = panels[k];
+      if (!p) return;
+      if (k === chosenKey) {
+        p.classList.remove("oh-panel-hidden", "v27-panel-hidden");
+        p.style.display = k === "v21" ? "block" : "";
+        p.classList.remove("oh-reveal");
+        void p.offsetWidth;
+        p.classList.add("oh-reveal");
+      } else {
+        p.classList.add("oh-panel-hidden");
         p.style.display = "none";
       }
     });
-
-    const target = kind === "v21" ? v21Body : kind === "v13" ? v13Panel : v11Body;
-    if (target) {
-      target.classList.remove("v27-panel-hidden");
-      target.style.display = kind === "v21" ? "block" : "";
-      revealEl(target);
-    }
   }
 
-  function clickUnderlyingTab(shell, selectors, panelKind) {
-    if (!shell) return false;
-    const t0 = performance.now();
-    freezeMo(220);
+  function activateUnderlyingTab(shell, preClicks, mainSelectors, preferredKind) {
+    if (!shell) return;
+    freezeMo(240);
 
-    for (const sel of selectors) {
-      const btn = shell.querySelector(sel);
-      if (btn) {
-        btn.click();
-        setTimeout(() => {
-          const s2 = getShell();
-          if (s2) {
-            showOnlyPanel(s2, panelKind);
-            wireEditorsInShell(s2);
-            if (V27.filterText) applyWorkshopFilter(V27.filterText);
-            V27.lastSwitchMs = Math.max(1, Math.round(performance.now() - t0));
-            updateWsStat();
-          }
-        }, 45);
-        return true;
+    const runMain = () => {
+      const s = getShell();
+      if (!s) return;
+      let clicked = false;
+      for (const sel of mainSelectors) {
+        const btn = s.querySelector(sel);
+        if (btn) {
+          btn.click();
+          clicked = true;
+          break;
+        }
       }
+      setTimeout(() => {
+        const s2 = getShell();
+        if (!s2) return;
+        revealPanelSafely(s2, preferredKind);
+        wireEditorsInShell(s2);
+        scrubLegacyLabels(s2);
+        if (APP.filterText) applyStudioFilter(APP.filterText);
+      }, clicked ? 65 : 20);
+    };
+
+    if (preClicks && preClicks.length) {
+      let didPre = false;
+      for (const sel of preClicks) {
+        const pBtn = shell.querySelector(sel);
+        if (pBtn) { pBtn.click(); didPre = true; break; }
+      }
+      setTimeout(runMain, didPre ? 60 : 0);
+    } else {
+      runMain();
     }
-    return false;
   }
 
-  const ESSENTIAL_PILLARS = [
+  const STUDIO_TABS = [
     {
       id: "studio",
-      label: "⚡ Studio",
+      label: "Command Studio",
       subs: [
-        { id: "main", label: "Visual & Code Builder", action: (s) => clickUnderlyingTab(s, ['[data-v21-ptab="studio"]', '[data-v11-tab="studio"]'], s.querySelector('[data-v21-ptab="studio"]') ? "v21" : "v11") },
-        { id: "classic_blocks", label: "Classic Block Studio", action: (s) => {
-          const c = s.querySelector('[data-v21-ptab="classic_studio"]');
-          if (c) c.click();
-          setTimeout(() => clickUnderlyingTab(getShell(), ['[data-v11-tab="studio"]'], "v11"), 40);
-        }},
-        { id: "interactive", label: "Interactive Buttons", action: (s) => {
-          const cm = s.querySelector('[data-v21-ptab="classic_market"]');
-          if (cm) cm.click();
-          setTimeout(() => {
-            const ok = clickUnderlyingTab(getShell(), ['[data-v19-subtab="v19_interactive"]'], "v11");
-            if (!ok && window.OmniHubV19?.openInteractiveBuilder) window.OmniHubV19.openInteractiveBuilder();
-          }, 55);
-        }},
-        { id: "sandbox", label: "🧪 Offline Sandbox", action: () => openSandboxTesterModal() }
+        {
+          id: "visual",
+          label: "Visual & Code",
+          run: (s) => activateUnderlyingTab(s, [], ['[data-v21-ptab="studio"]', '[data-v11-tab="studio"]'], s.querySelector('[data-v21-ptab="studio"]') ? "v21" : "v11")
+        },
+        {
+          id: "blocks",
+          label: "Block Builder",
+          run: (s) => activateUnderlyingTab(s, ['[data-v21-ptab="classic_studio"]'], ['[data-v11-tab="studio"]'], "v11")
+        },
+        {
+          id: "interactive",
+          label: "Buttons & Menus",
+          run: (s) => {
+            if (s.querySelector('[data-v19-subtab="v19_interactive"]')) {
+              activateUnderlyingTab(s, ['[data-v21-ptab="classic_market"]'], ['[data-v19-subtab="v19_interactive"]'], "v11");
+            } else if (window.OmniHubV19?.openInteractiveBuilder) {
+              window.OmniHubV19.openInteractiveBuilder();
+            } else {
+              activateUnderlyingTab(s, ['[data-v21-ptab="classic_market"]'], ['[data-v19-subtab="v19_interactive"]', '[data-v11-tab="studio"]'], "v11");
+            }
+          }
+        },
+        {
+          id: "sandbox",
+          label: "Test Sandbox",
+          run: () => openSandboxModal()
+        }
       ]
     },
     {
-      id: "library",
-      label: "🛒 Templates & Market",
+      id: "directory",
+      label: "App Directory",
       subs: [
-        { id: "main", label: "All Templates", action: (s) => clickUnderlyingTab(s, ['[data-v21-ptab="templates"]', '[data-v11-tab="market"]'], s.querySelector('[data-v21-ptab="templates"]') ? "v21" : "v11") },
-        { id: "market", label: "Community Market", action: (s) => {
-          const cm = s.querySelector('[data-v21-ptab="classic_market"]');
-          if (cm) cm.click();
-          setTimeout(() => clickUnderlyingTab(getShell(), ['[data-v11-tab="market"]'], "v11"), 45);
-        }},
-        { id: "v19_tpl", label: "Interactive Packs", action: (s) => {
-          const cm = s.querySelector('[data-v21-ptab="classic_market"]');
-          if (cm) cm.click();
-          setTimeout(() => clickUnderlyingTab(getShell(), ['[data-v19-subtab="v19_templates"]'], "v11"), 55);
-        }},
-        { id: "installed", label: "Installed Commands", action: (s) => clickUnderlyingTab(s, ['[data-v21-ptab="installed"]', '[data-v11-tab="installed"]'], s.querySelector('[data-v21-ptab="installed"]') ? "v21" : "v11") }
+        {
+          id: "featured",
+          label: "Featured Templates",
+          run: (s) => activateUnderlyingTab(s, [], ['[data-v21-ptab="templates"]', '[data-v11-tab="market"]'], s.querySelector('[data-v21-ptab="templates"]') ? "v21" : "v11")
+        },
+        {
+          id: "community",
+          label: "Community Market",
+          run: (s) => activateUnderlyingTab(s, ['[data-v21-ptab="classic_market"]'], ['[data-v11-tab="market"]'], "v11")
+        },
+        {
+          id: "packs",
+          label: "Interactive Packs",
+          run: (s) => activateUnderlyingTab(s, ['[data-v21-ptab="classic_market"]'], ['[data-v19-subtab="v19_templates"]', '[data-v11-tab="market"]'], "v11")
+        }
+      ]
+    },
+    {
+      id: "installed",
+      label: "Installed Apps",
+      subs: [
+        {
+          id: "active",
+          label: "Active Commands",
+          run: (s) => activateUnderlyingTab(s, [], ['[data-v21-ptab="installed"]', '[data-v11-tab="installed"]'], s.querySelector('[data-v21-ptab="installed"]') ? "v21" : "v11")
+        },
+        {
+          id: "my",
+          label: "My Published",
+          run: (s) => activateUnderlyingTab(s, ['[data-v21-ptab="classic_market"]'], ['[data-v11-tab="my"]'], "v11")
+        }
       ]
     },
     {
       id: "bots",
-      label: "🤖 Bots & Automation",
+      label: "Bot Accounts",
       subs: [
-        { id: "main", label: "Bot Accounts & Pro", action: (s) => {
-          const bp = s.querySelector('[data-v21-ptab="bots_pro"]');
-          if (bp) bp.click();
-          setTimeout(() => clickUnderlyingTab(getShell(), ['[data-v13-tab="bots"]', '[data-v13-tab]'], "v13"), 45);
-        }},
-        { id: "control", label: "Bot Control Center", action: () => {
-          if (window.OmniHubV23?.openBotCenter) window.OmniHubV23.openBotCenter();
-          else toast("Open a server channel to manage live Bots & Mini-Games.", "info");
-        }},
-        { id: "pro_flow", label: "Pro Flows", action: (s) => clickUnderlyingTab(s, ['[data-v13-tab="pro"]'], "v13") }
+        {
+          id: "accounts",
+          label: "My Bots",
+          run: (s) => activateUnderlyingTab(s, ['[data-v21-ptab="bots_pro"]'], ['[data-v13-tab="bots"]', '[data-v13-tab]'], "v13")
+        },
+        {
+          id: "flows",
+          label: "Automation Flows",
+          run: (s) => activateUnderlyingTab(s, ['[data-v21-ptab="bots_pro"]'], ['[data-v13-tab="pro"]', '[data-v13-tab]'], "v13")
+        },
+        {
+          id: "center",
+          label: "Bot Control Center",
+          run: () => {
+            if (window.OmniHubV23?.openBotCenter) window.OmniHubV23.openBotCenter();
+            else toast("Open a server channel to configure server bots & games.", "info");
+          }
+        }
       ]
     },
     {
-      id: "data",
-      label: "📦 Variables, Guides & Drafts",
+      id: "resources",
+      label: "Data & Guides",
       subs: [
-        { id: "drafts", label: "💾 Drafts & JSON", action: () => openDraftsAndJsonModal() },
-        { id: "vars", label: "Bot Variables", action: (s) => {
-          if (window.OmniHubV15?.openVariablesModal) window.OmniHubV15.openVariablesModal();
-          else clickUnderlyingTab(s, ['[data-v15-tab="vars"]', '[data-v11-tab="my"]'], "v11");
-        }},
-        { id: "guides", label: "Tutorials & Docs", action: (s) => {
-          if (window.OmniHubV15?.openTutorialsModal) window.OmniHubV15.openTutorialsModal();
-          else clickUnderlyingTab(s, ['[data-v11-tab="docs"]'], "v11");
-        }},
-        { id: "heal", label: "🧹 Deep Heal", action: () => deepHealWorkshop() }
+        {
+          id: "vars",
+          label: "Variables",
+          run: (s) => {
+            if (window.OmniHubV15?.openVariablesModal) window.OmniHubV15.openVariablesModal();
+            else activateUnderlyingTab(s, [], ['[data-v15-tab="vars"]', '[data-v11-tab="my"]'], "v11");
+          }
+        },
+        {
+          id: "drafts",
+          label: "Saved Drafts",
+          run: () => openDraftsModal()
+        },
+        {
+          id: "docs",
+          label: "Documentation",
+          run: (s) => {
+            if (window.OmniHubV15?.openTutorialsModal) window.OmniHubV15.openTutorialsModal();
+            else activateUnderlyingTab(s, ['[data-v21-ptab="classic_market"]'], ['[data-v11-tab="docs"]'], "v11");
+          }
+        }
       ]
     }
   ];
 
-  function applyWorkshopFilter(q) {
-    V27.filterText = String(q || "").trim().toLowerCase();
+  function applyStudioFilter(q) {
+    APP.filterText = String(q || "").trim().toLowerCase();
     const shell = getShell();
     if (!shell) return;
     shell.querySelectorAll(".v11-market-card, .v13-bot-card, .v21-tpl-card, .v19-tpl-card, [data-v21-tpl], [data-v11-bp]").forEach((card) => {
-      if (!V27.filterText) { card.style.display = ""; return; }
-      card.style.display = (card.textContent || "").toLowerCase().includes(V27.filterText) ? "" : "none";
+      if (!APP.filterText) { card.style.display = ""; return; }
+      card.style.display = (card.textContent || "").toLowerCase().includes(APP.filterText) ? "" : "none";
     });
   }
 
-  function updateWsStat() {
-    const el = document.getElementById("v27-ws-stat");
-    if (!el) return;
-    const st = window.__OMNIHUB_V27_STATS__ || {};
-    const blocked = (st.workshopSkipped || 0) + (st.loopsBlocked || 0) + (st.burstsCoalesced || 0) + (st.selfMutationsBlocked || 0);
-    el.textContent = `${V27.lastSwitchMs ? V27.lastSwitchMs + "ms" : "Instant"} • ${blocked} storms blocked`;
-  }
-
-  function renderUnifiedWorkshopHub() {
-    if (!FLAGS.essentials) return;
+  function renderStudioHub() {
+    if (!FLAGS.studio) return;
     const shell = getShell();
-    if (!shell) return;
+    if (!shell) {
+      APP.studioInitialized = false;
+      return;
+    }
 
-    shell.classList.add("v27-unified-ws");
+    shell.classList.add("oh-studio-clean");
 
-    let hub = document.getElementById("v27-ws-hub");
+    let hub = document.getElementById("oh-studio-hub");
     if (!hub || !shell.contains(hub)) {
       hub = document.createElement("div");
-      hub.id = "v27-ws-hub";
+      hub.id = "oh-studio-hub";
       shell.insertBefore(hub, shell.firstChild);
     }
 
-    const activeP = ESSENTIAL_PILLARS.find((p) => p.id === V27.activePillar) || ESSENTIAL_PILLARS[0];
+    const activeTabObj = STUDIO_TABS.find((t) => t.id === APP.activeTab) || STUDIO_TABS[0];
 
     hub.innerHTML = `
-      <div class="v27-ws-top">
-        <div class="v27-ws-title">
-          <span>🛠️ Essential Command Workshop</span>
-          <span class="v27-ws-badge">ALL FEATURES UNIFIED</span>
+      <div class="oh-st-top">
+        <div class="oh-st-brand">
+          <span class="oh-st-logo">⚡</span>
+          <div>
+            <div class="oh-st-title">Developer Studio &amp; App Directory</div>
+            <div class="oh-st-desc">Build slash commands, interactive components, and server bots</div>
+          </div>
         </div>
-        <span id="v27-ws-stat" style="font-size:11px;color:var(--text-3);font-family:ui-monospace,monospace;">Instant • Shield Active</span>
+        <div class="oh-st-tools">
+          <input id="oh-st-search" class="oh-st-search" type="search" placeholder="Search apps, templates, bots..." value="${esc(APP.filterText)}" />
+          <button type="button" class="oh-st-qbtn" id="oh-st-btn-sandbox">🧪 Sandbox</button>
+          <button type="button" class="oh-st-qbtn" id="oh-st-btn-drafts">💾 Drafts</button>
+        </div>
       </div>
-      <div class="v27-ws-pillars">
-        ${ESSENTIAL_PILLARS.map((p) => `
-          <button type="button" class="v27-pillar-btn ${p.id === activeP.id ? "active" : ""}" data-v27-pillar="${p.id}">
-            ${p.label}
+      <div class="oh-st-tabs" role="tablist">
+        ${STUDIO_TABS.map((t) => `
+          <button type="button" role="tab" class="oh-st-tab ${t.id === activeTabObj.id ? "active" : ""}" data-oh-st-tab="${t.id}">
+            ${esc(t.label)}
           </button>
         `).join("")}
       </div>
-      <div class="v27-ws-subrow">
-        <div class="v27-subpills">
-          ${activeP.subs.map((s) => `
-            <button type="button" class="v27-subpill ${s.id === V27.activeSub ? "active" : ""}" data-v27-sub="${s.id}">
-              ${s.label}
+      <div class="oh-st-subbar">
+        <div class="oh-st-subs">
+          ${activeTabObj.subs.map((s) => `
+            <button type="button" class="oh-st-sub ${s.id === APP.activeSub ? "active" : ""}" data-oh-st-sub="${s.id}">
+              ${esc(s.label)}
             </button>
           `).join("")}
         </div>
-        <input id="v27-ws-filter" class="v27-ws-search" type="search" placeholder="🔍 Filter templates, bots &amp; cards..." value="${esc(V27.filterText)}" />
       </div>
     `;
 
-    hub.querySelectorAll("[data-v27-pillar]").forEach((btn) => {
+    hub.querySelector("#oh-st-btn-sandbox").onclick = () => openSandboxModal();
+    hub.querySelector("#oh-st-btn-drafts").onclick = () => openDraftsModal();
+
+    hub.querySelectorAll("[data-oh-st-tab]").forEach((btn) => {
       btn.onclick = () => {
-        const pid = btn.dataset.v27Pillar;
-        const pillar = ESSENTIAL_PILLARS.find((p) => p.id === pid);
-        if (!pillar) return;
-        V27.activePillar = pid;
-        V27.activeSub = pillar.subs[0].id;
-        renderUnifiedWorkshopHub();
-        pillar.subs[0].action(getShell());
+        const tid = btn.dataset.ohStTab;
+        const tab = STUDIO_TABS.find((t) => t.id === tid);
+        if (!tab) return;
+        APP.activeTab = tid;
+        APP.activeSub = tab.subs[0].id;
+        renderStudioHub();
+        tab.subs[0].run(getShell());
       };
     });
 
-    hub.querySelectorAll("[data-v27-sub]").forEach((btn) => {
+    hub.querySelectorAll("[data-oh-st-sub]").forEach((btn) => {
       btn.onclick = () => {
-        const sid = btn.dataset.v27Sub;
-        const sub = activeP.subs.find((s) => s.id === sid);
+        const sid = btn.dataset.ohStSub;
+        const sub = activeTabObj.subs.find((s) => s.id === sid);
         if (!sub) return;
-        V27.activeSub = sid;
-        renderUnifiedWorkshopHub();
-        sub.action(getShell());
+        APP.activeSub = sid;
+        renderStudioHub();
+        sub.run(getShell());
       };
     });
 
-    const fInp = hub.querySelector("#v27-ws-filter");
+    const fInp = hub.querySelector("#oh-st-search");
     let fTimer = null;
     if (fInp) {
       fInp.oninput = (e) => {
         clearTimeout(fTimer);
         const v = e.target.value;
-        fTimer = setTimeout(() => applyWorkshopFilter(v), 100);
+        fTimer = setTimeout(() => applyStudioFilter(v), 100);
       };
     }
 
-    wireEditorsInShell(shell);
-    updateWsStat();
-  }
-
-  /* ==========================================================================
-     PART 4: LIVE JS SYNTAX LINTER, AUTO-SAVE DRAFTS & OFFLINE SANDBOX
-  ========================================================================== */
-  function validateCommandJs(code) {
-    const src = String(code || "");
-    if (!src.trim()) return { status: "warn", msg: "Empty script — write JS or choose a template" };
-    try {
-      new Function("ctx", "api", "args", "return (async () => {\n" + src + "\n})();");
-      const lines = src.split("\n").length;
-      return { status: "ok", msg: `✓ Valid JS (${lines} line${lines === 1 ? "" : "s"}, ${src.length} chars)` };
-    } catch (err) {
-      return { status: "err", msg: `⚠️ Syntax Error: ${err?.message || err}` };
+    // On first visit to Studio, make sure one valid panel is shown immediately
+    if (!APP.studioInitialized) {
+      APP.studioInitialized = true;
+      setTimeout(() => {
+        const s = getShell();
+        if (!s) return;
+        const hasV21 = hasVisibleContent(s.querySelector("#v21-portal-body"));
+        revealPanelSafely(s, hasV21 ? "v21" : "v11");
+        wireEditorsInShell(s);
+        scrubLegacyLabels(s);
+      }, 90);
+    } else {
+      wireEditorsInShell(shell);
     }
   }
 
-  function saveDraftSnapshot(code, label = "") {
+  /* ==========================================================================
+     5. LIVE JS SYNTAX CHECKER, DRAFTS & OFFLINE SANDBOX
+  ========================================================================== */
+  function validateJs(code) {
+    const src = String(code || "");
+    if (!src.trim()) return { status: "warn", msg: "Empty script — write code or pick a template" };
+    try {
+      new Function("ctx", "api", "args", "return (async () => {\n" + src + "\n})();");
+      const lines = src.split("\n").length;
+      return { status: "ok", msg: `✓ Valid JS (${lines} line${lines === 1 ? "" : "s"})` };
+    } catch (err) {
+      return { status: "err", msg: `Syntax Error: ${err?.message || err}` };
+    }
+  }
+
+  function saveDraft(code, label = "") {
     const clean = String(code || "");
     if (!clean.trim()) return false;
     const hash = clean.length + ":" + clean.slice(0, 50) + ":" + clean.slice(-40);
-    if (hash === V27.lastSavedHash && !label) return false;
-    V27.lastSavedHash = hash;
+    if (hash === APP.lastSavedHash && !label) return false;
+    APP.lastSavedHash = hash;
 
     const shell = getShell();
     const nameInp = shell?.querySelector("input[id*='name'], input[placeholder*='command'], input[placeholder*='Command']");
-    const cmdName = label || nameInp?.value?.trim() || "Workshop Draft";
+    const cmdName = label || nameInp?.value?.trim() || "Untitled Command";
 
-    V27.drafts.unshift({
+    APP.drafts.unshift({
       id: "d_" + Date.now(),
       name: cmdName.slice(0, 48),
       code: clean,
       savedAt: Date.now(),
       lines: clean.split("\n").length
     });
-    if (V27.drafts.length > 25) V27.drafts = V27.drafts.slice(0, 25);
-    try { localStorage.setItem(LS_V27_DRAFTS, JSON.stringify(V27.drafts)); } catch {}
+    if (APP.drafts.length > 25) APP.drafts = APP.drafts.slice(0, 25);
+    try { localStorage.setItem(LS_DRAFTS, JSON.stringify(APP.drafts)); } catch {}
     return true;
   }
 
@@ -45524,38 +45802,38 @@ const allSrv = await api.serverVars.all();`
   function wireEditorsInShell(shell) {
     if (!shell) return;
     shell.querySelectorAll("textarea.v11-code-editor, textarea.v13-code-editor, textarea.v21-code-box").forEach((ta) => {
-      if (ta.dataset.v27Wired) return;
-      ta.dataset.v27Wired = "1";
+      if (ta.dataset.ohWired) return;
+      ta.dataset.ohWired = "1";
 
       const bar = document.createElement("div");
-      bar.className = "v27-lint-bar";
+      bar.className = "oh-lint-bar";
       bar.innerHTML = `
-        <span class="v27-lint-status v27-lint-ok">✓ JS Ready</span>
+        <span class="oh-lint-status oh-lint-ok">✓ JS Ready</span>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="v27-autosave-ind" style="color:var(--text-3);font-size:10.5px;">Auto-save on</span>
-          <button type="button" class="v27-subpill" data-v27-ed="fmt">✨ Indent</button>
-          <button type="button" class="v27-subpill" data-v27-ed="test">🧪 Sandbox</button>
-          <button type="button" class="v27-subpill" data-v27-ed="snap">💾 Save</button>
+          <span class="oh-autosave-ind" style="color:var(--text-3);font-size:10.5px;">Auto-save on</span>
+          <button type="button" class="oh-st-sub" style="padding:3px 8px;font-size:11px;" data-oh-ed="fmt">Format</button>
+          <button type="button" class="oh-st-sub" style="padding:3px 8px;font-size:11px;" data-oh-ed="test">Test</button>
+          <button type="button" class="oh-st-sub" style="padding:3px 8px;font-size:11px;" data-oh-ed="snap">Save Draft</button>
         </div>
       `;
       ta.insertAdjacentElement("afterend", bar);
 
-      const statusEl = bar.querySelector(".v27-lint-status");
-      const autoEl = bar.querySelector(".v27-autosave-ind");
+      const statusEl = bar.querySelector(".oh-lint-status");
+      const autoEl = bar.querySelector(".oh-autosave-ind");
 
       let lTimer = null;
       const runLint = () => {
-        const res = validateCommandJs(ta.value);
+        const res = validateJs(ta.value);
         statusEl.textContent = res.msg;
-        statusEl.className = "v27-lint-status " + (res.status === "ok" ? "v27-lint-ok" : res.status === "err" ? "v27-lint-err" : "v27-lint-warn");
+        statusEl.className = "oh-lint-status " + (res.status === "ok" ? "oh-lint-ok" : res.status === "err" ? "oh-lint-err" : "oh-lint-warn");
       };
 
       ta.addEventListener("input", () => {
         clearTimeout(lTimer);
         lTimer = setTimeout(runLint, 200);
-        clearTimeout(V27.autoSaveTimer);
-        V27.autoSaveTimer = setTimeout(() => {
-          if (saveDraftSnapshot(ta.value)) {
+        clearTimeout(APP.autoSaveTimer);
+        APP.autoSaveTimer = setTimeout(() => {
+          if (saveDraft(ta.value)) {
             autoEl.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           }
         }, 1400);
@@ -45571,78 +45849,78 @@ const allSrv = await api.serverVars.all();`
           ta.dispatchEvent(new Event("input", { bubbles: true }));
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
           e.preventDefault();
-          saveDraftSnapshot(ta.value, "Manual Snapshot");
-          autoEl.textContent = "Snapshot saved!";
-          toast("💾 Command draft saved!", "success");
+          saveDraft(ta.value, "Manual Snapshot");
+          autoEl.textContent = "Snapshot saved";
+          toast("Draft saved!", "success");
         }
       });
 
-      bar.querySelector("[data-v27-ed='fmt']").onclick = () => {
+      bar.querySelector("[data-oh-ed='fmt']").onclick = () => {
         ta.value = ta.value.replace(/\t/g, "  ").split("\n").map((l) => l.replace(/\s+$/, "")).join("\n").trim() + "\n";
         ta.dispatchEvent(new Event("input", { bubbles: true }));
         runLint();
       };
-      bar.querySelector("[data-v27-ed='test']").onclick = () => openSandboxTesterModal(ta.value);
-      bar.querySelector("[data-v27-ed='snap']").onclick = () => {
-        saveDraftSnapshot(ta.value, "Manual Snapshot");
-        toast("💾 Saved to Draft History!", "success");
+      bar.querySelector("[data-oh-ed='test']").onclick = () => openSandboxModal(ta.value);
+      bar.querySelector("[data-oh-ed='snap']").onclick = () => {
+        saveDraft(ta.value, "Manual Snapshot");
+        toast("Saved to Drafts!", "success");
       };
       runLint();
     });
   }
 
-  function openSandboxTesterModal(initialCode = "") {
+  function openSandboxModal(initialCode = "") {
     if (typeof openModal !== "function") return toast("Modal API unavailable.", "warning");
     const activeTa = getActiveCodeTextarea();
-    const startCode = initialCode || activeTa?.value || `// Offline Sandbox Command\nconst who = args[0] || ctx.user.name;\napi.reply("Hello " + who + "! 🎲 Roll: " + api.random(1, 6));`;
+    const startCode = initialCode || activeTa?.value || `// Offline Sandbox\nconst target = args[0] || ctx.user.name;\napi.reply("Hello " + target + "! Roll: " + api.random(1, 6));`;
 
-    openModal("🧪 Essential JS Sandbox Tester", `
+    openModal("Command Sandbox", `
       <div class="space-y-3 text-xs">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
             <label class="block t-3 mb-1">Test Arguments</label>
-            <input id="v27-sb-args" class="input-field w-full px-2.5 py-1.5" value="@Alex 100" />
+            <input id="oh-sb-args" class="input-field w-full px-2.5 py-1.5" value="@Alex 100" />
           </div>
           <div>
-            <label class="block t-3 mb-1">Mock Caller</label>
-            <input id="v27-sb-user" class="input-field w-full px-2.5 py-1.5" value="${esc(state?.profile?.displayName || "Tester")}" />
+            <label class="block t-3 mb-1">Mock User</label>
+            <input id="oh-sb-user" class="input-field w-full px-2.5 py-1.5" value="${esc(state?.profile?.displayName || "Tester")}" />
           </div>
         </div>
         <div>
-          <textarea id="v27-sb-code" class="v13-code-editor" style="min-height:170px;">${esc(startCode)}</textarea>
+          <textarea id="oh-sb-code" class="v13-code-editor" style="min-height:170px;">${esc(startCode)}</textarea>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span id="v27-sb-lint" class="v27-lint-ok">Offline safe mode (no Firestore writes)</span>
+          <span id="oh-sb-lint" class="oh-lint-ok">Offline test mode (no database writes)</span>
           <div style="display:flex;gap:6px;">
-            ${activeTa ? `<button type="button" id="v27-sb-apply" class="btn-ghost px-3 py-1.5 border b-strong">↩️ Apply to Studio</button>` : ""}
-            <button type="button" id="v27-sb-run" class="btn-accent px-3 py-1.5 font-semibold">▶️ Run Test</button>
+            ${activeTa ? `<button type="button" id="oh-sb-apply" class="btn-ghost px-3 py-1.5 border b-strong">Apply to Studio</button>` : ""}
+            <button type="button" id="oh-sb-run" class="btn-accent px-3 py-1.5 font-semibold">Run Test</button>
           </div>
         </div>
-        <div id="v27-sb-out" class="v27-sandbox-out">Tap "Run Test" to execute safely offline.</div>
+        <div id="oh-sb-out" class="oh-sandbox-out">Click "Run Test" to execute safely offline.</div>
       </div>
     `, "max-w-2xl");
 
-    const codeEl = document.getElementById("v27-sb-code");
-    const outEl = document.getElementById("v27-sb-out");
-    const lintEl = document.getElementById("v27-sb-lint");
-    const applyBtn = document.getElementById("v27-sb-apply");
+    const codeEl = document.getElementById("oh-sb-code");
+    const outEl = document.getElementById("oh-sb-out");
+    const lintEl = document.getElementById("oh-sb-lint");
+    const applyBtn = document.getElementById("oh-sb-apply");
     if (applyBtn && activeTa) {
       applyBtn.onclick = () => {
         activeTa.value = codeEl.value;
         activeTa.dispatchEvent(new Event("input", { bubbles: true }));
-        toast("↩️ Code applied to Studio!", "success");
+        toast("Code applied to Studio!", "success");
       };
     }
 
-    document.getElementById("v27-sb-run").onclick = async () => {
-      const check = validateCommandJs(codeEl.value);
+    document.getElementById("oh-sb-run").onclick = async () => {
+      const check = validateJs(codeEl.value);
       lintEl.textContent = check.msg;
-      lintEl.className = check.status === "err" ? "v27-lint-err" : "v27-lint-ok";
+      lintEl.className = check.status === "err" ? "oh-lint-err" : "oh-lint-ok";
       if (check.status === "err") { outEl.textContent = check.msg; return; }
 
-      const rawArgs = document.getElementById("v27-sb-args").value.trim();
+      const rawArgs = document.getElementById("oh-sb-args").value.trim();
       const args = rawArgs ? rawArgs.split(/\s+/) : [];
-      const caller = document.getElementById("v27-sb-user").value.trim() || "Tester";
+      const caller = document.getElementById("oh-sb-user").value.trim() || "Tester";
       const logs = [];
       const kv = {};
       const push = (k, v) => logs.push(`[${k}] ${typeof v === "object" ? JSON.stringify(v, null, 2) : String(v)}`);
@@ -45671,79 +45949,79 @@ const allSrv = await api.serverVars.all();`
           new Promise((_, rej) => setTimeout(() => rej(new Error("Timed out (>2500ms)")), 2500))
         ]);
         if (ret !== undefined) push("RETURN", ret);
-        outEl.textContent = (logs.length ? logs.join("\n") : "(No output)") + `\n\n✓ Done in ${(performance.now() - t0).toFixed(1)}ms`;
+        outEl.textContent = (logs.length ? logs.join("\n") : "(No output)") + `\n\nCompleted in ${(performance.now() - t0).toFixed(1)}ms`;
       } catch (err) {
-        outEl.textContent = `❌ Runtime Error: ${err?.message || err}`;
+        outEl.textContent = `Runtime Error: ${err?.message || err}`;
       }
     };
   }
 
-  function openDraftsAndJsonModal() {
+  function openDraftsModal() {
     if (typeof openModal !== "function") return;
     const activeTa = getActiveCodeTextarea();
-    openModal("💾 Essential Drafts & JSON Backup", `
+    openModal("Saved Drafts & Backup", `
       <div class="space-y-3 text-xs">
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;">
-          <span class="t-2">Saved snapshots (${V27.drafts.length} / 25)</span>
+          <span class="t-2">Snapshots (${APP.drafts.length} / 25)</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="v27-exp-json" class="btn-accent px-2.5 py-1">⬇️ Export JSON</button>
+            <button type="button" id="oh-exp-json" class="btn-accent px-2.5 py-1">Export JSON</button>
             <label class="btn-ghost px-2.5 py-1 border b-strong" style="cursor:pointer;">
-              ⬆️ Import JSON
-              <input id="v27-imp-json" type="file" accept=".json,application/json" style="display:none;" />
+              Import JSON
+              <input id="oh-imp-json" type="file" accept=".json,application/json" style="display:none;" />
             </label>
-            <button type="button" id="v27-clr-drafts" class="btn-danger px-2.5 py-1">🗑️ Clear</button>
+            <button type="button" id="oh-clr-drafts" class="btn-danger px-2.5 py-1">Clear</button>
           </div>
         </div>
         <div style="max-height:310px;overflow-y:auto;" class="space-y-2">
-          ${!V27.drafts.length
-            ? `<div class="t-3 text-center py-6">No drafts saved yet. Edit code in Studio and V27 auto-saves automatically.</div>`
-            : V27.drafts.map((d, idx) => `
+          ${!APP.drafts.length
+            ? `<div class="t-3 text-center py-6">No drafts saved yet. Edits in Command Studio auto-save here.</div>`
+            : APP.drafts.map((d, idx) => `
               <div class="v11-panel" style="padding:10px 12px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div><strong class="t-1">${esc(d.name)}</strong> <span class="t-3">• ${d.lines} lines</span></div>
                   <div style="display:flex;gap:5px;">
-                    <button type="button" data-v27-restore="${idx}" class="btn-accent px-2 py-1 text-[11px]">↩️ Restore</button>
-                    <button type="button" data-v27-copy="${idx}" class="btn-ghost px-2 py-1 border b-strong text-[11px]">📋 Copy</button>
+                    <button type="button" data-oh-restore="${idx}" class="btn-accent px-2 py-1 text-[11px]">Restore</button>
+                    <button type="button" data-oh-copy="${idx}" class="btn-ghost px-2 py-1 border b-strong text-[11px]">Copy</button>
                   </div>
                 </div>
-                <pre style="margin:6px 0 0;max-height:70px;overflow:hidden;opacity:.82;font-size:10.5px;" class="v27-sandbox-out">${esc(d.code.slice(0, 240))}${d.code.length > 240 ? "..." : ""}</pre>
+                <pre style="margin:6px 0 0;max-height:70px;overflow:hidden;opacity:.82;font-size:10.5px;" class="oh-sandbox-out">${esc(d.code.slice(0, 240))}${d.code.length > 240 ? "..." : ""}</pre>
               </div>
             `).join("")}
         </div>
       </div>
     `, "max-w-2xl");
 
-    document.querySelectorAll("[data-v27-restore]").forEach((b) => {
+    document.querySelectorAll("[data-oh-restore]").forEach((b) => {
       b.onclick = () => {
-        const d = V27.drafts[Number(b.dataset.v27Restore)];
+        const d = APP.drafts[Number(b.dataset.ohRestore)];
         if (!d) return;
         const ta = activeTa || getActiveCodeTextarea();
         if (ta) {
           ta.value = d.code;
           ta.dispatchEvent(new Event("input", { bubbles: true }));
           if (typeof closeModal === "function") closeModal();
-          toast(`↩️ Restored "${d.name}"`, "success");
+          toast(`Restored "${d.name}"`, "success");
         } else {
           navigator.clipboard?.writeText(d.code).catch(() => {});
           toast("Copied draft to clipboard!", "info");
         }
       };
     });
-    document.querySelectorAll("[data-v27-copy]").forEach((b) => {
+    document.querySelectorAll("[data-oh-copy]").forEach((b) => {
       b.onclick = () => {
-        const d = V27.drafts[Number(b.dataset.v27Copy)];
-        if (d) { navigator.clipboard?.writeText(d.code).catch(() => {}); toast("📋 Copied!", "success"); }
+        const d = APP.drafts[Number(b.dataset.ohCopy)];
+        if (d) { navigator.clipboard?.writeText(d.code).catch(() => {}); toast("Copied!", "success"); }
       };
     });
-    document.getElementById("v27-exp-json").onclick = () => {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), drafts: V27.drafts }, null, 2)], { type: "application/json" });
+    document.getElementById("oh-exp-json").onclick = () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), drafts: APP.drafts }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = `omnihub-drafts-${Date.now()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     };
-    document.getElementById("v27-imp-json").onchange = (e) => {
+    document.getElementById("oh-imp-json").onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const r = new FileReader();
@@ -45751,124 +46029,176 @@ const allSrv = await api.serverVars.all();`
         const p = safeParse(String(r.result || ""), null);
         const list = Array.isArray(p) ? p : (Array.isArray(p?.drafts) ? p.drafts : p?.code ? [p] : []);
         if (!list.length) return toast("Invalid JSON file.", "error");
-        list.forEach((it) => { if (it?.code) saveDraftSnapshot(it.code, it.name || "Imported"); });
-        toast(`⬆️ Imported ${list.length} draft(s)!`, "success");
-        openDraftsAndJsonModal();
+        list.forEach((it) => { if (it?.code) saveDraft(it.code, it.name || "Imported"); });
+        toast(`Imported ${list.length} draft(s)!`, "success");
+        openDraftsModal();
       };
       r.readAsText(file);
     };
-    document.getElementById("v27-clr-drafts").onclick = () => {
-      V27.drafts = [];
-      localStorage.removeItem(LS_V27_DRAFTS);
-      openDraftsAndJsonModal();
+    document.getElementById("oh-clr-drafts").onclick = () => {
+      APP.drafts = [];
+      localStorage.removeItem(LS_DRAFTS);
+      openDraftsModal();
     };
   }
 
-  function deepHealWorkshop() {
+  function refreshInterface() {
     freezeMo(260);
     const shell = getShell();
     if (shell) {
       shell.querySelectorAll("#v13-workshop-panel").forEach((el, i) => { if (i > 0) el.remove(); });
       shell.querySelectorAll("#v21-portal-root").forEach((el, i) => { if (i > 0) el.remove(); });
-      if (V27.filterText) applyWorkshopFilter("");
+      if (APP.filterText) applyStudioFilter("");
+      revealPanelSafely(shell, hasVisibleContent(shell.querySelector("#v21-portal-body")) ? "v21" : "v11");
     }
     if (window.OmniHubV19?.healUI) { try { window.OmniHubV19.healUI(); } catch {} }
-    enhanceChatComposer();
-    toast("🧹 UI, Composer & Workshop synchronized!", "success");
+    enhanceComposer();
+    syncDiscordHeader();
+    toast("Interface refreshed!", "success");
   }
 
   /* ==========================================================================
-     PART 5: UNIFIED HEADER "✨ ESSENTIALS" HUB (MERGES ALL RECOVERED TOOLS)
+     6. DISCORD-STYLE APPS & TOOLS LAUNCHER MODAL
   ========================================================================== */
-  function mountEssentialsHeaderButton() {
-    if (!FLAGS.essentials) return;
-    const header = document.querySelector("#app-shell main > header");
-    const rightWrap = header?.querySelector(":scope > div:last-child");
-    if (!rightWrap || document.getElementById("v27-essentials-hdr-btn")) return;
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "v27-essentials-hdr-btn";
-    btn.title = "OmniHub Essential Hub (All Features Unified)";
-    btn.innerHTML = `<span>✨</span><span class="v27-hdr-lbl">Essentials</span>`;
-    btn.onclick = () => openEssentialsHubModal();
-    rightWrap.insertBefore(btn, rightWrap.firstChild);
-  }
-
-  function clickSafe(selector, fallbackFn) {
+  function runTool(selector, fallbackFn) {
     if (typeof closeModal === "function") closeModal();
     if (typeof fallbackFn === "function") { fallbackFn(); return; }
     const el = document.querySelector(selector);
     if (el) el.click();
-    else toast("Open a channel or sign in to access this tool.", "info");
+    else toast("Open a channel to use this tool.", "info");
   }
 
-  function openEssentialsHubModal() {
+  function openAppLauncherModal() {
     if (typeof openModal !== "function") return;
     const isAdminUser = Boolean(state?.profile?.isAdmin || document.getElementById("header-admin-btn")?.classList.contains("hidden") === false);
     const isManagerUser = Boolean(state?.profile?.isManager || state?.profile?.role === "manager");
 
     const sections = [
       {
-        title: "Messaging, Cards & Social Essentials",
+        title: "Apps & Messaging",
         items: [
-          { ico: "💳", ttl: "OmniCard & AirPrint", sub: "Mint, redeem, QR & print", run: () => clickSafe("#v24-comp-btn", window.OmniHubV24?.openOmniCardStudio) },
-          { ico: "📷", ttl: "QR Card Scanner", sub: "Scan physical OmniCards", run: () => clickSafe("", window.OmniHubV25?.openScanner || window.OmniHubV24?.openOmniCardStudio) },
-          { ico: "🎟️", ttl: "Gift Card Studio", sub: "38+ brands & instant cards", run: () => clickSafe(".v23-comp-btn", window.OmniHubV23?.openGiftCardCreator) },
-          { ico: "@", ttl: "Mentions Inbox", sub: "Unread pings & alerts", run: () => clickSafe("#v10-mentions-hdr-btn") },
-          { ico: "⚡", ttl: "Quick Switcher", sub: "Jump channels & DMs (Ctrl+K)", run: () => clickSafe("", () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }))) },
-          { ico: "👥", ttl: "Members Panel", sub: "Toggle server member list", run: () => clickSafe("#toggle-right-panel-btn") }
+          { ico: "💳", ttl: "OmniCard", sub: "Create, redeem & print", run: () => runTool("#v24-comp-btn", window.OmniHubV24?.openOmniCardStudio) },
+          { ico: "📷", ttl: "QR Scanner", sub: "Scan physical cards", run: () => runTool("", window.OmniHubV25?.openScanner || window.OmniHubV24?.openOmniCardStudio) },
+          { ico: "🎟️", ttl: "Gift Cards", sub: "Redeemable brand codes", run: () => runTool(".v23-comp-btn", window.OmniHubV23?.openGiftCardCreator) },
+          { ico: "@", ttl: "Inbox", sub: "Mentions & unread pings", run: () => runTool("#v10-mentions-hdr-btn") }
         ]
       },
       {
-        title: "Workshop, Bots & Creation Essentials",
+        title: "Developer Studio & Bots",
         items: [
-          { ico: "🛠️", ttl: "Command Workshop", sub: "Unified Studio, Market & Bots", run: () => clickSafe('[data-nav="workshop"], [data-view="workshop"]', window.OmniHubV11?.openWorkshop) },
-          { ico: "🤖", ttl: "Bot Control Center", sub: "Auto-mod, XP & mini-games", run: () => clickSafe(".v23-srv-bot-btn", window.OmniHubV23?.openBotCenter) },
-          { ico: "🧪", ttl: "JS Sandbox Tester", sub: "Test commands offline", run: () => openSandboxTesterModal() },
-          { ico: "💾", ttl: "Drafts & JSON", sub: "Restore & export scripts", run: () => openDraftsAndJsonModal() }
+          { ico: "⚡", ttl: "Developer Studio", sub: "Commands & App Directory", run: () => runTool('[data-nav="workshop"], [data-view="workshop"]', window.OmniHubV11?.openWorkshop) },
+          { ico: "🤖", ttl: "Bot Control Center", sub: "Auto-mod, XP & games", run: () => runTool(".v23-srv-bot-btn", window.OmniHubV23?.openBotCenter) },
+          { ico: "🧪", ttl: "Sandbox", sub: "Test scripts offline", run: () => openSandboxModal() },
+          { ico: "💾", ttl: "Saved Drafts", sub: "Snapshots & JSON backup", run: () => openDraftsModal() }
         ]
       },
       {
-        title: "Appearance, Layout & System Essentials",
+        title: "Display & Settings",
         items: [
-          { ico: "🎨", ttl: "Settings & Themes", sub: "15 themes, density & radius", run: () => clickSafe("#open-settings-btn, [data-open-settings]") },
-          { ico: "📱", ttl: "Display Mode", sub: "Mobile / Tablet / Desktop", run: () => clickSafe("#v18-mode-btn") },
-          ...(isManagerUser || isAdminUser ? [{ ico: "🛡️", ttl: isAdminUser ? "Admin & Staff Desk" : "Manager Desk", sub: "Moderation & approvals", run: () => clickSafe(isAdminUser ? "#header-admin-btn" : "#v24-manager-hdr-btn", window.OmniHubV24?.openManagerDesk) }] : []),
-          { ico: "🧹", ttl: "Heal UI & Sync", sub: "Fix stuck overlays or panels", run: () => deepHealWorkshop() }
+          { ico: "🎨", ttl: "Appearance & Settings", sub: "Themes, density & account", run: () => runTool("#open-settings-btn, [data-open-settings]") },
+          { ico: "📱", ttl: "Display Layout", sub: "Auto, Mobile, Tablet, Desktop", run: () => runTool("#v18-mode-btn") },
+          ...(isManagerUser || isAdminUser ? [{ ico: "🛡️", ttl: isAdminUser ? "Admin Panel" : "Staff Desk", sub: "Moderation & approvals", run: () => runTool(isAdminUser ? "#header-admin-btn" : "#v24-manager-hdr-btn", window.OmniHubV24?.openManagerDesk) }] : []),
+          { ico: "🔄", ttl: "Refresh Layout", sub: "Fix stuck overlays or views", run: () => refreshInterface() }
         ]
       }
     ];
 
-    const allRunners = [];
+    const runners = [];
     const html = sections.map((sec) => `
-      <div class="v27-hub-section">${sec.title}</div>
-      <div class="v27-hub-grid">
+      <div class="oh-launcher-sec">${sec.title}</div>
+      <div class="oh-launcher-grid">
         ${sec.items.map((it) => {
-          const idx = allRunners.push(it.run) - 1;
+          const idx = runners.push(it.run) - 1;
           return `
-            <button type="button" class="v27-hub-tile" data-v27-hub="${idx}">
-              <span class="ico">${it.ico}</span>
-              <span class="ttl">${esc(it.ttl)}</span>
-              <span class="sub">${esc(it.sub)}</span>
+            <button type="button" class="oh-launcher-tile" data-oh-launch="${idx}">
+              <span class="oh-launcher-ico">${it.ico}</span>
+              <div>
+                <span class="oh-launcher-ttl">${esc(it.ttl)}</span>
+                <span class="oh-launcher-sub">${esc(it.sub)}</span>
+              </div>
             </button>
           `;
         }).join("")}
       </div>
     `).join("");
 
-    openModal("✨ OmniHub Essential Hub", `<div class="text-xs pb-1">${html}</div>`, "max-w-2xl");
+    openModal("Apps & Tools", `<div class="text-xs pb-1">${html}</div>`, "max-w-2xl");
 
-    document.querySelectorAll("[data-v27-hub]").forEach((btn) => {
+    document.querySelectorAll("[data-oh-launch]").forEach((btn) => {
       btn.onclick = () => {
-        const fn = allRunners[Number(btn.dataset.v27Hub)];
+        const fn = runners[Number(btn.dataset.ohLaunch)];
         if (typeof fn === "function") fn();
       };
     });
   }
 
   /* ==========================================================================
-     PART 6: LIGHTWEIGHT V27-NATIVE OBSERVER & BOOTSTRAP
+     7. CLEAN UI COPY SCRUBBER (REMOVES OLD VERSION MENTIONS FROM UI ONLY)
+  ========================================================================== */
+  const VERSION_RE = /\b(?:omni\s*hub\s+)?v(?:1[0-9]|2[0-9]|[4-9])(?:\.\d+)?\b/gi;
+  const CLEAN_MAP = [
+    [/\bclassic\s+v\d+\s+studio\b/gi, "Block Builder"],
+    [/\bclassic\s+v\d+\s+market\b/gi, "Community Market"],
+    [/\bv\d+\s+portal\b/gi, "Developer Studio"],
+    [/\bv\d+\s+studio\b/gi, "Command Studio"],
+    [/\bv\d+\s+bots?\b/gi, "Bot Accounts"],
+    [/\bv\d+\s+templates?\b/gi, "Templates"],
+    [/\bv\d+\s+interactive\b/gi, "Interactive Components"],
+    [/\bessential\s+command\s+workshop\b/gi, "Developer Studio"],
+    [/\bcommand\s+workshop\b/gi, "Developer Studio"],
+    [/\ball\s+features\s+unified\b/gi, ""],
+    [/\blegacy\b/gi, "Classic"],
+    [/\brestored\b/gi, ""]
+  ];
+
+  function cleanLegacyText(str) {
+    if (!str) return str;
+    let out = str;
+    for (const [re, rep] of CLEAN_MAP) out = out.replace(re, rep);
+    out = out.replace(VERSION_RE, "");
+    out = out.replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").replace(/^[\s\-–•:|]+|[\s\-–•:|]+$/g, "");
+    return out;
+  }
+
+  function scrubLegacyLabels(root) {
+    if (!FLAGS.scrub || !root) return;
+    const targets = root.querySelectorAll(
+      "button, h1, h2, h3, h4, .v11-tab-btn, .v11-pill, .v19-mini-pill, .v21-srv-cmd-btn, .v22-srv-invite-btn, .v23-srv-bot-btn, #modal-root [id*='title'], #sidebar-content button, #sidebar-content span"
+    );
+    targets.forEach((el) => {
+      if (el.closest("#chat-scroll-area, .msg-row, textarea, pre, code, .v11-code-editor, .v13-code-editor, .v21-code-box")) return;
+      el.childNodes.forEach((node) => {
+        if (node.nodeType !== 3) return;
+        const orig = node.textContent || "";
+        if (!/(?:\bv(?:[4-9]|1\d|2\d)\b|legacy|restored|workshop)/i.test(orig)) return;
+        const cleaned = cleanLegacyText(orig);
+        if (cleaned && cleaned !== orig) node.textContent = cleaned;
+      });
+      if (el.title && /(?:\bv(?:[4-9]|1\d|2\d)\b|legacy|restored)/i.test(el.title)) {
+        el.title = cleanLegacyText(el.title);
+      }
+    });
+
+    // Clean sidebar button labels into Discord-native wording
+    const srvCmd = root.querySelector(".v21-srv-cmd-btn");
+    if (srvCmd && !srvCmd.dataset.ohRenamed) {
+      srvCmd.dataset.ohRenamed = "1";
+      srvCmd.innerHTML = `<span>⚡ Server Apps &amp; Commands</span><span>›</span>`;
+    }
+    const srvInv = root.querySelector(".v22-srv-invite-btn");
+    if (srvInv && !srvInv.dataset.ohRenamed) {
+      srvInv.dataset.ohRenamed = "1";
+      srvInv.innerHTML = `<span>🔗 Invite People</span><span>›</span>`;
+    }
+    const srvBot = root.querySelector(".v23-srv-bot-btn");
+    if (srvBot && !srvBot.dataset.ohRenamed) {
+      srvBot.dataset.ohRenamed = "1";
+      srvBot.innerHTML = `<span>🤖 Server Bots</span><span>›</span>`;
+    }
+  }
+
+  /* ==========================================================================
+     8. LIGHTWEIGHT NATIVE OBSERVER & BOOTSTRAP
   ========================================================================== */
   let rafPending = false;
   function syncAll() {
@@ -45876,18 +46206,23 @@ const allSrv = await api.serverVars.all();`
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
-      mountEssentialsHeaderButton();
-      enhanceChatComposer();
-      if (getShell()) renderUnifiedWorkshopHub();
+      syncDiscordHeader();
+      enhanceComposer();
+      renderStudioHub();
+      scrubLegacyLabels(document.getElementById("left-drawer"));
+      scrubLegacyLabels(document.getElementById("modal-root"));
     });
   }
-  syncAll.__v27Native = true;
+  syncAll.__ohNative = true;
 
-  const BaseMO = window.__OMNIHUB_V27_BASE_MO__ || window.MutationObserver;
-  const mv = document.getElementById("main-view");
-  if (mv && BaseMO) {
-    const obs = new BaseMO(syncAll);
-    obs.observe(mv, { childList: true, subtree: false });
+  const BaseMO = window.__OMNIHUB_BASE_MO__ || window.MutationObserver;
+  if (BaseMO) {
+    const mv = document.getElementById("main-view");
+    if (mv) new BaseMO(syncAll).observe(mv, { childList: true, subtree: false });
+    const sb = document.getElementById("sidebar-content");
+    if (sb) new BaseMO(syncAll).observe(sb, { childList: true, subtree: false });
+    const mr = document.getElementById("modal-root");
+    if (mr) new BaseMO(() => scrubLegacyLabels(mr)).observe(mr, { childList: true, subtree: false });
   }
 
   document.addEventListener("focusin", (e) => {
@@ -45900,21 +46235,21 @@ const allSrv = await api.serverVars.all();`
     }
   });
 
-  window.OmniHubV27 = {
-    openEssentialsHub: openEssentialsHubModal,
-    openSandbox: openSandboxTesterModal,
-    openDrafts: openDraftsAndJsonModal,
-    healAll: deepHealWorkshop,
-    refreshComposer: enhanceChatComposer,
-    getStats: () => Object.assign({}, window.__OMNIHUB_V27_STATS__ || {}, { lastSwitchMs: V27.lastSwitchMs, drafts: V27.drafts.length })
+  window.OmniHubSuite = {
+    openAppLauncher: openAppLauncherModal,
+    openSandbox: openSandboxModal,
+    openDrafts: openDraftsModal,
+    refreshUI: refreshInterface,
+    refreshComposer: enhanceComposer
   };
-  window.OmniHubV26 = window.OmniHubV27;
+  window.OmniHubV27 = window.OmniHubSuite;
+  window.OmniHubV26 = window.OmniHubSuite;
 
-  setTimeout(syncAll, 250);
-  setTimeout(syncAll, 900);
-  console.log("[OmniHub V27 Unified Essentials & Discord '+' Mobile Composer] Ready.");
+  setTimeout(syncAll, 240);
+  setTimeout(syncAll, 850);
+  console.log("[OmniHub Discord Suite] Ready.");
 })();
-/* OMNIHUB_V27_MODULE_END */
+/* OMNIHUB_DISCORD_SUITE_MODULE_END */
 </script>
 
   <script id="omnihub-module-boot-guard">
